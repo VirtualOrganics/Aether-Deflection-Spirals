@@ -38,14 +38,22 @@ Five interactive 3D geometries with drag-to-orbit camera, scroll zoom, **`Walls:
 
 ### Why Lateral Push Emerges from Blocked Hits
 
-In every ring geometry, the `45°` specular deflections (`i = 2`) deliver zero axial spin torque on their own — it is the **sideways-offset blocked hits (`i = 0, 1`, below `45°`)** stepping up to each deflection corner that carry the axial spin torque `τ` and most of the net axial push `F`.
+In every ring geometry, the `45°` specular deflections (`i = 2`) bounce symmetrically (`Δv_tan = 0`), imparting only a lighter normal kick and **zero axial spin torque**. Instead, it is the **sideways-offset blocked hits (`i = 0, 1`, below `45°`)** stepping up to each deflection corner that transfer tangential momentum (`F_tan`) into the medium — generating axial spin torque (`τ = r × F_tan`) on every ring and net axial thrust (`F`) wherever inner-funnel and outer-rim geometry breaks up/down symmetry:
+
+<p>
+  <img src="assets/lateral-push-mechanism.svg" alt="Lateral Push Mechanism Diagram: Blocked Hit Impulse Decomposition, Inner Funnel Pitch Asymmetry, and Dual 3D Hard Core Outward vs Inward Spiral" width="880" />
+</p>
+
+1. **Single-bend lateral shear (`27°`, `38°` vs. `45°`):** Blocked hits jam obliquely into the medium and deliver sideways tangential impulse `F_tan`; the `45°` glancing ricochet delivers normal impulse `F⊥` only (`τ = 0`).
+2. **Axial thrust from inner-funnel pitch asymmetry (`Closed 3D Ring` & `Trefoil (2,3)`):** Because the inner funnel (`R − r`) has a tighter circumference than the outer barrel (`R + r`), its helical path climbs more steeply along `+Y`, automatically producing net `Fy > 0` without any extra taper. On **`Trefoil (2,3)`**, adjusting the elliptical torus height **`Height c`** shifts the balance between inner and outer leg lengths — climbing `+Y` for `c < 0.85`, hovering at `c ≈ 0.86`, and reversing `−Y` for `c > 0.88`. On **`Sine Ring (8)`**, exact $S_4$ symmetry keeps `Fz = 0` until nose-vs-skirt **`Taper > 0%`** breaks front/rear symmetry.
+3. **Dual 3D Circle — Inward Jet vs. Hard-Core Outward Spiral:** Each wing's inner funnel pumps inward (`+F_wall = ∓1.22`) into the shared central spine (`x = 0`). With **`Hard Core: OFF`**, those inward jets collide head-on (`F_net = 0`) and lock the pair rolling in place (`τx = +69.4`). With **`Hard Core: ON`**, the double-compressed `↔` spine + equal-and-opposite medium reaction (`−F_wall = ±1.22`) pushes the two wings outward along `+X` / `−X` with opposite mirror screw handedness.
 
 ### Reference 3D Geometries
 
-- **`(2, 3)` Trefoil Torus Knot on elliptical torus `(a, b, c)`** (`Cam: Top ∞` matches `(c)`, `Cam: Free` matches `(f)`):  
-  ![Trefoil Torus Knot](assets/trefoil-torus-knot.jpg)
-- **Sinusoidal Ring Wave (`Sine Ring (8)`) orthogonal projections (`Front ○`, `Top ∞`, `Side 8`, `Free`):**  
-  ![Sinusoidal Ring Wave Views](assets/sine-ring-views.jpg)
+- **`(2, 3)` Trefoil Torus Knot on elliptical torus `(a, b, c)`** (`Cam: Top ∞` matches `(c)`, `Cam: Free` matches `(f)`) — reference: [Kumar &amp; Harish, IMaRC (Semantic Scholar)](https://www.semanticscholar.org/paper/International-Microwave-and-RF-Conference-(-IMaRC-)-Kumar-Harish/dd7ecc11df6df94dd2e3689508eb7466d3f109cf):  
+  <img src="assets/trefoil-torus-knot.jpg" alt="Trefoil Torus Knot" width="440" />
+- **Sinusoidal Ring Wave (`Sine Ring (8)`) orthogonal projections (`Front ○`, `Top ∞`, `Side 8`, `Free`)** — reference: [Shadertoy `tccczB`](https://www.shadertoy.com/view/tccczB):  
+  <img src="assets/sine-ring-views.jpg" alt="Sinusoidal Ring Wave Views" width="440" />
 
 ---
 
@@ -66,10 +74,10 @@ Before lifting the cascade into 3D spirals and torus knots, the 2D foundation es
 ### Reference 2D Diagrams
 
 - **Phase I → II → III Self-Compressing Deflection Cascade:**  
-  ![2D Deflection Cascade Phases](assets/phase-cascade-2d.jpg)
-- **Dual Symmetric Loop & Central-Spine Hard-Core Repulsion (`↔`):**  
-  ![Dual Symmetric Cascade](assets/dual-symmetric-2d.png)  
-  ![Dual Hard Core Arrows](assets/dual-hard-core-arrows.png)
+  <img src="assets/phase-cascade-2d.jpg" alt="2D Deflection Cascade Phases" width="460" />
+- **Dual Symmetric Loop &amp; Central-Spine Hard-Core Repulsion (`↔`):**  
+  <img src="assets/dual-symmetric-2d.png" alt="Dual Symmetric Cascade" width="420" />
+  <img src="assets/dual-hard-core-arrows.png" alt="Dual Hard Core Arrows" width="130" />
 
 ---
 
