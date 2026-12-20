@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether-Deflection-Spirals — 2D Deflection Cascade (Phase I · II · III & Dual Hard Core)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0c1118;
+      --card: #111824;
+      --card-border: #1e293b;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #0284c7;
+      --primary-foreground: #f8fafc;
+      --warning: #f59e0b;
+    }
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --warning: #d97706;
+    }
+    html, body { background: var(--background); color: var(--foreground); }
+    canvas { display: block; touch-action: none; }
+    input[type="range"] { height: 4px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased m-0 p-3 sm:p-4">
+  <div class="max-w-6xl mx-auto space-y-2.5 min-w-0 select-none">
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)]">Aether-Deflection-Spirals <span class="text-xs font-mono font-normal text-[var(--muted-foreground)]">· 2D Deflection Cascade</span></h1>
+      </div>
+      <nav class="flex items-center gap-1.5 text-xs">
+        <a href="./index.html" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">← 3D Spirals</a>
+        <button id="btnTheme" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Toggle Dark / Light theme">☀ Light</button>
+        <a href="https://github.com/VirtualOrganics/Aether-Deflection-Spirals" target="_blank" rel="noopener" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">GitHub</a>
+      </nav>
+    </header>
+    <!-- Top compact mode & playback strip -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1" id="modeBar">
+        <button data-mode="single" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">Single Loop</button>
+        <button data-mode="dual" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">Dual Symmetric</button>
+        <button data-mode="dualHard" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Dual + Hard Core</button>
+        <button data-mode="phases" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">Phase I · II · III</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="btnPlay" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Pause</button>
+        <button id="btnStep" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Advance one cascade beat">+Step</button>
+        <button id="btnReplay" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Restart from t0">Replay t₀</button>
+      </div>
+    </div>
+
+    <!-- Main Animation Canvas -->
+    <div class="relative w-full rounded overflow-hidden border border-[var(--card-border)] bg-[var(--card)]" style="height: clamp(400px, 66vh, 660px);">
+      <canvas id="viz" class="w-full h-full"></canvas>
+      <div id="hudLeft" class="pointer-events-none absolute top-2 left-2.5 px-2 py-0.5 rounded text-xs font-mono tabular-nums bg-[var(--background)]/85 text-[var(--foreground)] border border-[var(--card-border)]">
+        Phase I · Starting Cascade
+      </div>
+      <div id="hudRight" class="pointer-events-none absolute top-2 right-2.5 px-2 py-0.5 rounded text-xs font-mono tabular-nums bg-[var(--background)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
+        t₀ · 0° in
+      </div>
+      <div class="pointer-events-none absolute bottom-2 left-2.5 flex items-center gap-3 px-2 py-0.5 rounded text-xs bg-[var(--background)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#f43b59"></span>Blockage</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#74859c"></span>Blocked (&lt;45°)</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#38bdf8"></span>Flow (45°)</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full" style="background:#f59e0b"></span>Startup</span>
+      </div>
+    </div>
+
+    <!-- Bottom compact tuning strip -->
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-0.5 text-xs">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+          <span>Speed</span>
+          <input id="slSpeed" type="range" min="0.3" max="2.6" step="0.1" value="1.0" class="w-20 accent-[var(--primary)]" />
+          <span id="valSpeed" class="font-mono tabular-nums text-[var(--foreground)] w-7">1.0×</span>
+        </label>
+        <button id="btnPower" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono tabular-nums hover:opacity-85" title="Cycle Power Mode speed multiplier: 1×, 5×, 10×">⚡1×</button>
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="How fast compressed double-bars relax after the active push moves on">
+          <span>Wall Decay</span>
+          <input id="slDecay" type="range" min="0.0" max="1.0" step="0.05" value="0.35" class="w-20 accent-[var(--primary)]" />
+          <span id="valDecay" class="font-mono tabular-nums text-[var(--foreground)] w-8">35%</span>
+        </label>
+      </div>
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="btnLabels" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]">Labels: ON</button>
+        <button id="btnAngles" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]">45° Arcs: ON</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('viz');
+  const ctx = canvas.getContext('2d');
+  const hudLeft = document.getElementById('hudLeft');
+  const hudRight = document.getElementById('hudRight');
+
+  const modeBtns = document.querySelectorAll('.mbtn');
+  const btnPlay = document.getElementById('btnPlay');
+  const btnStep = document.getElementById('btnStep');
+  const btnReplay = document.getElementById('btnReplay');
+  const btnPower = document.getElementById('btnPower');
+  const btnLabels = document.getElementById('btnLabels');
+  const btnAngles = document.getElementById('btnAngles');
+  const slSpeed = document.getElementById('slSpeed');
+  const valSpeed = document.getElementById('valSpeed');
+  const slDecay = document.getElementById('slDecay');
+  const valDecay = document.getElementById('valDecay');
+
+  // ---------- Exact Rotational Geometry ----------
+  // One side's 3 recurring wall steps (side 0 = Top, horizontal bars, normal down):
+  //   N0 = (-0.60, -0.94), N1 = (-0.30, -1.01), N2 = (0.00, -1.08)
+  // Rotating 90° CW gives E, S, W such that from each corner (e.g. N2 = (0, -1.08))
+  // to the next wall's 3 sites (E0, E1, E2), the hit angles are EXACTLY 27.0°, 37.7°, 45.0°!
+  // Startup t0 = (-1.08, -0.80) and t1 = (-0.84, -0.87) from W2 = (-1.08, 0.00)
+  // give EXACTLY 0.0° (straight vertical) and 15.4°!
+  function rot90CW(p, turns) {
+    let x = p.x, y = p.y;
+    for (let k = 0; k < (turns & 3); k++) { const nx = -y, ny = x; x = nx; y = ny; }
+    return { x, y };
+  }
+
+  function buildSingleEvents(xOffset = 0, mirrorX = false) {
+    const mx = mirrorX ? -1 : 1;
+    const xform = (pt) => ({ x: mx * (pt.x + xOffset), y: pt.y });
+
+    const N = [
+      { x: -0.60, y: -0.94 },
+      { x: -0.30, y: -1.01 },
+      { x:  0.00, y: -1.08 }
+    ];
+    // 4 sides: 0=Top(horiz, norm 0,+1), 1=Right(vert, norm -1,0), 2=Bot(horiz, norm 0,-1), 3=Left(vert, norm +1,0)
+    const sideWalls = [0, 1, 2, 3].map(s => N.map(p => rot90CW(p, s)));
+    const sideNorms = [
+      { x:  0, y:  1 },
+      { x: -1, y:  0 },
+      { x:  0, y: -1 },
+      { x:  1, y:  0 }
+    ];
+    const sideAxis = ['h', 'v', 'h', 'v'];
+    const angles3 = [27, 38, 45];
+
+    const W2 = sideWalls[3][2]; // (-1.08, 0.00)
+    // Startup events: t0 (0°), t1 (15°)
+    const startup = [
+      {
+        id: 't0', label: 't₀', startup: true, angle: 0, deflect: false,
+        side: 0, stepInSide: -2, axis: 'h',
+        from: xform({ x: W2.x, y: W2.y - 0.06 }),
+        to:   xform({ x: -1.08, y: -0.80 }),
+        norm: { x: 0, y: 1 }
+      },
+      {
+        id: 't1', label: 't₁', startup: true, angle: 15, deflect: false,
+        side: 0, stepInSide: -1, axis: 'h',
+        from: xform({ x: W2.x + 0.04, y: W2.y - 0.06 }),
+        to:   xform({ x: -0.84, y: -0.87 }),
+        norm: { x: 0, y: 1 }
+      }
+    ];
+
+    // 12 recurring loop events (4 sides × 3 steps):
+    // Side 0: t2, t3, t4 (from W2 -> N0, N1, N2)
+    // Side 1: t5, t6, t7 (from N2 -> E0, E1, E2)
+    // Side 2: t8, t9, t10 (from E2 -> S0, S1, S2)
+    // Side 3: t11, t12, t13 (from S2 -> W0, W1, W2)
+    const loop = [];
+    const labels = ['t₂', 't₃', 't₄', 't₅', 't₆', 't₇', 't₈', 't₉', 't₁₀', 't₁₁', 't₁₂', 't₁₃'];
+    for (let s = 0; s < 4; s++) {
+      const prevCorner = sideWalls[(s + 3) % 4][2];
+      // Slight stagger along the launch edge like Chimel's hand-drawn fanned arrows
+      const prevTan = rot90CW({ x: 1, y: 0 }, (s + 3) % 4);
+      const prevNorm = sideNorms[(s + 3) % 4];
+      for (let i = 0; i < 3; i++) {
+        const launchShift = -0.09 + 0.065 * i;
+        const fromRaw = {
+          x: prevCorner.x + prevTan.x * launchShift + prevNorm.x * 0.10,
+          y: prevCorner.y + prevTan.y * launchShift + prevNorm.y * 0.10
+        };
+        const toRaw = sideWalls[s][i];
+        const nRaw = sideNorms[s];
+        loop.push({
+          id: `s${s}_${i}`,
+          label: labels[s * 3 + i],
+          startup: false,
+          angle: angles3[i],
+          deflect: (i === 2),
+          side: s,
+          stepInSide: i,
+          axis: sideAxis[s],
+          from: xform(fromRaw),
+          to:   xform(toRaw),
+          norm: { x: mx * nRaw.x, y: nRaw.y },
+          corner: xform(toRaw)
+        });
+      }
+    }
+    return { startup, loop };
+  }
+
+  // Single Loop: centered slightly right so startup t0..t4 + full octagon sits dead-center
+  const SINGLE = buildSingleEvents(0.14, false);
+
+  // Dual Symmetric Loop: right loop shifted so its Left wall (x = -1.08) sits right on x = +0.08,
+  // and left loop mirrored across x = 0 so its Right wall sits on x = -0.08!
+  // Plus shared vertical center t0 arrow right on x = 0!
+  const DUAL_R = buildSingleEvents(1.16, false);
+  const DUAL_L = buildSingleEvents(1.16, true);
+  // Adjust Dual startup so t0 is a single straight center amber arrow at x=0,
+  // and t1 is the symmetric amber pair (-15° left, +15° right)!
+  const DUAL_CENTER_T0 = {
+    id: 'dt0', label: 't₀', startup: true, angle: 0, deflect: false,
+    side: 0, stepInSide: -2, axis: 'h',
+    from: { x: 0.0, y: -0.06 },
+    to:   { x: 0.0, y: -0.78 },
+    norm: { x: 0, y: 1 }
+  };
+  DUAL_R.startup[1].from = { x:  0.04, y: -0.06 };
+  DUAL_R.startup[1].to   = { x:  0.29, y: -0.85 };
+  DUAL_L.startup[1].from = { x: -0.04, y: -0.06 };
+  DUAL_L.startup[1].to   = { x: -0.29, y: -0.85 };
+
+  // ---------- App State ----------
+  const state = {
+    mode: 'dualHard', // 'single' | 'dual' | 'dualHard' | 'phases'
+    playing: true,
+    speed: 1.0,
+    powerMult: 1,
+    decay: 0.35,
+    showLabels: true,
+    showAngles: true,
+    // Beat time `bt`:
+    //   0..2  = startup t0, t1 (2 beats)
+    //   2..5  = top wall t2, t3, t4 (Phase I completes at bt = 5!)
+    //   5..8  = right wall t5, t6, t7 (Phase II completes at bt = 8!)
+    //   8..14 = bottom + left walls (First full circle completes at bt = 14!)
+    //   14+   = continuous Phase III loop (repeats 12-beat cycle forever)
+    bt: 0.0
+  };
+
+  // Compute lateral separation shift (±x) & central double-compression hardness for Dual + Hard Core mode:
+  //   - Before first spine contact (bt < 11.2): loops sit tight together (shift = 0, hardness = 0).
+  //   - At 1st spine contact (bt = 11.2..14.0): both loops squeeze the middle from BOTH sides ->
+  //     central rose-red core spikes hard & pushes the two rings strongly apart!
+  //   - Subsequent spine contacts (bt = 23.2, 35.2, ...): because the gap widened, double-squeeze is
+  //     milder -> smaller settling adjustments until the two rings settle at equilibrium spacing!
+  function evalHardCore(bt) {
+    const firstHit = 11.2;
+    if (bt <= firstHit) return { shift: 0, hardness: 0, pushPulse: 0, stage: 'pre' };
+    const tSince = bt - firstHit;
+    // Smooth saturating push-apart per contact + tiny elastic recoil on each contact
+    const contacts = Math.floor(tSince / 12) + 1;
+    const phaseIn = tSince % 12; // 0..3 = active double-squeeze on spine; 3..12 = outer travel
+    // Smooth ramp during each contact window [0, 3.2]
+    const stepFrac = Math.min(1, phaseIn / 3.0);
+    const smooth = stepFrac * stepFrac * (3 - 2 * stepFrac);
+
+    // Cumulative settled separation after (contacts-1) previous hits + current hit's increment
+    const eqShift = 0.30; // settled lateral shift per wing (±0.30 S -> +0.60 S extra spacing!)
+    const prevExp = 1 - Math.pow(0.36, contacts - 1);
+    const currExp = 1 - Math.pow(0.36, contacts);
+    const baseShift = eqShift * (prevExp + (currExp - prevExp) * smooth);
+
+    // Tiny transient recoil bump while actively pressing the central cushion
+    const recoilAmp = 0.045 * Math.pow(0.55, contacts - 1);
+    const activeWindow = (phaseIn < 3.6) ? Math.sin((phaseIn / 3.6) * Math.PI) : 0;
+    const shift = baseShift + recoilAmp * activeWindow;
+
+    // Central core hardness: spikes bright solid rose-red on 1st contact, relaxes to a softer
+    // steady cushion as the rings open their gap and stop overlapping as strongly!
+    const peakHard = 0.32 + 0.68 * Math.pow(0.45, contacts - 1);
+    const corePulse = (phaseIn < 4.5) ? Math.sin((phaseIn / 4.5) * Math.PI) : 0;
+    const steadyFloor = 0.20 + 0.25 * Math.pow(0.55, contacts - 1);
+    const hardness = Math.min(1, steadyFloor + (peakHard - steadyFloor) * corePulse);
+
+    const stage = (contacts === 1 && phaseIn < 4.5)
+      ? 'firstHit'
+      : (contacts === 1 ? 'opening' : (contacts === 2 ? 'adjusting' : 'settled'));
+    return { shift, hardness, pushPulse: activeWindow * Math.pow(0.60, contacts - 1), stage, contacts };
+  }
+
+  // Draw 3 crisp rose-red double-headed repulsion arrows (↔) cleanly between the 3 pairs of inner spine bars
+  // (bottom t11 at y=+0.60, mid t12 at y=+0.30, top t13 at y=0.00), pulsing in sequence on each spine hit!
+  function drawHardCoreArrows(cx, cy, S, bt, hc, pal) {
+    if (bt <= 10.9) return;
+    // Exact spine positions matching DUAL_R.loop side 3 (i = 0, 1, 2):
+    //   x_inner_bar = (0.22, 0.15, 0.08) + hc.shift, y = (+0.60, +0.30, 0.00)
+    const levels = [
+      { loopIdx: 9,  baseX: 0.22, y: 0.60 }, // t11 bottom (widest)
+      { loopIdx: 10, baseX: 0.15, y: 0.30 }, // t12 middle
+      { loopIdx: 11, baseX: 0.08, y: 0.00 }  // t13 top (narrowest)
+    ];
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const lv of levels) {
+      const res = evalLoopEvent(lv.loopIdx, bt, state.decay);
+      if (!res) continue;
+      // Leave crisp breathing margin inside each outer vertical spine bar
+      const halfSpan = Math.max(0.055 * S, (lv.baseX + hc.shift - 0.055) * S);
+      const py = cy + lv.y * S;
+      const xL = cx - halfSpan;
+      const xR = cx + halfSpan;
+      const burst = res.impact;
+      const headL = Math.min(halfSpan * 0.42, Math.max(5.5, 0.068 * S * (1 + 0.22 * burst)));
+      const headW = headL * 0.62;
+
+      // Subtle rose-red pinch glow when actively hit
+      if (burst > 0.05) {
+        const rad = Math.max(8, halfSpan * 0.95);
+        const g = ctx.createRadialGradient(cx, py, 1, cx, py, rad);
+        g.addColorStop(0, `rgba(244, 59, 89, ${(0.34 * burst * (0.4 + 0.6 * hc.hardness)).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(244, 59, 89, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx, py, rad, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const alpha = Math.min(1, Math.max(0.28, hc.hardness * 0.85 + 0.45 * burst));
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = burst > 0.15 ? pal.barDeflect : pal.barActive;
+      ctx.fillStyle = burst > 0.15 ? pal.barDeflect : pal.barActive;
+      ctx.lineWidth = Math.max(1.7, 0.022 * S * (1 + 0.28 * burst));
+
+      // Horizontal shaft
+      ctx.beginPath();
+      ctx.moveTo(xL + headL * 0.72, py);
+      ctx.lineTo(xR - headL * 0.72, py);
+      ctx.stroke();
+
+      // Left arrowhead (◄)
+      ctx.beginPath();
+      ctx.moveTo(xL, py);
+      ctx.lineTo(xL + headL, py - headW);
+      ctx.lineTo(xL + headL, py + headW);
+      ctx.closePath();
+      ctx.fill();
+
+      // Right arrowhead (►)
+      ctx.beginPath();
+      ctx.moveTo(xR, py);
+      ctx.lineTo(xR - headL, py - headW);
+      ctx.lineTo(xR - headL, py + headW);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function getPalette() {
+    const isLight = document.documentElement.classList.contains('light');
+    return isLight ? {
+      bg: '#f8fafc',
+      divider: 'rgba(15, 23, 42, 0.14)',
+      barBase: '#e14f61',
+      barActive: '#f43b59',
+      barDeflect: '#f43b59',
+      arcColor: '#334155',
+      arrowBase: '#0284c7',
+      arrowActive: '#0369a1',
+      blockedArr: '#64748b',
+      blockedArrActive: '#475569',
+      blockedBead: '#475569',
+      beadColor: '#38bdf8',
+      startup: '#d97706',
+      startupGhost: 'rgba(15, 23, 42, 0.14)',
+      pulseGlow: 'rgba(244, 59, 89, 0.28)',
+      deflectGlow: 'rgba(244, 59, 89, 0.36)',
+      text: '#0f172a',
+      muted: '#475569'
+    } : {
+      bg: '#0c1118',
+      divider: 'rgba(226, 232, 240, 0.14)',
+      barBase: '#e14f61',
+      barActive: '#f43b59',
+      barDeflect: '#ff4d6a',
+      arcColor: '#f8fafc',
+      arrowBase: '#38bdf8',
+      arrowActive: '#60a5fa',
+      blockedArr: '#5a687c',
+      blockedArrActive: '#7e8fa6',
+      blockedBead: '#94a3b8',
+      beadColor: '#7dd3fc',
+      startup: '#f59e0b',
+      startupGhost: 'rgba(226, 232, 240, 0.14)',
+      pulseGlow: 'rgba(244, 59, 89, 0.32)',
+      deflectGlow: 'rgba(255, 77, 106, 0.42)',
+      text: '#f1f5f9',
+      muted: '#94a3b8'
+    };
+  }
+
+  // Compute live activation (arrow progress 0..1, impact flash 0..1, wall strength 0..1, opacity)
+  // for an event given current beat time `bt`.
+  function evalStartupEvent(idx, bt, decay) {
+    // idx = 0 (t0) fires at bt in [0, 1], idx = 1 (t1) fires at bt in [1, 2]
+    const age = bt - idx;
+    if (age <= 0) return null;
+    const grow = Math.min(1, age / 0.55);
+    const impact = age > 0.48 ? Math.max(0, 1 - (age - 0.48) / 0.85) : 0;
+    // Soft backward absorption displacement (peaks right after impact, eases slowly back)
+    const absorbT = Math.max(0, age - 0.46);
+    const absorb = absorbT > 0 ? Math.min(1, absorbT / 0.16) * Math.exp(-absorbT * 0.95) : 0;
+    // Once first full circle approaches (bt > 11.5), startup fades cleanly to ghost gray like Phase III!
+    let alpha = 1.0;
+    if (bt > 11.0) {
+      const fadeT = Math.min(1, (bt - 11.0) / 3.0);
+      alpha = 1.0 - fadeT * 0.84;
+    }
+    const barAlpha = alpha * (age > 0.45 ? Math.min(1, (age - 0.45) / 0.20) : 0);
+    return { grow, impact, absorb, ricochet: 0, alpha, barAlpha, active: age < 1.15, ghosted: bt > 12.5 };
+  }
+
+  function evalLoopEvent(loopIdx, bt, decay) {
+    // First hit is at bt = 2 + loopIdx; repeats every 12 beats!
+    const firstT = 2 + loopIdx;
+    if (bt <= firstT) return null;
+    const cyclesPassed = Math.floor((bt - firstT) / 12);
+    const lastFireT = firstT + cyclesPassed * 12;
+    const age = bt - lastFireT; // in [0, 12)
+    const grow = (cyclesPassed === 0) ? Math.min(1, age / 0.52) : 1.0;
+    const pulseT = (age < 0.95) ? (age / 0.95) : -1;
+    const impact = (age > 0.45 && age < 1.55) ? Math.max(0, 1 - Math.abs(age - 0.72) / 0.82) : 0;
+    // Blocked (<45°): soft backward absorption recoil of the double bars
+    const absT = Math.max(0, age - 0.48);
+    const absorb = absT > 0 ? Math.min(1, absT / 0.15) * Math.exp(-absT * 1.05) : 0;
+    // Deflected (45°): crisp fast ricochet spark/glint right at contact
+    const ricT = Math.max(0, age - 0.48);
+    const ricochet = (ricT > 0 && ricT < 0.65) ? Math.sin((ricT / 0.65) * Math.PI) : 0;
+    const minFloor = 1.0 - 0.78 * decay;
+    const relax = Math.max(minFloor, Math.exp(-age * 0.22 * decay));
+    const barAppear = (cyclesPassed === 0) ? (age > 0.42 ? Math.min(1, (age - 0.42) / 0.20) : 0) : 1.0;
+    return {
+      grow,
+      pulseT,
+      impact,
+      absorb,
+      ricochet,
+      alpha: relax,
+      barAlpha: relax * barAppear,
+      active: age < 1.05,
+      cycles: cyclesPassed + 1
+    };
+  }
+
+  // ---------- Drawing Primitives ----------
+  // absorbAmt > 0 (<45° blocked hit): bars yield/push backward (-ev.norm) and pinch slightly closer!
+  // ricochetAmt > 0 (45° deflected hit): wall stays rigid and flashes a crisp blue/white ricochet glint!
+  function drawDoubleBar(cx, cy, S, ev, alpha, activeBoost, absorbAmt, ricochetAmt, nextEv, color, pal) {
+    if (alpha <= 0.01) return;
+    const isH = (ev.axis === 'h');
+    const tx = isH ? 1 : 0, ty = isH ? 0 : 1;
+    const nx = ev.norm.x, ny = ev.norm.y;
+
+    // On blocked hits (<45°), push bars backward (-norm, away from arrow) & pinch inner bar closer to outer bar
+    const pushBackOuter = absorbAmt * 0.045 * S;
+    const pushBackInner = absorbAmt * 0.062 * S;
+    const px = cx + ev.to.x * S - nx * pushBackOuter;
+    const py = cy + ev.to.y * S - ny * pushBackOuter;
+
+    const outerHalf = 0.135 * S;
+    const innerHalf = 0.082 * S;
+    const gap = Math.max(0.024 * S, 0.048 * S - (pushBackInner - pushBackOuter));
+    const lw = Math.max(1.8, 0.024 * S);
+
+    ctx.save();
+    ctx.lineCap = 'round';
+
+    // Subtle compression glow on active blocked absorption hit
+    if (activeBoost > 0.02 && !ev.deflect) {
+      const rad = 0.23 * S * (0.7 + 0.35 * activeBoost);
+      const grad = ctx.createRadialGradient(px, py, 1, px, py, rad);
+      grad.addColorStop(0, pal.pulseGlow);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.strokeStyle = color;
+
+    // Blocked (<45°): full twin compression lines (larger outer + smaller inner).
+    // Deflected (45°): lighter glancing impact -> omit 2nd larger outer line, keep single smaller inner line!
+    if (!ev.deflect) {
+      ctx.lineWidth = lw * (1 + 0.28 * activeBoost);
+      ctx.beginPath();
+      ctx.moveTo(px - tx * outerHalf, py - ty * outerHalf);
+      ctx.lineTo(px + tx * outerHalf, py + ty * outerHalf);
+      ctx.stroke();
+    }
+
+    // Inner (shorter) compression line shifted slightly toward incoming arrow
+    const ix = px + nx * gap;
+    const iy = py + ny * gap;
+    ctx.lineWidth = lw * (0.88 + 0.25 * activeBoost);
+    ctx.beginPath();
+    ctx.moveTo(ix - tx * innerHalf, iy - ty * innerHalf);
+    ctx.lineTo(ix + tx * innerHalf, iy + ty * innerHalf);
+    ctx.stroke();
+
+    // Clean outgoing blue ricochet streak kicking off along the 45° exit direction (no cross/dot clutter)
+    if (ev.deflect && ricochetAmt > 0.03 && nextEv) {
+      const rx = cx + ev.to.x * S + nx * (0.075 * S);
+      const ry = cy + ev.to.y * S + ny * (0.075 * S);
+      const odx = nextEv.to.x - ev.to.x, ody = nextEv.to.y - ev.to.y;
+      const olen = Math.hypot(odx, ody) || 1;
+      const oux = odx / olen, ouy = ody / olen;
+      const s0 = 0.05 * S + (1 - ricochetAmt) * 0.22 * S;
+      const s1 = s0 + 0.18 * S * ricochetAmt;
+      ctx.globalAlpha = Math.min(0.95, ricochetAmt);
+      ctx.strokeStyle = pal.beadColor;
+      ctx.lineWidth = Math.max(1.7, 0.020 * S);
+      ctx.beginPath();
+      ctx.moveTo(rx + oux * s0, ry + ouy * s0);
+      ctx.lineTo(rx + oux * s1, ry + ouy * s1);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawArrow(cx, cy, S, ev, grow, pulseT, alpha, color, activeColor) {
+    if (grow <= 0.01 || alpha <= 0.01) return;
+    const x0 = cx + ev.from.x * S;
+    const y0 = cy + ev.from.y * S;
+    // Stop cleanly just short of the inner compression bar
+    const stopGap = 0.115 * S;
+    const txFull = cx + ev.to.x * S + ev.norm.x * stopGap;
+    const tyFull = cy + ev.to.y * S + ev.norm.y * stopGap;
+
+    const x1 = x0 + (txFull - x0) * grow;
+    const y1 = y0 + (tyFull - y0) * grow;
+    const dx = x1 - x0, dy = y1 - y0;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    const ux = dx / len, uy = dy / len;
+    const headLen = Math.min(len * 0.35, Math.max(5.5, 0.072 * S));
+    const headWid = headLen * 0.50;
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = Math.max(1.25, 0.014 * S);
+    ctx.lineCap = 'round';
+
+    // Shaft
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1 - ux * headLen * 0.65, y1 - uy * headLen * 0.65);
+    ctx.stroke();
+
+    // Arrowhead
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - ux * headLen - uy * headWid, y1 - uy * headLen + ux * headWid);
+    ctx.lineTo(x1 - ux * headLen + uy * headWid, y1 - uy * headLen - ux * headWid);
+    ctx.closePath();
+    ctx.fill();
+
+    // Traveling flow pulse bead along active arrow
+    if (pulseT >= 0 && pulseT <= 1) {
+      const bx = x0 + (txFull - x0) * pulseT;
+      const by = y0 + (tyFull - y0) * pulseT;
+      ctx.globalAlpha = Math.sin(pulseT * Math.PI) * 0.95;
+      ctx.fillStyle = activeColor;
+      ctx.beginPath();
+      ctx.arc(bx, by, Math.max(2.6, 0.028 * S), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawDeflectArc(cx, cy, S, ev, nextEv, strength, pal) {
+    if (!state.showAngles || strength <= 0.02 || !nextEv) return;
+    const px = cx + ev.to.x * S + ev.norm.x * (0.06 * S);
+    const py = cy + ev.to.y * S + ev.norm.y * (0.06 * S);
+    const aIn  = Math.atan2(ev.from.y - ev.to.y, ev.from.x - ev.to.x);
+    const aOut = Math.atan2(nextEv.to.y - ev.to.y, nextEv.to.x - ev.to.x);
+    const aNorm = Math.atan2(ev.norm.y, ev.norm.x);
+
+    ctx.save();
+    ctx.globalAlpha = 0.85 * strength;
+    ctx.strokeStyle = pal.arcColor;
+    ctx.lineWidth = Math.max(1.2, 0.013 * S);
+    ctx.setLineDash([3, 2]);
+    // Normal dashed reference line
+    const rN = 0.24 * S;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px + Math.cos(aNorm) * rN, py + Math.sin(aNorm) * rN);
+    ctx.stroke();
+
+    // 45° + 45° reflection arc
+    ctx.setLineDash([]);
+    const rA = 0.19 * S;
+    let d1 = aIn - aOut;
+    while (d1 > Math.PI) d1 -= Math.PI * 2;
+    while (d1 < -Math.PI) d1 += Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(px, py, rA, aOut, aOut + d1, d1 < 0);
+    ctx.stroke();
+
+    // Small "45°" badge
+    ctx.fillStyle = pal.arcColor;
+    ctx.font = `600 ${Math.max(10, Math.round(0.095 * S))}px ui-monospace, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('45°', px + Math.cos(aNorm) * (rN + 0.09 * S), py + Math.sin(aNorm) * (rN + 0.09 * S));
+    ctx.restore();
+  }
+
+  function drawLabel(cx, cy, S, ev, alpha, pal) {
+    if (!state.showLabels || alpha <= 0.12) return;
+    const off = 0.16 * S;
+    const lx = cx + ev.to.x * S - ev.norm.x * off;
+    const ly = cy + ev.to.y * S - ev.norm.y * off;
+    ctx.save();
+    ctx.globalAlpha = Math.min(0.92, alpha);
+    ctx.fillStyle = pal.muted;
+    ctx.font = `500 ${Math.max(10, Math.round(0.095 * S))}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ev.label, lx, ly);
+    ctx.restore();
+  }
+
+  // ---------- Render Single / Dual / 3-Phase Views ----------
+  function renderLoopInstance(cx, cy, S, model, bt, pal, options = {}) {
+    const {
+      startupTint = false,
+      drawLabels = true,
+      skipT0 = false,
+      fixedGhostStartup = false,
+      hardSpine = false
+    } = options;
+
+    // 1. Startup events (t0, t1) — non-deflecting blocked hits -> show soft backward absorption!
+    model.startup.forEach((ev, idx) => {
+      if (skipT0 && idx === 0) return;
+      const res = evalStartupEvent(idx, bt, state.decay);
+      if (!res) return;
+      const isGhost = fixedGhostStartup || res.ghosted;
+      const col = isGhost
+        ? pal.startupGhost
+        : (startupTint ? pal.startup : (res.active ? pal.arrowActive : pal.arrowBase));
+      const bCol = isGhost
+        ? pal.startupGhost
+        : (startupTint ? pal.startup : (res.active ? pal.barActive : pal.barBase));
+      const aUse = isGhost ? 0.55 : res.alpha;
+      drawArrow(cx, cy, S, ev, res.grow, res.active ? res.grow : -1, aUse, col, pal.startup);
+      drawDoubleBar(cx, cy, S, ev, isGhost ? 0.55 : res.barAlpha, isGhost ? 0 : res.impact, isGhost ? 0 : res.absorb, 0, null, bCol, pal);
+      if (drawLabels && !isGhost) drawLabel(cx, cy, S, ev, aUse, pal);
+    });
+
+    // 2. Recurring 12-beat loop events:
+    //    Non-45° (<45°, blocked) = Rose-Red + soft backward absorption push on the wall bars
+    //    45° (deflected flow)    = Blue + crisp rigid ricochet spark/streak off the wall
+    model.loop.forEach((ev, i) => {
+      const res = evalLoopEvent(i, bt, state.decay);
+      if (!res) return;
+      const isDefl = ev.deflect;
+      const nextEv = model.loop[(i + 1) % 12];
+      const aCol = isDefl
+        ? (res.active ? pal.arrowActive : pal.arrowBase)
+        : (res.active ? pal.blockedArrActive : pal.blockedArr);
+      const beadCol = isDefl ? pal.beadColor : pal.blockedBead;
+      const bCol = isDefl
+        ? (res.active ? pal.beadColor : pal.arrowBase)
+        : (res.active ? pal.barActive : pal.barBase);
+      // On Dual + Hard Core's inner central spine (side === 3), the double-squeezed medium is harder
+      // and less absorbent (only ~22% as much backward yield as outer walls)!
+      const absorbScale = isDefl ? 0.0 : ((hardSpine && ev.side === 3) ? 0.22 : 1.0);
+      drawArrow(cx, cy, S, ev, res.grow, res.pulseT, res.alpha, aCol, beadCol);
+      drawDoubleBar(cx, cy, S, ev, res.barAlpha, res.impact, res.absorb * absorbScale, isDefl ? res.ricochet : 0, nextEv, bCol, pal);
+      if (ev.deflect) {
+        const arcStr = Math.max(res.ricochet, res.impact, res.active ? 0.65 : 0.22 * res.alpha);
+        drawDeflectArc(cx, cy, S, ev, nextEv, arcStr, pal);
+      }
+      if (drawLabels && i < 6) drawLabel(cx, cy, S, ev, res.alpha, pal);
+    });
+  }
+
+  function updateHUD() {
+    const bt = state.bt;
+    if (state.mode === 'phases') {
+      hudLeft.textContent = 'Side-by-Side · Phase I → Phase II → Phase III';
+      const cyc = Math.max(1, Math.floor(Math.max(0, bt - 2) / 12) + 1);
+      hudRight.textContent = `Live loop · cycle ${cyc}`;
+      return;
+    }
+
+    if (state.mode === 'dualHard') {
+      const hc = evalHardCore(bt);
+      const gapPct = Math.round((hc.shift / 0.30) * 100);
+      if (hc.stage === 'pre') {
+        hudLeft.textContent = bt < 5.0
+          ? 'Dual + Hard Core · Phase I Startup'
+          : 'Dual + Hard Core · Approaching 1st Spine Contact';
+      } else if (hc.stage === 'firstHit') {
+        hudLeft.textContent = 'Dual + Hard Core · 1st Contact (Hard Middle Push-Apart!)';
+      } else if (hc.stage === 'opening') {
+        hudLeft.textContent = `Dual + Hard Core · Initial Shift Opening (${gapPct}%)`;
+      } else if (hc.stage === 'adjusting') {
+        hudLeft.textContent = `Dual + Hard Core · Adjusting Spacing (${gapPct}%)`;
+      } else {
+        hudLeft.textContent = `Dual + Hard Core · Settled Equilibrium (${gapPct}% gap)`;
+      }
+    } else {
+      const prefix = state.mode === 'dual' ? 'Dual Symmetric · ' : '';
+      if (bt < 5.0) {
+        hudLeft.textContent = `${prefix}Phase I · Starting Cascade`;
+      } else if (bt < 8.5) {
+        hudLeft.textContent = `${prefix}Phase II · 45° Deflection Reached`;
+      } else {
+        const loopNum = Math.max(1, Math.floor((bt - 2) / 12) + 1);
+        hudLeft.textContent = `${prefix}Phase III · Full Circle (loop ${loopNum})`;
+      }
+    }
+
+    // Current beat readout
+    const idx = Math.floor(bt);
+    if (idx === 0) hudRight.textContent = 't₀ · 0° straight push (saturates)';
+    else if (idx === 1) hudRight.textContent = 't₁ · 15° skew (saturates)';
+    else {
+      const li = (idx - 2) % 12;
+      const stepInSide = li % 3;
+      const angs = [27, 38, 45];
+      const lbls = ['t₂', 't₃', 't₄', 't₅', 't₆', 't₇', 't₈', 't₉', 't₁₀', 't₁₁', 't₁₂', 't₁₃'];
+      const note = (stepInSide === 2) ? '45° → deflect!' : `${angs[stepInSide]}° cascade`;
+      hudRight.textContent = `${lbls[li]} · ${note}`;
+    }
+  }
+
+  function draw() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+    const H = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+    if (canvas.width !== W || canvas.height !== H) {
+      canvas.width = W; canvas.height = H;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const pal = getPalette();
+
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    if (state.mode === 'single') {
+      const S = Math.min(w * 0.34, h * 0.34);
+      renderLoopInstance(w * 0.50 - 0.10 * S, h * 0.54, S, SINGLE, state.bt, pal, {
+        startupTint: true,
+        drawLabels: true
+      });
+    } else if (state.mode === 'dual' || state.mode === 'dualHard') {
+      const isHard = (state.mode === 'dualHard');
+      const hc = isHard ? evalHardCore(state.bt) : { shift: 0, hardness: 0, pushPulse: 0 };
+      const S = Math.min(w * (isHard ? 0.175 : 0.195), h * 0.34);
+      const cx = w * 0.50, cy = h * 0.54;
+      const shiftPx = hc.shift * S;
+
+      // Shared center t0 amber upward push (stays at center origin and fades to ghost after 1st cycle)
+      const res0 = evalStartupEvent(0, state.bt, state.decay);
+      if (res0) {
+        const isGhost = res0.ghosted;
+        const c0 = isGhost ? pal.startupGhost : pal.startup;
+        const a0 = isGhost ? 0.45 : res0.alpha;
+        drawArrow(cx, cy, S, DUAL_CENTER_T0, res0.grow, res0.active ? res0.grow : -1, a0, c0, pal.startup);
+        drawDoubleBar(cx, cy, S, DUAL_CENTER_T0, isGhost ? 0.45 : res0.barAlpha, isGhost ? 0 : res0.impact, isGhost ? 0 : res0.absorb, 0, null, c0, pal);
+        if (!isGhost) drawLabel(cx, cy, S, DUAL_CENTER_T0, a0, pal);
+      }
+      // Mirror left & right loops shift symmetrically apart (±shiftPx) once hard middle pushes back!
+      renderLoopInstance(cx + shiftPx, cy, S, DUAL_R, state.bt, pal, { startupTint: true, drawLabels: true, skipT0: true, hardSpine: isHard });
+      renderLoopInstance(cx - shiftPx, cy, S, DUAL_L, state.bt, pal, { startupTint: true, drawLabels: false, skipT0: true, hardSpine: isHard });
+
+      // Draw crisp rose-red ↔ repulsion arrows between the 3 pairs of inner spine bars
+      if (isHard) drawHardCoreArrows(cx, cy, S, state.bt, hc, pal);
+    } else {
+      // Side-by-side 3-panel schematic matching Phase I | Phase II | Phase III diagram
+      const colW = w / 3;
+      const S = Math.min(colW * 0.32, h * 0.27);
+      const cy = h * 0.60;
+
+      // Vertical panel dividers & titles
+      ctx.save();
+      ctx.strokeStyle = pal.divider;
+      ctx.lineWidth = 1;
+      for (let c = 1; c <= 2; c++) {
+        ctx.beginPath(); ctx.moveTo(colW * c, 34); ctx.lineTo(colW * c, h - 10); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(12, 64); ctx.lineTo(w - 12, 64); ctx.stroke();
+
+      const titles = [
+        ['Phase I', 'Starting Cascade'],
+        ['Phase II', 'Deflection Angle Reached'],
+        ['Phase III', 'Deflecting Full Circle']
+      ];
+      ctx.textAlign = 'center';
+      titles.forEach((t, i) => {
+        const tx = colW * (i + 0.5);
+        ctx.fillStyle = pal.text;
+        ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText(t[0], tx, 42);
+        ctx.fillStyle = pal.muted;
+        ctx.font = '400 11px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText(t[1], tx, 56);
+      });
+      ctx.restore();
+
+      // Panel 1: Phase I cycles cleanly through bt = 0..5.2
+      const bt1 = Math.min(5.2, (state.bt % 6.2));
+      renderLoopInstance(colW * 0.50 + 0.36 * S, cy + 0.22 * S, S, SINGLE, bt1, pal, { startupTint: true, drawLabels: true });
+
+      // Panel 2: Phase II cycles cleanly through bt = 0..8.3
+      const bt2 = Math.min(8.3, (state.bt % 9.5));
+      renderLoopInstance(colW * 1.50 - 0.14 * S, cy + 0.12 * S, S, SINGLE, bt2, pal, { startupTint: true, drawLabels: true });
+
+      // Panel 3: Phase III runs continuous steady full circle (bt >= 14, ghost startup)
+      const bt3 = 14.0 + (state.bt % 12.0);
+      renderLoopInstance(colW * 2.50 - 0.14 * S, cy, S, SINGLE, bt3, pal, {
+        startupTint: true, drawLabels: false, fixedGhostStartup: true
+      });
+    }
+
+    updateHUD();
+  }
+
+  // ---------- Controls ----------
+  function syncUI() {
+    modeBtns.forEach(b => {
+      const act = b.dataset.mode === state.mode;
+      b.className = act
+        ? 'mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+        : 'mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85';
+    });
+    btnPlay.textContent = state.playing ? 'Pause' : 'Play';
+    btnPlay.className = state.playing
+      ? 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+      : 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]';
+
+    btnLabels.textContent = state.showLabels ? 'Labels: ON' : 'Labels: OFF';
+    btnLabels.className = state.showLabels
+      ? 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+      : 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]';
+
+    btnAngles.textContent = state.showAngles ? '45° Arcs: ON' : '45° Arcs: OFF';
+    btnAngles.className = state.showAngles
+      ? 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+      : 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]';
+
+    btnPower.textContent = `⚡${state.powerMult}×`;
+    btnPower.className = state.powerMult > 1
+      ? 'px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-mono tabular-nums font-semibold'
+      : 'px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono tabular-nums hover:opacity-85';
+
+    valSpeed.textContent = `${(state.speed * state.powerMult).toFixed(state.powerMult > 1 ? 0 : 1)}×`;
+    valDecay.textContent = `${Math.round(state.decay * 100)}%`;
+  }
+
+  modeBtns.forEach(b => b.addEventListener('click', () => {
+    state.mode = b.dataset.mode;
+    state.bt = 0.0;
+    state.playing = true;
+    syncUI();
+    draw();
+  }));
+
+  btnPlay.addEventListener('click', () => {
+    state.playing = !state.playing;
+    syncUI();
+  });
+
+  btnStep.addEventListener('click', () => {
+    state.playing = false;
+    state.bt = Math.floor(state.bt) + 1.05;
+    syncUI();
+    draw();
+  });
+
+  btnReplay.addEventListener('click', () => {
+    state.bt = 0.0;
+    state.playing = true;
+    syncUI();
+    draw();
+  });
+
+  btnPower.addEventListener('click', () => {
+    state.powerMult = (state.powerMult === 1) ? 5 : (state.powerMult === 5 ? 10 : 1);
+    syncUI();
+  });
+
+  btnLabels.addEventListener('click', () => { state.showLabels = !state.showLabels; syncUI(); draw(); });
+  btnAngles.addEventListener('click', () => { state.showAngles = !state.showAngles; syncUI(); draw(); });
+  slSpeed.addEventListener('input', () => { state.speed = parseFloat(slSpeed.value); syncUI(); });
+  slDecay.addEventListener('input', () => { state.decay = parseFloat(slDecay.value); syncUI(); draw(); });
+
+  window.addEventListener('themechange', draw);
+  window.addEventListener('resize', draw);
+
+  // ---------- Loop ----------
+  let lastT = null;
+  function tick(now) {
+    if (lastT === null) lastT = now;
+    const dt = Math.max(0, Math.min(0.05, (now - lastT) / 1000));
+    lastT = now;
+    if (state.playing) {
+      state.bt += dt * 1.85 * state.speed * state.powerMult;
+      // Keep bt bounded cleanly in steady loop (multiple of 12)
+      if (state.bt > 14402) state.bt -= 14400;
+    }
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  syncUI();
+  draw();
+  requestAnimationFrame(tick);
+
+  // Standalone Dark/Light theme toggle
+  const btnTheme = document.getElementById('btnTheme');
+  if (btnTheme) {
+    btnTheme.addEventListener('click', () => {
+      const isLight = document.documentElement.classList.toggle('light');
+      btnTheme.textContent = isLight ? '☾ Dark' : '☀ Light';
+      window.dispatchEvent(new Event('themechange'));
+    });
+  }
+})();
+</script>
+</body>
+</html>

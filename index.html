@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether-Deflection-Spirals — 3D Deflection Cascade, Torus, Trefoil & Sine Ring</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0c1118;
+      --card: #111824;
+      --card-border: #1e293b;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #0284c7;
+      --primary-foreground: #f8fafc;
+      --warning: #f59e0b;
+    }
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --warning: #d97706;
+    }
+    html, body { background: var(--background); color: var(--foreground); }
+    canvas { display: block; touch-action: none; }
+    input[type="range"] { height: 4px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased m-0 p-3 sm:p-4">
+  <div class="max-w-6xl mx-auto space-y-2.5 min-w-0 select-none">
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)]">Aether-Deflection-Spirals <span class="text-xs font-mono font-normal text-[var(--muted-foreground)]">· 3D Interactive Lab</span></h1>
+      </div>
+      <nav class="flex items-center gap-1.5 text-xs">
+        <a href="./2d.html" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">2D Cascade →</a>
+        <button id="btnTheme" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Toggle Dark / Light theme">☀ Light</button>
+        <a href="https://github.com/VirtualOrganics/Aether-Deflection-Spirals" target="_blank" rel="noopener" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">GitHub</a>
+      </nav>
+    </header>
+    <!-- Top compact mode & playback bar -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1" id="modeBar">
+        <button data-mode="helix" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">Rising Spiral</button>
+        <button data-mode="torus" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Closed 3D Ring</button>
+        <button data-mode="trefoil" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">Trefoil (2,3)</button>
+        <button data-mode="dual3d" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">Dual 3D Circle</button>
+        <button data-mode="sineRing" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">Sine Ring (8)</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="btnSpiral" class="px-2.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-semibold hover:opacity-85" title="Activate lateral-push spiral-forward motion on the current model (S)">Spiral: OFF</button>
+        <button id="btnPause" class="px-2.5 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold" title="Freeze cascade & auto-orbit (Space)">⏸ Pause</button>
+        <button id="btnStep" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Advance one cascade beat">+Step</button>
+        <button id="btnReplay" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Restart from t0">Replay t₀</button>
+      </div>
+    </div>
+
+    <!-- 3D Interactive Canvas -->
+    <div class="relative w-full rounded overflow-hidden border border-[var(--card-border)] bg-[var(--card)]" style="height: clamp(420px, 70vh, 720px);">
+      <canvas id="viz3d" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+      <div id="hudLeft" class="hud-el pointer-events-none absolute top-2 left-2.5 px-2 py-0.5 rounded text-xs font-mono tabular-nums bg-[var(--background)]/85 text-[var(--foreground)] border border-[var(--card-border)]">
+        Dual 3D Circle · Δθ = 45° (8 floors = 360°)
+      </div>
+      <div id="hudRight" class="hud-el pointer-events-none absolute top-2 right-2.5 px-2 py-0.5 rounded text-xs font-mono tabular-nums bg-[var(--background)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
+        t₀ · 0° push
+      </div>
+      <div class="hud-el pointer-events-none absolute bottom-2 left-2.5 flex items-center gap-3 px-2 py-0.5 rounded text-xs bg-[var(--background)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#f43b59"></span>Blockage</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#74859c"></span>Blocked (&lt;45°)</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#38bdf8"></span>Flow (45°)</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full" style="background:#f59e0b"></span>Startup</span>
+      </div>
+      <div class="hud-el pointer-events-none absolute bottom-2 right-2.5 px-2 py-0.5 rounded text-xs bg-[var(--background)]/75 text-[var(--muted-foreground)] border border-[var(--card-border)]">
+        Drag: orbit · S: spiral · C: L/R · Space: pause · H: HUD
+      </div>
+    </div>
+
+    <!-- Bottom compact controls -->
+    <div class="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 pt-0.5 text-xs">
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <label class="flex items-center gap-1 text-[var(--muted-foreground)]">
+          <span>Speed</span>
+          <input id="slSpeed" type="range" min="0.3" max="2.6" step="0.1" value="1.2" class="w-14 accent-[var(--primary)]" />
+          <span id="valSpeed" class="font-mono tabular-nums text-[var(--foreground)] w-7">1.2×</span>
+        </label>
+        <button id="btnPower" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono tabular-nums hover:opacity-85" title="Cycle Power Mode speed multiplier: 1×, 5×, 10×">⚡1×</button>
+        <label class="flex items-center gap-1 text-[var(--muted-foreground)]">
+          <span>Decay</span>
+          <input id="slDecay" type="range" min="0.0" max="1.0" step="0.05" value="0.30" class="w-14 accent-[var(--primary)]" />
+          <span id="valDecay" class="font-mono tabular-nums text-[var(--foreground)] w-7">30%</span>
+        </label>
+        <label id="lblNudge" class="flex items-center gap-1 text-[var(--muted-foreground)]" title="Angular nudge per dual spine collision (0° = straight climb; 30°/36°/45°/60° = closed 360° circle)">
+          <span>Nudge Δθ</span>
+          <input id="slNudge" type="range" min="0" max="4" step="1" value="3" class="w-14 accent-[var(--primary)]" />
+          <span id="valNudge" class="font-mono tabular-nums text-[var(--foreground)] w-7">45°</span>
+        </label>
+        <label id="lblLift" class="hidden flex items-center gap-1 text-[var(--muted-foreground)]" title="Upward climb per turn">
+          <span>Pitch</span>
+          <input id="slLift" type="range" min="0.20" max="1.20" step="0.05" value="0.65" class="w-14 accent-[var(--primary)]" />
+          <span id="valLift" class="font-mono tabular-nums text-[var(--foreground)] w-7">0.65</span>
+        </label>
+        <label id="lblWave" class="hidden flex items-center gap-1 text-[var(--muted-foreground)]" title="Sinusoidal saddle wave amplitude A/R (0 = flat circle, 0.48 = figure-8 saddle)">
+          <span>Wave Amp</span>
+          <input id="slWave" type="range" min="0.00" max="0.85" step="0.02" value="0.48" class="w-14 accent-[var(--primary)]" />
+          <span id="valWave" class="font-mono tabular-nums text-[var(--foreground)] w-7">0.48</span>
+        </label>
+        <label id="lblTrefC" class="hidden flex items-center gap-1 text-[var(--muted-foreground)]" title="Elliptical torus vertical semi-axis c on (2,3) Trefoil Knot (c < 0.85 climbs +Y; c ≈ 0.86 hovers; c > 0.88 reverses -Y)">
+          <span>Height c</span>
+          <input id="slTrefC" type="range" min="0.40" max="1.05" step="0.02" value="0.68" class="w-14 accent-[var(--primary)]" />
+          <span id="valTrefC" class="font-mono tabular-nums text-[var(--foreground)] w-7">0.68</span>
+        </label>
+        <label id="lblTaper" class="hidden flex items-center gap-1 text-[var(--muted-foreground)]" title="Front-nose vs rear-skirt taper on Sine Ring when Spiral is ON (0% = spins in place; >0% = spirals forward)">
+          <span>Taper</span>
+          <input id="slTaper" type="range" min="0" max="30" step="2" value="18" class="w-14 accent-[var(--primary)]" />
+          <span id="valTaper" class="font-mono tabular-nums text-[var(--foreground)] w-7">18%</span>
+        </label>
+      </div>
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="btnCam" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Cycle camera view: Free 3D, Front (Circle ○), Top (∞), Side (8)">Cam: Free</button>
+        <button id="btnHard" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium" title="Double-compressed central spine push-apart (ON: wings spiral outward apart in Spiral mode; OFF: inner jets lock inward)">Hard Core: ON</button>
+        <button id="btnWalls" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Toggle twin lines vs tiny 3D square compression plates">Walls: Lines</button>
+        <button id="btnHand" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85" title="Flip 3D handedness / chirality (R right-handed ↔ L left-handed mirror image, shortcut C)">Hand: R</button>
+        <button id="btnOrbit" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]">Orbit: ON</button>
+        <button id="btnAngles" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]">45°: ON</button>
+        <button id="btnGuide" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]">Guide: ON</button>
+        <button id="btnHud" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide canvas HUD pills for clean viewing or capture (H)">HUD: ON</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('viz3d');
+  const ctx = canvas.getContext('2d');
+  const hudLeft = document.getElementById('hudLeft');
+  const hudRight = document.getElementById('hudRight');
+
+  const modeBtns = document.querySelectorAll('.mbtn');
+  const btnSpiral = document.getElementById('btnSpiral');
+  const btnPause = document.getElementById('btnPause');
+  const btnStep = document.getElementById('btnStep');
+  const btnReplay = document.getElementById('btnReplay');
+  const btnPower = document.getElementById('btnPower');
+  const btnCam = document.getElementById('btnCam');
+  const btnHard = document.getElementById('btnHard');
+  const btnWalls = document.getElementById('btnWalls');
+  const btnHand = document.getElementById('btnHand');
+  const btnOrbit = document.getElementById('btnOrbit');
+  const btnAngles = document.getElementById('btnAngles');
+  const btnGuide = document.getElementById('btnGuide');
+  const btnHud = document.getElementById('btnHud');
+  const hudEls = document.querySelectorAll('.hud-el');
+  const slSpeed = document.getElementById('slSpeed');
+  const valSpeed = document.getElementById('valSpeed');
+  const slDecay = document.getElementById('slDecay');
+  const valDecay = document.getElementById('valDecay');
+  const slNudge = document.getElementById('slNudge');
+  const valNudge = document.getElementById('valNudge');
+  const lblNudge = document.getElementById('lblNudge');
+  const slLift = document.getElementById('slLift');
+  const valLift = document.getElementById('valLift');
+  const lblLift = document.getElementById('lblLift');
+  const slWave = document.getElementById('slWave');
+  const valWave = document.getElementById('valWave');
+  const lblWave = document.getElementById('lblWave');
+  const slTrefC = document.getElementById('slTrefC');
+  const valTrefC = document.getElementById('valTrefC');
+  const lblTrefC = document.getElementById('lblTrefC');
+  const slTaper = document.getElementById('slTaper');
+  const valTaper = document.getElementById('valTaper');
+  const lblTaper = document.getElementById('lblTaper');
+
+  const CAM_VIEWS = [
+    { name: 'Free',    yaw: 0.62,   pitch: 0.42, auto: true },
+    { name: 'Front ○', yaw: 0.0,    pitch: 0.0,  auto: false },
+    { name: 'Top ∞',   yaw: 0.0,    pitch: 1.56, auto: false },
+    { name: 'Side 8',  yaw: 1.5708, pitch: 0.0,  auto: false }
+  ];
+
+  // Exact closure nudge options for Dual 3D Circle:
+  //   0 -> 0° (straight rising dual spiral)
+  //   1 -> 30° (12 collisions = 360° circle)
+  //   2 -> 36° (10 collisions = 360° circle)
+  //   3 -> 45° (8 collisions = 360° circle — matches 45° cascade!)
+  //   4 -> 60° (6 collisions = 360° tight circle)
+  const NUDGE_PRESETS = [
+    { deg: 0,  floors: 3,  scale: 0.90, rRing: 0.0,  label: '0° (straight)' },
+    { deg: 30, floors: 12, scale: 0.45, rRing: 1.28, label: '30° (12×)' },
+    { deg: 36, floors: 10, scale: 0.50, rRing: 1.26, label: '36° (10×)' },
+    { deg: 45, floors: 8,  scale: 0.54, rRing: 1.24, label: '45° (8×)' },
+    { deg: 60, floors: 6,  scale: 0.58, rRing: 1.20, label: '60° (6×)' }
+  ];
+
+  // ---------- 3D Vector Math ----------
+  const vAdd = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
+  const vSub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+  const vScale = (a, s) => ({ x: a.x * s, y: a.y * s, z: a.z * s });
+  const vDot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+  const vCross = (a, b) => ({
+    x: a.y * b.z - a.z * b.y,
+    y: a.z * b.x - a.x * b.z,
+    z: a.x * b.y - a.y * b.x
+  });
+  const vLen = (a) => Math.hypot(a.x, a.y, a.z);
+  const vNorm = (a) => { const l = vLen(a) || 1; return { x: a.x / l, y: a.y / l, z: a.z / l }; };
+  const vLerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
+
+  function rot90CW2D(p, turns) {
+    let x = p.x, y = p.y;
+    for (let k = 0; k < (turns & 3); k++) { const nx = -y, ny = x; x = nx; y = ny; }
+    return { x, y };
+  }
+
+  // Exact 2D 4-wall template (hit angles 27.1°, 37.7°, 45.0°)
+  const BASE_N = [
+    { x: -0.60, y: -0.94 },
+    { x: -0.30, y: -1.01 },
+    { x:  0.00, y: -1.08 }
+  ];
+  const BASE_WALLS = [0, 1, 2, 3].map(s => BASE_N.map(p => rot90CW2D(p, s)));
+  const BASE_NORMS = [
+    { x:  0, y:  1 },
+    { x: -1, y:  0 },
+    { x:  0, y: -1 },
+    { x:  1, y:  0 }
+  ];
+  const BASE_TANS = [
+    { x:  1, y:  0 },
+    { x:  0, y:  1 },
+    { x: -1, y:  0 },
+    { x:  0, y: -1 }
+  ];
+
+  // ---------- 1. Rising 3D Helix Spiral ----------
+  function buildRisingHelix(liftPerTurn, xOffset = 0, mirrorX = false) {
+    const TURNS = 3;
+    const TOTAL = TURNS * 12;
+    const mx = mirrorX ? -1 : 1;
+    const yBase = -0.5 * TURNS * liftPerTurn;
+    const yAt = (k) => yBase + (k / 12.0) * liftPerTurn;
+
+    const to3 = (u, v, y) => ({ x: mx * (u + xOffset), y, z: v });
+    const n3  = (nu, nv)   => ({ x: mx * nu, y: 0, z: nv });
+    const t3  = (tu, tv)   => ({ x: mx * tu, y: 0, z: tv });
+
+    const W2 = BASE_WALLS[3][2];
+    const startup = [
+      {
+        startup: true, angle: 0, deflect: false, barScale: 1.0,
+        from: to3(W2.x, W2.y - 0.06, yAt(-2.0)),
+        to:   to3(-1.08, -0.80, yAt(-1.2)),
+        norm: n3(0, 1), tan: t3(1, 0)
+      },
+      {
+        startup: true, angle: 15, deflect: false, barScale: 1.0,
+        from: to3(W2.x + 0.04, W2.y - 0.06, yAt(-1.5)),
+        to:   to3(-0.84, -0.87, yAt(-0.5)),
+        norm: n3(0, 1), tan: t3(1, 0)
+      }
+    ];
+
+    const loop = [];
+    const ang3 = [27, 38, 45];
+    for (let turn = 0; turn < TURNS; turn++) {
+      for (let s = 0; s < 4; s++) {
+        const prevS = (s + 3) % 4;
+        const prevC = BASE_WALLS[prevS][2];
+        const pTan = BASE_TANS[prevS];
+        const pNorm = BASE_NORMS[prevS];
+        for (let i = 0; i < 3; i++) {
+          const k = turn * 12 + s * 3 + i;
+          const launchShift = -0.08 + 0.06 * i;
+          const fu = prevC.x + pTan.x * launchShift + pNorm.x * 0.10;
+          const fv = prevC.y + pTan.y * launchShift + pNorm.y * 0.10;
+          const fromY = yAt(Math.max(-1.0, k - 3 + 0.35 * i));
+          const toP = BASE_WALLS[s][i];
+          const toY = yAt(k);
+          loop.push({
+            k, turn, side: s, stepInSide: i,
+            startup: false, angle: ang3[i], deflect: (i === 2), barScale: 1.0,
+            from: to3(fu, fv, fromY),
+            to:   to3(toP.x, toP.y, toY),
+            norm: vNorm({ x: mx * BASE_NORMS[s].x, y: -0.14 * liftPerTurn, z: BASE_NORMS[s].y }),
+            tan:  vNorm({ x: mx * BASE_TANS[s].x,  y:  0.16 * liftPerTurn, z: BASE_TANS[s].y })
+          });
+        }
+      }
+    }
+
+    const guide = [];
+    for (let j = 0; j <= 120; j++) {
+      const f = j / 120;
+      const ang = f * TURNS * Math.PI * 2 - Math.PI * 0.75;
+      guide.push(to3(Math.cos(ang) * 1.04, Math.sin(ang) * 1.04, yBase + f * TURNS * liftPerTurn));
+    }
+    return { startup, loop, cycleLen: TOTAL, guide, isClosed: false, nudges: [] };
+  }
+
+  // ---------- 2. Closed 3D Toroidal Ring Spiral ----------
+  function buildToroidalSpiral() {
+    const COILS = 5;
+    const TOTAL = COILS * 12;
+    const R_MAJ = 1.12;
+    const R_MIN = 0.48;
+
+    function torusPt(u, v, phi) {
+      const rad = R_MAJ + u * R_MIN;
+      return { x: rad * Math.cos(phi), y: -v * R_MIN, z: rad * Math.sin(phi) };
+    }
+    function torusDir(du, dv, dphi, phi) {
+      const cp = Math.cos(phi), sp = Math.sin(phi);
+      return vNorm({ x: du * cp - dphi * sp, y: -dv, z: du * sp + dphi * cp });
+    }
+
+    const phiAt = (k) => (k / TOTAL) * Math.PI * 2;
+    const W2 = BASE_WALLS[3][2];
+
+    const startup = [
+      {
+        startup: true, angle: 0, deflect: false, barScale: 0.60,
+        from: torusPt(W2.x, W2.y - 0.06, phiAt(-1.2)),
+        to:   torusPt(-1.08, -0.80, phiAt(-0.7)),
+        norm: torusDir(0, 1, 0, phiAt(-0.7)),
+        tan:  torusDir(1, 0, 0.25, phiAt(-0.7))
+      },
+      {
+        startup: true, angle: 15, deflect: false, barScale: 0.60,
+        from: torusPt(W2.x + 0.04, W2.y - 0.06, phiAt(-0.8)),
+        to:   torusPt(-0.84, -0.87, phiAt(-0.2)),
+        norm: torusDir(0, 1, 0, phiAt(-0.2)),
+        tan:  torusDir(1, 0, 0.25, phiAt(-0.2))
+      }
+    ];
+
+    const loop = [];
+    const ang3 = [27, 38, 45];
+    for (let coil = 0; coil < COILS; coil++) {
+      for (let s = 0; s < 4; s++) {
+        const prevS = (s + 3) % 4;
+        const prevC = BASE_WALLS[prevS][2];
+        const pTan = BASE_TANS[prevS];
+        const pNorm = BASE_NORMS[prevS];
+        for (let i = 0; i < 3; i++) {
+          const k = coil * 12 + s * 3 + i;
+          const launchShift = -0.08 + 0.06 * i;
+          const fu = prevC.x + pTan.x * launchShift + pNorm.x * 0.10;
+          const fv = prevC.y + pTan.y * launchShift + pNorm.y * 0.10;
+          const phiFrom = phiAt(k - 3 + 0.35 * i);
+          const phiTo   = phiAt(k);
+          const toP = BASE_WALLS[s][i];
+          const n2 = BASE_NORMS[s], t2 = BASE_TANS[s];
+          loop.push({
+            k, turn: coil, side: s, stepInSide: i,
+            startup: false, angle: ang3[i], deflect: (i === 2), barScale: 0.56,
+            from: torusPt(fu, fv, phiFrom),
+            to:   torusPt(toP.x, toP.y, phiTo),
+            norm: torusDir(n2.x, n2.y, 0.0, phiTo),
+            tan:  torusDir(t2.x, t2.y, 0.32, phiTo)
+          });
+        }
+      }
+    }
+
+    const guide = [];
+    for (let j = 0; j <= 180; j++) {
+      const f = j / 180;
+      const phi = f * Math.PI * 2;
+      const pol = f * COILS * Math.PI * 2 - Math.PI * 0.75;
+      guide.push(torusPt(Math.cos(pol) * 1.02, Math.sin(pol) * 1.02, phi));
+    }
+    return { startup, loop, cycleLen: TOTAL, guide, isClosed: true, nudges: [] };
+  }
+
+  // ---------- 3. Dual 3D Spiral with Central-Spine Collision Nudge into Full 360° Circle ----------
+  // Physics / Geometry:
+  //   At the end of floor 0 (and every floor m after), Left & Right wings meet head-on along the
+  //   central spine (side s = 3). Their ±X thrusts cancel head-on, while their shared forward/upward
+  //   component lies in the YZ symmetry plane — so the mutual collision imparts a symmetry-preserving
+  //   pitch nudge Δθ around the X-axis! Repeating Δθ at each central-spine contact bends the dual
+  //   rising spiral cleanly into a closed 360° dual-barrel circle after M = 360° / Δθ collisions!
+  function buildDual3D(nudgeIdx, liftStraight) {
+    const preset = NUDGE_PRESETS[nudgeIdx];
+
+    // Special case: Δθ = 0° -> straight rising dual spiral (for direct comparison!)
+    if (preset.deg === 0) {
+      const right = buildRisingHelix(liftStraight, 1.18, false);
+      const left  = buildRisingHelix(liftStraight, 1.18, true);
+      const yBase = -0.5 * 3 * liftStraight;
+      const centerT0 = {
+        startup: true, angle: 0, deflect: false, barScale: 0.85,
+        from: { x: 0, y: yBase - 0.12 * liftStraight, z: -0.06 },
+        to:   { x: 0, y: yBase - 0.05 * liftStraight, z: -0.78 },
+        norm: { x: 0, y: 0, z: 1 }, tan: { x: 1, y: 0, z: 0 }
+      };
+      right.startup[1].from = { x:  0.04, y: yBase - 0.10 * liftStraight, z: -0.06 };
+      right.startup[1].to   = { x:  0.29, y: yBase - 0.02 * liftStraight, z: -0.85 };
+      left.startup[1].from  = { x: -0.04, y: yBase - 0.10 * liftStraight, z: -0.06 };
+      left.startup[1].to    = { x: -0.29, y: yBase - 0.02 * liftStraight, z: -0.85 };
+      return { centerT0, right, left, cycleLen: right.cycleLen, isClosed: false, nudges: [], spineRing: [], preset };
+    }
+
+    // Closed 360° Dual Circle bent in the YZ symmetry plane!
+    // Centerline circle in YZ plane: C(theta) = (0, R * sin(theta), R * cos(theta))
+    // Wait: start floor 0 at the bottom-front (theta = 0 -> (0, 0, R) climbing UP +Y toward (0, R, 0),
+    // curving backward over the top (-Z), down the back (-Y), and closing cleanly under the bottom (+Z)!)
+    const M = preset.floors;
+    const TOTAL = M * 12;
+    const R = preset.rRing;
+    const SC = preset.scale;
+    const X_OFF = 1.16; // places inner spine close to x = ±0.08*SC so Left & Right collide cleanly!
+
+    // Map local dual-wing coords (u, v) at orbital progress `k` (theta = 2π * k / TOTAL):
+    //   radial outward in YZ = rHat(th) = (0, sin th, cos th)
+    //   climb tangent in YZ  = tHat(th) = (0, cos th, -sin th)
+    //   left/right wing axis = xHat     = (1, 0, 0)
+    // Place local v (front/back in 2D loop) along -rHat so front (-v) points OUTWARD on floor 0,
+    // and back (+v) points INWARD toward circle center!
+    function ringPt(u, v, k, mirrorX) {
+      const th = (k / TOTAL) * Math.PI * 2;
+      const mx = mirrorX ? -1 : 1;
+      // Local center on ring at radius R, offset radially by (-v * SC)
+      const rad = R - v * SC;
+      return {
+        x: mx * (u + X_OFF) * SC,
+        y: rad * Math.sin(th),
+        z: rad * Math.cos(th)
+      };
+    }
+
+    function ringDir(du, dv, dk, k, mirrorX) {
+      const th = (k / TOTAL) * Math.PI * 2;
+      const mx = mirrorX ? -1 : 1;
+      const st = Math.sin(th), ct = Math.cos(th);
+      // d/d(u) = (mx, 0, 0), d/d(v) = (0, -st, -ct), d/d(th) = (0, ct, -st)
+      return vNorm({
+        x: mx * du,
+        y: -dv * st + dk * ct,
+        z: -dv * ct - dk * st
+      });
+    }
+
+    function buildWing(mirrorX) {
+      const W2 = BASE_WALLS[3][2];
+      const startup = [
+        {
+          startup: true, angle: 0, deflect: false, barScale: SC * 0.95,
+          from: ringPt(W2.x, W2.y - 0.06, -1.2, mirrorX),
+          to:   ringPt(-1.08, -0.80, -0.6, mirrorX),
+          norm: ringDir(0, 1, 0, -0.6, mirrorX),
+          tan:  ringDir(1, 0, 0.2, -0.6, mirrorX)
+        },
+        {
+          startup: true, angle: 15, deflect: false, barScale: SC * 0.95,
+          from: ringPt(-X_OFF + 0.06, -0.06, -0.9, mirrorX),
+          to:   ringPt(-X_OFF + 0.29, -0.85, -0.2, mirrorX),
+          norm: ringDir(0, 1, 0, -0.2, mirrorX),
+          tan:  ringDir(1, 0, 0.2, -0.2, mirrorX)
+        }
+      ];
+
+      const loop = [];
+      const ang3 = [27, 38, 45];
+      for (let floor = 0; floor < M; floor++) {
+        for (let s = 0; s < 4; s++) {
+          const prevS = (s + 3) % 4;
+          const prevC = BASE_WALLS[prevS][2];
+          const pTan = BASE_TANS[prevS];
+          const pNorm = BASE_NORMS[prevS];
+          for (let i = 0; i < 3; i++) {
+            const k = floor * 12 + s * 3 + i;
+            const launchShift = -0.08 + 0.06 * i;
+            const fu = prevC.x + pTan.x * launchShift + pNorm.x * 0.10;
+            const fv = prevC.y + pTan.y * launchShift + pNorm.y * 0.10;
+            const kFrom = k - 3 + 0.35 * i;
+            const toP = BASE_WALLS[s][i];
+            const n2 = BASE_NORMS[s], t2 = BASE_TANS[s];
+            loop.push({
+              k, turn: floor, side: s, stepInSide: i,
+              startup: false, angle: ang3[i], deflect: (i === 2),
+              isSpineNudge: (s === 3 && i === 2),
+              barScale: SC * 0.95,
+              from: ringPt(fu, fv, kFrom, mirrorX),
+              to:   ringPt(toP.x, toP.y, k, mirrorX),
+              norm: ringDir(n2.x, n2.y, -0.12, k, mirrorX),
+              tan:  ringDir(t2.x, t2.y,  0.22, k, mirrorX)
+            });
+          }
+        }
+      }
+
+      const guide = [];
+      for (let j = 0; j <= 180; j++) {
+        const f = j / 180;
+        const k = f * TOTAL;
+        const pol = f * M * Math.PI * 2 - Math.PI * 0.75;
+        guide.push(ringPt(Math.cos(pol) * 1.02, Math.sin(pol) * 1.02, k, mirrorX));
+      }
+      return { startup, loop, cycleLen: TOTAL, guide, isClosed: true };
+    }
+
+    const right = buildWing(false);
+    const left  = buildWing(true);
+
+    // Shared center amber startup t0 at x = 0, floor 0
+    const centerT0 = {
+      startup: true, angle: 0, deflect: false, barScale: SC * 0.95,
+      from: ringPt(-X_OFF, -0.06, -1.0, false),
+      to:   ringPt(-X_OFF, -0.78, -0.4, false),
+      norm: ringDir(0, 1, 0, -0.4, false),
+      tan:  ringDir(1, 0, 0, -0.4, false)
+    };
+    centerT0.from.x = 0; centerT0.to.x = 0;
+
+    // Central spine collision-nudge markers (at s = 3, i = 2 of every floor m = 0..M-1)
+    const nudges = [];
+    for (let m = 0; m < M; m++) {
+      const k = m * 12 + 11; // exact beat when Left & Right hit the central spine at 45°!
+      const pos = ringPt(-X_OFF, 0.0, k, false);
+      pos.x = 0;
+      const th = (k / TOTAL) * Math.PI * 2;
+      // Nudge direction vector curving smoothly into the next floor along the circle tangent!
+      const dir = { x: 0, y: Math.cos(th), z: -Math.sin(th) };
+      nudges.push({ k, floor: m, pos, dir });
+    }
+
+    // Closed central spine circle guide (shows the exact 360° circular path carved by the nudges!)
+    const spineRing = [];
+    for (let j = 0; j <= 96; j++) {
+      const th = (j / 96) * Math.PI * 2;
+      spineRing.push({ x: 0, y: R * Math.sin(th), z: R * Math.cos(th) });
+    }
+
+    return { centerT0, right, left, cycleLen: TOTAL, isClosed: true, nudges, spineRing, preset };
+  }
+
+  // ---------- 4. Sinusoidal Ring Wave (4-Deflection 3D Saddle Loop: Front=○, Top=∞, Side=8) ----------
+  // Exact 3D saddle curve: C(phi) = (r(phi) cos phi, r(phi) sin phi, A sin(2 phi))
+  // At taper = 0%: exact specular 4-bend ring with pure spin torque tau_z > 0 and F_z = 0.
+  // When Spiral is ON with taper > 0%: pinched front crests vs flared rear troughs produce real F_z > 0!
+  function buildSinusoidalRing(waveAmp, taperPct = 0) {
+    const R = 1.28;
+    const A = waveAmp * R;
+    const taper = taperPct / 100;
+    const curvePt = (phi) => {
+      const rMod = R * (1.0 - taper * Math.sin(2 * phi));
+      return { x: rMod * Math.cos(phi), y: rMod * Math.sin(phi), z: A * Math.sin(2 * phi) };
+    };
+
+    // The 4 peak curvature bends of the sinusoidal ring wave (clockwise in Front XY view: TR -> BR -> BL -> TL)
+    const phis = [Math.PI * 0.25, -Math.PI * 0.25, -Math.PI * 0.75, Math.PI * 0.75];
+    const peaks = phis.map(p => curvePt(p));
+
+    // Exact specular reflection wall frame at each of the 4 bends
+    const bends = [];
+    for (let s = 0; s < 4; s++) {
+      const prevP = peaks[(s + 3) % 4];
+      const curP  = peaks[s];
+      const nextP = peaks[(s + 1) % 4];
+      const dirIn  = vNorm(vSub(prevP, curP));   // from corner back to previous corner
+      const dirOut = vNorm(vSub(nextP, curP));   // from corner forward to next corner
+      const wallN  = vNorm(vAdd(dirIn, dirOut)); // exact inward reflection normal (matches curve principal normal!)
+      const wallT  = vNorm(vSub(dirOut, dirIn)); // tangent along the bend wall stepping into the deflection corner
+      const reflDeg = Math.acos(Math.max(-1, Math.min(1, vDot(dirIn, wallN)))) * 180 / Math.PI;
+      bends.push({ curP, prevP, nextP, dirIn, dirOut, wallN, wallT, reflDeg });
+    }
+
+    // Startup t0, t1: straight push hitting Bend 0's wall head-on (0°), then skewing slightly (12°) before t2..t4!
+    const b0 = bends[0];
+    const startup = [
+      {
+        startup: true, angle: 0, deflect: false, barScale: 0.96,
+        from: vAdd(b0.curP, vAdd(vScale(b0.wallT, -0.92), vScale(b0.wallN, 0.95))),
+        to:   vAdd(b0.curP, vAdd(vScale(b0.wallT, -0.92), vScale(b0.wallN, 0.24))),
+        norm: b0.wallN,
+        tan:  b0.wallT
+      },
+      {
+        startup: true, angle: 12, deflect: false, barScale: 0.96,
+        from: vAdd(b0.curP, vAdd(vScale(b0.wallT, -0.90), vScale(b0.wallN, 0.92))),
+        to:   vAdd(b0.curP, vAdd(vScale(b0.wallT, -0.70), vScale(b0.wallN, 0.19))),
+        norm: b0.wallN,
+        tan:  b0.wallT
+      }
+    ];
+
+    // 4 bends × 3 cascade hits = 12 beats + exact computed F_z and spin torque tau_z!
+    const loop = [];
+    let sumFz = 0, sumTauZ = 0;
+    for (let s = 0; s < 4; s++) {
+      const b = bends[s];
+      const pBend = bends[(s + 3) % 4];
+      for (let i = 0; i < 3; i++) {
+        const back = 2 - i;
+        const toPt = vAdd(b.curP, vAdd(vScale(b.wallT, -0.28 * back), vScale(b.wallN, 0.065 * back)));
+        const launchShift = -0.07 + 0.055 * i;
+        const fromPt = vAdd(pBend.curP, vAdd(vScale(pBend.wallT, launchShift), vScale(pBend.wallN, 0.12)));
+        const vIn = vNorm(vSub(toPt, fromPt));
+        const vn = Math.max(0, -vDot(vIn, b.wallN));
+        const F = (i < 2) ? vIn : vScale(b.wallN, -2.0 * vn);
+        sumFz += F.z;
+        sumTauZ += (toPt.x * F.y - toPt.y * F.x);
+        const hitDeg = Math.round(Math.acos(Math.max(-1, Math.min(1, vn))) * 180 / Math.PI);
+        loop.push({
+          k: s * 3 + i,
+          turn: 0, side: s, stepInSide: i,
+          startup: false,
+          angle: hitDeg,
+          deflect: (i === 2),
+          barScale: 0.96,
+          from: fromPt,
+          to:   toPt,
+          norm: b.wallN,
+          tan:  b.wallT
+        });
+      }
+    }
+
+    const guide = [];
+    for (let j = 0; j <= 160; j++) guide.push(curvePt((j / 160) * Math.PI * 2));
+
+    return {
+      startup, loop, cycleLen: 12, guide,
+      reflDeg: bends[0].reflDeg,
+      sumFz, sumTauZ,
+      isClosed: true, nudges: []
+    };
+  }
+
+  // ---------- 5. (2,3) Trefoil Torus Knot (9 exact specular bends on elliptical torus a, b, c) ----------
+  // Parametric (p=2 toroidal, q=3 poloidal) torus knot:
+  //   x(t) = (a + b cos 3t) cos 2t,   y(t) = -c sin 3t,   z(t) = (a + b cos 3t) sin 2t
+  // Inner-hole plunge vs. outer-lobe sweep naturally yields axial thrust Fy & spin torque tau_y with zero taper!
+  function buildTrefoilKnot(heightC = 0.68) {
+    const a = 1.00, b = 0.52, c = heightC;
+    const N = 9; // 3 lobes × 3 bends = 9 specular bends (34°..46°, exact alternating 3-crossing trefoil)
+    const knotPt = (t) => {
+      const r = a + b * Math.cos(3 * t);
+      return { x: r * Math.cos(2 * t), y: -c * Math.sin(3 * t), z: r * Math.sin(2 * t) };
+    };
+
+    const peaks = [];
+    for (let s = 0; s < N; s++) peaks.push(knotPt((s / N) * Math.PI * 2));
+
+    const bends = [];
+    let minRefl = 90, maxRefl = 0;
+    for (let s = 0; s < N; s++) {
+      const prevP = peaks[(s + N - 1) % N];
+      const curP  = peaks[s];
+      const nextP = peaks[(s + 1) % N];
+      const dirIn  = vNorm(vSub(prevP, curP));
+      const dirOut = vNorm(vSub(nextP, curP));
+      const wallN  = vNorm(vAdd(dirIn, dirOut));
+      const wallT  = vNorm(vSub(dirOut, dirIn));
+      const reflDeg = Math.acos(Math.max(-1, Math.min(1, vDot(dirIn, wallN)))) * 180 / Math.PI;
+      if (reflDeg < minRefl) minRefl = reflDeg;
+      if (reflDeg > maxRefl) maxRefl = reflDeg;
+      bends.push({ curP, prevP, nextP, wallN, wallT, reflDeg });
+    }
+
+    const b0 = bends[0];
+    const startup = [
+      {
+        startup: true, angle: 0, deflect: false, barScale: 0.78,
+        from: vAdd(b0.curP, vAdd(vScale(b0.wallT, -0.74), vScale(b0.wallN, 0.78))),
+        to:   vAdd(b0.curP, vAdd(vScale(b0.wallT, -0.74), vScale(b0.wallN, 0.19))),
+        norm: b0.wallN, tan: b0.wallT
+      },
+      {
+        startup: true, angle: 12, deflect: false, barScale: 0.78,
+        from: vAdd(b0.curP, vAdd(vScale(b0.wallT, -0.72), vScale(b0.wallN, 0.75))),
+        to:   vAdd(b0.curP, vAdd(vScale(b0.wallT, -0.56), vScale(b0.wallN, 0.15))),
+        norm: b0.wallN, tan: b0.wallT
+      }
+    ];
+
+    const loop = [];
+    for (let s = 0; s < N; s++) {
+      const bd = bends[s];
+      const pBend = bends[(s + N - 1) % N];
+      for (let i = 0; i < 3; i++) {
+        const back = 2 - i;
+        const toPt = vAdd(bd.curP, vAdd(vScale(bd.wallT, -0.22 * back), vScale(bd.wallN, 0.05 * back)));
+        const launchShift = -0.05 + 0.04 * i;
+        const fromPt = vAdd(pBend.curP, vAdd(vScale(pBend.wallT, launchShift), vScale(pBend.wallN, 0.09)));
+        const vIn = vNorm(vSub(toPt, fromPt));
+        const vn = Math.max(0, -vDot(vIn, bd.wallN));
+        const hitDeg = Math.round(Math.acos(Math.max(-1, Math.min(1, vn))) * 180 / Math.PI);
+        loop.push({
+          k: s * 3 + i,
+          turn: Math.floor(s / 3), side: s, stepInSide: i,
+          startup: false,
+          angle: hitDeg,
+          deflect: (i === 2),
+          barScale: 0.78,
+          from: fromPt,
+          to:   toPt,
+          norm: bd.wallN,
+          tan:  bd.wallT
+        });
+      }
+    }
+
+    const guide = [];
+    for (let j = 0; j <= 180; j++) guide.push(knotPt((j / 180) * Math.PI * 2));
+    const torusOuter = [], torusInner = [];
+    for (let j = 0; j <= 72; j++) {
+      const ang = (j / 72) * Math.PI * 2;
+      torusOuter.push({ x: (a + b) * Math.cos(ang), y: 0, z: (a + b) * Math.sin(ang) });
+      torusInner.push({ x: (a - b) * Math.cos(ang), y: 0, z: (a - b) * Math.sin(ang) });
+    }
+
+    return {
+      startup, loop, cycleLen: N * 3, guide, torusOuter, torusInner,
+      minRefl, maxRefl,
+      isClosed: true, nudges: []
+    };
+  }
+
+  // Compute exact net lateral-push force & torque for any loop model (for live Spiral activation!)
+  function computeLateralPush(model) {
+    let F = { x: 0, y: 0, z: 0 }, Tau = { x: 0, y: 0, z: 0 };
+    for (const ev of model.loop) {
+      const vIn = vNorm(vSub(ev.to, ev.from));
+      const vn = Math.max(0, -vDot(vIn, ev.norm));
+      const f = ev.deflect ? vScale(ev.norm, -2.0 * vn) : vIn;
+      F = vAdd(F, f);
+      Tau = vAdd(Tau, vCross(ev.to, f));
+    }
+    return { F, Tau };
+  }
+
+  // Exact 3D mirror reflection across axis ('x' or 'z') to toggle Right-Handed (R) ↔ Left-Handed (L) chirality!
+  function mirrorVec(v, axis) {
+    return axis === 'x' ? { x: -v.x, y: v.y, z: v.z } : { x: v.x, y: v.y, z: -v.z };
+  }
+  function mirrorEvent(ev, axis) {
+    return {
+      ...ev,
+      from: mirrorVec(ev.from, axis),
+      to:   mirrorVec(ev.to,   axis),
+      norm: mirrorVec(ev.norm, axis),
+      tan:  mirrorVec(ev.tan,  axis)
+    };
+  }
+  function mirrorModel(model, axis) {
+    const out = {
+      ...model,
+      startup: model.startup.map(ev => mirrorEvent(ev, axis)),
+      loop:    model.loop.map(ev => mirrorEvent(ev, axis)),
+      guide:   model.guide.map(p => mirrorVec(p, axis))
+    };
+    if (model.torusOuter) out.torusOuter = model.torusOuter.map(p => mirrorVec(p, axis));
+    if (model.torusInner) out.torusInner = model.torusInner.map(p => mirrorVec(p, axis));
+    return out;
+  }
+  function mirrorDual(dual, axis) {
+    return {
+      ...dual,
+      centerT0: mirrorEvent(dual.centerT0, axis),
+      right: mirrorModel(dual.right, axis),
+      left:  mirrorModel(dual.left,  axis),
+      nudges: dual.nudges.map(nd => ({ ...nd, pos: mirrorVec(nd.pos, axis), dir: mirrorVec(nd.dir, axis) })),
+      spineRing: dual.spineRing.map(p => mirrorVec(p, axis))
+    };
+  }
+
+  // Clean generic rigid rotation + forward shift along a model's natural axis ('x', 'y', or 'z')
+  function rotAxis(v, axis, ang) {
+    const c = Math.cos(ang), s = Math.sin(ang);
+    if (axis === 'x') return { x: v.x, y: v.y * c - v.z * s, z: v.y * s + v.z * c };
+    if (axis === 'y') return { x: v.x * c + v.z * s, y: v.y, z: -v.x * s + v.z * c };
+    return { x: v.x * c - v.y * s, y: v.x * s + v.y * c, z: v.z };
+  }
+  function shiftAxis(v, axis, d) {
+    if (axis === 'x') return { x: v.x + d, y: v.y, z: v.z };
+    if (axis === 'y') return { x: v.x, y: v.y + d, z: v.z };
+    return { x: v.x, y: v.y, z: v.z + d };
+  }
+  function xformPtRigid(p, rig) {
+    if (!rig) return p;
+    const px = rig.pivotX || 0;
+    const rel = px ? { x: p.x - px, y: p.y, z: p.z } : p;
+    const rot = rotAxis(rel, rig.axis, rig.spin);
+    const restored = px ? { x: rot.x + px, y: rot.y, z: rot.z } : rot;
+    return shiftAxis(restored, rig.axis, rig.pos);
+  }
+  function xformEventRigid(ev, rig) {
+    if (!rig) return ev;
+    return {
+      ...ev,
+      from: xformPtRigid(ev.from, rig),
+      to:   xformPtRigid(ev.to,   rig),
+      norm: rotAxis(ev.norm, rig.axis, rig.spin),
+      tan:  rotAxis(ev.tan,  rig.axis, rig.spin)
+    };
+  }
+  function xformPtsRigid(pts, rig) {
+    if (!rig) return pts;
+    return pts.map(p => xformPtRigid(p, rig));
+  }
+
+  // ---------- App & Camera State ----------
+  const state = {
+    mode: 'torus',     // 5 models: helix | torus | trefoil | dual3d | sineRing
+    spiralOn: false,   // Single activation toggle (S key) for lateral-push spiral-forward!
+    camIdx: 0,
+    playing: true,
+    speed: 1.2,
+    powerMult: 1,      // 1, 5, or 10 (Power Mode!)
+    decay: 0.30,
+    nudgeIdx: 3,       // 45° (8 floors = exact 360° closed dual circle!)
+    lift: 0.65,
+    waveAmp: 0.48,     // exact proportion matching Front ○ / Top ∞ / Side 8
+    trefC: 0.68,       // elliptical torus vertical semi-axis c for (2,3) Trefoil Knot
+    taperPct: 18,      // Sine Ring nose-vs-skirt taper % (only applied when Spiral is ON)
+    hardCore: true,    // Double-compressed central spine ↔ push-apart + settling gap
+    wallPlates: false, // Lines vs Square Plates
+    chirality: 'R',    // 'R' (right-handed, trefoil writhe +3, F·τ > 0) | 'L' (left-handed mirror, writhe -3)
+    autoOrbit: true,
+    showAngles: true,
+    showGuide: true,
+    showHud: true,
+    bt: 0.0,
+    spiralT: 0.0,      // Continuous time while Spiral is ON
+    yaw: 0.62,
+    pitch: 0.42,
+    zoom: 1.0
+  };
+
+  let sceneHelix   = null;
+  let sceneTorus   = null;
+  let sceneTrefoil = null;
+  let sceneDual    = null;
+  let sceneSine    = null;
+  let pushHelix    = null;
+  let pushTorus    = null;
+  let pushTrefoil  = null;
+  let pushSine     = null;
+  let pushDual     = null;
+
+  function computeDualPush(dual) {
+    const right = computeLateralPush(dual.right);
+    const left  = computeLateralPush(dual.left);
+    return { right, left, F: vAdd(right.F, left.F), Tau: vAdd(right.Tau, left.Tau) };
+  }
+
+  function rebuildScenes() {
+    // Base builders construct left-handed (writhe -3, F·τ < 0); reflecting across Z (or X for Z-axis Sine) yields exact right-handed ('R')!
+    const flipR = (state.chirality === 'R');
+    const rawHelix   = buildRisingHelix(state.lift, 0.10, false);
+    const rawTorus   = buildToroidalSpiral();
+    const rawTrefoil = buildTrefoilKnot(state.trefC);
+    const rawDual    = buildDual3D(state.nudgeIdx, state.lift);
+    const rawSine    = buildSinusoidalRing(state.waveAmp, state.spiralOn ? state.taperPct : 0);
+
+    sceneHelix   = flipR ? mirrorModel(rawHelix,   'z') : rawHelix;
+    sceneTorus   = flipR ? mirrorModel(rawTorus,   'z') : rawTorus;
+    sceneTrefoil = flipR ? mirrorModel(rawTrefoil, 'z') : rawTrefoil;
+    sceneDual    = flipR ? mirrorDual(rawDual,     'z') : rawDual;
+    sceneSine    = flipR ? mirrorModel(rawSine,    'x') : rawSine;
+
+    pushHelix    = computeLateralPush(sceneHelix);
+    pushTorus    = computeLateralPush(sceneTorus);
+    pushTrefoil  = computeLateralPush(sceneTrefoil);
+    pushSine     = computeLateralPush(sceneSine);
+    pushDual     = computeDualPush(sceneDual);
+  }
+  rebuildScenes();
+
+  function getPalette() {
+    const isLight = document.documentElement.classList.contains('light');
+    return isLight ? {
+      bg: '#f8fafc',
+      guide: 'rgba(15, 23, 42, 0.11)',
+      spineRing: 'rgba(15, 23, 42, 0.24)',
+      axis: 'rgba(15, 23, 42, 0.16)',
+      barBase: '#e14f61',
+      barActive: '#f43b59',
+      barDeflect: '#f43b59',
+      plateFillRed: 'rgba(244, 59, 89, 0.22)',
+      plateFillRedHi: 'rgba(244, 59, 89, 0.36)',
+      plateFillBlue: 'rgba(2, 132, 199, 0.24)',
+      plateFillBlueHi: 'rgba(56, 189, 248, 0.42)',
+      plateFillAmb: 'rgba(217, 119, 6, 0.24)',
+      arcColor: '#334155',
+      nudgeColor: '#0f172a',
+      nudgeGlow: 'rgba(56, 189, 248, 0.35)',
+      arrowBase: '#0284c7',
+      arrowActive: '#0369a1',
+      blockedArr: '#64748b',
+      blockedArrActive: '#475569',
+      blockedBead: '#475569',
+      beadColor: '#38bdf8',
+      startup: '#d97706',
+      startupGhost: 'rgba(15, 23, 42, 0.14)',
+      pulseGlow: 'rgba(244, 59, 89, 0.25)',
+      text: '#0f172a',
+      muted: '#475569'
+    } : {
+      bg: '#0c1118',
+      guide: 'rgba(226, 232, 240, 0.09)',
+      spineRing: 'rgba(248, 250, 252, 0.24)',
+      axis: 'rgba(226, 232, 240, 0.15)',
+      barBase: '#e14f61',
+      barActive: '#f43b59',
+      barDeflect: '#ff4d6a',
+      plateFillRed: 'rgba(244, 59, 89, 0.24)',
+      plateFillRedHi: 'rgba(255, 77, 106, 0.40)',
+      plateFillBlue: 'rgba(56, 189, 248, 0.26)',
+      plateFillBlueHi: 'rgba(125, 211, 252, 0.46)',
+      plateFillAmb: 'rgba(245, 158, 11, 0.26)',
+      arcColor: '#f8fafc',
+      nudgeColor: '#f8fafc',
+      nudgeGlow: 'rgba(125, 211, 252, 0.42)',
+      arrowBase: '#38bdf8',
+      arrowActive: '#60a5fa',
+      blockedArr: '#5a687c',
+      blockedArrActive: '#7e8fa6',
+      blockedBead: '#94a3b8',
+      beadColor: '#7dd3fc',
+      startup: '#f59e0b',
+      startupGhost: 'rgba(226, 232, 240, 0.13)',
+      pulseGlow: 'rgba(244, 59, 89, 0.30)',
+      text: '#f1f5f9',
+      muted: '#94a3b8'
+    };
+  }
+
+  // ---------- 3D Perspective Camera ----------
+  function makeCamera(w, h) {
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    let baseDist;
+    if (state.spiralOn) {
+      if (state.mode === 'dual3d') {
+        baseDist = (state.nudgeIdx === 0) ? 9.2 : (state.hardCore ? 9.4 : 6.4);
+      } else if (state.mode === 'sineRing') {
+        baseDist = (state.taperPct > 0) ? 12.6 : 4.6;
+      } else if (state.mode === 'trefoil') {
+        baseDist = 9.2; // steady fixed camera across the c ≈ 0.86 hover & thrust-reversal crossover!
+      } else {
+        baseDist = 9.0; // wide framing for full-canvas vertical spiral travel (torus & helix)
+      }
+    } else {
+      baseDist = (state.mode === 'dual3d')
+        ? (state.nudgeIdx === 0 ? 6.0 : 6.1)
+        : (state.mode === 'trefoil' ? 4.3 : (state.mode === 'sineRing' ? 4.3 : (state.mode === 'torus' ? 4.3 : 4.5)));
+    }
+    const dist = baseDist / state.zoom;
+    const focal = Math.min(w, h) * 1.18;
+    // Exact world-space unit vector pointing from scene toward camera (for 3D facet shading!)
+    const camDir = { x: -sy * cp, y: sp, z: cy * cp };
+
+    const project = function(p) {
+      const x1 =  p.x * cy + p.z * sy;
+      const z1 = -p.x * sy + p.z * cy;
+      const y2 =  p.y * cp - z1 * sp;
+      const z2 =  p.y * sp + z1 * cp;
+      const zCam = dist - z2;
+      const sc = focal / Math.max(0.6, zCam);
+      const depthFade = Math.max(0.30, Math.min(1.0, (dist + 1.8 - zCam) / 3.4 + 0.55));
+      return {
+        sx: w * 0.5 + x1 * sc,
+        sy: h * 0.50 - y2 * sc,
+        sc,
+        zCam,
+        depthFade
+      };
+    };
+    project.camDir = camDir;
+    return project;
+  }
+
+  // ---------- Event Activation Timing ----------
+  function evalStartup3D(idx, bt, cycleLen) {
+    const age = bt - idx;
+    if (age <= 0) return null;
+    const grow = Math.min(1, age / 0.55);
+    const impact = age > 0.48 ? Math.max(0, 1 - (age - 0.48) / 0.85) : 0;
+    const absT = Math.max(0, age - 0.46);
+    const absorb = absT > 0 ? Math.min(1, absT / 0.16) * Math.exp(-absT * 0.95) : 0;
+    const fadeStart = Math.min(14.0, cycleLen * 0.40);
+    let alpha = 1.0;
+    if (bt > fadeStart) {
+      alpha = 1.0 - Math.min(1, (bt - fadeStart) / 3.5) * 0.85;
+    }
+    const barAlpha = alpha * (age > 0.45 ? Math.min(1, (age - 0.45) / 0.20) : 0);
+    return { grow, impact, absorb, ricochet: 0, alpha, barAlpha, active: age < 1.15, ghosted: bt > fadeStart + 2.5 };
+  }
+
+  function evalLoop3D(loopIdx, bt, cycleLen, decay) {
+    const firstT = 2 + loopIdx;
+    if (bt <= firstT) return null;
+    const cycles = Math.floor((bt - firstT) / cycleLen);
+    const lastFire = firstT + cycles * cycleLen;
+    const age = bt - lastFire;
+    const grow = (cycles === 0) ? Math.min(1, age / 0.50) : 1.0;
+    const pulseT = (age < 1.05) ? (age / 1.05) : -1;
+    const impact = (age > 0.42 && age < 1.8) ? Math.max(0, 1 - Math.abs(age - 0.72) / 1.0) : 0;
+    // Blocked (<45°): soft backward absorption recoil of the walls/plates
+    const absT = Math.max(0, age - 0.48);
+    const absorb = absT > 0 ? Math.min(1, absT / 0.16) * Math.exp(-absT * 1.05) : 0;
+    // Deflected (45°): clean outgoing ricochet streak (zero cross/dot clutter)
+    const ricT = Math.max(0, age - 0.48);
+    const ricochet = (ricT > 0 && ricT < 0.70) ? Math.sin((ricT / 0.70) * Math.PI) : 0;
+    const minFloor = 1.0 - 0.80 * decay;
+    const relax = Math.max(minFloor, Math.exp(-age * 0.055 * decay));
+    const barAppear = (cycles === 0) ? (age > 0.40 ? Math.min(1, (age - 0.40) / 0.20) : 0) : 1.0;
+    return { grow, pulseT, impact, absorb, ricochet, alpha: relax, barAlpha: relax * barAppear, active: age < 1.25 };
+  }
+
+  // Lateral push-apart & settling spacing for Dual 3D modes when Hard Core is ON
+  function evalHardCore3D(bt, scale) {
+    const firstHit = 11.2;
+    if (bt <= firstHit) return { shiftX: 0, hardness: 0, stage: 'pre' };
+    const tSince = bt - firstHit;
+    const contacts = Math.floor(tSince / 12) + 1;
+    const phaseIn = tSince % 12;
+    const stepFrac = Math.min(1, phaseIn / 3.0);
+    const smooth = stepFrac * stepFrac * (3 - 2 * stepFrac);
+
+    const eqShift = 0.28 * scale; // clean lateral separation per wing in 3D world units
+    const prevExp = 1 - Math.pow(0.36, contacts - 1);
+    const currExp = 1 - Math.pow(0.36, contacts);
+    const baseShift = eqShift * (prevExp + (currExp - prevExp) * smooth);
+
+    const recoilAmp = 0.042 * scale * Math.pow(0.55, contacts - 1);
+    const activeWindow = (phaseIn < 3.6) ? Math.sin((phaseIn / 3.6) * Math.PI) : 0;
+    const shiftX = baseShift + recoilAmp * activeWindow;
+
+    const peakHard = 0.34 + 0.66 * Math.pow(0.45, contacts - 1);
+    const corePulse = (phaseIn < 4.5) ? Math.sin((phaseIn / 4.5) * Math.PI) : 0;
+    const steadyFloor = 0.22 + 0.24 * Math.pow(0.55, contacts - 1);
+    const hardness = Math.min(1, steadyFloor + (peakHard - steadyFloor) * corePulse);
+
+    const stage = (contacts === 1 && phaseIn < 4.5)
+      ? 'firstHit'
+      : (contacts === 1 ? 'opening' : (contacts === 2 ? 'adjusting' : 'settled'));
+    return { shiftX, hardness, stage };
+  }
+
+  // ---------- Z-Sorted Render Queue ----------
+  function shiftEventX(ev, dx) {
+    if (!dx) return ev;
+    return {
+      ...ev,
+      from: { x: ev.from.x + dx, y: ev.from.y, z: ev.from.z },
+      to:   { x: ev.to.x   + dx, y: ev.to.y,   z: ev.to.z }
+    };
+  }
+
+  function enqueueLoop(queue, model, bt, proj, pal, skipT0 = false, shiftX = 0, hardSpine = false, rig = null) {
+    const fadeAlpha = rig ? rig.fade : 1.0;
+    const xf = (evRaw) => {
+      const shifted = shiftX ? shiftEventX(evRaw, shiftX) : evRaw;
+      return rig ? xformEventRigid(shifted, rig) : shifted;
+    };
+    model.startup.forEach((evRaw, idx) => {
+      if (skipT0 && idx === 0) return;
+      const res = evalStartup3D(idx, bt, model.cycleLen);
+      if (!res) return;
+      const ev = xf(evRaw);
+      const isGhost = res.ghosted;
+      const col = isGhost ? pal.startupGhost : pal.startup;
+      const alpha = (isGhost ? 0.48 : res.alpha) * fadeAlpha;
+      enqueueArrowAndBar(queue, ev, res.grow, res.active ? res.grow : -1, alpha, (isGhost ? 0.48 : res.barAlpha) * fadeAlpha, isGhost ? 0 : res.impact, isGhost ? 0 : res.absorb, 0, null, col, col, pal.startup, true, isGhost, proj, pal, null);
+    });
+
+    const L = model.loop.length;
+    for (let i = 0; i < L; i++) {
+      const evRaw = model.loop[i];
+      const res = evalLoop3D(i, bt, model.cycleLen, state.decay);
+      if (!res) return;
+      const ev = xf(evRaw);
+      const isDefl = ev.deflect;
+      const aCol = isDefl
+        ? (res.active ? pal.arrowActive : pal.arrowBase)
+        : (res.active ? pal.blockedArrActive : pal.blockedArr);
+      const bCol = isDefl
+        ? (res.active ? pal.beadColor : pal.arrowBase)
+        : (res.active ? pal.barActive : pal.barBase);
+      const beadCol = isDefl ? pal.beadColor : pal.blockedBead;
+      const nextRaw = (i + 1 < L) ? model.loop[i + 1] : (model.isClosed ? model.loop[0] : null);
+      const nextEv = nextRaw ? xf(nextRaw) : null;
+      const absorbScale = isDefl ? 0.0 : ((hardSpine && ev.side === 3) ? 0.22 : 1.0);
+      enqueueArrowAndBar(queue, ev, res.grow, res.pulseT, res.alpha * fadeAlpha, res.barAlpha * fadeAlpha, res.impact, res.absorb * absorbScale, isDefl ? res.ricochet : 0, nextEv, aCol, bCol, beadCol, false, false, proj, pal, isDefl ? { nextEv, str: Math.max(res.ricochet, res.impact, res.active ? 0.70 : 0.25 * res.alpha) * fadeAlpha } : null);
+    }
+  }
+
+  // Enqueue 3 crisp rose-red double-headed repulsion arrows (↔) between each floor's Left & Right spine bars!
+  function enqueueHardCoreArrows3D(queue, rightModel, bt, shiftX, hc, proj, pal, rig = null) {
+    const L = rightModel.loop.length;
+    const bs = (rightModel.loop[0] && rightModel.loop[0].barScale) || 0.54;
+    const fadeA = rig ? rig.fade : 1.0;
+    for (let i = 0; i < L; i++) {
+      const evR = rightModel.loop[i];
+      if (evR.side !== 3) continue; // Only central spine levels (i = 0, 1, 2 on each floor)
+      const res = evalLoop3D(i, bt, rightModel.cycleLen, state.decay);
+      if (!res) continue;
+
+      const xRight = evR.to.x + shiftX;
+      const margin = 0.055 * bs;
+      const halfX = Math.max(0.045 * bs, xRight - margin);
+      const pL = proj(xformPtRigid({ x: -halfX, y: evR.to.y, z: evR.to.z }, rig));
+      const pR = proj(xformPtRigid({ x:  halfX, y: evR.to.y, z: evR.to.z }, rig));
+      const pC = proj(xformPtRigid({ x: 0,      y: evR.to.y, z: evR.to.z }, rig));
+      const burst = res.impact;
+      const alpha = Math.min(1, Math.max(0.24, hc.hardness * 0.80 + 0.50 * burst)) * res.alpha * fadeA;
+
+      queue.push({
+        z: pC.zCam - 0.005,
+        draw: () => {
+          const dx = pR.sx - pL.sx, dy = pR.sy - pL.sy;
+          const len = Math.hypot(dx, dy);
+          if (len < 3) return;
+          const ux = dx / len, uy = dy / len;
+          const headL = Math.min(len * 0.36, Math.max(4.0, 0.068 * bs * pC.sc * (1 + 0.22 * burst)));
+          const headW = headL * 0.60;
+
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          if (burst > 0.06) {
+            const rad = Math.max(6, len * 0.55);
+            const g = ctx.createRadialGradient(pC.sx, pC.sy, 1, pC.sx, pC.sy, rad);
+            g.addColorStop(0, `rgba(244, 59, 89, ${(0.32 * burst * (0.4 + 0.6 * hc.hardness)).toFixed(3)})`);
+            g.addColorStop(1, 'rgba(244, 59, 89, 0)');
+            ctx.fillStyle = g;
+            ctx.globalAlpha = pC.depthFade;
+            ctx.beginPath(); ctx.arc(pC.sx, pC.sy, rad, 0, Math.PI * 2); ctx.fill();
+          }
+
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha * pC.depthFade));
+          const col = burst > 0.15 ? pal.barDeflect : pal.barActive;
+          ctx.strokeStyle = col;
+          ctx.fillStyle = col;
+          ctx.lineWidth = Math.max(1.35, 0.022 * bs * pC.sc * (1 + 0.28 * burst));
+
+          // Shaft
+          ctx.beginPath();
+          ctx.moveTo(pL.sx + ux * headL * 0.72, pL.sy + uy * headL * 0.72);
+          ctx.lineTo(pR.sx - ux * headL * 0.72, pR.sy - uy * headL * 0.72);
+          ctx.stroke();
+
+          // Left tip (◄)
+          ctx.beginPath();
+          ctx.moveTo(pL.sx, pL.sy);
+          ctx.lineTo(pL.sx + ux * headL - uy * headW, pL.sy + uy * headL + ux * headW);
+          ctx.lineTo(pL.sx + ux * headL + uy * headW, pL.sy + uy * headL - ux * headW);
+          ctx.closePath(); ctx.fill();
+
+          // Right tip (►)
+          ctx.beginPath();
+          ctx.moveTo(pR.sx, pR.sy);
+          ctx.lineTo(pR.sx - ux * headL - uy * headW, pR.sy - uy * headL + ux * headW);
+          ctx.lineTo(pR.sx - ux * headL + uy * headW, pR.sy - uy * headL - ux * headW);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+      });
+    }
+  }
+
+  function drawQuad3D(pts, fill, stroke, lw) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].sx, pts[0].sy);
+    ctx.lineTo(pts[1].sx, pts[1].sy);
+    ctx.lineTo(pts[2].sx, pts[2].sy);
+    ctx.lineTo(pts[3].sx, pts[3].sy);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  }
+
+  function enqueueArrowAndBar(queue, ev, grow, pulseT, alpha, barAlpha, impact, absorbAmt, ricochetAmt, nextEv, aCol, bCol, beadCol, isStartup, isGhost, proj, pal, arcInfo) {
+    const bs = ev.barScale || 1.0;
+    const stopGap = 0.11 * bs;
+    const targetPt = vAdd(ev.to, vScale(ev.norm, stopGap));
+    const tipPt = vLerp(ev.from, targetPt, grow);
+    const pA = proj(ev.from);
+    const pB = proj(tipPt);
+
+    // On blocked hits (<45°), push walls/plates slightly backward (-ev.norm) & pinch inner bar/plate closer!
+    const pushBackOut = absorbAmt * 0.048 * bs;
+    const pushBackIn  = absorbAmt * 0.066 * bs;
+    const wallCen = vSub(ev.to, vScale(ev.norm, pushBackOut));
+    const pBar = proj(wallCen);
+
+    // 1. Arrow
+    if (grow > 0.02 && alpha > 0.02) {
+      const zMid = 0.5 * (pA.zCam + pB.zCam);
+      const df = 0.5 * (pA.depthFade + pB.depthFade);
+      let beadP = null;
+      if (pulseT >= 0 && pulseT <= 1) {
+        beadP = proj(vLerp(ev.from, targetPt, pulseT));
+      }
+      queue.push({
+        z: zMid,
+        draw: () => {
+          const dx = pB.sx - pA.sx, dy = pB.sy - pA.sy;
+          const len = Math.hypot(dx, dy);
+          if (len < 2) return;
+          const ux = dx / len, uy = dy / len;
+          const headLen = Math.min(len * 0.36, Math.max(4.2, 0.068 * bs * pB.sc));
+          const headWid = headLen * 0.48;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha * df));
+          ctx.strokeStyle = aCol;
+          ctx.fillStyle = aCol;
+          ctx.lineWidth = Math.max(1.05, 0.015 * bs * pB.sc);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(pA.sx, pA.sy);
+          ctx.lineTo(pB.sx - ux * headLen * 0.65, pB.sy - uy * headLen * 0.65);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(pB.sx, pB.sy);
+          ctx.lineTo(pB.sx - ux * headLen - uy * headWid, pB.sy - uy * headLen + ux * headWid);
+          ctx.lineTo(pB.sx - ux * headLen + uy * headWid, pB.sy - uy * headLen - ux * headWid);
+          ctx.closePath();
+          ctx.fill();
+          if (beadP) {
+            ctx.globalAlpha = Math.sin(pulseT * Math.PI) * 0.95 * beadP.depthFade;
+            ctx.fillStyle = beadCol;
+            ctx.beginPath();
+            ctx.arc(beadP.sx, beadP.sy, Math.max(2.2, 0.028 * bs * beadP.sc), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      });
+    }
+
+    // 2. Compression Wall: either Twin Lines OR Tiny 3D Square Plates (with backward absorption yield on <45°!)
+    if (barAlpha > 0.02) {
+      const outerH = 0.132 * bs;
+      const innerH = 0.080 * bs;
+      const gap = Math.max(0.022 * bs, 0.048 * bs - (pushBackIn - pushBackOut));
+      const inCen = vAdd(wallCen, vScale(ev.norm, gap));
+
+      if (!state.wallPlates) {
+        const o1 = proj(vAdd(wallCen, vScale(ev.tan, -outerH)));
+        const o2 = proj(vAdd(wallCen, vScale(ev.tan,  outerH)));
+        const i1 = proj(vAdd(inCen,   vScale(ev.tan, -innerH)));
+        const i2 = proj(vAdd(inCen,   vScale(ev.tan,  innerH)));
+
+        queue.push({
+          z: pBar.zCam,
+          draw: () => {
+            ctx.save();
+            ctx.lineCap = 'round';
+            if (impact > 0.04 && !ev.deflect) {
+              const rad = Math.max(5, 0.20 * bs * pBar.sc * (0.75 + 0.35 * impact));
+              const grad = ctx.createRadialGradient(pBar.sx, pBar.sy, 1, pBar.sx, pBar.sy, rad);
+              grad.addColorStop(0, pal.pulseGlow);
+              grad.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = grad;
+              ctx.globalAlpha = pBar.depthFade;
+              ctx.beginPath(); ctx.arc(pBar.sx, pBar.sy, rad, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.globalAlpha = Math.max(0, Math.min(1, barAlpha * pBar.depthFade));
+            ctx.strokeStyle = bCol;
+            const lw = Math.max(1.4, 0.024 * bs * pBar.sc);
+            // Blocked (<45°): full twin compression stripes (larger outer + smaller inner).
+            // Deflected (45°): lighter glancing impact -> only the single smaller inner stripe!
+            if (!ev.deflect) {
+              ctx.lineWidth = lw * (1 + 0.28 * impact);
+              ctx.beginPath(); ctx.moveTo(o1.sx, o1.sy); ctx.lineTo(o2.sx, o2.sy); ctx.stroke();
+            }
+            ctx.lineWidth = lw * (0.85 + 0.25 * impact);
+            ctx.beginPath(); ctx.moveTo(i1.sx, i1.sy); ctx.lineTo(i2.sx, i2.sy); ctx.stroke();
+            ctx.restore();
+          }
+        });
+      } else {
+        const projTan = vSub(ev.tan, vScale(ev.norm, vDot(ev.tan, ev.norm)));
+        const uHat = vNorm(vLen(projTan) > 1e-4 ? projTan : { x: 1, y: 0, z: 0 });
+        const vHat = vNorm(vCross(ev.norm, uHat));
+
+        const mkSquare = (cen, h) => [
+          proj(vAdd(cen, vAdd(vScale(uHat, -h), vScale(vHat, -h)))),
+          proj(vAdd(cen, vAdd(vScale(uHat,  h), vScale(vHat, -h)))),
+          proj(vAdd(cen, vAdd(vScale(uHat,  h), vScale(vHat,  h)))),
+          proj(vAdd(cen, vAdd(vScale(uHat, -h), vScale(vHat,  h))))
+        ];
+        const qOut = mkSquare(wallCen, outerH * 0.92);
+        const qIn  = mkSquare(inCen,   innerH * 0.92);
+        const pInC = proj(inCen);
+
+        // Camera-facing facet shading: plates angled directly toward the camera catch crisp specular light;
+        // grazing plates darken subtly so every 3D plate's tilt reads immediately!
+        const facing = Math.abs(vDot(ev.norm, proj.camDir));
+        const shade = 0.42 + 0.58 * Math.pow(facing, 0.75);
+        const isLight = document.documentElement.classList.contains('light');
+        const makeFacetFill = (rgb, baseA) => {
+          const boost = isLight ? (0.85 + 0.25 * shade) : (0.62 + 0.55 * shade);
+          const r = Math.min(255, Math.round(rgb[0] * boost));
+          const g = Math.min(255, Math.round(rgb[1] * boost));
+          const b = Math.min(255, Math.round(rgb[2] * boost));
+          const a = Math.min(0.72, baseA * (0.65 + 0.55 * shade));
+          return `rgba(${r},${g},${b},${a.toFixed(3)})`;
+        };
+        const rgbRed  = impact > 0.1 ? [255, 86, 114] : [235, 62, 92];
+        const rgbBlue = impact > 0.1 ? [125, 211, 252] : [56, 189, 248];
+        const rgbAmb  = [245, 158, 11];
+        const fillOut = isGhost ? 'rgba(148,163,184,0.08)' : makeFacetFill(isStartup ? rgbAmb : rgbRed, 0.28);
+        const fillIn  = isGhost
+          ? 'rgba(148,163,184,0.12)'
+          : makeFacetFill(isStartup ? rgbAmb : (ev.deflect ? rgbBlue : rgbRed), impact > 0.1 ? 0.48 : 0.34);
+
+        queue.push({
+          z: ev.deflect ? pInC.zCam : 0.5 * (pBar.zCam + pInC.zCam),
+          draw: () => {
+            ctx.save();
+            ctx.lineJoin = 'round';
+            ctx.globalAlpha = Math.max(0, Math.min(1, barAlpha * pBar.depthFade));
+            const lw = Math.max(1.0, 0.014 * bs * pBar.sc * (1 + 0.25 * impact));
+            if (ev.deflect) {
+              drawQuad3D(qIn, fillIn, bCol, lw * 0.95);
+            } else if (pBar.zCam >= pInC.zCam) {
+              drawQuad3D(qOut, fillOut, bCol, lw);
+              drawQuad3D(qIn,  fillIn,  bCol, lw * 0.95);
+            } else {
+              drawQuad3D(qIn,  fillIn,  bCol, lw * 0.95);
+              drawQuad3D(qOut, fillOut, bCol, lw);
+            }
+            ctx.restore();
+          }
+        });
+      }
+    }
+
+    // 2b. Clean outgoing blue 3D ricochet streak on 45° deflection (no cross/dot clutter!)
+    if (ev.deflect && ricochetAmt > 0.03 && nextEv) {
+      const originR = vAdd(ev.to, vScale(ev.norm, 0.075 * bs));
+      const outDir = vNorm(vSub(nextEv.to, ev.to));
+      const s0 = (0.05 + (1 - ricochetAmt) * 0.24) * bs;
+      const s1 = s0 + 0.20 * bs * ricochetAmt;
+      const pR0 = proj(vAdd(originR, vScale(outDir, s0)));
+      const pR1 = proj(vAdd(originR, vScale(outDir, s1)));
+      queue.push({
+        z: 0.5 * (pR0.zCam + pR1.zCam) - 0.015,
+        draw: () => {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = Math.min(0.95, ricochetAmt * pR0.depthFade);
+          ctx.strokeStyle = pal.beadColor;
+          ctx.lineWidth = Math.max(1.6, 0.022 * bs * pR0.sc);
+          ctx.beginPath(); ctx.moveTo(pR0.sx, pR0.sy); ctx.lineTo(pR1.sx, pR1.sy); ctx.stroke();
+          ctx.restore();
+        }
+      });
+    }
+
+    // 3. Neutral White 3D 45° Deflection Arc & Normal Reference
+    if (state.showAngles && arcInfo && arcInfo.nextEv && arcInfo.str > 0.04) {
+      const origin = vAdd(ev.to, vScale(ev.norm, 0.055 * bs));
+      const dIn  = vNorm(vSub(ev.from, ev.to));
+      const dOut = vNorm(vSub(arcInfo.nextEv.to, ev.to));
+      const rArc = 0.20 * bs;
+      const rN   = 0.24 * bs;
+      const pO   = proj(origin);
+      const pN   = proj(vAdd(origin, vScale(ev.norm, rN)));
+      const arcPts = [];
+      for (let s = 0; s <= 10; s++) {
+        const dir = vNorm(vLerp(dIn, dOut, s / 10));
+        arcPts.push(proj(vAdd(origin, vScale(dir, rArc))));
+      }
+      queue.push({
+        z: pO.zCam - 0.01,
+        draw: () => {
+          ctx.save();
+          ctx.globalAlpha = Math.min(0.88, arcInfo.str * 0.85 * pO.depthFade);
+          ctx.strokeStyle = pal.arcColor;
+          ctx.lineWidth = Math.max(1.0, 0.013 * bs * pO.sc);
+          ctx.setLineDash([3, 2]);
+          ctx.beginPath(); ctx.moveTo(pO.sx, pO.sy); ctx.lineTo(pN.sx, pN.sy); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          arcPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.sx, pt.sy) : ctx.lineTo(pt.sx, pt.sy));
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+    }
+  }
+
+  // Visual pulse at each Dual central-spine collision showing the Δθ pitch nudge!
+  function enqueueSpineNudges(queue, nudges, bt, cycleLen, proj, pal, rig = null) {
+    const fadeA = rig ? rig.fade : 1.0;
+    for (const nd of nudges) {
+      const res = evalLoop3D(nd.k, bt, cycleLen, state.decay);
+      if (!res) continue;
+      const posW = xformPtRigid(nd.pos, rig);
+      const dirW = rig ? rotAxis(nd.dir, rig.axis, rig.spin) : nd.dir;
+      const p0 = proj(posW);
+      const p1 = proj(vAdd(posW, vScale(dirW, 0.26)));
+      const glow = Math.max(res.impact, res.active ? 0.65 : 0.18 * res.alpha) * fadeA;
+      queue.push({
+        z: p0.zCam - 0.02,
+        draw: () => {
+          ctx.save();
+          // Collision impact ring at the shared spine contact point
+          if (res.impact > 0.05) {
+            const rad = Math.max(6, 0.14 * p0.sc * (0.8 + 0.5 * res.impact));
+            const grad = ctx.createRadialGradient(p0.sx, p0.sy, 1, p0.sx, p0.sy, rad);
+            grad.addColorStop(0, pal.nudgeGlow);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad;
+            ctx.globalAlpha = p0.depthFade;
+            ctx.beginPath(); ctx.arc(p0.sx, p0.sy, rad, 0, Math.PI * 2); ctx.fill();
+          }
+          // Crisp small neutral-white nudge vector along the YZ circle tangent
+          const dx = p1.sx - p0.sx, dy = p1.sy - p0.sy;
+          const len = Math.hypot(dx, dy);
+          if (len > 2) {
+            const ux = dx / len, uy = dy / len;
+            const hl = Math.min(len * 0.42, 6);
+            ctx.globalAlpha = Math.min(0.95, glow * p0.depthFade);
+            ctx.strokeStyle = pal.nudgeColor;
+            ctx.fillStyle = pal.nudgeColor;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(p1.sx, p1.sy);
+            ctx.lineTo(p1.sx - ux * hl - uy * hl * 0.45, p1.sy - uy * hl + ux * hl * 0.45);
+            ctx.lineTo(p1.sx - ux * hl + uy * hl * 0.45, p1.sy - uy * hl - ux * hl * 0.45);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        }
+      });
+    }
+  }
+
+  function drawGuideCurve(pts, proj, pal, closed, strokeOverride = null, lw = 1.2) {
+    if (!state.showGuide || pts.length < 2) return;
+    ctx.save();
+    ctx.strokeStyle = strokeOverride || pal.guide;
+    ctx.lineWidth = lw;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    pts.forEach((pt, idx) => {
+      const p = proj(pt);
+      if (idx === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+    });
+    if (closed) ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Compute live rigid-body spiral transform(s) driven by the active model's actual computed lateral push (F, Tau)!
+  // Returns { single } for 1-body modes, or { dual: true, right, left, sepFrac, fade } for Dual 3D modes.
+  function getActiveSpiralRigid() {
+    if (!state.spiralOn) return null;
+    const t = state.spiralT;
+    const wrapAxis = (vel, span) => {
+      if (Math.abs(vel) < 1e-4) return { pos: 0, fade: 1, frac: 0 };
+      const sgn = Math.sign(vel);
+      const frac = ((t * Math.abs(vel)) % span) / span;
+      const pos = sgn * (-0.5 * span + frac * span);
+      const fade = Math.min(1, frac / 0.08, (1 - frac) / 0.08);
+      return { pos, fade, frac };
+    };
+    const wrapOutward = (vel, maxDist) => {
+      const frac = ((t * Math.abs(vel)) % maxDist) / maxDist;
+      const dist = frac * maxDist;
+      const fade = Math.min(1, frac / 0.06, (1 - frac) / 0.10);
+      return { dist, fade, frac };
+    };
+
+    if (state.mode === 'torus') {
+      // Computed torus lateral-push thrust Fy (+2.00) & spin torque tau_y (-22.67) along +Y
+      const sDir = Math.sign(pushTorus.Tau.y || -1);
+      const fDir = Math.sign(pushTorus.F.y || 1);
+      const w = wrapAxis(fDir * 0.86, 5.4);
+      return { axis: 'y', spin: sDir * 1.85 * t, pos: w.pos, fade: w.fade };
+    }
+    if (state.mode === 'trefoil') {
+      // Computed (2,3) trefoil knot thrust Fy (reverses at c ≈ 0.86!) & spin torque tau_y (-10.5) along Y
+      const sDir = Math.sign(pushTrefoil.Tau.y || -1);
+      const vY = (Math.abs(pushTrefoil.F.y) < 0.04) ? 0 : Math.sign(pushTrefoil.F.y) * Math.min(1.05, 0.35 + Math.abs(pushTrefoil.F.y) * 0.80);
+      const w = wrapAxis(vY, 5.4);
+      return { axis: 'y', spin: sDir * 1.85 * t, pos: w.pos, fade: w.fade };
+    }
+    if (state.mode === 'sineRing') {
+      // Computed sine-ring spin tau_z and taper-driven thrust Fz along +Z across full viewport width (6-10 diameters!)
+      const sDir = Math.sign(pushSine.Tau.z || 1);
+      const aspect = Math.max(1.6, Math.min(3.4, (canvas.clientWidth || 640) / Math.max(1, canvas.clientHeight || 344)));
+      const sineSpan = 8.6 * aspect;
+      const vFwd = pushSine.F.z * 12.8; // 0 when taper = 0% (spins purely in place)
+      if (Math.abs(vFwd) < 1e-4) {
+        return { axis: 'z', spin: sDir * 2.15 * t, pos: 0, fade: 1, span: sineSpan };
+      }
+      const sgn = Math.sign(vFwd);
+      const frac = ((t * Math.abs(vFwd)) % sineSpan) / sineSpan;
+      // Perspective-balanced Z range (-0.54..+0.46) so edge-to-edge flight looks centered left-to-right!
+      const pos = sgn * (-0.54 * sineSpan + frac * sineSpan);
+      const fade = Math.min(1, frac / 0.06, (1 - frac) / 0.06);
+      return { axis: 'z', spin: sDir * 2.25 * t, pos, fade, span: sineSpan };
+    }
+    if (state.mode === 'dual3d') {
+      if (state.nudgeIdx === 0) {
+        // Straight rising dual spiral: both climb +Y (+4.62 each) while counter-spinning around their own barrel axes!
+        const fDir = Math.sign(pushDual.F.y || 1);
+        const w = wrapAxis(fDir * 0.82, 5.0);
+        const sR = Math.sign(pushDual.right.Tau.y || -1);
+        const sL = Math.sign(pushDual.left.Tau.y  ||  1);
+        return {
+          dual: true, outward: false, fade: w.fade,
+          right: { axis: 'y', spin: sR * 1.65 * t, pos: w.pos, fade: w.fade, pivotX:  1.18 },
+          left:  { axis: 'y', spin: sL * 1.65 * t, pos: w.pos, fade: w.fade, pivotX: -1.18 },
+          center: { axis: 'y', spin: 0, pos: w.pos, fade: w.fade }
+        };
+      }
+      // Closed Dual 3D Circle:
+      //   Each wing's F_wall points INWARD (Right: -1.22, Left: +1.22) and both share roll torque tau_x (-34.7 each).
+      //   - Hard Core ON: medium reaction (-F_wall) + central spine ↔ push launches each wing OUTWARD along ±X!
+      //   - Hard Core OFF: pure inward jet (+F_wall) pushes them INTO each other -> locked rolling at x = 0!
+      const sR = Math.sign(pushDual.right.Tau.x || -1);
+      const sL = Math.sign(pushDual.left.Tau.x  || -1);
+      if (state.hardCore) {
+        const w = wrapOutward(0.74, 4.1);
+        const recoilDirR = Math.sign(-pushDual.right.F.x ||  1); // +1 (+X outward)
+        const recoilDirL = Math.sign(-pushDual.left.F.x  || -1); // -1 (-X outward)
+        return {
+          dual: true, outward: true, dist: w.dist, fade: w.fade,
+          right: { axis: 'x', spin: sR * 1.45 * t, pos: recoilDirR * w.dist, fade: w.fade },
+          left:  { axis: 'x', spin: sL * 1.45 * t, pos: recoilDirL * w.dist, fade: w.fade },
+          center: { axis: 'x', spin: sR * 1.45 * t, pos: 0, fade: Math.max(0, 1 - w.dist / 0.75) * w.fade }
+        };
+      }
+      const locked = { axis: 'x', spin: sR * 1.35 * t, pos: 0, fade: 1 };
+      return { dual: true, outward: false, dist: 0, fade: 1, right: locked, left: locked, center: locked };
+    }
+    // Rising Spiral: spins around Y in blocked-hit torque direction (tau_y) and climbs along +Y (Fy)
+    const sDir = Math.sign(pushHelix.Tau.y || -1);
+    const fDir = Math.sign(pushHelix.F.y || 1);
+    const w = wrapAxis(fDir * 0.82, 5.2);
+    return { axis: 'y', spin: sDir * 1.75 * t, pos: w.pos, fade: w.fade };
+  }
+
+  function drawUpAxis(proj, pal, rig) {
+    if (!state.showGuide) return;
+    if (state.mode === 'sineRing') {
+      if (state.spiralOn && state.taperPct > 0) {
+        const sp = (rig && rig.span) ? rig.span : 16.0;
+        const a = proj({ x: 0, y: 0, z: -0.56 * sp }), b = proj({ x: 0, y: 0, z: 0.48 * sp });
+        ctx.save(); ctx.strokeStyle = pal.axis; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+        ctx.restore();
+      }
+      return;
+    }
+    if (state.mode === 'dual3d' && state.nudgeIdx > 0) {
+      if (rig && rig.dual && rig.outward) {
+        // Subtle horizontal outward spiral axis (← -X · +X →) + fading launch spine ring at x = 0
+        const a = proj({ x: -4.6, y: 0, z: 0 }), b = proj({ x: 4.6, y: 0, z: 0 });
+        ctx.save(); ctx.strokeStyle = pal.axis; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+        ctx.restore();
+        if (rig.center.fade > 0.04) {
+          ctx.save(); ctx.globalAlpha = rig.center.fade;
+          drawGuideCurve(xformPtsRigid(sceneDual.spineRing, rig.center), proj, pal, true, pal.spineRing, 1.3);
+          ctx.restore();
+        }
+      } else {
+        drawGuideCurve(xformPtsRigid(sceneDual.spineRing, rig ? rig.center : null), proj, pal, true, pal.spineRing, 1.4);
+      }
+      return;
+    }
+    const yExt = state.spiralOn ? 3.0 : 1.65;
+    const bot = proj({ x: 0, y: -yExt, z: 0 });
+    const top = proj({ x: 0, y:  yExt, z: 0 });
+    ctx.save();
+    ctx.strokeStyle = pal.axis;
+    ctx.fillStyle = pal.muted;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(bot.sx, bot.sy); ctx.lineTo(top.sx, top.sy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '600 11px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('↑ +Y', top.sx, Math.max(14, top.sy - 8));
+    ctx.restore();
+  }
+
+  const fmtS = (v, d = 2) => {
+    const clean = Math.abs(v) < 0.005 ? 0 : v;
+    return (clean > 0 ? '+' : '') + clean.toFixed(d);
+  };
+
+  function updateHUD() {
+    const bt = state.bt;
+    const pTag = state.playing ? '' : ' · PAUSED';
+    const hTag = state.chirality;
+    if (state.mode === 'helix') {
+      hudLeft.textContent = state.spiralOn
+        ? `Rising Spiral (${hTag}) · Spiral (Fy=${fmtS(pushHelix.F.y)}, τy=${fmtS(pushHelix.Tau.y, 1)})${pTag}`
+        : `3D Rising Spiral (${hTag} · 3 turns)${pTag}`;
+    } else if (state.mode === 'torus') {
+      hudLeft.textContent = state.spiralOn
+        ? `Closed 3D Ring (${hTag}) · Spiral (Fy=${fmtS(pushTorus.F.y)}, τy=${fmtS(pushTorus.Tau.y, 1)})${pTag}`
+        : `Closed 3D Ring (${hTag} · 5 coils · 360°)${pTag}`;
+    } else if (state.mode === 'trefoil') {
+      hudLeft.textContent = state.spiralOn
+        ? `Trefoil (2,3) ${hTag} · Spiral (Fy=${fmtS(pushTrefoil.F.y)}, τy=${fmtS(pushTrefoil.Tau.y, 1)})${pTag}`
+        : `Trefoil Knot · (2,3) ${hTag} (9 bends · ${sceneTrefoil.minRefl.toFixed(0)}°–${sceneTrefoil.maxRefl.toFixed(0)}°)${pTag}`;
+    } else if (state.mode === 'sineRing') {
+      hudLeft.textContent = state.spiralOn
+        ? `Sine Ring (8) ${hTag} · Spiral (Fz=${fmtS(pushSine.F.z)}, τz=${fmtS(pushSine.Tau.z, 1)})${pTag}`
+        : `Sine Ring (8) ${hTag} · 4 bends (${sceneSine.reflDeg.toFixed(1)}° in/out)${pTag}`;
+    } else {
+      const pr = NUDGE_PRESETS[state.nudgeIdx];
+      if (state.spiralOn) {
+        if (pr.deg === 0) {
+          hudLeft.textContent = `Dual 3D Spiral (${hTag}) · Twin Climb (Fy=${fmtS(pushDual.F.y)}, τ=±${Math.abs(pushDual.right.Tau.y).toFixed(1)})${pTag}`;
+        } else if (state.hardCore) {
+          hudLeft.textContent = `Dual 3D Circle (${hTag}) · Outward Spiral (R:${fmtS(-pushDual.right.F.x)}, L:${fmtS(-pushDual.left.F.x)}, τx=${fmtS(pushDual.right.Tau.x, 1)})${pTag}`;
+        } else {
+          hudLeft.textContent = `Dual 3D Circle (${hTag}) · Inward Locked (R:${fmtS(pushDual.right.F.x)}, L:${fmtS(pushDual.left.F.x)} → F=0, τx=${fmtS(pushDual.Tau.x, 1)})${pTag}`;
+        }
+      } else {
+        hudLeft.textContent = (pr.deg === 0
+          ? `Dual 3D Spiral (${hTag}) · Δθ = 0° (straight)`
+          : `Dual 3D Circle (${hTag}) · Δθ = ${pr.deg}° (${pr.floors}× = 360°)`) + pTag;
+      }
+    }
+
+    const idx = Math.floor(Math.max(0, bt));
+    if (idx <= 0) hudRight.textContent = 't₀ · 0° startup push';
+    else if (idx === 1) hudRight.textContent = 't₁ · startup skew';
+    else {
+      const cycleLen = (state.mode === 'torus')
+        ? sceneTorus.cycleLen
+        : (state.mode === 'trefoil'
+          ? sceneTrefoil.cycleLen
+          : (state.mode === 'sineRing'
+            ? sceneSine.cycleLen
+            : (state.mode === 'dual3d' ? sceneDual.cycleLen : sceneHelix.cycleLen)));
+      const k = ((idx - 2) % cycleLen + cycleLen) % cycleLen;
+      const floorNum = Math.floor(k / 12) + 1;
+      const side = Math.floor((k % 12) / 3);
+      const stepInSide = k % 3;
+      const angs = [27, 38, 45];
+      if (state.mode === 'sineRing') {
+        const ev = sceneSine.loop[k];
+        const tag = ev.deflect ? `${sceneSine.reflDeg.toFixed(0)}° → bend ${side + 1}/4 deflect!` : `${ev.angle}° blocked`;
+        const lp = Math.floor((idx - 2) / 12) + 1;
+        hudRight.textContent = `loop ${lp} · ${tag}`;
+      } else if (state.mode === 'trefoil') {
+        const ev = sceneTrefoil.loop[k];
+        const bendNum = Math.floor(k / 3) + 1;
+        const lobeNum = Math.floor(k / 9) + 1;
+        const tag = ev.deflect ? `${ev.angle}° → bend ${bendNum}/9 deflect!` : `${ev.angle}° blocked`;
+        hudRight.textContent = `lobe ${lobeNum}/3 · ${tag}`;
+      } else {
+        let tag = (stepInSide === 2) ? '45° → deflect!' : `${angs[stepInSide]}° blocked`;
+        if (state.mode === 'dual3d' && state.nudgeIdx > 0 && side === 3 && stepInSide === 2) {
+          tag = `spine hit → +${NUDGE_PRESETS[state.nudgeIdx].deg}° nudge!`;
+        }
+        const totFloors = Math.round(cycleLen / 12);
+        const unit = (state.mode === 'torus') ? `coil ${floorNum}/${totFloors}` : `floor ${floorNum}/${totFloors}`;
+        hudRight.textContent = `${unit} · ${tag}`;
+      }
+    }
+  }
+
+  function draw() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+    const H = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+    if (canvas.width !== W || canvas.height !== H) {
+      canvas.width = W; canvas.height = H;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const pal = getPalette();
+
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const proj = makeCamera(w, h);
+    const rig = getActiveSpiralRigid();
+    drawUpAxis(proj, pal, rig);
+
+    const queue = [];
+    if (state.mode === 'helix') {
+      if (rig) { ctx.save(); ctx.globalAlpha = rig.fade; }
+      drawGuideCurve(xformPtsRigid(sceneHelix.guide, rig), proj, pal, false);
+      if (rig) ctx.restore();
+      enqueueLoop(queue, sceneHelix, state.bt, proj, pal, false, 0, false, rig);
+    } else if (state.mode === 'torus') {
+      if (rig) { ctx.save(); ctx.globalAlpha = rig.fade; }
+      drawGuideCurve(xformPtsRigid(sceneTorus.guide, rig), proj, pal, true);
+      if (rig) ctx.restore();
+      enqueueLoop(queue, sceneTorus, state.bt, proj, pal, false, 0, false, rig);
+    } else if (state.mode === 'trefoil') {
+      if (rig) { ctx.save(); ctx.globalAlpha = rig.fade; }
+      // Faint torus outer/inner equator reference circles (shows exact torus a,b support!) + dotted trefoil curve
+      if (state.showGuide) {
+        ctx.save();
+        ctx.globalAlpha = (rig ? rig.fade : 1) * 0.55;
+        drawGuideCurve(xformPtsRigid(sceneTrefoil.torusOuter, rig), proj, pal, true, pal.guide, 0.9);
+        drawGuideCurve(xformPtsRigid(sceneTrefoil.torusInner, rig), proj, pal, true, pal.guide, 0.9);
+        ctx.restore();
+      }
+      drawGuideCurve(xformPtsRigid(sceneTrefoil.guide, rig), proj, pal, true);
+      if (rig) ctx.restore();
+      enqueueLoop(queue, sceneTrefoil, state.bt, proj, pal, false, 0, false, rig);
+    } else if (state.mode === 'sineRing') {
+      if (rig) { ctx.save(); ctx.globalAlpha = rig.fade; }
+      drawGuideCurve(xformPtsRigid(sceneSine.guide, rig), proj, pal, true);
+      if (rig) ctx.restore();
+      enqueueLoop(queue, sceneSine, state.bt, proj, pal, false, 0, false, rig);
+    } else {
+      const pr = NUDGE_PRESETS[state.nudgeIdx];
+      const sc = pr.scale;
+      const hc = state.hardCore ? evalHardCore3D(state.bt, sc) : { shiftX: 0, hardness: 0, stage: 'pre' };
+      const rigR = rig ? rig.right : null;
+      const rigL = rig ? rig.left  : null;
+      const rigC = rig ? rig.center : null;
+      const shiftGuide = (pts, dx, rObj) => xformPtsRigid(dx ? pts.map(p => ({ x: p.x + dx, y: p.y, z: p.z })) : pts, rObj);
+      if (rigR) { ctx.save(); ctx.globalAlpha = rigR.fade; }
+      drawGuideCurve(shiftGuide(sceneDual.right.guide,  hc.shiftX, rigR), proj, pal, sceneDual.isClosed);
+      drawGuideCurve(shiftGuide(sceneDual.left.guide,  -hc.shiftX, rigL), proj, pal, sceneDual.isClosed);
+      if (rigR) ctx.restore();
+      const res0 = evalStartup3D(0, state.bt, sceneDual.cycleLen);
+      if (res0 && (!rigC || rigC.fade > 0.03)) {
+        const isG = res0.ghosted;
+        const c0 = isG ? pal.startupGhost : pal.startup;
+        const fA = rigC ? rigC.fade : 1.0;
+        const a0 = (isG ? 0.45 : res0.alpha) * fA;
+        enqueueArrowAndBar(queue, xformEventRigid(sceneDual.centerT0, rigC), res0.grow, res0.active ? res0.grow : -1, a0, (isG ? 0.45 : res0.barAlpha) * fA, isG ? 0 : res0.impact, isG ? 0 : res0.absorb, 0, null, c0, c0, pal.startup, true, isG, proj, pal, null);
+      }
+      enqueueLoop(queue, sceneDual.right, state.bt, proj, pal, true,  hc.shiftX, state.hardCore, rigR);
+      enqueueLoop(queue, sceneDual.left,  state.bt, proj, pal, true, -hc.shiftX, state.hardCore, rigL);
+      if (state.hardCore && (!rigC || rigC.fade > 0.03)) {
+        enqueueHardCoreArrows3D(queue, sceneDual.right, state.bt, hc.shiftX, hc, proj, pal, rigC);
+      }
+      if (sceneDual.nudges.length > 0 && (!rigC || rigC.fade > 0.03)) {
+        enqueueSpineNudges(queue, sceneDual.nudges, state.bt, sceneDual.cycleLen, proj, pal, rigC);
+      }
+    }
+
+    queue.sort((a, b) => b.z - a.z);
+    for (let i = 0; i < queue.length; i++) queue[i].draw();
+
+    updateHUD();
+  }
+
+  // ---------- Interactive 3D Orbit & Controls ----------
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => {
+    drag = { x: e.clientX, y: e.clientY, yaw: state.yaw, pitch: state.pitch };
+    state.autoOrbit = false;
+    syncUI();
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    state.yaw = drag.yaw + (e.clientX - drag.x) * 0.009;
+    state.pitch = Math.max(-1.35, Math.min(1.35, drag.pitch + (e.clientY - drag.y) * 0.008));
+    draw();
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('pointercancel', () => { drag = null; });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.zoom = Math.max(0.55, Math.min(2.2, state.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+    draw();
+  }, { passive: false });
+
+  function togglePause() {
+    state.playing = !state.playing;
+    syncUI();
+    draw();
+  }
+
+  function applyDefaultView() {
+    if (state.spiralOn) {
+      state.autoOrbit = false;
+      if (state.mode === 'sineRing') {
+        state.yaw = 1.46; state.pitch = 0.20;
+      } else if (state.mode === 'dual3d') {
+        state.yaw = 0.22; state.pitch = 0.24;
+      } else {
+        state.yaw = 0.62; state.pitch = 0.22;
+      }
+    } else {
+      state.yaw = 0.62;
+      state.pitch = (state.mode === 'torus' || state.mode === 'trefoil') ? 0.46 : (state.mode === 'dual3d' ? 0.34 : 0.38);
+    }
+  }
+
+  function toggleSpiral() {
+    state.spiralOn = !state.spiralOn;
+    state.spiralT = 0.0;
+    state.zoom = 1.0;
+    applyDefaultView();
+    rebuildScenes();
+    syncUI();
+    draw();
+  }
+
+  function toggleChirality() {
+    state.chirality = (state.chirality === 'R') ? 'L' : 'R';
+    rebuildScenes();
+    syncUI();
+    draw();
+  }
+
+  window.addEventListener('keydown', e => {
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      togglePause();
+    } else if (e.key === 's' || e.key === 'S') {
+      toggleSpiral();
+    } else if (e.key === 'c' || e.key === 'C') {
+      toggleChirality();
+    } else if (e.key === 'h' || e.key === 'H') {
+      state.showHud = !state.showHud;
+      syncUI();
+    }
+  });
+
+  function syncUI() {
+    modeBtns.forEach(b => {
+      const act = b.dataset.mode === state.mode;
+      b.className = act
+        ? 'mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+        : 'mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85';
+    });
+
+    btnSpiral.textContent = state.spiralOn ? 'Spiral: ON' : 'Spiral: OFF';
+    btnSpiral.className = state.spiralOn
+      ? 'px-2.5 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+      : 'px-2.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-semibold hover:opacity-85';
+
+    btnPause.textContent = state.playing ? '⏸ Pause' : '▶ Resume';
+    btnPause.className = state.playing
+      ? 'px-2.5 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+      : 'px-2.5 py-0.5 rounded border border-[var(--border)] bg-[var(--warning)]/20 text-[var(--warning)] font-semibold';
+
+    btnCam.textContent = `Cam: ${CAM_VIEWS[state.camIdx].name}`;
+    btnHard.classList.toggle('hidden', state.mode !== 'dual3d');
+    btnHard.textContent = state.hardCore ? 'Hard Core: ON' : 'Hard Core: OFF';
+    btnHard.className = (state.mode !== 'dual3d' ? 'hidden ' : '') + (state.hardCore
+      ? 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+      : 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]');
+
+    btnWalls.textContent = state.wallPlates ? 'Walls: Plates' : 'Walls: Lines';
+    btnWalls.className = state.wallPlates
+      ? 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+      : 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85';
+
+    btnHand.textContent = `Hand: ${state.chirality}`;
+    btnHand.className = (state.chirality === 'L')
+      ? 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+      : 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85';
+
+    btnOrbit.textContent = state.autoOrbit ? 'Orbit: ON' : 'Orbit: OFF';
+    btnOrbit.className = state.autoOrbit
+      ? 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+      : 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]';
+
+    btnAngles.textContent = state.showAngles ? '45°: ON' : '45°: OFF';
+    btnAngles.className = state.showAngles
+      ? 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+      : 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]';
+
+    btnGuide.textContent = state.showGuide ? 'Guide: ON' : 'Guide: OFF';
+    btnGuide.className = state.showGuide
+      ? 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+      : 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]';
+
+    btnHud.textContent = state.showHud ? 'HUD: ON' : 'HUD: OFF';
+    btnHud.className = state.showHud
+      ? 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+      : 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]';
+    hudEls.forEach(el => el.classList.toggle('hidden', !state.showHud));
+
+    // Show context-specific parameter slider
+    lblNudge.classList.toggle('hidden', state.mode !== 'dual3d');
+    lblLift.classList.toggle('hidden', state.mode !== 'helix');
+    lblWave.classList.toggle('hidden', state.mode !== 'sineRing');
+    lblTrefC.classList.toggle('hidden', state.mode !== 'trefoil');
+    lblTaper.classList.toggle('hidden', !(state.mode === 'sineRing' && state.spiralOn));
+
+    btnPower.textContent = `⚡${state.powerMult}×`;
+    btnPower.className = state.powerMult > 1
+      ? 'px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-mono tabular-nums font-semibold'
+      : 'px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono tabular-nums hover:opacity-85';
+
+    valSpeed.textContent = `${(state.speed * state.powerMult).toFixed(state.powerMult > 1 ? 0 : 1)}×`;
+    valDecay.textContent = `${Math.round(state.decay * 100)}%`;
+    valNudge.textContent = `${NUDGE_PRESETS[state.nudgeIdx].deg}°`;
+    valLift.textContent = state.lift.toFixed(2);
+    valWave.textContent = state.waveAmp.toFixed(2);
+    valTrefC.textContent = state.trefC.toFixed(2);
+    valTaper.textContent = `${state.taperPct}%`;
+  }
+
+  modeBtns.forEach(b => b.addEventListener('click', () => {
+    state.mode = b.dataset.mode;
+    state.bt = 0.0;
+    state.spiralT = 0.0;
+    state.playing = true;
+    state.zoom = 1.0;
+    state.camIdx = 0;
+    state.autoOrbit = !state.spiralOn;
+    applyDefaultView();
+    rebuildScenes();
+    syncUI();
+    draw();
+  }));
+
+  btnSpiral.addEventListener('click', toggleSpiral);
+  btnPause.addEventListener('click', togglePause);
+  btnStep.addEventListener('click', () => {
+    state.playing = false;
+    state.bt = Math.floor(state.bt) + 1.05;
+    if (state.spiralOn) state.spiralT += 0.25;
+    syncUI();
+    draw();
+  });
+  btnReplay.addEventListener('click', () => {
+    state.bt = 0.0;
+    state.spiralT = 0.0;
+    state.playing = true;
+    syncUI();
+    draw();
+  });
+  btnPower.addEventListener('click', () => {
+    state.powerMult = (state.powerMult === 1) ? 5 : (state.powerMult === 5 ? 10 : 1);
+    syncUI();
+  });
+  btnCam.addEventListener('click', () => {
+    state.camIdx = (state.camIdx + 1) % CAM_VIEWS.length;
+    const v = CAM_VIEWS[state.camIdx];
+    state.yaw = v.yaw;
+    state.pitch = v.pitch;
+    state.autoOrbit = v.auto && !state.spiralOn;
+    syncUI();
+    draw();
+  });
+  btnHard.addEventListener('click', () => { state.hardCore = !state.hardCore; state.bt = 0.0; state.spiralT = 0.0; syncUI(); draw(); });
+  btnWalls.addEventListener('click', () => { state.wallPlates = !state.wallPlates; syncUI(); draw(); });
+  btnHand.addEventListener('click', toggleChirality);
+  btnOrbit.addEventListener('click', () => { state.autoOrbit = !state.autoOrbit; syncUI(); });
+  btnAngles.addEventListener('click', () => { state.showAngles = !state.showAngles; syncUI(); draw(); });
+  btnGuide.addEventListener('click', () => { state.showGuide = !state.showGuide; syncUI(); draw(); });
+  btnHud.addEventListener('click', () => { state.showHud = !state.showHud; syncUI(); });
+  slSpeed.addEventListener('input', () => { state.speed = parseFloat(slSpeed.value); syncUI(); });
+  slDecay.addEventListener('input', () => { state.decay = parseFloat(slDecay.value); syncUI(); draw(); });
+  slNudge.addEventListener('input', () => {
+    state.nudgeIdx = parseInt(slNudge.value, 10);
+    rebuildScenes();
+    state.bt = 0.0;
+    syncUI();
+    draw();
+  });
+  slLift.addEventListener('input', () => { state.lift = parseFloat(slLift.value); rebuildScenes(); syncUI(); draw(); });
+  slWave.addEventListener('input', () => { state.waveAmp = parseFloat(slWave.value); rebuildScenes(); syncUI(); draw(); });
+  slTrefC.addEventListener('input', () => { state.trefC = parseFloat(slTrefC.value); rebuildScenes(); syncUI(); draw(); });
+  slTaper.addEventListener('input', () => { state.taperPct = parseInt(slTaper.value, 10); rebuildScenes(); syncUI(); draw(); });
+
+  window.addEventListener('themechange', draw);
+  window.addEventListener('resize', draw);
+
+  // ---------- Loop ----------
+  let lastT = null;
+  function tick(now) {
+    if (lastT === null) lastT = now;
+    const dt = Math.max(0, Math.min(0.05, (now - lastT) / 1000));
+    lastT = now;
+    if (state.playing) {
+      const rate = (state.mode === 'torus')
+        ? 3.4
+        : (state.mode === 'trefoil'
+          ? 2.8
+          : (state.mode === 'sineRing'
+            ? 2.0
+            : (state.mode === 'dual3d' && state.nudgeIdx > 0 ? 3.8 : 2.3)));
+      state.bt += dt * rate * state.speed * state.powerMult;
+      if (state.spiralOn) state.spiralT += dt * state.speed * state.powerMult;
+      if (state.bt > 21602) state.bt -= 21600;
+      // Pause freezes BOTH the cascade AND auto-orbit (manual drag still works while paused!)
+      if (state.autoOrbit && !drag) {
+        state.yaw += dt * 0.28;
+      }
+      draw();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  syncUI();
+  draw();
+  requestAnimationFrame(tick);
+
+  // Standalone Dark/Light theme toggle
+  const btnTheme = document.getElementById('btnTheme');
+  if (btnTheme) {
+    btnTheme.addEventListener('click', () => {
+      const isLight = document.documentElement.classList.toggle('light');
+      btnTheme.textContent = isLight ? '☾ Dark' : '☀ Light';
+      window.dispatchEvent(new Event('themechange'));
+    });
+  }
+})();
+</script>
+</body>
+</html>
