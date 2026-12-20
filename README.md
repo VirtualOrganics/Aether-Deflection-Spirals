@@ -2,9 +2,16 @@
 
 Interactive 3D and 2D geometric/kinematic visualizers exploring **self-compressing 45° deflection cascades** — how a straight push into a dense, stiff medium builds cascading blockage until reaching a 45° glancing deflection threshold, closing into self-sustaining 2D loops, 3D helices, closed toroidal rings, `(2, 3)` trefoil knots, dual hard-core rings, and 4-bend sinusoidal ring waves.
 
-**Live in-browser apps (GitHub Pages):**
+**Live in-browser apps (GitHub Pages) & Demo Video:**
 - **3D Deflection Spirals (`index.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/
 - **2D Deflection Cascade Foundation (`2d.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d.html
+- **YouTube Demo Video:** https://youtu.be/h6geC_I2i14
+
+<p>
+  <a href="https://youtu.be/h6geC_I2i14" target="_blank" rel="noopener">
+    <img src="https://img.youtube.com/vi/h6geC_I2i14/maxresdefault.jpg" alt="Watch Aether-Deflection-Spirals demo on YouTube" width="440" />
+  </a>
+</p>
 
 > **Scope note:** These apps visualize the exact **geometry, cascade timing, absorption vs. ricochet kinematics, chirality, and computed impulse/torque (`F, τ`)** of the designs before testing whether an emergent continuous-medium / Shadertoy directional-jamming rule reproduces the same cascades without pre-placed walls.
 
