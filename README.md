@@ -43,9 +43,9 @@ Five interactive 3D geometries with drag-to-orbit camera, scroll zoom, **`Walls:
 | **`Dual 3D Circle`** | Symmetric twin rings colliding along a shared spine; each collision imparts a `Δθ` pitch nudge (`30°/36°/45°/60°` → closed `360°` circle) | Per wing: `F_wall = ∓1.22` (inward), `τx = +34.7` | **`Hard Core: ON`** (default): central `↔` spine repulsion + medium reaction launches both wings **outward** along `+X` / `−X` with mirror screw handedness. **`Hard Core: OFF`**: inward funnel jets lock them together rolling in place (`F = 0, τx = +69.4`) |
 | **`Sine Ring (8)`** | 4-bend 3D sinusoidal saddle `C(φ) = (r(φ)cos φ, r(φ)sin φ, A sin 2φ)` — projects as **`○`** (Front), **`∞`** (Top), **`8`** (Side) | `τz = +6.4` at `0%` taper (`Fz = 0`); `Fz = +0.15, τz = +6.1` at `18%` taper | At `Taper = 0%`, exact $S_4$ symmetry spins purely in place; with `Taper > 0%`, screws edge-to-edge (`6–10` ring diameters) across the viewport |
 
-### Why Lateral Push Emerges from Blocked Hits
+### Why Lateral Shift &amp; Push Emerge from Blocked Hits
 
-In every ring geometry, the `45°` specular deflections (`i = 2`) bounce symmetrically (`Δv_tan = 0`), imparting only a lighter normal kick and **zero axial spin torque**. Instead, it is the **sideways-offset blocked hits (`i = 0, 1`, below `45°`)** stepping up to each deflection corner that transfer tangential momentum (`F_tan`) into the medium — generating axial spin torque (`τ = r × F_tan`) on every ring and net axial thrust (`F`) wherever inner-funnel and outer-rim geometry breaks up/down symmetry:
+In every ring geometry, the `45°` specular deflections (`i = 2`) bounce symmetrically (`Δv_tan = 0`), imparting only a lighter normal kick and **zero axial spin torque**. Instead, it is the **sideways-offset blocked hits (`i = 0, 1`, below `45°`, e.g. `27°` and `38°`)** stepping sideways up to each deflection corner that jam into the medium and transfer tangential momentum (`F_tan`) — producing a net **lateral shift / twist (`τ = r × F_tan`)** on every ring, and net **axial spiral thrust (`F`)** wherever inner-funnel and outer-rim geometry breaks up/down symmetry:
 
 <p>
   <img src="assets/lateral-push-mechanism.svg" alt="Lateral Push Mechanism Diagram: Blocked Hit Impulse Decomposition, Inner Funnel Pitch Asymmetry, and Dual 3D Hard Core Outward vs Inward Spiral" width="880" />
@@ -85,6 +85,27 @@ Before lifting the cascade into 3D spirals and torus knots, the 2D foundation es
 - **Dual Symmetric Loop &amp; Central-Spine Hard-Core Repulsion (`↔`):**  
   <img src="assets/dual-symmetric-2d.png" alt="Dual Symmetric Cascade" width="420" />
   <img src="assets/dual-hard-core-arrows.png" alt="Dual Hard Core Arrows" width="130" />
+
+---
+
+## Next Phase — Emergent Physics Simulation Recipe (Directional Jamming Medium)
+
+Moving from kinematic geometry to a **first-principles GPU / continuum physics simulation** (with zero pre-drawn walls) requires replacing standard isotropic fluid pressure — which pushes back equally in all directions and washes out into radial waves — with a **stiff medium carrying short-lived directional jamming memory**:
+
+<p>
+  <img src="assets/directional-jamming-physics.svg" alt="Directional Jamming Medium Physics: Symmetric Tensor Q vs Raw Vector Normal and Energy-Returning Corner Cycle" width="760" />
+</p>
+
+1. **Store Oriented Jamming as a Symmetric Tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ (Not a Raw Vector $\hat{\mathbf{n}}$):**
+   - A compressed facet has head-tail symmetry (`+n̂` and `−n̂` describe the exact same wall). Storing a raw vector normal breaks down under neighbor averaging or interpolation wherever `+n̂` meets `−n̂` (`(+n̂) + (−n̂) = 0`, erasing the wall).
+   - Storing the rank-1 symmetric tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ satisfies $\mathbf{Q}(-\hat{\mathbf{n}}) = \mathbf{Q}(+\hat{\mathbf{n}})$, averages cleanly with zero sign-flip seams, fits in 3 floats `(Q_xx, Q_xy, Q_yy)` of a single `RGBA32F` GPU pixel in 2D, and recovers both jamming strength $\sigma = \operatorname{tr}(\mathbf{Q})$ and wall axis $\hat{\mathbf{n}}$ (top eigenvector).
+2. **Angle-Gated Constitutive Law (`<45°` Jamming vs. `≥45°` Shear-Slip):**
+   - Incoming flow $\mathbf{v}$ hitting a jammed cell at incidence angle $\theta = \arccos(|\hat{\mathbf{v}}\cdot\hat{\mathbf{n}}|)$:
+     - **$\theta < 45^\circ$ (blunt / oblique blockage):** reinforces directional jamming $\mathbf{Q} \mathrel{+}= \Delta\sigma(\hat{\mathbf{v}}\otimes\hat{\mathbf{v}})$, stores elastic compression energy $E_{\text{jam}}(\mathbf{Q})$, and transfers both normal and **sideways tangential impulse $F_{\text{tan}}$** into the substrate.
+     - **$\theta \ge 45^\circ$ (glancing shear-slip):** crosses the slip threshold and reflects elastically across the stiffened face (`Δv_tan = 0`), launching flow cleanly toward the next bend.
+3. **Elastic Energy Return (No Naive Decay, No Fake Energy Pump):**
+   - If `<45°` hits dump kinetic energy into $\sigma$ and jammed cells simply fade away (`σ → 0`), the pulse bleeds out at each corner within 1–2 turns.
+   - To test whether a closed loop can **self-sustain passively** ($E_{\text{tot}} = E_{\text{flow}} + E_{\text{jam}}(\mathbf{Q}) \le E_0$), relaxing $\mathbf{Q}$ must **spring its stored compression elastically back** into the adjacent flow (`−∇·Q` recoil) as the wave clears the wall.
 
 ---
 
