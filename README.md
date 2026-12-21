@@ -27,6 +27,10 @@ An emergent **non-fluid 2-field continuum prototype** (zero Navier–Stokes `-�
 - **Field B — Cumulative Forward Chilling / Freezing Kernel (`C`):** Each moving momentum cell projects a rotation-invariant **widening bell-curve cone** strictly ahead ($s \in [3.2, 17.5]$). Because $C$ accumulates over time with absorption ($\partial_t C = k_{\text{chill}}\,K_{\text{fwd}}[\mathbf{p}] - C/\tau_{\text{thaw}} + D_C\nabla^2 C$), a single narrow push penetrates freely forward first (`Panel I`), locks a filled central bell-curve freeze peak (`Panel II`), splits **`1 → 2`** symmetrically off its flanks (`Panel III`), and curls into long-lived **curved golden arch gliders** projecting visible icy-blue forward cooling cones past `t = 3,000+` steps.
 - **Default Settings (captured above at `t = 3145`):** `1-Push Hold` (`192 × 136` periodic torus), **`Chill Rate = 1.15`**, **`Freeze C_f = 1.10`**, **`Thaw τ = 9.5`**, **`Self-Hold = 1.25`**. Includes **`Head-On`** (opposing forward cooling cones deflecting at arm's length), **`1-Push Passive`** (`Self-Hold = 0`), **`Sustained`**, and click-and-drag launch at any angle.
 
+<p>
+  <img src="assets/forward-chill-2field-action.svg" alt="2-Field Forward-Chilling Momentum Action Diagram: I. Advance and Cone Casting, II. Freeze Peak and 1-to-2 Split off -grad C, III. Curved Arches and Closed Loops" width="880" />
+</p>
+
 > **Honest scope caveats:** The widening forward cone ($s \in [3.2, 17.5]$) is a phenomenological Purwins-style nonlocal kernel rather than derived from microscopic local contacts, $C$ is stationary (no substrate recoil $F_{\text{tan}}$ yet), and **`1-Push Hold` / `Head-On`** use a Purwins-style cubic amplitude hold to keep split branches from fading (slide **`Self-Hold`** to `0.00` anytime to test the strictly passive limit).
 
 ---

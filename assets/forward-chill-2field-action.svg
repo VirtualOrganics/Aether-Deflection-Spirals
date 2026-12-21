@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 468" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif">
+  <defs>
+    <!-- Soft glow filters -->
+    <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowGold" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- Forward cooling cone gradients -->
+    <linearGradient id="coneGrad1" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#0ea5e9" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.05"/>
+    </linearGradient>
+    <radialGradient id="freezeCore" cx="50%" cy="62%" r="52%">
+      <stop offset="0%" stop-color="#f0f9ff" stop-opacity="0.95"/>
+      <stop offset="32%" stop-color="#7dd3fc" stop-opacity="0.75"/>
+      <stop offset="68%" stop-color="#0284c7" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0c4a6e" stop-opacity="0.0"/>
+    </radialGradient>
+    <linearGradient id="archFanL" x1="0.8" y1="0.2" x2="0.1" y2="0.9">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.65"/>
+      <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="archFanR" x1="0.2" y1="0.2" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.65"/>
+      <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.02"/>
+    </linearGradient>
+
+    <!-- Arrowheads -->
+    <marker id="arrGold" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrGoldDim" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#f59e0b" opacity="0.75"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#fb7185"/>
+    </marker>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#7dd3fc"/>
+    </marker>
+    <marker id="arrWhite" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#e2e8f0"/>
+    </marker>
+  </defs>
+
+  <!-- Outer background -->
+  <rect width="1080" height="468" rx="14" fill="#0b1018"/>
+  <rect x="0.75" y="0.75" width="1078.5" height="466.5" rx="13.5" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Top Header (clean separation from right-aligned legend pills) -->
+  <text x="24" y="31" fill="#f1f5f9" font-size="16" font-weight="700" letter-spacing="0.2">2-Field Forward-Chilling Momentum Action</text>
+  <text x="24" y="47" fill="#94a3b8" font-size="12">Non-Fluid Continuum (−∇P = 0 · Zero Hardcoded 45° · Purwins-Inspired Forward Cone)</text>
+
+  <!-- Legend Pills (Top Right, zero overlap!) -->
+  <g transform="translate(570, 17)" font-size="12">
+    <rect x="0" y="0" width="150" height="25" rx="6" fill="#111827" stroke="#334155"/>
+    <circle cx="13" cy="12.5" r="4.5" fill="#fbbf24"/>
+    <text x="24" y="16.5" fill="#fde68a" font-weight="600">Field A: Mom. p</text>
+
+    <rect x="160" y="0" width="166" height="25" rx="6" fill="#111827" stroke="#334155"/>
+    <circle cx="173" cy="12.5" r="4.5" fill="#38bdf8"/>
+    <text x="184" y="16.5" fill="#bae6fd" font-weight="600">Field B: Chill Cone C</text>
+
+    <rect x="336" y="0" width="152" height="25" rx="6" fill="#111827" stroke="#334155"/>
+    <line x1="345" y1="12.5" x2="360" y2="12.5" stroke="#fb7185" stroke-width="2.2"/>
+    <text x="366" y="16.5" fill="#fecdd3" font-weight="600">Refraction −∇C</text>
+  </g>
+
+  <!-- ======================================================================= -->
+  <!-- PANEL 1: I. FORWARD ADVANCE & CUMULATIVE CONE CASTING                   -->
+  <!-- ======================================================================= -->
+  <g transform="translate(22, 62)">
+    <rect width="332" height="384" rx="10" fill="#0f1623" stroke="#1e293b" stroke-width="1.2"/>
+    <text x="16" y="26" fill="#f8fafc" font-size="14" font-weight="700">I. Advance &amp; Cone Casting</text>
+    <text x="16" y="44" fill="#94a3b8" font-size="12">Fresh medium (C &lt; C_f): full forward speed</text>
+
+    <!-- Forward widening bell-curve cone strictly AHEAD of p -->
+    <polygon points="166,246 82,88 250,88" fill="url(#coneGrad1)"/>
+    <!-- Subtle inner higher-density bell core -->
+    <polygon points="166,246 116,96 216,96" fill="url(#coneGrad1)" opacity="0.65"/>
+    <!-- Bell-curve transverse guide arcs inside cone -->
+    <path d="M 102,118 Q 166,102 230,118" fill="none" stroke="#7dd3fc" stroke-width="1" stroke-dasharray="3,3" opacity="0.55"/>
+    <path d="M 122,158 Q 166,144 210,158" fill="none" stroke="#7dd3fc" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>
+    <path d="M 142,198 Q 166,188 190,198" fill="none" stroke="#bae6fd" stroke-width="1.1" stroke-dasharray="3,3" opacity="0.75"/>
+
+    <!-- Reach bracket s in [3.2 .. 17.5] -->
+    <line x1="264" y1="246" x2="264" y2="90" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="259" y1="246" x2="269" y2="246" stroke="#64748b" stroke-width="1"/>
+    <line x1="259" y1="90" x2="269" y2="90" stroke="#64748b" stroke-width="1"/>
+    <text x="272" y="164" fill="#7dd3fc" font-size="12" font-family="ui-monospace, Menlo, monospace">s ∈</text>
+    <text x="272" y="180" fill="#7dd3fc" font-size="12" font-family="ui-monospace, Menlo, monospace">[3.2,</text>
+    <text x="272" y="196" fill="#7dd3fc" font-size="12" font-family="ui-monospace, Menlo, monospace">17.5]</text>
+
+    <!-- Projection rays from p into cone -->
+    <line x1="166" y1="252" x2="128" y2="148" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3,4" opacity="0.7" marker-end="url(#arrCyan)"/>
+    <line x1="166" y1="252" x2="166" y2="132" stroke="#7dd3fc" stroke-width="1.4" stroke-dasharray="3,4" opacity="0.85" marker-end="url(#arrCyan)"/>
+    <line x1="166" y1="252" x2="204" y2="148" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3,4" opacity="0.7" marker-end="url(#arrCyan)"/>
+
+    <!-- Incoming narrow gold momentum packet p -->
+    <ellipse cx="166" cy="276" rx="22" ry="11" fill="#f59e0b" opacity="0.35" filter="url(#glowGold)"/>
+    <ellipse cx="166" cy="272" rx="14" ry="7" fill="#fbbf24" filter="url(#glowGold)"/>
+    <line x1="166" y1="316" x2="166" y2="264" stroke="#fbbf24" stroke-width="3.2" marker-end="url(#arrGold)"/>
+
+    <!-- Labels -->
+    <text x="166" y="78" fill="#bae6fd" font-size="12" text-anchor="middle" font-weight="600">Forward Bell-Curve Cone K_fwd[p]</text>
+    <text x="26" y="274" fill="#fde68a" font-size="12" font-weight="600">Narrow push p</text>
+    <text x="26" y="290" fill="#94a3b8" font-size="12">moves freely at v₀</text>
+    <text x="206" y="280" fill="#94a3b8" font-size="12">cumulative</text>
+    <text x="206" y="295" fill="#94a3b8" font-size="12">buildup</text>
+
+    <!-- Bottom equation box -->
+    <rect x="12" y="330" width="308" height="42" rx="7" fill="#0b1018" stroke="#1e293b"/>
+    <text x="166" y="348" fill="#7dd3fc" font-size="12" font-family="ui-monospace, Menlo, monospace" text-anchor="middle">∂C/∂t = k_chill·K_fwd[p] − C/τ_thaw</text>
+    <text x="166" y="364" fill="#94a3b8" font-size="12" text-anchor="middle">Deposits strictly ahead; thaws cleanly behind</text>
+  </g>
+
+  <!-- Step connector 1 -> 2 -->
+  <path d="M 356,254 L 372,254" stroke="#475569" stroke-width="2" marker-end="url(#arrWhite)"/>
+
+  <!-- ======================================================================= -->
+  <!-- PANEL 2: II. BELL-CURVE FREEZE PEAK & DOWNHILL −∇C SPLIT (1 -> 2)       -->
+  <!-- ======================================================================= -->
+  <g transform="translate(374, 62)">
+    <rect width="332" height="384" rx="10" fill="#0f1623" stroke="#1e293b" stroke-width="1.2"/>
+    <text x="16" y="26" fill="#f8fafc" font-size="14" font-weight="700">II. Freeze Peak &amp; 1 → 2 Split</text>
+    <text x="16" y="44" fill="#94a3b8" font-size="12">Core locks near C_f; flanks refract off −∇C</text>
+
+    <!-- Mini Bell-Curve Profile at top showing filled central peak (airy margin!) -->
+    <g transform="translate(70, 66)">
+      <line x1="0" y1="42" x2="192" y2="42" stroke="#334155" stroke-width="1"/>
+      <line x1="0" y1="17" x2="192" y2="17" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>
+      <text x="196" y="21" fill="#7dd3fc" font-size="12" font-family="ui-monospace, Menlo, monospace">C_f</text>
+      <path d="M 8,42 C 42,42 64,10 96,10 C 128,10 150,42 184,42" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/>
+      <text x="96" y="3" fill="#bae6fd" font-size="12" text-anchor="middle">Bell-Curve Profile C(x)</text>
+    </g>
+
+    <!-- Filled Inverted Freeze Pyramid + glowing white/cyan core -->
+    <polygon points="166,262 66,122 266,122" fill="url(#coneGrad1)" opacity="0.9"/>
+    <ellipse cx="166" cy="204" rx="68" ry="52" fill="url(#freezeCore)" filter="url(#glowCyan)"/>
+    <!-- C = C_f contour ring -->
+    <ellipse cx="166" cy="216" rx="28" ry="22" fill="none" stroke="#e0f2fe" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.85"/>
+    <text x="166" y="220" fill="#0c4a6e" font-size="12" font-weight="700" text-anchor="middle">C ≈ C_f</text>
+
+    <!-- Stalled center arrow -->
+    <line x1="166" y1="308" x2="166" y2="254" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="4,3" marker-end="url(#arrGoldDim)"/>
+    <text x="166" y="320" fill="#94a3b8" font-size="12" text-anchor="middle">center stalls: v(C) ↓</text>
+
+    <!-- Downhill −∇C slope force arrows (rose) -->
+    <line x1="138" y1="226" x2="104" y2="226" stroke="#fb7185" stroke-width="2.2" marker-end="url(#arrRose)"/>
+    <line x1="194" y1="226" x2="228" y2="226" stroke="#fb7185" stroke-width="2.2" marker-end="url(#arrRose)"/>
+    <text x="80" y="242" fill="#fecdd3" font-size="12" font-weight="600" text-anchor="middle">−∇C</text>
+    <text x="252" y="242" fill="#fecdd3" font-size="12" font-weight="600" text-anchor="middle">−∇C</text>
+
+    <!-- Symmetrically deflected 1 -> 2 golden momentum branches -->
+    <path d="M 150,278 Q 134,246 82,190" fill="none" stroke="#fbbf24" stroke-width="3.2" filter="url(#glowGold)" marker-end="url(#arrGold)"/>
+    <path d="M 182,278 Q 198,246 250,190" fill="none" stroke="#fbbf24" stroke-width="3.2" filter="url(#glowGold)" marker-end="url(#arrGold)"/>
+
+    <text x="58" y="180" fill="#fde68a" font-size="12" font-weight="700" text-anchor="middle">Split ↖</text>
+    <text x="274" y="180" fill="#fde68a" font-size="12" font-weight="700" text-anchor="middle">Split ↗</text>
+
+    <!-- Bottom equation box -->
+    <rect x="12" y="330" width="308" height="42" rx="7" fill="#0b1018" stroke="#1e293b"/>
+    <text x="166" y="348" fill="#fecdd3" font-size="12" font-family="ui-monospace, Menlo, monospace" text-anchor="middle">Δû ∝ −(I − û⊗û)∇C   (norm-preserving)</text>
+    <text x="166" y="364" fill="#94a3b8" font-size="12" text-anchor="middle">v(C) = v₀(1 − 0.88·r⁴/(1+r⁴)),  r = C/C_f</text>
+  </g>
+
+  <!-- Step connector 2 -> 3 -->
+  <path d="M 708,254 L 724,254" stroke="#475569" stroke-width="2" marker-end="url(#arrWhite)"/>
+
+  <!-- ======================================================================= -->
+  <!-- PANEL 3: III. CURVED ARCH GLIDERS & SELF-SUSTAINING LOOPS (t=3145)      -->
+  <!-- ======================================================================= -->
+  <g transform="translate(726, 62)">
+    <rect width="332" height="384" rx="10" fill="#0f1623" stroke="#1e293b" stroke-width="1.2"/>
+    <text x="16" y="26" fill="#f8fafc" font-size="14" font-weight="700">III. Curved Arches &amp; Closed Loops</text>
+    <text x="16" y="44" fill="#94a3b8" font-size="12">Steady turn around dark eyes (t = 3,145+)</text>
+
+    <!-- Twin self-maintained chill rings & forward fans (matching user screenshot!) -->
+    <!-- Soft outer icy halo connecting the symmetric pair -->
+    <ellipse cx="114" cy="184" rx="68" ry="62" fill="#0284c7" opacity="0.16" filter="url(#glowCyan)"/>
+    <ellipse cx="218" cy="184" rx="68" ry="62" fill="#0284c7" opacity="0.16" filter="url(#glowCyan)"/>
+
+    <!-- Forward icy cooling fans projected ahead of the two curved golden crescents -->
+    <path d="M 134,196 L 62,254 Q 98,274 146,248 Z" fill="url(#archFanL)" filter="url(#glowCyan)"/>
+    <path d="M 198,196 L 270,254 Q 234,274 186,248 Z" fill="url(#archFanR)" filter="url(#glowCyan)"/>
+
+    <!-- Central arm's-length chilled cushion between the mirrored arcs -->
+    <ellipse cx="166" cy="196" rx="14" ry="32" fill="#38bdf8" opacity="0.28" filter="url(#glowCyan)"/>
+
+    <!-- Hollow dark eyes behind each curved arch (just like the t=3145 screenshot!) -->
+    <circle cx="114" cy="164" r="21" fill="#090d14" stroke="#1e3a5f" stroke-width="1"/>
+    <circle cx="218" cy="164" r="21" fill="#090d14" stroke="#1e3a5f" stroke-width="1"/>
+
+    <!-- Dashed orbit circulation loops around the dark eyes -->
+    <path d="M 90,152 A 28,28 0 1,1 96,184" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="3,3" marker-end="url(#arrWhite)"/>
+    <path d="M 242,152 A 28,28 0 1,0 236,184" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="3,3" marker-end="url(#arrWhite)"/>
+
+    <!-- Twin curved golden crescent arches (Field A) -->
+    <path d="M 100,194 Q 124,196 140,174" fill="none" stroke="#fbbf24" stroke-width="6.5" stroke-linecap="round" filter="url(#glowGold)"/>
+    <path d="M 102,193 Q 124,195 138,175" fill="none" stroke="#fef9c3" stroke-width="2.4" stroke-linecap="round"/>
+
+    <path d="M 232,194 Q 208,196 192,174" fill="none" stroke="#fbbf24" stroke-width="6.5" stroke-linecap="round" filter="url(#glowGold)"/>
+    <path d="M 230,193 Q 208,195 194,175" fill="none" stroke="#fef9c3" stroke-width="2.4" stroke-linecap="round"/>
+
+    <!-- Velocity vectors showing outward/downward forward motion -->
+    <line x1="120" y1="196" x2="106" y2="216" stroke="#ffffff" stroke-width="1.8" marker-end="url(#arrWhite)"/>
+    <line x1="212" y1="196" x2="226" y2="216" stroke="#ffffff" stroke-width="1.8" marker-end="url(#arrWhite)"/>
+
+    <!-- Clear non-overlapping callout labels -->
+    <text x="166" y="78" fill="#bae6fd" font-size="12" text-anchor="middle" font-weight="600">Inner edge chilled (slower)</text>
+    <text x="166" y="94" fill="#94a3b8" font-size="12" text-anchor="middle">Outer edge warmer (faster) → steady curve</text>
+
+    <text x="114" y="168" fill="#64748b" font-size="12" text-anchor="middle">eye</text>
+    <text x="218" y="168" fill="#64748b" font-size="12" text-anchor="middle">eye</text>
+
+    <text x="166" y="292" fill="#7dd3fc" font-size="12" text-anchor="middle">Forward cones deflect opposing arcs</text>
+    <text x="166" y="308" fill="#7dd3fc" font-size="12" text-anchor="middle">at arm's length (zero merging)</text>
+
+    <!-- Bottom equation box -->
+    <rect x="12" y="330" width="308" height="42" rx="7" fill="#0b1018" stroke="#1e293b"/>
+    <text x="166" y="348" fill="#fde68a" font-size="12" font-family="ui-monospace, Menlo, monospace" text-anchor="middle">Chill=1.15 · C_f=1.10 · τ=9.5 · Hold=1.25</text>
+    <text x="166" y="364" fill="#94a3b8" font-size="12" text-anchor="middle">Sub-critical orbit: max C/C_f ≈ 0.80</text>
+  </g>
+</svg>
