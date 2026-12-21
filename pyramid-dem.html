@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether-Deflection-Spirals — Compression Pyramid DEM Falsification Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0c1118;
+      --card: #111824;
+      --card-border: #1e293b;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #0284c7;
+      --primary-foreground: #f8fafc;
+    }
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+    }
+    html, body { background: var(--background); color: var(--foreground); }
+    canvas { display: block; touch-action: none; }
+    input[type="range"] { height: 4px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased m-0 p-3 sm:p-4">
+  <div class="max-w-6xl mx-auto space-y-2.5 min-w-0 select-none">
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)]">Aether-Deflection-Spirals <span class="text-xs font-mono font-normal text-[var(--muted-foreground)]">· Compression Pyramid DEM Side Lab</span></h1>
+      </div>
+      <nav class="flex items-center gap-1.5 text-xs">
+        <a href="./index.html" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">← 3D Spirals</a>
+        <a href="./2d.html" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">2D Cascade</a>
+        <button id="btnTheme" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Toggle Dark / Light theme">☀ Light</button>
+        <a href="https://github.com/VirtualOrganics/Aether-Deflection-Spirals" target="_blank" rel="noopener" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">GitHub</a>
+      </nav>
+    </header>
+    <!-- Top mode & playback bar -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="btnPackHex" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium" title="Crystalline hexagonal billiard rack (exact 1->2 contact symmetry)">Hex Rack</button>
+        <button id="btnPackAmo" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Disordered bidisperse amorphous packing (zero built-in crystal axes)">Amorphous</button>
+        <span class="mx-0.5 text-[var(--border)]">|</span>
+        <button id="btnPushSus" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium" title="Sustained narrow upward push">Sustained Push</button>
+        <button id="btnPushImp" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Single brief kick at t=0, then 100% free conservative evolution">Free Impulse</button>
+        <span class="mx-0.5 text-[var(--border)]">|</span>
+        <button id="btnView" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Cycle visual view: Force Chains + Flow / Disks + Chains / Coarse Stress">View: Chains+Flow</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="btnPlay" class="px-2.5 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">⏸ Pause</button>
+        <button id="btnStep" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">+Step</button>
+        <button id="btnReset" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">Reset</button>
+      </div>
+    </div>
+
+    <!-- Main 2D DEM Canvas -->
+    <div class="relative w-full rounded overflow-hidden border border-[var(--card-border)] bg-[#0b1017]" style="height: clamp(440px, 70vh, 700px);">
+      <canvas id="dem" class="w-full h-full cursor-crosshair"></canvas>
+      <div id="hudL" class="pointer-events-none absolute top-2 left-2.5 px-2 py-0.5 rounded text-xs font-mono tabular-nums bg-[var(--background)]/85 text-[var(--foreground)] border border-[var(--card-border)]">
+        Hex Rack · N=0 · φ=0.00
+      </div>
+      <div id="hudR" class="pointer-events-none absolute top-2 right-2.5 px-2 py-0.5 rounded text-xs font-mono tabular-nums bg-[var(--background)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
+        step 0 · SideKE 0% · FlankF 0%
+      </div>
+      <div class="pointer-events-none absolute bottom-2 left-2.5 flex items-center gap-3 px-2 py-0.5 rounded text-xs bg-[var(--background)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#f43b59"></span>Force Chains (Hertz F_n)</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#38bdf8"></span>Disk Velocity</span>
+        <span class="hidden sm:inline text-[var(--muted-foreground)]">· Drag anywhere for narrow push</span>
+      </div>
+      <div id="hudE" class="pointer-events-none absolute bottom-2 right-2.5 px-2 py-0.5 rounded text-xs font-mono tabular-nums bg-[var(--background)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
+        Pure Newton · 0 hardcoded angles
+      </div>
+    </div>
+
+    <!-- Bottom physical parameters -->
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-0.5 text-xs">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Initial isotropic background vibration speed (0 = cold racked balls; >0 = live chaotic vibrating bed; resets bed)">
+          <span>Bg Vib</span>
+          <input id="slVib" type="range" min="0.00" max="0.90" step="0.05" value="0.00" class="w-16 accent-[var(--primary)]" />
+          <span id="valVib" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.00</span>
+        </label>
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Coulomb pairwise tangential contact friction μ (0 = frictionless elastic; 0.45 = rough granular jamming)">
+          <span>Friction μ</span>
+          <input id="slMu" type="range" min="0.00" max="0.60" step="0.05" value="0.60" class="w-16 accent-[var(--primary)]" />
+          <span id="valMu" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.60</span>
+        </label>
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Width of the bottom push in disk diameters (compare narrow 1.6 vs wide blunt 6.0)">
+          <span>Push Width</span>
+          <input id="slWidth" type="range" min="1.2" max="6.0" step="0.2" value="1.2" class="w-16 accent-[var(--primary)]" />
+          <span id="valWidth" class="font-mono tabular-nums text-[var(--foreground)] w-8">1.2d</span>
+        </label>
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Contact normal damping (0 = 100% energy-conserving elastic; >0 = lightly inelastic granular)">
+          <span>Loss η</span>
+          <input id="slLoss" type="range" min="0.00" max="0.80" step="0.05" value="0.80" class="w-14 accent-[var(--primary)]" />
+          <span id="valLoss" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.80</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('dem');
+  const ctx = canvas.getContext('2d');
+  const hudL = document.getElementById('hudL');
+  const hudR = document.getElementById('hudR');
+  const hudE = document.getElementById('hudE');
+
+  const btnPackHex = document.getElementById('btnPackHex');
+  const btnPackAmo = document.getElementById('btnPackAmo');
+  const btnPushSus = document.getElementById('btnPushSus');
+  const btnPushImp = document.getElementById('btnPushImp');
+  const btnView    = document.getElementById('btnView');
+  const btnPlay    = document.getElementById('btnPlay');
+  const btnStep    = document.getElementById('btnStep');
+  const btnReset   = document.getElementById('btnReset');
+  const slVib      = document.getElementById('slVib');
+  const valVib     = document.getElementById('valVib');
+  const slMu       = document.getElementById('slMu');
+  const valMu      = document.getElementById('valMu');
+  const slWidth    = document.getElementById('slWidth');
+  const valWidth   = document.getElementById('valWidth');
+  const slLoss     = document.getElementById('slLoss');
+  const valLoss    = document.getElementById('valLoss');
+
+  // ---------- Simulation World (2D Box, Exact Newton 3rd-Law Hertzian Contacts) ----------
+  const BOX_W = 84.0;
+  const BOX_H = 52.0;
+  const R0 = 0.62;            // base disk radius (diameter ~1.24 -> ~67 x 42 wall-to-wall bed, ~3,000-3,200 disks)
+  const MAX_N = 4000;
+  const CELL = 2.0 * R0 * 1.24;
+  const GW = Math.floor(BOX_W / CELL) + 1;
+  const GH = Math.floor(BOX_H / CELL) + 1;
+  const KN = 400.0;
+  const DT = 0.008;
+  const PUSH_DUR = 220;
+
+  const px   = new Float64Array(MAX_N);
+  const py   = new Float64Array(MAX_N);
+  const vx   = new Float64Array(MAX_N);
+  const vy   = new Float64Array(MAX_N);
+  const ax   = new Float64Array(MAX_N);
+  const ay   = new Float64Array(MAX_N);
+  const rad  = new Float64Array(MAX_N);
+  const invM = new Float64Array(MAX_N);
+  const fsum = new Float64Array(MAX_N);
+  const baseF = new Float64Array(MAX_N);
+
+  const head = new Int32Array(GW * GH);
+  const next = new Int32Array(MAX_N);
+
+  // Store active strong contact pairs for crisp photoelastic force-chain rendering!
+  const MAX_CONTACTS = 16000;
+  const cI = new Int32Array(MAX_CONTACTS);
+  const cJ = new Int32Array(MAX_CONTACTS);
+  const cF = new Float32Array(MAX_CONTACTS);
+  let numContacts = 0;
+
+  const VIEWS = ['Chains+Flow', 'Disks+Chains', 'Stress Heat'];
+  const state = {
+    packing: 'hex',      // 'hex' | 'amorphous'
+    pushMode: 'sustained', // 'sustained' | 'impulse'
+    viewIdx: 0,
+    playing: true,
+    bgVib: 0.00,
+    mu: 0.60,
+    pushWidthD: 1.2,     // width in disk diameters
+    loss: 0.80,
+    N: 0,
+    phi: 0,
+    step: 0,
+    E0: 0,
+    lastPE: 0,
+    lastKE: 0
+  };
+
+  let rng = 424242 >>> 0;
+  function rand01() {
+    rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
+    return (rng >>> 8) * (1.0 / 16777216.0);
+  }
+
+  function buildGrid() {
+    head.fill(-1);
+    const N = state.N;
+    for (let i = 0; i < N; i++) {
+      let gx = (px[i] / CELL) | 0;
+      let gy = (py[i] / CELL) | 0;
+      if (gx < 0) gx = 0; else if (gx >= GW) gx = GW - 1;
+      if (gy < 0) gy = 0; else if (gy >= GH) gy = GH - 1;
+      const cell = gy * GW + gx;
+      next[i] = head[cell];
+      head[cell] = i;
+    }
+  }
+
+  function computeForces(kn, mu, gn, recordContacts) {
+    const N = state.N;
+    ax.fill(0, 0, N);
+    ay.fill(0, 0, N);
+    fsum.fill(0, 0, N);
+    buildGrid();
+
+    let pe = 0.0;
+    numContacts = 0;
+    const gt = mu > 0 ? 14.0 : 0.0;
+    const kw = kn * 1.5;
+
+    for (let i = 0; i < N; i++) {
+      const xi = px[i], yi = py[i], vxi = vx[i], vyi = vy[i], ri = rad[i], imi = invM[i];
+      let gx = (xi / CELL) | 0;
+      let gy = (yi / CELL) | 0;
+      if (gx < 0) gx = 0; else if (gx >= GW) gx = GW - 1;
+      if (gy < 0) gy = 0; else if (gy >= GH) gy = GH - 1;
+
+      const y0 = gy > 0 ? gy - 1 : 0, y1 = gy + 1 < GH ? gy + 1 : GH - 1;
+      const x0 = gx > 0 ? gx - 1 : 0, x1 = gx + 1 < GW ? gx + 1 : GW - 1;
+
+      for (let ny = y0; ny <= y1; ny++) {
+        const row = ny * GW;
+        for (let nx = x0; nx <= x1; nx++) {
+          for (let j = head[row + nx]; j !== -1; j = next[j]) {
+            if (j <= i) continue;
+            const rx = px[j] - xi;
+            const ry = py[j] - yi;
+            const rsum = ri + rad[j];
+            const d2 = rx * rx + ry * ry;
+            if (d2 >= rsum * rsum || d2 < 1e-12) continue;
+
+            const dist = Math.sqrt(d2);
+            const ov = rsum - dist;
+            const invD = 1.0 / dist;
+            const nxu = rx * invD, nyu = ry * invD;
+            const sqOv = Math.sqrt(ov);
+
+            const rvx = vx[j] - vxi;
+            const rvy = vy[j] - vyi;
+            const vn = rvx * nxu + rvy * nyu;
+
+            let fn = kn * ov * sqOv - gn * sqOv * vn;
+            pe += 0.4 * kn * ov * ov * sqOv;
+            if (fn < 0.0) fn = 0.0;
+
+            let ft = 0.0;
+            if (mu > 0.0) {
+              const vt = rvx * (-nyu) + rvy * nxu;
+              ft = -gt * vt;
+              const fm = mu * fn;
+              if (ft > fm) ft = fm;
+              else if (ft < -fm) ft = -fm;
+            }
+
+            const fx = fn * nxu - ft * nyu;
+            const fy = fn * nyu + ft * nxu;
+            const imj = invM[j];
+
+            ax[i] -= fx * imi; ay[i] -= fy * imi;
+            ax[j] += fx * imj; ay[j] += fy * imj;
+            fsum[i] += fn;
+            fsum[j] += fn;
+
+            if (recordContacts && numContacts < MAX_CONTACTS && fn > 0.15) {
+              cI[numContacts] = i;
+              cJ[numContacts] = j;
+              cF[numContacts] = fn;
+              numContacts++;
+            }
+          }
+        }
+      }
+
+      // Elastic confining box walls (exact Hertzian)
+      if (xi < ri) {
+        const ov = ri - xi, sq = Math.sqrt(ov), f = kw * ov * sq;
+        ax[i] += f * imi; pe += 0.4 * kw * ov * ov * sq;
+      } else if (xi > BOX_W - ri) {
+        const ov = xi - (BOX_W - ri), sq = Math.sqrt(ov), f = kw * ov * sq;
+        ax[i] -= f * imi; pe += 0.4 * kw * ov * ov * sq;
+      }
+      if (yi < ri) {
+        const ov = ri - yi, sq = Math.sqrt(ov), f = kw * ov * sq;
+        ay[i] += f * imi; pe += 0.4 * kw * ov * ov * sq;
+      } else if (yi > BOX_H - ri) {
+        const ov = yi - (BOX_H - ri), sq = Math.sqrt(ov), f = kw * ov * sq;
+        ay[i] -= f * imi; pe += 0.4 * kw * ov * ov * sq;
+      }
+    }
+    return pe;
+  }
+
+  function initBed() {
+    rng = 777421 >>> 0;
+    let count = 0;
+    const isHex = (state.packing === 'hex');
+    const targetPhi = isHex ? 0.892 : 0.836;
+    const area1 = isHex
+      ? (Math.PI * R0 * R0)
+      : (Math.PI * R0 * R0 * 0.5 * (1.13 * 1.13 + 0.87 * 0.87));
+    const cellArea = area1 / targetPhi;
+    const dx = Math.sqrt(cellArea / 0.8660254);
+    const dy = dx * 0.8660254;
+
+    let row = 0;
+    for (let y = R0 + 0.25; y < BOX_H - R0 - 0.25; y += dy, row++) {
+      const x0 = R0 + 0.25 + (row & 1) * (0.5 * dx);
+      for (let x = x0; x < BOX_W - R0 - 0.25; x += dx) {
+        if (count >= MAX_N) break;
+        const sc = isHex ? 1.0 : (((row * 31 + count * 17) & 1) ? 1.13 : 0.87);
+        rad[count] = R0 * sc;
+        invM[count] = 1.0 / (sc * sc);
+        px[count] = x + (isHex ? 0.0 : (rand01() - 0.5) * 0.36);
+        py[count] = y + (isHex ? 0.0 : (rand01() - 0.5) * 0.36);
+        vx[count] = 0; vy[count] = 0;
+        count++;
+      }
+    }
+    state.N = count;
+
+    // Clean damped relaxation for disordered amorphous bed so initial static overlaps relax smoothly
+    if (!isHex) {
+      for (let s = 0; s < 160; s++) {
+        computeForces(240.0, 0.0, 6.5, false);
+        for (let i = 0; i < count; i++) {
+          vx[i] = (vx[i] + ax[i] * 0.015) * 0.84;
+          vy[i] = (vy[i] + ay[i] * 0.015) * 0.84;
+          px[i] += vx[i] * 0.015;
+          py[i] += vy[i] * 0.015;
+        }
+      }
+      vx.fill(0, 0, count);
+      vy.fill(0, 0, count);
+    }
+
+    let totArea = 0;
+    for (let i = 0; i < count; i++) totArea += Math.PI * rad[i] * rad[i];
+    state.phi = totArea / (BOX_W * BOX_H);
+
+    // Baseline static contact force per disk (purely for clean force-chain contrast)
+    const pe0 = computeForces(KN, state.mu, state.loss * 4.0, true);
+    for (let i = 0; i < count; i++) baseF[i] = fsum[i];
+
+    // Add zero-net-momentum isotropic background vibration if Bg Vib > 0
+    if (state.bgVib > 0.0) {
+      let mx = 0, my = 0, mt = 0;
+      for (let i = 0; i < count; i++) {
+        const a = rand01() * Math.PI * 2;
+        const sp = state.bgVib * (0.5 + rand01());
+        vx[i] = Math.cos(a) * sp;
+        vy[i] = Math.sin(a) * sp;
+        const m = 1.0 / invM[i];
+        mx += m * vx[i]; my += m * vy[i]; mt += m;
+      }
+      for (let i = 0; i < count; i++) {
+        vx[i] -= mx / mt;
+        vy[i] -= my / mt;
+      }
+    }
+
+    // Apply single free narrow impulse at t=0 if pushMode === 'impulse'
+    if (state.pushMode === 'impulse') {
+      const sigX = state.pushWidthD * R0;
+      const cx = BOX_W * 0.5, cy = 6.5;
+      for (let i = 0; i < count; i++) {
+        const dxp = px[i] - cx, dyp = py[i] - cy;
+        if (Math.abs(dxp) < sigX * 2.4 && Math.abs(dyp) < 1.8) {
+          const w = Math.exp(-0.5 * ((dxp / sigX) ** 2 + (dyp / 0.95) ** 2));
+          vy[i] += 5.2 * w;
+        }
+      }
+    }
+
+    let ke0 = 0;
+    for (let i = 0; i < count; i++) ke0 += 0.5 * (vx[i] * vx[i] + vy[i] * vy[i]) / invM[i];
+    state.E0 = ke0 + pe0;
+    state.lastPE = pe0;
+    state.lastKE = ke0;
+    state.step = 0;
+    render();
+  }
+
+  function stepOne(recordContacts) {
+    const N = state.N;
+    // Velocity-Verlet step 1
+    for (let i = 0; i < N; i++) {
+      vx[i] += 0.5 * ax[i] * DT;
+      vy[i] += 0.5 * ay[i] * DT;
+      px[i] += vx[i] * DT;
+      py[i] += vy[i] * DT;
+    }
+
+    // Exact pairwise Newton contact forces (ZERO hardcoded angles!)
+    const pe = computeForces(KN, state.mu, state.loss * 4.0, recordContacts);
+
+    // Narrow upward sustained push at bottom-center (if enabled & within duration)
+    if (state.pushMode === 'sustained' && state.step < PUSH_DUR) {
+      const sigX = state.pushWidthD * R0;
+      const cx = BOX_W * 0.5, cy = 6.5;
+      for (let i = 0; i < N; i++) {
+        const dxp = px[i] - cx, dyp = py[i] - cy;
+        if (Math.abs(dxp) < sigX * 2.4 && Math.abs(dyp) < 1.8) {
+          const w = Math.exp(-0.5 * ((dxp / sigX) ** 2 + (dyp / 0.95) ** 2));
+          ay[i] += 28.0 * w * invM[i];
+        }
+      }
+    }
+
+    // Velocity-Verlet step 2
+    let ke = 0;
+    for (let i = 0; i < N; i++) {
+      vx[i] += 0.5 * ax[i] * DT;
+      vy[i] += 0.5 * ay[i] * DT;
+      ke += 0.5 * (vx[i] * vx[i] + vy[i] * vy[i]) / invM[i];
+    }
+    state.lastPE = pe;
+    state.lastKE = ke;
+    state.step++;
+  }
+
+  // Interactive click+drag narrow push at ANY angle (tests rotational invariance!)
+  let drag = null;
+  function toWorld(e) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - r.left) / r.width) * BOX_W,
+      y: (1.0 - (e.clientY - r.top) / r.height) * BOX_H
+    };
+  }
+  canvas.addEventListener('pointerdown', e => {
+    const p = toWorld(e);
+    drag = { x: p.x, y: p.y };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const p = toWorld(e);
+    const dvx = p.x - drag.x, dvy = p.y - drag.y;
+    const sp = Math.hypot(dvx, dvy);
+    if (sp > 0.12) {
+      const sig = Math.max(0.9, state.pushWidthD * R0 * 0.85);
+      const scale = Math.min(4.5, sp * 1.35) / sp;
+      for (let i = 0; i < state.N; i++) {
+        const dxp = px[i] - p.x, dyp = py[i] - p.y;
+        const d2 = dxp * dxp + dyp * dyp;
+        if (d2 < sig * sig * 5.0) {
+          const w = Math.exp(-0.5 * d2 / (sig * sig));
+          vx[i] += dvx * scale * w;
+          vy[i] += dvy * scale * w;
+        }
+      }
+      state.E0 = 0; // manual energy injected
+      drag = { x: p.x, y: p.y };
+    }
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('pointercancel', () => { drag = null; });
+
+  // Coarse stress grid for Stress Heat view
+  const SGW = 56, SGH = 35;
+  const stressGrid = new Float32Array(SGW * SGH);
+
+  function render() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+    const H = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const isLight = document.documentElement.classList.contains('light');
+
+    ctx.fillStyle = isLight ? '#f8fafc' : '#0b1017';
+    ctx.fillRect(0, 0, w, h);
+
+    const sx = w / BOX_W, sy = h / BOX_H;
+    const toSx = x => x * sx;
+    const toSy = y => h - y * sy;
+    const N = state.N;
+
+    // Compute honest live telemetry
+    let ke = 0, sideKE = 0, maxDF = 0, fCenter = 0, fFlank = 0;
+    for (let i = 0; i < N; i++) {
+      const m = 1.0 / invM[i];
+      const ek = 0.5 * m * (vx[i] * vx[i] + vy[i] * vy[i]);
+      ke += ek;
+      sideKE += 0.5 * m * vx[i] * vx[i];
+      const df = Math.max(0, fsum[i] - baseF[i]);
+      if (df > maxDF) maxDF = df;
+      const dx = Math.abs(px[i] - BOX_W * 0.5);
+      const dy = py[i] - 6.5;
+      if (dy > 1.5 && dy < 32.0) {
+        const ang = Math.atan2(dx, dy) * 180 / Math.PI;
+        if (ang < 22.0) fCenter += df;
+        else if (ang < 65.0) fFlank += df;
+      }
+    }
+
+    const view = VIEWS[state.viewIdx];
+
+    if (view === 'Stress Heat') {
+      stressGrid.fill(0);
+      let sMax = 1.0;
+      for (let i = 0; i < N; i++) {
+        const gx = Math.min(SGW - 1, Math.max(0, (px[i] / BOX_W * SGW) | 0));
+        const gy = Math.min(SGH - 1, Math.max(0, (py[i] / BOX_H * SGH) | 0));
+        const df = Math.max(0, fsum[i] - baseF[i]);
+        const idx = gy * SGW + gx;
+        stressGrid[idx] += df;
+        if (stressGrid[idx] > sMax) sMax = stressGrid[idx];
+      }
+      const cw = w / SGW, ch = h / SGH;
+      for (let gy = 0; gy < SGH; gy++) {
+        for (let gx = 0; gx < SGW; gx++) {
+          const v = Math.min(1, Math.pow(stressGrid[gy * SGW + gx] / Math.max(12.0, sMax * 0.65), 0.58));
+          if (v < 0.04) continue;
+          const r = Math.round(244 * v + 11 * (1 - v));
+          const g = Math.round((59 + 145 * v * v) * v + 16 * (1 - v));
+          const b = Math.round((89 * (1 - 0.5 * v)) * v + 23 * (1 - v));
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.fillRect(gx * cw, h - (gy + 1) * ch, cw + 0.8, ch + 0.8);
+        }
+      }
+    } else {
+      // Draw faint disk bodies (either subtle outlines in Chains+Flow or filled shaded disks in Disks+Chains)
+      const showFilled = (view === 'Disks+Chains');
+      ctx.lineWidth = 0.6;
+      for (let i = 0; i < N; i++) {
+        const cx = toSx(px[i]), cy = toSy(py[i]);
+        const rr = rad[i] * Math.min(sx, sy);
+        const spd = Math.hypot(vx[i], vy[i]);
+        const df = Math.max(0, fsum[i] - baseF[i]);
+        if (showFilled) {
+          const fn = Math.min(1, df / 32.0);
+          const sn = Math.min(1, spd / 2.2);
+          if (fn > 0.06 || sn > 0.08) {
+            const rrC = Math.round(22 + fn * 222 + sn * 24);
+            const ggC = Math.round(30 + fn * (45 + 110 * fn) + sn * 140);
+            const bbC = Math.round(44 + fn * 55 + sn * 200);
+            ctx.fillStyle = `rgb(${Math.min(255,rrC)},${Math.min(255,ggC)},${Math.min(255,bbC)})`;
+          } else {
+            ctx.fillStyle = isLight ? 'rgba(148,163,184,0.22)' : 'rgba(38,50,68,0.55)';
+          }
+          ctx.beginPath(); ctx.arc(cx, cy, rr * 0.92, 0, Math.PI * 2); ctx.fill();
+        } else if (spd > 0.14) {
+          const a = Math.min(0.65, spd * 0.35);
+          ctx.fillStyle = `rgba(56, 189, 248, ${a.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(cx, cy, rr * 0.78, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = isLight ? 'rgba(100,116,139,0.12)' : 'rgba(71,85,105,0.22)';
+          ctx.fillRect(cx - 0.8, cy - 0.8, 1.6, 1.6);
+        }
+      }
+
+      // Draw REAL pairwise Hertzian force-chain network (photoelastic granular style!)
+      const fScale = Math.max(14.0, maxDF * 0.55);
+      ctx.lineCap = 'round';
+      for (let c = 0; c < numContacts; c++) {
+        const i = cI[c], j = cJ[c];
+        const excess = Math.max(0, cF[c] - 0.25 * (baseF[i] + baseF[j]) * 0.22);
+        const norm = Math.min(1.0, excess / fScale);
+        if (norm < 0.06) continue;
+        const bright = Math.pow(norm, 0.72);
+        ctx.strokeStyle = bright > 0.65
+          ? `rgba(255, ${Math.round(130 + 115 * bright)}, ${Math.round(105 + 80 * bright)}, ${(0.40 + 0.60 * bright).toFixed(2)})`
+          : `rgba(244, 59, 89, ${(0.18 + 0.78 * bright).toFixed(2)})`;
+        ctx.lineWidth = 0.7 + 2.6 * bright;
+        ctx.beginPath();
+        ctx.moveTo(toSx(px[i]), toSy(py[i]));
+        ctx.lineTo(toSx(px[j]), toSy(py[j]));
+        ctx.stroke();
+      }
+    }
+
+    // Velocity flow arrows on fast-moving disks (Chains+Flow & Stress Heat)
+    if (view !== 'Disks+Chains') {
+      ctx.strokeStyle = isLight ? 'rgba(2,132,199,0.82)' : 'rgba(125,211,252,0.82)';
+      ctx.lineWidth = 1.15;
+      for (let i = 0; i < N; i += 2) {
+        const sp = Math.hypot(vx[i], vy[i]);
+        if (sp < 0.32) continue;
+        const cx = toSx(px[i]), cy = toSy(py[i]);
+        const len = Math.min(14, sp * 4.5);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + (vx[i] / sp) * len, cy - (vy[i] / sp) * len);
+        ctx.stroke();
+      }
+    }
+
+    // Bottom narrow injector visual cue while active
+    if (state.pushMode === 'sustained' && state.step < PUSH_DUR) {
+      const mx = toSx(BOX_W * 0.5);
+      const y0 = toSy(1.5), y1 = toSy(6.5);
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(mx, y0); ctx.lineTo(mx, y1); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(mx, y1 - 5); ctx.lineTo(mx - 4.5, y1 + 3); ctx.lineTo(mx + 4.5, y1 + 3);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // Honest live HUD readouts
+    const pkName = state.packing === 'hex' ? 'Hex Rack' : 'Amorphous';
+    hudL.textContent = `${pkName} · N=${N} · φ=${state.phi.toFixed(3)} · Vib=${state.bgVib.toFixed(2)}`;
+    const sidePct = Math.round(100 * sideKE / Math.max(ke, 1e-9));
+    const flankPct = Math.round(100 * fFlank / Math.max(fCenter + fFlank, 1e-9));
+    hudR.textContent = `step ${state.step} · maxF ${maxDF.toFixed(1)} · SideKE ${sidePct}% · FlankF ${flankPct}%`;
+
+    if (state.pushMode === 'impulse' && state.E0 > 1e-6 && state.mu === 0 && state.loss === 0) {
+      const dE = 100 * ((state.lastKE + state.lastPE) - state.E0) / state.E0;
+      hudE.textContent = `Elastic Free Impulse · ΔE = ${dE >= 0 ? '+' : ''}${dE.toFixed(2)}%`;
+    } else if (state.pushMode === 'sustained') {
+      hudE.textContent = state.step < PUSH_DUR
+        ? `Narrow Push ON (${state.pushWidthD.toFixed(1)}d) · μ=${state.mu.toFixed(2)}`
+        : `Push OFF (free evolution) · μ=${state.mu.toFixed(2)}`;
+    } else {
+      hudE.textContent = `Pure Newton Contacts · μ=${state.mu.toFixed(2)} · η=${state.loss.toFixed(2)}`;
+    }
+  }
+
+  function syncUI() {
+    const onCls  = 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium';
+    const offCls = 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85';
+    btnPackHex.className = state.packing === 'hex' ? onCls : offCls;
+    btnPackAmo.className = state.packing === 'amorphous' ? onCls : offCls;
+    btnPushSus.className = state.pushMode === 'sustained' ? onCls : offCls;
+    btnPushImp.className = state.pushMode === 'impulse' ? onCls : offCls;
+    btnView.textContent  = `View: ${VIEWS[state.viewIdx]}`;
+    btnPlay.textContent  = state.playing ? '⏸ Pause' : '▶ Play';
+    valVib.textContent   = state.bgVib.toFixed(2);
+    valMu.textContent    = state.mu.toFixed(2);
+    valWidth.textContent = `${state.pushWidthD.toFixed(1)}d`;
+    valLoss.textContent  = state.loss.toFixed(2);
+  }
+
+  btnPackHex.addEventListener('click', () => { state.packing = 'hex'; syncUI(); initBed(); });
+  btnPackAmo.addEventListener('click', () => { state.packing = 'amorphous'; syncUI(); initBed(); });
+  btnPushSus.addEventListener('click', () => { state.pushMode = 'sustained'; syncUI(); initBed(); });
+  btnPushImp.addEventListener('click', () => { state.pushMode = 'impulse'; syncUI(); initBed(); });
+  btnView.addEventListener('click', () => { state.viewIdx = (state.viewIdx + 1) % VIEWS.length; syncUI(); render(); });
+  btnPlay.addEventListener('click', () => { state.playing = !state.playing; syncUI(); });
+  btnStep.addEventListener('click', () => { state.playing = false; stepOne(true); syncUI(); render(); });
+  btnReset.addEventListener('click', () => { initBed(); });
+
+  slVib.addEventListener('input', () => { state.bgVib = parseFloat(slVib.value); syncUI(); initBed(); });
+  slMu.addEventListener('input', () => { state.mu = parseFloat(slMu.value); syncUI(); });
+  slWidth.addEventListener('input', () => { state.pushWidthD = parseFloat(slWidth.value); syncUI(); initBed(); });
+  slLoss.addEventListener('input', () => { state.loss = parseFloat(slLoss.value); syncUI(); });
+
+  window.addEventListener('themechange', render);
+  window.addEventListener('resize', render);
+
+  function tick() {
+    if (state.playing) {
+      stepOne(false);
+      stepOne(false);
+      stepOne(true);
+      render();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  syncUI();
+  initBed();
+  requestAnimationFrame(tick);
+
+  const btnTheme = document.getElementById('btnTheme');
+  if (btnTheme) {
+    btnTheme.addEventListener('click', () => {
+      const isLight = document.documentElement.classList.toggle('light');
+      btnTheme.textContent = isLight ? '☾ Dark' : '☀ Light';
+      window.dispatchEvent(new Event('themechange'));
+    });
+  }
+})();
+</script>
+</body>
+</html>

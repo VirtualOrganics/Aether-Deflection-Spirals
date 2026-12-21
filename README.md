@@ -5,6 +5,7 @@ Interactive 3D and 2D geometric/kinematic visualizers exploring **self-compressi
 **Live in-browser apps (GitHub Pages) & Demo Video:**
 - **3D Deflection Spirals (`index.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/
 - **2D Deflection Cascade Foundation (`2d.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d.html
+- **Compression Pyramid DEM Side Lab (`pyramid-dem.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html
 - **YouTube Demo Video:** https://youtu.be/h6geC_I2i14
 
 <p>
@@ -89,6 +90,20 @@ A common misconception is picturing a wide, blunt push into a soft fluid — whi
 1. **I. Initial Push (Narrow Load Spreading):** Because the incoming push is narrow relative to the medium's packing scale and the medium consists of **finite-scale vibrations/elements** (not mathematical point particles), stress transmits forward through braced neighbors in a forward-widening cone rather than caving inward.
 2. **II. Compression Pyramid (Jammed Wedge):** Continued stacking locks the densest core right ahead of the push into a **convex jammed wedge / Compression Pyramid (`▼`, apex pointing back at the incoming arrow)** — directly analogous to a **stagnation / Prandtl wedge** and oblique force chains in densely packed granular or shear-jamming media.
 3. **III. Slope Formation (Cascading Tilt):** Subsequent flow strikes the pyramid's apex and splits along its angled flanks, compressing fresh flanking pyramids at progressively steeper slopes until the deflection angle reaches **`45°`** — naturally seeding both the **`Dual Symmetric`** split and the single-sided `t₀ → t₄` cascade.
+
+#### Side Experiment — Cheat-Proof 2D Hertzian Force-Chain Test ([`pyramid-dem.html`](https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html))
+
+To test whether a narrow push (`1.2 d`) genuinely produces a `▼` Compression Pyramid from **pure pairwise Newton Hertzian contacts** (`F_n = k·δ^(3/2)`, zero hardcoded `45°` rules, zero lookahead), we built an interactive ~3,100-disk diagnostic side lab defaulting to the exact settings captured below (`Hex Rack`, `Push Width = 1.2d`, `Friction μ = 0.60`, `Loss η = 0.80`, `Bg Vib = 0.00`):
+
+<p>
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html" target="_blank" rel="noopener">
+    <img src="assets/pyramid-dem-hex-wedge.jpg" alt="2D Hertzian DEM Compression Pyramid showing golden V-wedge and 72% flanking force chains" width="460" />
+  </a>
+</p>
+
+**What this test (together with a headless C 2D Revised Enskog audit) pinned down:**
+- **What IS physically real:** In an ordered contact network with friction and damping (`Hex Rack`, `μ = 0.60`, `η = 0.80`), a narrow push genuinely locks a sharp golden **`▼` V-wedge** and shunts **`~72%`** of the contact force into flanking chains — with zero hardcoded split angles.
+- **Exact open trade-off exposed by the sliders:** Switching to **`Amorphous`** (disordered contacts) or frictionless **2D Revised Enskog** (`d = 3–4`, `dE ~ 1e-13`) averages back into a **single central Bell-Curve wave** (Galton-board behavior, `SideKE` dropping to `8.6%`), while switching to **`Free Impulse`** shows that `η = 0.80` damping stalls any free pulse once forcing stops. Thus a truly emergent, self-sustaining closed loop requires **both** local pressure-induced ordering (amorphous at rest → locally aligned under compression) **and** an active energy-carrying bath (`¬A6`) to replenish frictional losses.
 
 ### Reference 2D Diagrams
 
