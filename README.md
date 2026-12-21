@@ -91,19 +91,17 @@ A common misconception is picturing a wide, blunt push into a soft fluid — whi
 2. **II. Compression Pyramid (Jammed Wedge):** Continued stacking locks the densest core right ahead of the push into a **convex jammed wedge / Compression Pyramid (`▼`, apex pointing back at the incoming arrow)** — directly analogous to a **stagnation / Prandtl wedge** and oblique force chains in densely packed granular or shear-jamming media.
 3. **III. Slope Formation (Cascading Tilt):** Subsequent flow strikes the pyramid's apex and splits along its angled flanks, compressing fresh flanking pyramids at progressively steeper slopes until the deflection angle reaches **`45°`** — naturally seeding both the **`Dual Symmetric`** split and the single-sided `t₀ → t₄` cascade.
 
-#### Side Experiment — Cheat-Proof 2D Hertzian Force-Chain Test ([`pyramid-dem.html`](https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html))
+#### Illustrative Toy Analogy — 2D Hertzian Contact Stacking ([`pyramid-dem.html`](https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html))
 
-To test whether a narrow push (`1.2 d`) genuinely produces a `▼` Compression Pyramid from **pure pairwise Newton Hertzian contacts** (`F_n = k·δ^(3/2)`, zero hardcoded `45°` rules, zero lookahead), we built an interactive ~3,100-disk diagnostic side lab defaulting to the exact settings captured below (`Hex Rack`, `Push Width = 1.2d`, `Friction μ = 0.60`, `Loss η = 0.80`, `Bg Vib = 0.00`):
+As a **rough visual analogy only** (not the target medium model or a method to build upon — our target medium is a smooth, super-dense continuum of microscopic vibrations, not macroscopic sand grains), [`pyramid-dem.html`](https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html) demonstrates in a ~3,100-disk Newtonian toy (`Hex Rack`, `Push Width = 1.2d`, `Friction μ = 0.60`, `Loss η = 0.80`, `Bg Vib = 0.00`) that finite-scale contact bracing fans a narrow push outward into a `▼` cone instead of punching a concave fluid dent:
 
 <p>
   <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html" target="_blank" rel="noopener">
-    <img src="assets/pyramid-dem-hex-wedge.jpg" alt="2D Hertzian DEM Compression Pyramid showing golden V-wedge and 72% flanking force chains" width="460" />
+    <img src="assets/pyramid-dem-hex-wedge.jpg" alt="2D Hertzian DEM toy analogy showing cone-like contact bracing" width="460" />
   </a>
 </p>
 
-**What this test (together with a headless C 2D Revised Enskog audit) pinned down:**
-- **What IS physically real:** In an ordered contact network with friction and damping (`Hex Rack`, `μ = 0.60`, `η = 0.80`), a narrow push genuinely locks a sharp golden **`▼` V-wedge** and shunts **`~72%`** of the contact force into flanking chains — with zero hardcoded split angles.
-- **Exact open trade-off exposed by the sliders:** Switching to **`Amorphous`** (disordered contacts) or frictionless **2D Revised Enskog** (`d = 3–4`, `dE ~ 1e-13`) averages back into a **single central Bell-Curve wave** (Galton-board behavior, `SideKE` dropping to `8.6%`), while switching to **`Free Impulse`** shows that `η = 0.80` damping stalls any free pulse once forcing stops. Thus a truly emergent, self-sustaining closed loop requires **both** local pressure-induced ordering (amorphous at rest → locally aligned under compression) **and** an active energy-carrying bath (`¬A6`) to replenish frictional losses.
+> **Important caveat (why this toy is *not* the real mechanism):** The sharp hollow golden `V` in `Hex Rack` is largely a **1D Newton's-cradle billiard-ball artifact** channeling momentum down pre-existing `±30°` crystal rows — *not* the real Panel II mechanism. Even on an ordered triangular lattice (like a Galton board), overlapping branches add up into a **filled central bell-curve peak** (densest in the middle, tapering smoothly to the flanks). In the actual continuum problem, **Panel II** is that filled central bell-curve compression peak, and the open physics challenge for **Panel II → Panel III** is how the compressed center **stiffens/arrests hard enough** (instead of radiating away as a soft acoustic wave) to force trailing push to deflect down its sloping flanks (`↖ / ↗`) — without relying on macroscopic DEM grains or pre-aligned crystal lattices.
 
 ### Reference 2D Diagrams
 
