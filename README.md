@@ -1,12 +1,37 @@
 # Aether-Deflection-Spirals
 
-Interactive 3D and 2D geometric/kinematic visualizers exploring **self-compressing 45° deflection cascades** — how a straight push into a dense, stiff medium builds cascading blockage until reaching a 45° glancing deflection threshold, closing into self-sustaining 2D loops, 3D helices, closed toroidal rings, `(2, 3)` trefoil knots, dual hard-core rings, and 4-bend sinusoidal ring waves.
+Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers exploring **self-compressing deflection cascades** — how a narrow straight push into a dense, stiff medium builds a forward barrier ahead of itself, splits `1 → 2` off its own compressed core, and curls into self-sustaining counter-rotating arcs, 3D helices, toroidal rings, `(2, 3)` trefoil knots, dual hard-core rings, and 4-bend sinusoidal ring waves.
 
 **Live in-browser apps (GitHub Pages) & Demo Video:**
+- **2D Forward-Chilling Momentum Medium (`forward-chill.html` — Main Emergent Prototype):** https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html
 - **3D Deflection Spirals (`index.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/
 - **2D Deflection Cascade Foundation (`2d.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d.html
-- **Compression Pyramid DEM Side Lab (`pyramid-dem.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html
-- **YouTube Demo Video:** https://youtu.be/h6geC_I2i14
+- **Compression Pyramid DEM Toy Analogy (`pyramid-dem.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html
+- **YouTube Demo Video (3D Kinematic Lab):** https://youtu.be/h6geC_I2i14
+
+---
+
+## 2D Forward-Chilling Momentum Medium (`forward-chill.html`)
+
+**Live interactive app:** https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html
+
+<p>
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html" target="_blank" rel="noopener">
+    <img src="assets/forward-chill-arches.jpg" alt="2D Forward-Chilling Momentum Medium showing curved golden arch gliders projecting icy-blue forward cooling cones at t=3145" width="560" />
+  </a>
+</p>
+
+An emergent **non-fluid 2-field continuum prototype** (zero Navier–Stokes `-∇P`, zero cavitation, zero circular acoustic rings, zero DEM marbles, zero hardcoded `45°` split angles) inspired by the nonlocal long-range inhibitor in Purwins' glider model:
+
+- **Field A — Directed Momentum (`p`):** Propagates along its own unit direction $\hat{\mathbf{u}} = \mathbf{p}/|\mathbf{p}|$ at local unfrozen speed $v(C) = v_0 \big(1 - 0.88\,\text{lock}(C/C_f)\big)$ and refracts downhill off the frozen slope ($-\nabla C$, norm-preserving rotation).
+- **Field B — Cumulative Forward Chilling / Freezing Kernel (`C`):** Each moving momentum cell projects a rotation-invariant **widening bell-curve cone** strictly ahead ($s \in [3.2, 17.5]$). Because $C$ accumulates over time with absorption ($\partial_t C = k_{\text{chill}}\,K_{\text{fwd}}[\mathbf{p}] - C/\tau_{\text{thaw}} + D_C\nabla^2 C$), a single narrow push penetrates freely forward first (`Panel I`), locks a filled central bell-curve freeze peak (`Panel II`), splits **`1 → 2`** symmetrically off its flanks (`Panel III`), and curls into long-lived **curved golden arch gliders** projecting visible icy-blue forward cooling cones past `t = 3,000+` steps.
+- **Default Settings (captured above at `t = 3145`):** `1-Push Hold` (`192 × 136` periodic torus), **`Chill Rate = 1.15`**, **`Freeze C_f = 1.10`**, **`Thaw τ = 9.5`**, **`Self-Hold = 1.25`**. Includes **`Head-On`** (opposing forward cooling cones deflecting at arm's length), **`1-Push Passive`** (`Self-Hold = 0`), **`Sustained`**, and click-and-drag launch at any angle.
+
+> **Honest scope caveats:** The widening forward cone ($s \in [3.2, 17.5]$) is a phenomenological Purwins-style nonlocal kernel rather than derived from microscopic local contacts, $C$ is stationary (no substrate recoil $F_{\text{tan}}$ yet), and **`1-Push Hold` / `Head-On`** use a Purwins-style cubic amplitude hold to keep split branches from fading (slide **`Self-Hold`** to `0.00` anytime to test the strictly passive limit).
+
+---
+
+## 3D &amp; 2D Kinematic Geometry Visualizers
 
 <p>
   <a href="https://youtu.be/h6geC_I2i14" target="_blank" rel="noopener">
@@ -14,7 +39,7 @@ Interactive 3D and 2D geometric/kinematic visualizers exploring **self-compressi
   </a>
 </p>
 
-> **Scope note:** These apps visualize the exact **geometry, cascade timing, absorption vs. ricochet kinematics, chirality, and computed impulse/torque (`F, τ`)** of the designs before testing whether an emergent continuous-medium / Shadertoy directional-jamming rule reproduces the same cascades without pre-placed walls.
+> **Scope note:** The 3D (`index.html`) and 2D (`2d.html`) visualizers below animate the exact **geometry, cascade timing, absorption vs. ricochet kinematics, chirality, and computed impulse/torque (`F, τ`)** of the target deflection loops independently of the continuum model above.
 
 ---
 

@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether-Deflection-Spirals — 2D Forward-Chilling Momentum Medium</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0c1118;
+      --card: #111824;
+      --card-border: #1e293b;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #0284c7;
+      --primary-foreground: #f8fafc;
+    }
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+    }
+    html, body { background: var(--background); color: var(--foreground); }
+    canvas { display: block; touch-action: none; }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.3;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+      white-space: nowrap;
+    }
+    .pill:hover { color: var(--foreground); }
+    .pill.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 500;
+    }
+    .sep { width: 1px; height: 18px; background: var(--card-border); flex-shrink: 0; }
+    input[type="range"] { height: 4px; cursor: pointer; }
+  </style>
+</head>
+<body class="min-h-screen antialiased m-0 p-3 sm:p-4">
+  <div class="max-w-6xl mx-auto space-y-2.5 min-w-0 select-none">
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)]">
+          Aether-Deflection-Spirals
+          <span class="text-xs font-mono font-normal text-[var(--muted-foreground)]">· 2D Forward-Chilling Momentum Medium (Non-Fluid)</span>
+        </h1>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs">
+        <a href="./index.html" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">3D Spirals</a>
+        <a href="./2d.html" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">2D Cascade</a>
+        <a href="./pyramid-dem.html" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">DEM Toy</a>
+        <button id="btnTheme" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Toggle Dark / Light theme">☀ Light</button>
+        <a href="https://github.com/VirtualOrganics/Aether-Deflection-Spirals" target="_blank" rel="noopener" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">GitHub</a>
+      </nav>
+    </header>
+
+    <!-- Mode & Playback Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-[var(--card-border)]">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnHold" class="pill active" title="ONE single straight push + Purwins-style hold -> curved golden arch gliders with forward icy cooling cones">1-Push Hold</button>
+        <button id="btnHead" class="pill" title="Two opposing pulses aimed head-on -> forward cooling cones collide & deflect at arm's length">Head-On</button>
+        <button id="btnPass" class="pill" title="ONE single free impulse, strictly passive (Self-Hold = 0) -> cumulative bell freeze + 1->2 split + thaw">1-Push Passive</button>
+        <button id="btnSust" class="pill" title="Continuous single-nozzle narrow push (strictly passive) -> steady frozen bell pyramid + flanking split">Sustained</button>
+        <span class="sep"></span>
+        <button id="btnView" class="pill" title="Cycle visualization layer">View: Momentum + Chill</button>
+        <button id="btnHud"  class="pill" title="Toggle canvas HUD overlay (H)">HUD: ON</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btnPlay"  class="pill active" title="Pause / Resume (Space)">⏸ Pause</button>
+        <button id="btnStep"  class="pill">+Step</button>
+        <button id="btnReset" class="pill">Reset</button>
+      </div>
+    </div>
+
+    <!-- Main Simulation Canvas -->
+    <div class="relative w-full rounded-lg overflow-hidden border border-[var(--border)]" style="height: clamp(440px, 68vh, 680px);">
+      <canvas id="cv" class="w-full h-full cursor-crosshair"></canvas>
+    </div>
+
+    <!-- Bottom Parameter Sliders -->
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-0.5 text-xs">
+      <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
+        <span class="whitespace-nowrap">Chill Rate</span>
+        <input id="slChill" type="range" min="0.20" max="2.40" step="0.05" value="1.15" class="w-24 sm:w-28 accent-[var(--primary)]" />
+        <span id="valChill" class="font-mono tabular-nums text-[var(--foreground)] w-9">1.15</span>
+      </label>
+      <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
+        <span class="whitespace-nowrap">Freeze C<sub>f</sub></span>
+        <input id="slFreeze" type="range" min="0.30" max="1.50" step="0.04" value="1.10" class="w-24 sm:w-28 accent-[var(--primary)]" />
+        <span id="valFreeze" class="font-mono tabular-nums text-[var(--foreground)] w-9">1.10</span>
+      </label>
+      <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
+        <span class="whitespace-nowrap">Thaw τ</span>
+        <input id="slThaw" type="range" min="2.5" max="20.0" step="0.5" value="9.5" class="w-24 sm:w-28 accent-[var(--primary)]" />
+        <span id="valThaw" class="font-mono tabular-nums text-[var(--foreground)] w-8">9.5</span>
+      </label>
+      <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
+        <span class="whitespace-nowrap">Self-Hold</span>
+        <input id="slHold" type="range" min="0.00" max="1.60" step="0.05" value="1.25" class="w-24 sm:w-28 accent-[var(--primary)]" />
+        <span id="valHold" class="font-mono tabular-nums text-[var(--foreground)] w-9">1.25</span>
+      </label>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  //  NON-FLUID 2-FIELD FORWARD-CHILLING MOMENTUM MEDIUM (Purwins-Inspired Kernel)
+  //  - ZERO Navier-Stokes (-grad P), ZERO cavitation, ZERO DEM marbles, ZERO hardcoded 45°!
+  //  - Field A: Directed Momentum p = (px, py) propagating along u = p / |p|
+  //             at chilled speed v(C) = v0 * (1 - 0.88 * freezeLock(C/C_f))
+  //             and refracting downhill off the frozen bell-curve slope (-grad C)
+  //  - Field B: Cumulative Forward Chilling / Freezing scalar C >= 0
+  //             projected strictly AHEAD (s in [3.2 .. 17.5]) via a widening bell-curve cone.
+  //  - Default settings: Chill Rate=1.15, Freeze C_f=1.10, Thaw tau=9.5, Self-Hold=1.25
+  //    (produces long-lived, self-sustaining curved golden arch gliders projecting visible
+  //    icy-blue forward cooling fans beyond t = 3000+ steps).
+  // =========================================================================
+
+  const NX = 192;
+  const NY = 136;
+  const N2 = NX * NY;
+  const DT = 0.25;
+
+  const px   = new Float64Array(N2);
+  const py   = new Float64Array(N2);
+  const C    = new Float64Array(N2);
+  const px2  = new Float64Array(N2);
+  const py2  = new Float64Array(N2);
+  const Csrc = new Float64Array(N2);
+
+  const OFFS = [-1.5, -0.75, 0.0, 0.75, 1.5];
+  const GW   = [0.0682, 0.2417, 0.3802, 0.2417, 0.0682];
+
+  const P = {
+    v0: 1.20,
+    cFreeze: 1.10,
+    kChill: 1.15,
+    tauThaw: 9.5,
+    kAbsorb: 0.14,
+    kDefl: 2.40,
+    sMin: 3.2,
+    sMax: 17.5,
+    spread: 0.34,
+    diffP: 0.05,
+    holdGain: 1.25,
+    freezeKill: 0.38
+  };
+
+  let mode = 'hold';
+  let viewMode = 0;
+  const VIEW_NAMES = ['View: Momentum + Chill', 'View: Freeze Cone C', 'View: Momentum A'];
+
+  let playing = true;
+  let showHud = true;
+  let stepCount = 0;
+  let pushOx = NX * 0.5, pushOy = 34.0, pushUx = 0.0, pushUy = 1.0;
+  let metrics = { sumP: 0, maxP: 0, maxC: 0, cAhead: 0, cBehind: 0, ahRatio: 0, freezeRatio: 0 };
+
+  const offCv = document.createElement('canvas');
+  offCv.width = NX; offCv.height = NY;
+  const offCtx = offCv.getContext('2d');
+  const imgData = offCtx.createImageData(NX, NY);
+
+  function splat(arr, x, y, val) {
+    let wx = x % NX; if (wx < 0) wx += NX;
+    let wy = y % NY; if (wy < 0) wy += NY;
+    const x0 = wx | 0, y0 = wy | 0;
+    const x1 = x0 + 1 < NX ? x0 + 1 : 0;
+    const y1 = y0 + 1 < NY ? y0 + 1 : 0;
+    const fx = wx - x0, fy = wy - y0;
+    const r0 = y0 * NX, r1 = y1 * NX;
+    arr[r0 + x0] += val * (1 - fx) * (1 - fy);
+    arr[r0 + x1] += val * fx * (1 - fy);
+    arr[r1 + x0] += val * (1 - fx) * fy;
+    arr[r1 + x1] += val * fx * fy;
+  }
+
+  function gx9(f, x, y) {
+    const xm = x === 0 ? NX - 1 : x - 1, xp = x === NX - 1 ? 0 : x + 1;
+    const ym = y === 0 ? NY - 1 : y - 1, yp = y === NY - 1 ? 0 : y + 1;
+    const r0 = y * NX, rm = ym * NX, rp = yp * NX;
+    return (1 / 3) * (f[r0 + xp] - f[r0 + xm])
+         + (1 / 12) * (f[rp + xp] - f[rp + xm] + f[rm + xp] - f[rm + xm]);
+  }
+  function gy9(f, x, y) {
+    const xm = x === 0 ? NX - 1 : x - 1, xp = x === NX - 1 ? 0 : x + 1;
+    const ym = y === 0 ? NY - 1 : y - 1, yp = y === NY - 1 ? 0 : y + 1;
+    const r0 = y * NX, rm = ym * NX, rp = yp * NX;
+    return (1 / 3) * (f[rp + x] - f[rm + x])
+         + (1 / 12) * (f[rp + xp] - f[rm + xp] + f[rp + xm] - f[rm + xm]);
+  }
+  function lap9(f, x, y) {
+    const xm = x === 0 ? NX - 1 : x - 1, xp = x === NX - 1 ? 0 : x + 1;
+    const ym = y === 0 ? NY - 1 : y - 1, yp = y === NY - 1 ? 0 : y + 1;
+    const r0 = y * NX, rm = ym * NX, rp = yp * NX;
+    return (2 / 3) * (f[r0 + xp] + f[r0 + xm] + f[rp + x] + f[rm + x])
+         + (1 / 6) * (f[rp + xp] + f[rp + xm] + f[rm + xp] + f[rm + xm])
+         - (10 / 3) * f[r0 + x];
+  }
+
+  function injectPush(ox, oy, ux, uy, amp, sigma) {
+    const rad = Math.ceil(3.0 * sigma);
+    const inv2s2 = 0.5 / (sigma * sigma);
+    const yMin = Math.max(0, Math.floor(oy - rad)), yMax = Math.min(NY - 1, Math.ceil(oy + rad));
+    const xMin = Math.max(0, Math.floor(ox - rad)), xMax = Math.min(NX - 1, Math.ceil(ox + rad));
+    for (let y = yMin; y <= yMax; y++) {
+      const dy = y - oy;
+      for (let x = xMin; x <= xMax; x++) {
+        const dx = x - ox;
+        const r2 = dx * dx + dy * dy;
+        if (r2 < 9.0 * sigma * sigma) {
+          const w = Math.exp(-r2 * inv2s2);
+          const i = y * NX + x;
+          px[i] += amp * ux * w;
+          py[i] += amp * uy * w;
+        }
+      }
+    }
+  }
+
+  function applyMode(m) {
+    mode = m;
+    if (m === 'hold' || m === 'head') {
+      P.kChill = 1.15; P.cFreeze = 1.10; P.tauThaw = 9.5; P.kDefl = 2.40; P.holdGain = 1.25;
+    } else if (m === 'pass') {
+      P.kChill = 1.15; P.cFreeze = 0.72; P.tauThaw = 9.0; P.kDefl = 2.20; P.holdGain = 0.00;
+    } else {
+      P.kChill = 0.85; P.cFreeze = 0.80; P.tauThaw = 7.5; P.kDefl = 2.25; P.holdGain = 0.00;
+    }
+    syncSliders();
+    syncButtons();
+  }
+
+  function resetSim(noPush) {
+    px.fill(0); py.fill(0); C.fill(0);
+    stepCount = 0;
+    pushOx = NX * 0.5; pushOy = (mode === 'head') ? NY * 0.5 : 34.0;
+    pushUx = 0.0; pushUy = 1.0;
+    if (!noPush) {
+      if (mode === 'hold') {
+        injectPush(pushOx, pushOy, 0.0, 1.0, 1.35, 2.5);
+      } else if (mode === 'head') {
+        injectPush(NX * 0.5 - 26.0, NY * 0.5, +1.0, 0.0, 1.30, 2.5);
+        injectPush(NX * 0.5 + 26.0, NY * 0.5, -1.0, 0.0, 1.30, 2.5);
+      } else if (mode === 'pass') {
+        injectPush(pushOx, pushOy, 0.0, 1.0, 1.85, 2.6);
+      }
+    }
+    updateMetrics();
+    draw();
+  }
+
+  function stepSim() {
+    Csrc.fill(0);
+    const NS = 8;
+    const sMin = P.sMin, sSpan = P.sMax - sMin, spread = P.spread;
+    for (let y = 0; y < NY; y++) {
+      const row = y * NX;
+      for (let x = 0; x < NX; x++) {
+        const i = row + x;
+        const pxi = px[i], pyi = py[i];
+        const m = Math.hypot(pxi, pyi);
+        if (m < 0.02) continue;
+        const ux = pxi / m, uy = pyi / m;
+        const tx = -uy, ty = ux;
+
+        for (let ks = 0; ks < NS; ks++) {
+          const frac = (ks + 0.5) / NS;
+          const s = sMin + frac * sSpan;
+          const sig = 0.65 + spread * (s - sMin + 1.0);
+          const wLong = m * (1.25 * Math.exp(-0.80 * frac)) / NS;
+          const cx = x + ux * s, cy = y + uy * s;
+          for (let kt = 0; kt < 5; kt++) {
+            const rt = OFFS[kt] * sig;
+            splat(Csrc, cx + tx * rt, cy + ty * rt, wLong * GW[kt]);
+          }
+        }
+      }
+    }
+
+    const invThaw = 1.0 / P.tauThaw;
+    const kChill = P.kChill;
+    for (let y = 0; y < NY; y++) {
+      const row = y * NX;
+      for (let x = 0; x < NX; x++) {
+        const i = row + x;
+        const cNew = C[i] + (kChill * Csrc[i] - C[i] * invThaw + 0.06 * lap9(C, x, y)) * DT;
+        C[i] = cNew > 0 ? cNew : 0;
+      }
+    }
+
+    px2.fill(0); py2.fill(0);
+    const v0 = P.v0, invCf = 1.0 / P.cFreeze, kDefl = P.kDefl;
+    const kAbs = P.kAbsorb, hold = P.holdGain, fk = P.freezeKill;
+
+    for (let y = 0; y < NY; y++) {
+      const row = y * NX;
+      for (let x = 0; x < NX; x++) {
+        const i = row + x;
+        const pxi = px[i], pyi = py[i];
+        const m = Math.hypot(pxi, pyi);
+        if (m < 1e-6) continue;
+        const ux = pxi / m, uy = pyi / m;
+
+        const rC = C[i] * invCf;
+        const rC2 = rC * rC;
+        const rC4 = rC2 * rC2;
+        const fl = rC4 / (1.0 + rC4);
+        const spd = v0 * (1.0 - 0.88 * fl);
+
+        const gCx = gx9(C, x, y), gCy = gy9(C, x, y);
+        const gC = Math.hypot(gCx, gCy);
+        const uG = ux * gCx + uy * gCy;
+        const cg = rC2 / (0.25 + rC2);
+
+        let uxn = ux - (gCx - uG * ux) * kDefl * cg * DT;
+        let uyn = uy - (gCy - uG * uy) * kDefl * cg * DT;
+        const un = Math.hypot(uxn, uyn);
+        if (un > 1e-9) { uxn /= un; uyn /= un; }
+
+        const headOn = (gC > 1e-6 && uG > 0) ? (uG / gC) : 0.0;
+        const damp = kAbs * (0.04 + 0.96 * fl * (0.35 + 0.65 * headOn));
+        let mn = m * Math.exp(-damp * DT);
+
+        if (hold > 0.0) {
+          const dm = hold * (mn * (mn - 0.08) * (0.95 - mn) - fk * fl * mn) * DT;
+          mn = mn + dm;
+          if (mn < 0) mn = 0;
+        }
+
+        const nx = x + uxn * spd * DT;
+        const ny = y + uyn * spd * DT;
+        splat(px2, nx, ny, mn * uxn);
+        splat(py2, nx, ny, mn * uyn);
+      }
+    }
+
+    const dpDt = P.diffP * DT;
+    for (let y = 0; y < NY; y++) {
+      const row = y * NX;
+      for (let x = 0; x < NX; x++) {
+        const i = row + x;
+        px[i] = px2[i] + dpDt * lap9(px2, x, y);
+        py[i] = py2[i] + dpDt * lap9(py2, x, y);
+      }
+    }
+
+    if (mode === 'sust') {
+      injectPush(pushOx, pushOy, pushUx, pushUy, 0.28 * DT, 2.0);
+    }
+    stepCount++;
+  }
+
+  function updateMetrics() {
+    let sumP = 0, maxP = 0, maxC = 0;
+    let cAh = 0, cBh = 0, wSum = 0;
+    for (let y = 0; y < NY; y++) {
+      const row = y * NX;
+      for (let x = 0; x < NX; x++) {
+        const i = row + x;
+        const m = Math.hypot(px[i], py[i]);
+        sumP += m;
+        if (m > maxP) maxP = m;
+        if (C[i] > maxC) maxC = C[i];
+        if (m >= 0.12) {
+          const ux = px[i] / m, uy = py[i] / m;
+          const ax = ((Math.round(x + ux * 7) % NX) + NX) % NX;
+          const ay = ((Math.round(y + uy * 7) % NY) + NY) % NY;
+          const bx = ((Math.round(x - ux * 7) % NX) + NX) % NX;
+          const by = ((Math.round(y - uy * 7) % NY) + NY) % NY;
+          cAh += C[ay * NX + ax] * m;
+          cBh += C[by * NX + bx] * m;
+          wSum += m;
+        }
+      }
+    }
+    metrics.sumP = sumP;
+    metrics.maxP = maxP;
+    metrics.maxC = maxC;
+    metrics.cAhead = wSum > 1e-6 ? (cAh / wSum) : 0;
+    metrics.cBehind = wSum > 1e-6 ? (cBh / wSum) : 0;
+    metrics.ahRatio = metrics.cBehind > 1e-4 ? (metrics.cAhead / metrics.cBehind) : (metrics.cAhead > 1e-4 ? 9.9 : 0);
+    metrics.freezeRatio = maxC / P.cFreeze;
+  }
+
+  // =========================================================================
+  //  CANVAS RENDERER
+  // =========================================================================
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  let dpr = 1, cw = 900, ch = 560;
+  let scale = 1, offX = 0, offY = 0;
+
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = cv.getBoundingClientRect();
+    cw = Math.max(300, rect.width || 900);
+    ch = Math.max(260, rect.height || 520);
+    cv.width = Math.round(cw * dpr);
+    cv.height = Math.round(ch * dpr);
+    scale = Math.min(cw / NX, ch / NY);
+    offX = (cw - NX * scale) * 0.5;
+    offY = (ch - NY * scale) * 0.5;
+  }
+  function gxToCx(x) { return offX + x * scale; }
+  function gyToCy(y) { return ch - offY - y * scale; }
+  function cxToGx(x) { return (x - offX) / scale; }
+  function cyToGy(y) { return (ch - offY - y) / scale; }
+  function isLight() { return document.documentElement.classList.contains('light'); }
+
+  let drag = { active: false, x0: 0, y0: 0, x1: 0, y1: 0 };
+
+  function drawArrow(x0, y0, x1, y1, color, lw, dashed) {
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+    if (dashed) ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.setLineDash([]);
+    const ux = dx / len, uy = dy / len, hl = 8;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - hl * ux - 4 * uy, y1 - hl * uy + 4 * ux);
+    ctx.lineTo(x1 - hl * ux + 4 * uy, y1 - hl * uy - 4 * ux);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPill(text, x, y, alignRight, light) {
+    ctx.save();
+    ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+    const w = ctx.measureText(text).width + 14, h = 22;
+    const bx = alignRight ? (x - w) : x;
+    ctx.fillStyle = light ? 'rgba(248,250,252,0.88)' : 'rgba(10,14,22,0.82)';
+    ctx.strokeStyle = light ? 'rgba(148,163,184,0.45)' : 'rgba(148,163,184,0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(bx, y, w, h, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = light ? '#1e293b' : '#cbd5e1';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + 7, y + h * 0.5 + 0.5);
+    ctx.restore();
+  }
+
+  function renderFieldImage(light) {
+    const d = imgData.data;
+    const bgR = light ? 248 : 10, bgG = light ? 250 : 14, bgB = light ? 252 : 22;
+    const invCf = 1.0 / P.cFreeze;
+    const pScale = Math.max(0.45, Math.min(1.15, metrics.maxP * 0.95));
+
+    for (let y = 0; y < NY; y++) {
+      const imgRow = (NY - 1 - y) * NX;
+      const row = y * NX;
+      for (let x = 0; x < NX; x++) {
+        const i = row + x;
+        const p4 = (imgRow + x) * 4;
+        const cNorm = Math.min(1.4, C[i] * invCf);
+        const mNorm = Math.min(1.0, Math.hypot(px[i], py[i]) / pScale);
+
+        let r = bgR, g = bgG, b = bgB;
+
+        if (viewMode === 0 || viewMode === 1) {
+          if (cNorm > 0.025) {
+            const tc = Math.pow(Math.min(1.0, cNorm / 0.95), 0.72);
+            const frozen = cNorm > 0.85 ? Math.min(1.0, (cNorm - 0.85) / 0.45) : 0.0;
+            if (light) {
+              r = Math.round(bgR - 200 * tc - 35 * frozen);
+              g = Math.round(bgG - 95 * tc - 65 * frozen);
+              b = Math.round(bgB - 12 * tc - 10 * frozen);
+            } else {
+              r = Math.round(bgR + 28 * tc + 185 * frozen);
+              g = Math.round(bgG + 145 * tc + 95 * frozen);
+              b = Math.round(bgB + 215 * tc + 35 * frozen);
+            }
+          }
+        }
+
+        if ((viewMode === 0 || viewMode === 2) && mNorm > 0.03) {
+          const u = Math.pow(mNorm, 0.78);
+          if (light) {
+            const mr = 234, mg = Math.round(88 + 90 * u), mb = Math.round(12 + 35 * u);
+            r = Math.round(r * (1 - u * 0.90) + mr * u * 0.90);
+            g = Math.round(g * (1 - u * 0.90) + mg * u * 0.90);
+            b = Math.round(b * (1 - u * 0.90) + mb * u * 0.90);
+          } else {
+            const mr = 252, mg = Math.round(118 + 122 * u), mb = Math.round(28 + 110 * u * u);
+            r = Math.round(r * (1 - u * 0.92) + mr * u * 0.92);
+            g = Math.round(g * (1 - u * 0.92) + mg * u * 0.92);
+            b = Math.round(b * (1 - u * 0.92) + mb * u * 0.92);
+          }
+        }
+
+        d[p4]     = r < 0 ? 0 : (r > 255 ? 255 : r);
+        d[p4 + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+        d[p4 + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
+        d[p4 + 3] = 255;
+      }
+    }
+    offCtx.putImageData(imgData, 0, 0);
+  }
+
+  function draw() {
+    if (!ctx) return;
+    const light = isLight();
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    ctx.fillStyle = light ? '#f8fafc' : '#0a0e16';
+    ctx.fillRect(0, 0, cw, ch);
+
+    renderFieldImage(light);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(offCv, offX, offY, NX * scale, NY * scale);
+
+    if (viewMode === 0 || viewMode === 2) {
+      const thresh = Math.max(0.06, metrics.maxP * 0.16);
+      ctx.strokeStyle = light ? 'rgba(15, 23, 42, 0.82)' : 'rgba(255, 255, 255, 0.88)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      for (let y = 2; y < NY - 2; y += 4) {
+        for (let x = 2; x < NX - 2; x += 4) {
+          const i = y * NX + x;
+          const m = Math.hypot(px[i], py[i]);
+          if (m < thresh) continue;
+          const ux = px[i] / m, uy = py[i] / m;
+          const cx = gxToCx(x + 0.5), cy = gyToCy(y + 0.5);
+          const len = (1.3 + Math.min(2.0, m * 1.8)) * scale;
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + ux * len, cy - uy * len);
+        }
+      }
+      ctx.stroke();
+    }
+
+    const showOrigin = mode === 'sust' ? 1.0 : Math.max(0.0, 1.0 - stepCount / 65.0);
+    if (showOrigin > 0.03) {
+      const col = `rgba(251, 191, 36, ${(0.90 * showOrigin).toFixed(2)})`;
+      if (mode === 'head') {
+        drawArrow(gxToCx(NX * 0.5 - 35), gyToCy(NY * 0.5), gxToCx(NX * 0.5 - 26), gyToCy(NY * 0.5), col, 2.0, true);
+        drawArrow(gxToCx(NX * 0.5 + 35), gyToCy(NY * 0.5), gxToCx(NX * 0.5 + 26), gyToCy(NY * 0.5), col, 2.0, true);
+      } else {
+        drawArrow(
+          gxToCx(pushOx - pushUx * 10), gyToCy(pushOy - pushUy * 10),
+          gxToCx(pushOx - pushUx * 1), gyToCy(pushOy - pushUy * 1),
+          col, 2.0, true
+        );
+      }
+    }
+
+    if (drag.active) {
+      drawArrow(drag.x0, drag.y0, drag.x1, drag.y1, '#fbbf24', 2.4, false);
+      const dx = drag.x1 - drag.x0, dy = -(drag.y1 - drag.y0);
+      const deg = Math.round(Math.atan2(dx, dy) * 57.29578);
+      drawPill(`Aim ${deg >= 0 ? '+' : ''}${deg}° (release to launch push)`,
+        Math.min(cw - 220, Math.max(10, drag.x1 + 10)), Math.max(36, drag.y1 - 24), false, light);
+    }
+
+    if (showHud) {
+      const modeLabel = mode === 'hold' ? '1-Push Hold' : (mode === 'head' ? 'Head-On' : (mode === 'pass' ? '1-Push Passive' : 'Sustained'));
+      drawPill(`${modeLabel} · 192×136`, 10, 10, false, light);
+      drawPill(
+        `t=${stepCount} · |p|=${metrics.maxP.toFixed(2)} · Ah=${metrics.cAhead.toFixed(2)}/Bh=${metrics.cBehind.toFixed(2)} (${metrics.ahRatio.toFixed(1)}×) · C/Cf=${metrics.freezeRatio.toFixed(2)}`,
+        cw - 10, 10, true, light
+      );
+      const leg = viewMode === 0
+        ? 'Ice-Cyan/White: Forward Chill Cone C (ahead of flow) · Gold+White: Momentum p · Drag to fire'
+        : (viewMode === 1
+          ? 'Cyan->Ice-White: Cumulative Forward Cooling Field C (projected ahead of flow)'
+          : 'Gold + White Arrows: Directed Forward Momentum A (zero fluid pressure)');
+      drawPill(leg, 10, ch - 30, false, light);
+    }
+
+    ctx.restore();
+  }
+
+  // UI wiring
+  const btnHold = document.getElementById('btnHold');
+  const btnHead = document.getElementById('btnHead');
+  const btnPass = document.getElementById('btnPass');
+  const btnSust = document.getElementById('btnSust');
+  const btnView = document.getElementById('btnView');
+  const btnHud  = document.getElementById('btnHud');
+  const btnPlay = document.getElementById('btnPlay');
+  const btnStep = document.getElementById('btnStep');
+  const btnReset = document.getElementById('btnReset');
+  const btnTheme = document.getElementById('btnTheme');
+
+  const slChill = document.getElementById('slChill'), valChill = document.getElementById('valChill');
+  const slFreeze = document.getElementById('slFreeze'), valFreeze = document.getElementById('valFreeze');
+  const slThaw = document.getElementById('slThaw'), valThaw = document.getElementById('valThaw');
+  const slHold = document.getElementById('slHold'), valHold = document.getElementById('valHold');
+
+  function syncSliders() {
+    slChill.value = P.kChill; valChill.textContent = P.kChill.toFixed(2);
+    slFreeze.value = P.cFreeze; valFreeze.textContent = P.cFreeze.toFixed(2);
+    slThaw.value = P.tauThaw; valThaw.textContent = P.tauThaw.toFixed(1);
+    slHold.value = P.holdGain; valHold.textContent = P.holdGain.toFixed(2);
+  }
+  function syncButtons() {
+    btnHold.classList.toggle('active', mode === 'hold');
+    btnHead.classList.toggle('active', mode === 'head');
+    btnPass.classList.toggle('active', mode === 'pass');
+    btnSust.classList.toggle('active', mode === 'sust');
+    btnView.textContent = VIEW_NAMES[viewMode];
+    btnHud.textContent = showHud ? 'HUD: ON' : 'HUD: OFF';
+    btnPlay.textContent = playing ? '⏸ Pause' : '▶ Play';
+    btnPlay.classList.toggle('active', playing);
+  }
+
+  btnHold.onclick  = () => { applyMode('hold'); resetSim(false); };
+  btnHead.onclick  = () => { applyMode('head'); resetSim(false); };
+  btnPass.onclick  = () => { applyMode('pass'); resetSim(false); };
+  btnSust.onclick  = () => { applyMode('sust'); resetSim(false); };
+  btnView.onclick  = () => { viewMode = (viewMode + 1) % 3; syncButtons(); draw(); };
+  btnHud.onclick   = () => { showHud = !showHud; syncButtons(); draw(); };
+  btnPlay.onclick  = () => { playing = !playing; syncButtons(); };
+  btnStep.onclick  = () => { playing = false; syncButtons(); stepSim(); updateMetrics(); draw(); };
+  btnReset.onclick = () => { resetSim(false); };
+  btnTheme.onclick = () => {
+    const light = document.documentElement.classList.toggle('light');
+    btnTheme.textContent = light ? '☾ Dark' : '☀ Light';
+    draw();
+  };
+
+  slChill.oninput  = () => { P.kChill = parseFloat(slChill.value); valChill.textContent = P.kChill.toFixed(2); draw(); };
+  slFreeze.oninput = () => { P.cFreeze = parseFloat(slFreeze.value); valFreeze.textContent = P.cFreeze.toFixed(2); draw(); };
+  slThaw.oninput   = () => { P.tauThaw = parseFloat(slThaw.value); valThaw.textContent = P.tauThaw.toFixed(1); draw(); };
+  slHold.oninput   = () => { P.holdGain = parseFloat(slHold.value); valHold.textContent = P.holdGain.toFixed(2); draw(); };
+
+  function getPos(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  cv.addEventListener('pointerdown', (e) => {
+    const p = getPos(e);
+    drag = { active: true, x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+    cv.setPointerCapture(e.pointerId);
+    draw();
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drag.active) return;
+    const p = getPos(e);
+    drag.x1 = p.x; drag.y1 = p.y;
+    draw();
+  });
+  cv.addEventListener('pointerup', (e) => {
+    if (!drag.active) return;
+    drag.active = false;
+    const p = getPos(e);
+    const dx = p.x - drag.x0, dy = -(p.y - drag.y0);
+    const len = Math.hypot(dx, dy);
+    const ux = len > 6 ? dx / len : 0.0, uy = len > 6 ? dy / len : 1.0;
+    const gx = Math.max(8, Math.min(NX - 8, cxToGx(drag.x0)));
+    const gy = Math.max(8, Math.min(NY - 8, cyToGy(drag.y0)));
+    if (mode === 'sust') {
+      pushOx = gx; pushOy = gy; pushUx = ux; pushUy = uy;
+    } else {
+      const amp = len > 6 ? Math.min(2.0, Math.max(1.1, 1.0 + len * 0.012)) : 1.35;
+      injectPush(gx, gy, ux, uy, amp, 2.5);
+    }
+    updateMetrics();
+    draw();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { e.preventDefault(); playing = !playing; syncButtons(); }
+    else if (e.key === 'h' || e.key === 'H') { showHud = !showHud; syncButtons(); draw(); }
+  });
+  window.addEventListener('resize', () => { resizeCanvas(); draw(); });
+
+  function loop() {
+    if (playing) {
+      stepSim();
+      updateMetrics();
+      draw();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  resizeCanvas();
+  applyMode('hold');
+  resetSim(false);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
