@@ -78,6 +78,18 @@ Before lifting the cascade into 3D spirals and torus knots, the 2D foundation es
 3. **`Dual Symmetric`:** Left/right mirrored cascade resolving the `t₀` symmetry-breaking fork cleanly into two counter-circulating loops meeting along a central spine.
 4. **`Dual + Hard Core`:** Models the double-compressed central spine between the twin loops as stiffer, less absorbent medium — shown with 3 rose-red `↔` repulsion arrows, reduced central-spine absorption recoil (`~22%`), and an initial lateral push-apart that settles smoothly into a wider equilibrium spacing.
 
+### Why a Narrow Push Forms a Compression Pyramid (Not a Concave Dent)
+
+A common misconception is picturing a wide, blunt push into a soft fluid — which would carve a **concave bowl/dent (`∪`)** that traps incoming flow at the bottom instead of deflecting it sideways. The mechanism proposed here relies on the opposite geometry:
+
+<p>
+  <img src="assets/compression-pyramid.png" alt="Compression Pyramid and Slope Formation: I. Initial push, II. Compression Pyramid, III. Slope Formation" width="460" />
+</p>
+
+1. **I. Initial Push (Narrow Load Spreading):** Because the incoming push is narrow relative to the medium's packing scale and the medium consists of **finite-scale vibrations/elements** (not mathematical point particles), stress transmits forward through braced neighbors in a forward-widening cone rather than caving inward.
+2. **II. Compression Pyramid (Jammed Wedge):** Continued stacking locks the densest core right ahead of the push into a **convex jammed wedge / Compression Pyramid (`▼`, apex pointing back at the incoming arrow)** — directly analogous to a **stagnation / Prandtl wedge** and oblique force chains in densely packed granular or shear-jamming media.
+3. **III. Slope Formation (Cascading Tilt):** Subsequent flow strikes the pyramid's apex and splits along its angled flanks, compressing fresh flanking pyramids at progressively steeper slopes until the deflection angle reaches **`45°`** — naturally seeding both the **`Dual Symmetric`** split and the single-sided `t₀ → t₄` cascade.
+
 ### Reference 2D Diagrams
 
 - **Phase I → II → III Self-Compressing Deflection Cascade:**  
