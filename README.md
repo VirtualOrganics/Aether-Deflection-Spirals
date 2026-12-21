@@ -93,7 +93,7 @@ A common misconception is picturing a wide, blunt push into a soft fluid — whi
 
 #### Illustrative Toy Analogy — 2D Hertzian Contact Stacking ([`pyramid-dem.html`](https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html))
 
-As a **rough visual analogy only** (not the target medium model or a method to build upon — our target medium is a smooth, super-dense continuum of microscopic vibrations, not macroscopic sand grains), [`pyramid-dem.html`](https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html) demonstrates in a ~3,100-disk Newtonian toy (`Hex Rack`, `Push Width = 1.2d`, `Friction μ = 0.60`, `Loss η = 0.80`, `Bg Vib = 0.00`) that finite-scale contact bracing fans a narrow push outward into a `▼` cone instead of punching a concave fluid dent:
+As a **rough visual analogy only** (not a committed medium model or method to follow), [`pyramid-dem.html`](https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html) demonstrates in a ~3,100-disk Newtonian toy (`Hex Rack`, `Push Width = 1.2d`, `Friction μ = 0.60`, `Loss η = 0.80`, `Bg Vib = 0.00`) that finite-scale contact bracing fans a narrow push outward into a `▼` cone instead of punching a concave fluid dent:
 
 <p>
   <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html" target="_blank" rel="noopener">
@@ -101,7 +101,7 @@ As a **rough visual analogy only** (not the target medium model or a method to b
   </a>
 </p>
 
-> **Important caveat (why this toy is *not* the real mechanism):** The sharp hollow golden `V` in `Hex Rack` is largely a **1D Newton's-cradle billiard-ball artifact** channeling momentum down pre-existing `±30°` crystal rows — *not* the real Panel II mechanism. Even on an ordered triangular lattice (like a Galton board), overlapping branches add up into a **filled central bell-curve peak** (densest in the middle, tapering smoothly to the flanks). In the actual continuum problem, **Panel II** is that filled central bell-curve compression peak, and the open physics challenge for **Panel II → Panel III** is how the compressed center **stiffens/arrests hard enough** (instead of radiating away as a soft acoustic wave) to force trailing push to deflect down its sloping flanks (`↖ / ↗`) — without relying on macroscopic DEM grains or pre-aligned crystal lattices.
+> **Important caveat:** The sharp hollow golden `V` in `Hex Rack` is largely a **1D Newton's-cradle billiard-ball artifact** channeling momentum down pre-existing `±30°` crystal rows — *not* the real Panel II mechanism. Even on an ordered triangular lattice (like a Galton board), overlapping branches add up into a **filled central bell-curve peak** (densest in the middle, tapering smoothly to the flanks). What physical mechanism turns that filled central bell-curve compression peak (**Panel II**) into a hardened obstacle that deflects trailing push down its sloping flanks (**Panel III**) remains an **open research question**.
 
 ### Reference 2D Diagrams
 
@@ -113,24 +113,20 @@ As a **rough visual analogy only** (not the target medium model or a method to b
 
 ---
 
-## Next Phase — Emergent Physics Simulation Recipe (Directional Jamming Medium)
+## Next Phase — Open Physics Question (Candidate Emergent Medium Models)
 
-Moving from kinematic geometry to a **first-principles GPU / continuum physics simulation** (with zero pre-drawn walls) requires replacing standard isotropic fluid pressure — which pushes back equally in all directions and washes out into radial waves — with a **stiff medium carrying short-lived directional jamming memory**:
+Moving from kinematic geometry to a **first-principles emergent physics simulation** (with zero pre-drawn walls and zero hardcoded `45°` angles) is still an **open research question**. Standard isotropic fluids fail because scalar pressure (`−∇P`) pushes equally in all directions and washes out into radial waves or concave dents. Below are two leading continuum directions under investigation — neither is assumed to be the final answer until validated numerically:
 
 <p>
   <img src="assets/directional-jamming-physics.svg" alt="Directional Jamming Medium Physics: Symmetric Tensor Q vs Raw Vector Normal and Energy-Returning Corner Cycle" width="760" />
 </p>
 
-1. **Store Oriented Jamming as a Symmetric Tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ (Not a Raw Vector $\hat{\mathbf{n}}$):**
-   - A compressed facet has head-tail symmetry (`+n̂` and `−n̂` describe the exact same wall). Storing a raw vector normal breaks down under neighbor averaging or interpolation wherever `+n̂` meets `−n̂` (`(+n̂) + (−n̂) = 0`, erasing the wall).
-   - Storing the rank-1 symmetric tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ satisfies $\mathbf{Q}(-\hat{\mathbf{n}}) = \mathbf{Q}(+\hat{\mathbf{n}})$, averages cleanly with zero sign-flip seams, fits in 3 floats `(Q_xx, Q_xy, Q_yy)` of a single `RGBA32F` GPU pixel in 2D, and recovers both jamming strength $\sigma = \operatorname{tr}(\mathbf{Q})$ and wall axis $\hat{\mathbf{n}}$ (top eigenvector).
-2. **Angle-Gated Constitutive Law (`<45°` Jamming vs. `≥45°` Shear-Slip):**
-   - Incoming flow $\mathbf{v}$ hitting a jammed cell at incidence angle $\theta = \arccos(|\hat{\mathbf{v}}\cdot\hat{\mathbf{n}}|)$:
-     - **$\theta < 45^\circ$ (blunt / oblique blockage):** reinforces directional jamming $\mathbf{Q} \mathrel{+}= \Delta\sigma(\hat{\mathbf{v}}\otimes\hat{\mathbf{v}})$, stores elastic compression energy $E_{\text{jam}}(\mathbf{Q})$, and transfers both normal and **sideways tangential impulse $F_{\text{tan}}$** into the substrate.
-     - **$\theta \ge 45^\circ$ (glancing shear-slip):** crosses the slip threshold and reflects elastically across the stiffened face (`Δv_tan = 0`), launching flow cleanly toward the next bend.
-3. **Elastic Energy Return (No Naive Decay, No Fake Energy Pump):**
-   - If `<45°` hits dump kinetic energy into $\sigma$ and jammed cells simply fade away (`σ → 0`), the pulse bleeds out at each corner within 1–2 turns.
-   - To test whether a closed loop can **self-sustain passively** ($E_{\text{tot}} = E_{\text{flow}} + E_{\text{jam}}(\mathbf{Q}) \le E_0$), relaxing $\mathbf{Q}$ must **spring its stored compression elastically back** into the adjacent flow (`−∇·Q` recoil) as the wave clears the wall.
+1. **Directional Jamming Tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ with Elastic Energy Return:**
+   - A compressed facet has head-tail symmetry (`+n̂` and `−n̂` describe the same barrier). Storing it as a rank-1 symmetric tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ avoids sign-flip cancellation when neighbors average together, fits in 3 floats `(Q_xx, Q_xy, Q_yy)` per 2D GPU pixel, and recovers both strength $\sigma = \operatorname{tr}(\mathbf{Q})$ and barrier orientation $\hat{\mathbf{n}}$.
+   - To avoid losing energy at every bend (or injecting fake energy), relaxing $\mathbf{Q}$ must return stored compression elastically (`−∇·Q` recoil) rather than decaying away naively.
+2. **Compression-Triggered Inertial Twist-Bend / Splay-Bend Nematics (Dozov 2001 / Bent-Core Continuum):**
+   - If the medium's microscopic active elements behave like **curved / bent-core ("banana-shaped") vibrations**, an isotropic resting medium (`Q = 0, p = 0`) locally aligns under hard compression inside the **filled bell-curve core (Panel II)** (`ρ > ρ_c`) and relaxes back to isotropic rest once pressure passes.
+   - Because curved elements cannot pack straight, effective bend elasticity turns negative ($K_{33,\text{eff}} < 0$), spontaneously creating **curved splay-bend arches in 2D** and **mirror-broken L/R twist-bend helices in 3D** without hardcoded deflection walls. The key open question is coupling this **inertial / wave-speed** elastodynamics (rather than slow overdamped colloidal liquid crystals) so alignment happens fast enough to arrest and split the incoming push.
 
 ---
 
