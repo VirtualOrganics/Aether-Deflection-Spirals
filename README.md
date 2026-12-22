@@ -170,6 +170,20 @@ Moving from kinematic geometry to a **first-principles emergent physics simulati
 
 ---
 
+## Addendum — Development Process &amp; Attribution
+
+Because the interactive web apps, C test harnesses, and Shadertoy ports in this repository were built with AI coding assistance, this note records how the underlying model actually took shape:
+
+- **Concept, physical direction &amp; discoveries — Chimel (`VirtualOrganics`):**
+  1. **Pyramid heap vs. fluid dent:** Reframing a narrow push into a dense medium as building a forward-widening **Compression Pyramid (`I → II → III`)** rather than carving a concave fluid bowl (`∪`).
+  2. **Galton board / bell-curve core:** Identifying that the hollow golden `V` in the `Hex Rack` DEM toy was a 1D billiard-rail artifact, and grounding Panel II as a **filled central bell-curve compression peak** sloping down to the flanks.
+  3. **Non-fluid discipline &amp; single-push symmetry breaking:** Iteratively falsifying and rejecting disguised Navier–Stokes (`−∇P`) plumes, Gross–Pitaevskii vortex dipoles, hardcoded `45°` split rules, and two-nozzle `Dual` cheats so twin counter-rotating arcs emerge from **one straight push**.
+  4. **Purwins-inspired forward chilling + cumulative absorption:** Proposing the 2-field combination of **directed forward momentum (`Field A`)** and a **forward-projected chilling/freezing kernel (`Field B`)** that requires **cumulative absorption** before locking (so the push advances first before freezing and splitting).
+  5. **Empirical debugging &amp; sweet-spot discovery:** Catching by eye that v1 running flows were outrunning their cooling cone (prompting the `C_ahead` vs. `C_behind` fix), discovering the **`1.15 / 1.10 / 9.5 / 1.25`** sub-critical closed-loop curved-arch regime holding past `t = 3,145`, and directing the 2D/3D visual grammar and grid-cell microscope zoom (`Z`/`X`/`G`).
+- **Implementation &amp; verification — AI assistance:** Translating the physical mechanisms into explicit PDE/GLSL equations, isotropic 9-point stencils, GPU gather / `3×3` transpose-bilinear transport, headless C falsification tests, SVG diagrams, and browser/Shadertoy packaging.
+
+---
+
 ## License
 
 MIT License — see [LICENSE](LICENSE).
