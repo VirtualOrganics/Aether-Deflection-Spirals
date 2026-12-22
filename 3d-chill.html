@@ -59,7 +59,7 @@
       <div class="flex items-center gap-2.5">
         <h1 class="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)]">
           Aether-Deflection-Spirals
-          <span class="text-xs font-mono font-normal text-[var(--muted-foreground)]">· 3D Forward-Chilling Momentum Medium (Early 64³ WebGL2 Exploration)</span>
+          <span class="text-xs font-mono font-normal text-[var(--muted-foreground)]">· 3D Forward-Chilling Momentum Medium (64³ WebGL2 · Torus &amp; Collisions)</span>
         </h1>
       </div>
       <nav class="flex flex-wrap items-center gap-1.5 text-xs">
@@ -78,12 +78,15 @@
         <button id="btnL2" class="pill engL2 active" title="Strictly local 3x3x3 2-step cascade (psi -> a1 -> a2 -> C), zero core suppression">3D L2 (Pure)</button>
         <button id="btnL1" class="pill engL1" title="Strictly local 3x3x3 1-step precursor (psi -> a1 -> C) + local core fluidization">3D L1 (Fluid)</button>
         <span class="sep"></span>
-        <button id="btnTorus"   class="pill active" title="Single +Z narrow push -> hollow 3D torus & 8-lobe breakup (L2-S3)">L2 Torus (+Z)</button>
-        <button id="btnL1Ring"  class="pill" title="L1 core-fluidized steady swimming 3D toroidal shell">L1 Tight Toroid</button>
-        <button id="btnChiral"  class="pill" title="L1 + Chiral twist (chi=0.18, u x grad C) -> sustained helical 3D swirl">Chiral Helix</button>
-        <button id="btnDiag"    class="pill" title="L2 push along 3D cube body-diagonal (1,1,1)/sqrt(3) -> 3D isotropy check">Body-Diag (1,1,1)</button>
-        <button id="btnHead"    class="pill" title="Two opposing +Z/-Z 3D pushes (sep=26) slamming head-on">Head-On Rings</button>
-        <button id="btnGraze"   class="pill" title="Two offset opposing 3D pushes (chi=0) breaking axisymmetry via collision">Offset Grazing</button>
+        <button id="btnTorus"   class="pill active" title="Fundamental 1-push object in isotropic 3D space: unbroken hollow 3D torus (L2, chi=0)">L2 Torus</button>
+        <button id="btnL1Ring"  class="pill" title="L1 core-fluidized compact 3D toroidal shell (chi=0)">L1 Toroid</button>
+        <button id="btnSkew"    class="pill" title="Non-coplanar 90° skew grazing pushes (L1, chi=0.00): breaks axisymmetry & mirror symmetry purely by geometry -> discrete 3D filaments + spontaneous helicity">Skew 90° (χ=0)</button>
+        <button id="btnOblique" class="pill" title="Coplanar 90° converging twin pushes (L1, chi=0.00) -> 3-6 discrete curved 3D filaments">Oblique 90°</button>
+        <button id="btnGraze"   class="pill" title="Two parallel offset opposing pushes (L2, dx=+-5.5, chi=0.00) -> non-planar 3D filaments">Offset Grazing</button>
+        <button id="btnHead"    class="pill" title="Two opposing +Z/-Z 3D torus rings (sep=24) bouncing head-on">Head-On</button>
+        <button id="btnL2Chi"   class="pill" title="L2 with weak non-pinching chiral twist (chi=0.06) -> 4-6 discrete helical filaments">L2 Weak χ</button>
+        <button id="btnChiral"  class="pill" title="L1 + chiral twist (chi=0.15, u x grad C) -> high-helicity 3D swirling loops">L1 Chiral</button>
+        <button id="btnDiag"    class="pill" title="L2 push along 3D cube body-diagonal (1,1,1)/sqrt(3) -> 3D isotropy check">Diag (1,1,1)</button>
       </div>
       <div class="flex items-center gap-1.5">
         <button id="btnStrike" class="pill" title="Fire a live oblique 3D push toward the center right now (F)">⚡ 3D Strike</button>
@@ -927,10 +930,12 @@
     preset = name;
     if (name === 'torus' || name === 'diag' || name === 'head' || name === 'graze') {
       P.mode = 2; P.tauA = 1.15; P.kChill = 3.00; P.holdGain = 4.20; P.mThresh = 0.14; P.chiral = 0.00;
-    } else if (name === 'l1ring') {
+    } else if (name === 'l2chi') {
+      P.mode = 2; P.tauA = 1.15; P.kChill = 3.00; P.holdGain = 4.20; P.mThresh = 0.14; P.chiral = 0.06;
+    } else if (name === 'l1ring' || name === 'skew' || name === 'oblique') {
       P.mode = 1; P.tauA = 1.80; P.kChill = 1.80; P.holdGain = 3.00; P.mThresh = 0.14; P.chiral = 0.00;
     } else if (name === 'chiral') {
-      P.mode = 1; P.tauA = 1.80; P.kChill = 1.70; P.holdGain = 3.10; P.mThresh = 0.14; P.chiral = 0.18;
+      P.mode = 1; P.tauA = 1.80; P.kChill = 1.72; P.holdGain = 3.05; P.mThresh = 0.14; P.chiral = 0.15;
     }
     syncUI();
     reset3D();
@@ -939,9 +944,9 @@
   function reset3D() {
     clearAllBuffers();
     stepCount = 0;
-    const c = N * 0.5;
-    if (preset === 'torus' || preset === 'l1ring' || preset === 'chiral') {
-      injectPush3D(c, c, c + 2.0, 0, 0, 1, 1.85, 2.8);
+    const c = (N - 1) * 0.5; // Exact symmetric grid center (31.5 on 0..63)
+    if (preset === 'torus' || preset === 'l1ring' || preset === 'l2chi' || preset === 'chiral') {
+      injectPush3D(c, c, c, 0, 0, 1, 1.85, 2.8);
     } else if (preset === 'diag') {
       const d = 1 / Math.sqrt(3);
       injectPush3D(c, c, c, d, d, d, 1.85, 2.8);
@@ -949,15 +954,22 @@
       injectPush3D(c, c, c - 12.0, 0, 0, +1, 1.85, 2.8);
       injectPush3D(c, c, c + 12.0, 0, 0, -1, 1.85, 2.8);
     } else if (preset === 'graze') {
-      injectPush3D(c - 5.0, c, c - 12.0, 0, 0, +1, 1.85, 2.8);
-      injectPush3D(c + 5.0, c, c + 12.0, 0, 0, -1, 1.85, 2.8);
+      injectPush3D(c - 5.0, c, c - 11.0, 0, 0, +1, 1.85, 2.8);
+      injectPush3D(c + 5.0, c, c + 11.0, 0, 0, -1, 1.85, 2.8);
+    } else if (preset === 'oblique') {
+      injectPush3D(c - 9.5, c, c - 9.5, +1, 0, +1, 1.85, 2.8);
+      injectPush3D(c + 9.5, c, c - 9.5, -1, 0, +1, 1.85, 2.8);
+    } else if (preset === 'skew') {
+      // Non-coplanar 90deg skew grazing (chi = 0): breaks axisymmetry & mirror symmetry purely by geometry
+      injectPush3D(c - 4.5, c - 9.5, c, 0, +1, 0, 1.85, 2.8);
+      injectPush3D(c + 4.5, c, c - 9.5, 0, 0, +1, 1.85, 2.8);
     }
     renderVolume();
   }
 
   function fire3DStrike() {
     // Launch a fresh narrow push from the camera's right flank straight through center
-    const c = N * 0.5;
+    const c = (N - 1) * 0.5;
     const sx = c + Math.cos(yaw + 0.8) * 18.0;
     const sy = c + Math.sin(yaw + 0.8) * 18.0;
     const sz = c - 4.0;
@@ -968,8 +980,8 @@
   // UI wiring
   const el = (id) => document.getElementById(id);
   const btnL2 = el('btnL2'), btnL1 = el('btnL1');
-  const btnTorus = el('btnTorus'), btnL1Ring = el('btnL1Ring'), btnChiral = el('btnChiral');
-  const btnDiag = el('btnDiag'), btnHead = el('btnHead'), btnGraze = el('btnGraze');
+  const btnTorus = el('btnTorus'), btnL1Ring = el('btnL1Ring'), btnSkew = el('btnSkew'), btnOblique = el('btnOblique');
+  const btnGraze = el('btnGraze'), btnHead = el('btnHead'), btnL2Chi = el('btnL2Chi'), btnChiral = el('btnChiral'), btnDiag = el('btnDiag');
   const btnStrike = el('btnStrike'), btnPlay = el('btnPlay'), btnStep = el('btnStep'), btnReset = el('btnReset');
   const btnView = el('btnView'), btnOrbit = el('btnOrbit'), btnBox = el('btnBox'), btnSpeed = el('btnSpeed');
   const slChill = el('slChill'), valChill = el('valChill');
@@ -983,10 +995,13 @@
     btnL1.classList.toggle('active', P.mode === 1);
     btnTorus.classList.toggle('active', preset === 'torus');
     btnL1Ring.classList.toggle('active', preset === 'l1ring');
+    btnSkew.classList.toggle('active', preset === 'skew');
+    btnOblique.classList.toggle('active', preset === 'oblique');
+    btnGraze.classList.toggle('active', preset === 'graze');
+    btnHead.classList.toggle('active', preset === 'head');
+    btnL2Chi.classList.toggle('active', preset === 'l2chi');
     btnChiral.classList.toggle('active', preset === 'chiral');
     btnDiag.classList.toggle('active', preset === 'diag');
-    btnHead.classList.toggle('active', preset === 'head');
-    btnGraze.classList.toggle('active', preset === 'graze');
     btnPlay.textContent = playing ? '⏸ Pause' : '▶ Play';
     btnPlay.classList.toggle('active', playing);
     btnView.textContent = VIEW_NAMES[viewMode];
@@ -1017,12 +1032,15 @@
     P.mode = 1; P.tauA = 1.80; P.kChill = 1.80; P.holdGain = 3.00;
     syncUI(); reset3D();
   };
-  btnTorus.onclick  = () => applyPreset('torus');
-  btnL1Ring.onclick = () => applyPreset('l1ring');
-  btnChiral.onclick = () => applyPreset('chiral');
-  btnDiag.onclick   = () => applyPreset('diag');
-  btnHead.onclick   = () => applyPreset('head');
-  btnGraze.onclick  = () => applyPreset('graze');
+  btnTorus.onclick   = () => applyPreset('torus');
+  btnL1Ring.onclick  = () => applyPreset('l1ring');
+  btnSkew.onclick    = () => applyPreset('skew');
+  btnOblique.onclick = () => applyPreset('oblique');
+  btnGraze.onclick   = () => applyPreset('graze');
+  btnHead.onclick    = () => applyPreset('head');
+  btnL2Chi.onclick   = () => applyPreset('l2chi');
+  btnChiral.onclick  = () => applyPreset('chiral');
+  btnDiag.onclick    = () => applyPreset('diag');
   btnStrike.onclick = () => fire3DStrike();
   btnPlay.onclick   = () => { playing = !playing; syncUI(); };
   btnStep.onclick   = () => { playing = false; syncUI(); step3D(); renderVolume(); };
@@ -1081,7 +1099,15 @@
     requestAnimationFrame(frame);
   }
 
-  applyPreset('torus');
+  const validPresets = new Set(['torus', 'l1ring', 'skew', 'oblique', 'graze', 'head', 'l2chi', 'chiral', 'diag']);
+  const qp = new URLSearchParams(window.location.search);
+  const startPreset = validPresets.has(qp.get('preset')) ? qp.get('preset') : 'torus';
+  applyPreset(startPreset);
+  const fastSteps = Math.min(800, Math.max(0, parseInt(qp.get('t') || '0', 10) || 0));
+  if (fastSteps > 0) {
+    for (let i = 0; i < fastSteps; i++) step3D();
+    renderVolume();
+  }
   requestAnimationFrame(frame);
 })();
 </script>

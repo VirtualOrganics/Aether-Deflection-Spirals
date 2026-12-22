@@ -4,7 +4,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 
 **Live in-browser apps (GitHub Pages) & Demo Video:**
 - **2D Forward-Chilling Momentum Medium (`forward-chill.html` — Main Emergent Prototype):** https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html
-- **3D Forward-Chilling Momentum Medium (`3d-chill.html` — Early 64³ WebGL2 3D Exploration):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html
+- **3D Forward-Chilling Momentum Medium (`3d-chill.html` — 64³ WebGL2 Torus &amp; Collisions):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html
 - **3D Deflection Spirals (`index.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/
 - **2D Deflection Cascade Foundation (`2d.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d.html
 - **Compression Pyramid DEM Toy Analogy (`pyramid-dem.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html
@@ -19,13 +19,16 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
    - [Equivalent Vector Form](#equivalent-vector-form)
 2. [2D Forward-Chilling Momentum Medium](#2-2d-forward-chilling-momentum-medium)
    - [Engine Variants: From Nonlocal Prototype to Strictly Local 3x3 PDEs](#engine-variants-from-nonlocal-prototype-to-strictly-local-3x3-pdes)
-3. [Relation to Known Physics](#3-relation-to-known-physics)
-4. [Conceptual Origin: Compression Pyramid vs. Fluid Dent](#4-conceptual-origin-compression-pyramid-vs-fluid-dent)
-5. [3D and 2D Kinematic Deflection Visualizers](#5-3d-and-2d-kinematic-deflection-visualizers)
+3. [3D Forward-Chilling Momentum Medium](#3-3d-forward-chilling-momentum-medium)
+   - [Why the Hollow 3D Torus Is the Fundamental 1-Push Object](#why-the-hollow-3d-torus-is-the-fundamental-1-push-object)
+   - [Interaction-Driven Symmetry Breaking and Geometry-Born Helicity](#interaction-driven-symmetry-breaking-and-geometry-born-helicity)
+4. [Relation to Known Physics](#4-relation-to-known-physics)
+5. [Conceptual Origin: Compression Pyramid vs. Fluid Dent](#5-conceptual-origin-compression-pyramid-vs-fluid-dent)
+6. [3D and 2D Kinematic Deflection Visualizers](#6-3d-and-2d-kinematic-deflection-visualizers)
    - [3D Deflection Spirals](#3d-deflection-spirals)
    - [2D Deflection Cascade Foundation](#2d-deflection-cascade-foundation)
-6. [Next Phase: Open Physics Questions](#6-next-phase-open-physics-questions)
-7. [Addendum: Development Process and Attribution](#7-addendum-development-process-and-attribution)
+7. [Next Phase: Open Physics Questions](#7-next-phase-open-physics-questions)
+8. [Addendum: Development Process and Attribution](#8-addendum-development-process-and-attribution)
 
 ---
 
@@ -165,7 +168,45 @@ To resolve all three without losing the emergent curved arches, `forward-chill.h
 
 ---
 
-## 3. Relation to Known Physics
+## 3. 3D Forward-Chilling Momentum Medium
+
+**Live 64³ WebGL2 volumetric app:** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html  
+*(Direct presets: [1-Push Hollow Torus](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html?preset=torus) · [Skew 90° Grazing (χ=0)](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html?preset=skew) · [Weak Non-Pinching Chiral (L2 χ=0.06)](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html?preset=l2chi))*
+
+<p align="center">
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html" target="_blank" rel="noopener">
+    <img src="assets/3d-forward-chill-regimes.png" alt="3D Forward-Chilling Momentum Medium regimes in 64^3 WebGL2: A. Fundamental 1-Push Hollow Torus (L2, chi=0), B. Skew 90-degree Non-Coplanar Grazing (L1, chi=0, discrete filaments and geometry-born helicity), C. Weak Non-Pinching Chiral Twist (L2, chi=+0.06, 4-6 helical filaments)" width="880" />
+  </a>
+</p>
+
+Both strictly local 2D engines (**`Local L2`** 2-stage cascade $\mathbf{p} \to \mathbf{a}_1 \to \mathbf{a}_2 \to C$ and **`Local L1`** 1-stage core-fluidized precursor $\mathbf{p} \to \mathbf{a}_1 \to C$) lift directly into **3D using strictly local `3×3×3` (`27`-voxel) isotropic operators**: exact-isotropic constant-variance `3×3×3` conservative splats ($c_p = 0.22, c_a = 0.25$) and 4th-order isotropic 27-point 3D gradient &amp; Laplacian stencils — verified rotationally isotropic along `+Z` vs. the cube body-diagonal `(1, 1, 1)/√3` (`0.5%–4.5%`).
+
+### Why the Hollow 3D Torus Is the Fundamental 1-Push Object
+
+In 2D, planar topology forces an incoming push hitting its forward chill peak to split left/right into **2 counter-rotating curved arches**. In isotropic 3D space, a narrow straight push has `360°` of transverse freedom around its axis — so its exact 3D analogue (the vortex-ring counterpart of the 2D arch pair) is a **single unbroken hollow 3D toroidal ring** (**Panel A**):
+
+- **Single-push azimuthal splitting closed (`0 / 76` falsification sweeps):** To verify honestly whether these minimal local operators can split a single narrow push directly into `2, 3, or 4` discrete filaments at birth (`M_2, M_3, or M_4 > 0.35` by `t = 100` while `R < 10.0`), we tested `48` `64³` `L2` runs (pure control vs. transverse stretch-damping $\gamma_{\text{stretch}} \in \{0.4, 0.8\}$ on $\nabla_\perp \cdot \hat{\mathbf{u}} > 0$) plus `28` `64³` `L1` runs with delayed-`Hold` birth windows (`Hold_init ∈ {0.0, 0.5}` for `t < 40`) across `2–5%` 3D noise and $\cos(3\phi)$ seeds. **Zero runs passed (`0 / 76`)**: in free space (`76³` open box, `< 1%` wall-sponge contact through `t = 500`), both `L2` and `L1` single pushes remain an unbroken axisymmetric hollow torus (`comp = 1`, `M_{2,3,4} ≤ 0.01`, `Hel = 0`).
+- **No ad-hoc constitutive patches:** Rather than bolting artificial stretching penalties onto the PDE to force single-push ridges, we keep the minimal strictly local `3×3×3` operators untouched and recognize the **hollow 3D torus** as the fundamental 1-push excitation of isotropic 3D space.
+
+### Interaction-Driven Symmetry Breaking and Geometry-Born Helicity
+
+Once two 3D pushes collide obliquely, graze off-axis, or experience a weak chiral twist $\chi\,\kappa(C)\,(\hat{\mathbf{u}} \times \nabla C)$, axisymmetry breaks naturally into **discrete curved 3D filaments, non-planar loops, and sustained 3D kinetic helicity** ($H = \int \mathbf{p} \cdot (\nabla \times \mathbf{p})\,dV$). Verified in `76³` open-box C diagnostics (`wall < 5%` at interaction onset) and exposed as live presets in `3d-chill.html`:
+
+| 3D Regime (`3d-chill.html` Preset) | Engine &amp; Chirality | Free-Space 3D Behavior (`76³` C-Verified) | Discrete Filaments (`comp`) | 3D Kinetic Helicity (`Hel`) |
+| :--- | :--- | :--- | :---: | :--- |
+| **`L2 Torus` / `L1 Toroid`** | `L2` or `L1`, `χ = 0.00` | Fundamental 1-push unbroken hollow 3D torus (`wall < 1%` through `t = 500`, `M_{2,3,4} ≤ 0.01`) | `1` | `0.0` (exact achiral) |
+| **`Head-On`** | `L2` or `L1`, `χ = 0.00` | Opposing `+Z / −Z` rings rebound cleanly at arm's length (`L1`: `0.0%` wall contact through `t = 800`) | `2` | `0.0` (mirror-symmetric) |
+| **`Offset Grazing`** | `L2` or `L1`, `χ = 0.00` | Parallel opposite offset pushes (`dx = ±5.5`) shear off-axis into non-planar 3D loops (`λ₃/λ₁ = 0.30–0.57`) | `2 → 7` | `~0.0` (planar mirror symmetry) |
+| **`Oblique 90°`** | `L1`, `χ = 0.00` | Coplanar `90°` converging twins shatter symmetry into discrete curved 3D filaments (`λ₃/λ₁ = 0.54–0.65`) | `3 → 5` | `~0.0` (coplanar symmetry) |
+| **`Skew 90° (χ=0)`** *(Panel B)* | `L1`, **`χ = 0.00`** | Non-coplanar `90°` skew grazing breaks **both** axisymmetry &amp; mirror parity purely by geometry — generating sustained **geometry-born helicity** with zero chiral PDE term (exact `LH ↔ RH` flip `-132.6 ↔ +132.6` verified on `64³`) | `4 → 9` | **`-21 → -93`** *(zero `χ`!)* |
+| **`L2 Weak χ`** *(Panel C)* | `L2`, `χ = +0.06` | Weak non-pinching chiral twist avoids the `χ ≥ 0.14` pinch collapse, lifting `4–6` twisting helical arms from the torus | `4 → 6` (`8` in grazing) | **`+17 → +48`** (`h_rel ≈ +0.04–0.07`) |
+| **`L1 Chiral`** | `L1`, `χ = +0.15` | Strong sustained chiral swirling loops &amp; non-planar multi-filament tangles (`λ₃/λ₁ = 0.74–0.81`) | `2 → 4` (`23` in head-on) | **up to `+500`** (`h_rel = +0.131`) |
+
+- **Interactive 3D Controls:** Drag to orbit, scroll to zoom, **`Cutaway`** slider to slice open the hollow toroidal core, **`View`** (`V`) to inspect Momentum+Chill, Momentum Tubes Only, Chill Dome $C$, or Local Precursor $\mathbf{a}$, **`⚡ 3D Strike`** (`F`) to fire a live oblique push into an active structure, and **`Open Box / 3D Torus Box`** (`B`).
+
+---
+
+## 4. Relation to Known Physics
 
 The Forward-Chilling Momentum equations — especially in their **strictly local, rotationally isotropic `3×3` forms (`Local L2` and `Local L1`)** — sit inside the broader family of **driven-dissipative active field theories**, sharing clear mathematical structure with four established areas while differing in one decisive way from quantum/superfluid wave equations:
 
@@ -179,7 +220,7 @@ The Forward-Chilling Momentum equations — especially in their **strictly local
 
 ---
 
-## 4. Conceptual Origin: Compression Pyramid vs. Fluid Dent
+## 5. Conceptual Origin: Compression Pyramid vs. Fluid Dent
 
 A common misconception is picturing a wide, blunt push into a soft fluid — which carves a **concave bowl/dent (`∪`)** that traps incoming flow at the bottom instead of deflecting it sideways. Both the continuum model above and the kinematic visualizers below grew from the opposite geometry:
 
@@ -205,7 +246,7 @@ As a **rough visual analogy only** (not a committed medium model or method to fo
 
 ---
 
-## 5. 3D and 2D Kinematic Deflection Visualizers
+## 6. 3D and 2D Kinematic Deflection Visualizers
 
 <p>
   <a href="https://youtu.be/h6geC_I2i14" target="_blank" rel="noopener">
@@ -291,16 +332,16 @@ Before lifting the cascade into 3D spirals and torus knots, the 2D foundation es
 
 ---
 
-## 6. Next Phase: Open Physics Questions
+## 7. Next Phase: Open Physics Questions
 
-Moving from the current 2D Forward-Chilling prototype to a **purely local, momentum-conserving, 3D emergent continuum simulation** remains an **open research question**. Standard isotropic fluids fail because scalar pressure (`−∇P`) pushes equally in all directions and washes out into radial waves or concave dents. Three leading directions are under investigation:
+Moving from the current 2D and 3D Forward-Chilling continuum prototypes to a **purely local, momentum-conserving, 3D emergent continuum simulation that locks self-sustaining knotted loops** remains an **open research question**. Standard isotropic fluids fail because scalar pressure (`−∇P`) pushes equally in all directions and washes out into radial waves or concave dents. Three leading directions are under investigation:
 
 <p>
   <img src="assets/directional-jamming-physics.png" alt="Directional Jamming Medium Physics: Symmetric Tensor Q vs Raw Vector Normal and Energy-Returning Corner Cycle" width="760" />
 </p>
 
-1. **Lifting the Strictly Local `3×3` Precursor PDE into 3D (`3×3×3` Voxels):**
-   - With Test 2 solved in 2D (`Local L2` and `Local L1` now run strictly on immediate `3×3` neighbors with zero nonlocal `17.5`-cell reach), lifting the system to **3D (`3×3×3` = `27` neighbors)** is now computationally tractable (instead of an impossible `15,000`-tap 3D sphere gather). The key 3D physics question is how an axisymmetric 3D narrow push (naturally forming a **closed 3D toroidal ring/shell**) breaks chirality into **helical spirals and `(2, 3)` trefoil knots** (via oblique collisions or chiral twist-bend coupling).
+1. **Self-Sustaining Linked Rings &amp; `(2, 3)` Torus Knots from 3D Collisions:**
+   - With the `3×3×3` local 3D lift verified in `3d-chill.html` — proving that a single narrow push forms an isotropic **hollow 3D torus**, while **Skew `90°` collisions (`χ = 0`)** and **weak chiral twist (`χ = 0.06–0.15`)** break axisymmetry into discrete helical 3D filaments — the next 3D question is whether multi-ring reconnections or linked grazing pairs in larger open volumes can lock into a long-lived **closed knotted filament** (such as a `(2, 3)` trefoil) without drifting apart or fragmenting.
 2. **Reducing `Self-Hold` via Directional Jamming Tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ &amp; Elastic Energy Return:**
    - A compressed facet has head-tail symmetry (`+n̂` and `−n̂` describe the same barrier). Storing it as a rank-1 symmetric tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ avoids sign-flip cancellation when neighbors average together, fits in 3 floats `(Q_xx, Q_xy, Q_yy)` per 2D GPU pixel, and recovers both strength $\sigma = \mathrm{tr}(\mathbf{Q})$ and barrier orientation $\hat{\mathbf{n}}$.
    - To avoid losing energy at every bend (or injecting fake energy), relaxing $\mathbf{Q}$ must return stored compression elastically (`−∇·Q` recoil) rather than decaying away naively.
@@ -310,7 +351,7 @@ Moving from the current 2D Forward-Chilling prototype to a **purely local, momen
 
 ---
 
-## 7. Addendum: Development Process and Attribution
+## 8. Addendum: Development Process and Attribution
 
 Because the interactive web apps, C test harnesses, and Shadertoy ports in this repository were built with AI coding assistance, this note records how the underlying model actually took shape:
 
@@ -319,7 +360,7 @@ Because the interactive web apps, C test harnesses, and Shadertoy ports in this 
   2. **Galton board / bell-curve core:** Identifying that the hollow golden `V` in the `Hex Rack` DEM toy was a 1D billiard-rail artifact, and grounding Panel II as a **filled central bell-curve compression peak** sloping down to the flanks.
   3. **Non-fluid discipline &amp; single-push symmetry breaking:** Iteratively falsifying and rejecting disguised Navier–Stokes (`−∇P`) plumes, Gross–Pitaevskii vortex dipoles, hardcoded `45°` split rules, and two-nozzle `Dual` cheats so twin counter-rotating arcs emerge from **one straight push**.
   4. **Purwins-inspired forward chilling + cumulative absorption:** Proposing the 2-field combination of **directed forward momentum (`Field A`)** and a **forward-projected chilling/freezing kernel (`Field B`)** that requires **cumulative absorption** before locking (so the push advances first before freezing and splitting).
-  5. **Empirical debugging &amp; sweet-spot discovery:** Catching by eye that v1 running flows were outrunning their cooling cone (prompting the `C_ahead` vs. `C_behind` fix), discovering the **`1.15 / 1.10 / 9.5 / 1.25`** sub-critical closed-loop curved-arch regime holding past `t = 3,145`, and directing the 2D/3D visual grammar and grid-cell microscope zoom (`Z`/`X`/`G`).
+  5. **Empirical debugging, sweet-spot discovery &amp; 3D falsification discipline:** Catching by eye that v1 running flows were outrunning their cooling cone (prompting the `C_ahead` vs. `C_behind` fix), discovering the **`1.15 / 1.10 / 9.5 / 1.25`** sub-critical closed-loop curved-arch regime holding past `t = 3,145`, rejecting ad-hoc constitutive patches (`γ_stretch`) when 3D single-push splitting falsified (`0 / 76`), and directing the 2D/3D visual grammar and grid-cell microscope zoom (`Z`/`X`/`G`).
 - **Implementation &amp; verification — AI assistance:** Translating the physical mechanisms into explicit PDE/GLSL equations, isotropic 9-point stencils, GPU gather / `3×3` transpose-bilinear transport, headless C falsification tests, SVG diagrams, and browser/Shadertoy packaging.
 
 ---
