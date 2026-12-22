@@ -151,7 +151,7 @@ Moving from kinematic geometry to a **first-principles emergent physics simulati
 </p>
 
 1. **Directional Jamming Tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ with Elastic Energy Return:**
-   - A compressed facet has head-tail symmetry (`+n̂` and `−n̂` describe the same barrier). Storing it as a rank-1 symmetric tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ avoids sign-flip cancellation when neighbors average together, fits in 3 floats `(Q_xx, Q_xy, Q_yy)` per 2D GPU pixel, and recovers both strength $\sigma = \operatorname{tr}(\mathbf{Q})$ and barrier orientation $\hat{\mathbf{n}}$.
+   - A compressed facet has head-tail symmetry (`+n̂` and `−n̂` describe the same barrier). Storing it as a rank-1 symmetric tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ avoids sign-flip cancellation when neighbors average together, fits in 3 floats `(Q_xx, Q_xy, Q_yy)` per 2D GPU pixel, and recovers both strength $\sigma = \mathrm{tr}(\mathbf{Q})$ and barrier orientation $\hat{\mathbf{n}}$.
    - To avoid losing energy at every bend (or injecting fake energy), relaxing $\mathbf{Q}$ must return stored compression elastically (`−∇·Q` recoil) rather than decaying away naively.
 2. **Compression-Triggered Inertial Twist-Bend / Splay-Bend Nematics (Dozov 2001 / Bent-Core Continuum):**
    - If the medium's microscopic active elements behave like **curved / bent-core ("banana-shaped") vibrations**, an isotropic resting medium (`Q = 0, p = 0`) locally aligns under hard compression inside the **filled bell-curve core (Panel II)** (`ρ > ρ_c`) and relaxes back to isotropic rest once pressure passes.
@@ -174,7 +174,7 @@ Moving from kinematic geometry to a **first-principles emergent physics simulati
 
 Because the interactive web apps, C test harnesses, and Shadertoy ports in this repository were built with AI coding assistance, this note records how the underlying model actually took shape:
 
-- **Concept, physical direction &amp; discoveries — Chimel (`VirtualOrganics`):**
+- **Concept, physical direction &amp; discoveries — authored by Michel Van de gaer (aka Chimel / `VirtualOrganics`):**
   1. **Pyramid heap vs. fluid dent:** Reframing a narrow push into a dense medium as building a forward-widening **Compression Pyramid (`I → II → III`)** rather than carving a concave fluid bowl (`∪`).
   2. **Galton board / bell-curve core:** Identifying that the hollow golden `V` in the `Hex Rack` DEM toy was a 1D billiard-rail artifact, and grounding Panel II as a **filled central bell-curve compression peak** sloping down to the flanks.
   3. **Non-fluid discipline &amp; single-push symmetry breaking:** Iteratively falsifying and rejecting disguised Navier–Stokes (`−∇P`) plumes, Gross–Pitaevskii vortex dipoles, hardcoded `45°` split rules, and two-nozzle `Dual` cheats so twin counter-rotating arcs emerge from **one straight push**.
