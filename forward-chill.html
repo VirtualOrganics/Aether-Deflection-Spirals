@@ -77,8 +77,10 @@
         <button id="btnPass" class="pill" title="ONE single free impulse, strictly passive (Self-Hold = 0) -> cumulative bell freeze + 1->2 split + thaw">1-Push Passive</button>
         <button id="btnSust" class="pill" title="Continuous single-nozzle narrow push (strictly passive) -> steady frozen bell pyramid + flanking split">Sustained</button>
         <span class="sep"></span>
-        <button id="btnView" class="pill" title="Cycle visualization layer">View: Momentum + Chill</button>
-        <button id="btnHud"  class="pill" title="Toggle canvas HUD overlay (H)">HUD: ON</button>
+        <button id="btnView"  class="pill" title="Cycle visualization layer (V)">View: Momentum + Chill</button>
+        <button id="btnZoom"  class="pill" title="Grid-Cell Microscope Zoom: 1x / 4.5x (Z) / 8x (X) · Arrow keys pan">Zoom: 1×</button>
+        <button id="btnGrad"  class="pill" title="Show downhill refraction slope arrows −∇C (G)">Slope −∇C: OFF</button>
+        <button id="btnHud"   class="pill" title="Toggle canvas HUD overlay (H)">HUD: ON</button>
       </div>
       <div class="flex items-center gap-1.5">
         <button id="btnPlay"  class="pill active" title="Pause / Resume (Space)">⏸ Pause</button>
@@ -170,6 +172,9 @@
 
   let playing = true;
   let showHud = true;
+  let zoom = 1.0;        // 1.0 | 4.5 | 8.0
+  let showGrad = false;  // rose -grad(C) downhill slope arrows
+  let camX = NX * 0.5, camY = NY * 0.5;
   let stepCount = 0;
   let pushOx = NX * 0.5, pushOy = 34.0, pushUx = 0.0, pushUy = 1.0;
   let metrics = { sumP: 0, maxP: 0, maxC: 0, cAhead: 0, cBehind: 0, ahRatio: 0, freezeRatio: 0 };
@@ -252,6 +257,7 @@
   function resetSim(noPush) {
     px.fill(0); py.fill(0); C.fill(0);
     stepCount = 0;
+    camX = NX * 0.5; camY = NY * 0.5;
     pushOx = NX * 0.5; pushOy = (mode === 'head') ? NY * 0.5 : 34.0;
     pushUx = 0.0; pushUy = 1.0;
     if (!noPush) {
@@ -420,11 +426,34 @@
     offX = (cw - NX * scale) * 0.5;
     offY = (ch - NY * scale) * 0.5;
   }
-  function gxToCx(x) { return offX + x * scale; }
-  function gyToCy(y) { return ch - offY - y * scale; }
-  function cxToGx(x) { return (x - offX) / scale; }
-  function cyToGy(y) { return (ch - offY - y) / scale; }
+  function effScale() { return scale * zoom; }
+  function gxToCx(x) { return cw * 0.5 + (x - camX) * scale * zoom; }
+  function gyToCy(y) { return ch * 0.5 - (y - camY) * scale * zoom; }
+  function cxToGx(x) { return camX + (x - cw * 0.5) / (scale * zoom); }
+  function cyToGy(y) { return camY - (y - ch * 0.5) / (scale * zoom); }
   function isLight() { return document.documentElement.classList.contains('light'); }
+
+  function drawCellArrow(cx, cy, ux, uy, halfLenPx, lw, color) {
+    const x0 = cx - ux * halfLenPx, y0 = cy + uy * halfLenPx;
+    const x1 = cx + ux * halfLenPx, y1 = cy - uy * halfLenPx;
+    const hl = Math.min(halfLenPx * 0.92, Math.max(3.5, lw * 3.1));
+    const hw = hl * 0.58;
+    const bx = x1 - ux * hl, by = y1 + uy * hl;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(bx - uy * hw, by - ux * hw);
+    ctx.lineTo(bx + uy * hw, by + ux * hw);
+    ctx.closePath();
+    ctx.fill();
+  }
 
   let drag = { active: false, x0: 0, y0: 0, x1: 0, y1: 0 };
 
@@ -527,27 +556,115 @@
     ctx.fillRect(0, 0, cw, ch);
 
     renderFieldImage(light);
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(offCv, offX, offY, NX * scale, NY * scale);
+    const sc = effScale();
+    const imgW = NX * sc, imgH = NY * sc;
+    const imgX = gxToCx(0), imgY = gyToCy(NY);
 
-    if (viewMode === 0 || viewMode === 2) {
-      const thresh = Math.max(0.06, metrics.maxP * 0.16);
-      ctx.strokeStyle = light ? 'rgba(15, 23, 42, 0.82)' : 'rgba(255, 255, 255, 0.88)';
-      ctx.lineWidth = 1.25;
+    if (zoom > 1.5) {
+      // =====================================================================
+      //  GRID-CELL MICROSCOPE ZOOM VIEW (4.5x / 8.0x)
+      //  Raw flat cell tiles + crisp gridlines + auto-contrast per-cell arrows
+      // =====================================================================
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(offCv, imgX, imgY, imgW, imgH);
+
+      const xMin = Math.max(0, Math.floor(cxToGx(0)) - 1);
+      const xMax = Math.min(NX - 1, Math.ceil(cxToGx(cw)) + 1);
+      const yMin = Math.max(0, Math.floor(cyToGy(ch)) - 1);
+      const yMax = Math.min(NY - 1, Math.ceil(cyToGy(0)) + 1);
+
+      // Crisp cell border gridlines
+      ctx.strokeStyle = light ? 'rgba(15, 23, 42, 0.16)' : 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      for (let y = 2; y < NY - 2; y += 4) {
-        for (let x = 2; x < NX - 2; x += 4) {
-          const i = y * NX + x;
-          const m = Math.hypot(px[i], py[i]);
-          if (m < thresh) continue;
-          const ux = px[i] / m, uy = py[i] / m;
-          const cx = gxToCx(x + 0.5), cy = gyToCy(y + 0.5);
-          const len = (1.3 + Math.min(2.0, m * 1.8)) * scale;
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(cx + ux * len, cy - uy * len);
-        }
+      for (let x = xMin; x <= xMax + 1; x++) {
+        const pxLine = Math.round(gxToCx(x)) + 0.5;
+        ctx.moveTo(pxLine, gyToCy(yMax + 1));
+        ctx.lineTo(pxLine, gyToCy(yMin));
+      }
+      for (let y = yMin; y <= yMax + 1; y++) {
+        const pyLine = Math.round(gyToCy(y)) + 0.5;
+        ctx.moveTo(gxToCx(xMin), pyLine);
+        ctx.lineTo(gxToCx(xMax + 1), pyLine);
       }
       ctx.stroke();
+
+      // Per-cell vectors (optional rose -grad C slope + auto-contrast momentum p)
+      const imgBuf = imgData.data;
+      for (let y = yMin; y <= yMax; y++) {
+        const row = y * NX;
+        const imgRow = (NY - 1 - y) * NX;
+        const cy = gyToCy(y + 0.5);
+        for (let x = xMin; x <= xMax; x++) {
+          const i = row + x;
+          const cx = gxToCx(x + 0.5);
+
+          if (showGrad) {
+            const gCx = gx9(C, x, y), gCy = gy9(C, x, y);
+            const gM = Math.hypot(gCx, gCy);
+            if (gM > 0.015) {
+              const gLen = Math.min(0.36, 0.14 + 0.45 * gM) * sc;
+              drawCellArrow(cx, cy, -gCx / gM, -gCy / gM, gLen, Math.max(1.0, sc * 0.055), 'rgba(251, 113, 133, 0.92)');
+            }
+          }
+
+          if (viewMode === 0 || viewMode === 2) {
+            const m = Math.hypot(px[i], py[i]);
+            if (m > 0.015) {
+              const p4 = (imgRow + x) * 4;
+              const luma = (0.299 * imgBuf[p4] + 0.587 * imgBuf[p4 + 1] + 0.114 * imgBuf[p4 + 2]) / 255.0;
+              const arrCol = luma > 0.42 ? 'rgba(13, 18, 28, 0.95)' : 'rgba(248, 250, 252, 0.95)';
+              const aLen = Math.min(0.38, 0.15 + 0.24 * m) * sc;
+              const lw = Math.max(1.1, sc * (0.055 + 0.045 * Math.min(1.0, m)));
+              drawCellArrow(cx, cy, px[i] / m, py[i] / m, aLen, lw, arrCol);
+            }
+          }
+        }
+      }
+    } else {
+      // =====================================================================
+      //  FULL VIEW (1.0x)
+      // =====================================================================
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(offCv, imgX, imgY, imgW, imgH);
+
+      if (showGrad) {
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let y = 2; y < NY - 2; y += 4) {
+          for (let x = 2; x < NX - 2; x += 4) {
+            const gCx = gx9(C, x, y), gCy = gy9(C, x, y);
+            const gM = Math.hypot(gCx, gCy);
+            if (gM < 0.03) continue;
+            const cx = gxToCx(x + 0.5), cy = gyToCy(y + 0.5);
+            const len = (1.1 + Math.min(2.2, gM * 6.0)) * sc;
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx - (gCx / gM) * len, cy + (gCy / gM) * len);
+          }
+        }
+        ctx.stroke();
+      }
+
+      if (viewMode === 0 || viewMode === 2) {
+        const thresh = Math.max(0.06, metrics.maxP * 0.16);
+        ctx.strokeStyle = light ? 'rgba(15, 23, 42, 0.82)' : 'rgba(255, 255, 255, 0.88)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        for (let y = 2; y < NY - 2; y += 4) {
+          for (let x = 2; x < NX - 2; x += 4) {
+            const i = y * NX + x;
+            const m = Math.hypot(px[i], py[i]);
+            if (m < thresh) continue;
+            const ux = px[i] / m, uy = py[i] / m;
+            const cx = gxToCx(x + 0.5), cy = gyToCy(y + 0.5);
+            const len = (1.3 + Math.min(2.0, m * 1.8)) * sc;
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + ux * len, cy - uy * len);
+          }
+        }
+        ctx.stroke();
+      }
     }
 
     const showOrigin = mode === 'sust' ? 1.0 : Math.max(0.0, 1.0 - stepCount / 65.0);
@@ -575,16 +692,19 @@
 
     if (showHud) {
       const modeLabel = mode === 'hold' ? '1-Push Hold' : (mode === 'head' ? 'Head-On' : (mode === 'pass' ? '1-Push Passive' : 'Sustained'));
-      drawPill(`${modeLabel} · 192×136`, 10, 10, false, light);
+      const zTag = zoom > 1.5 ? ` · Zoom ${zoom}×` : '';
+      drawPill(`${modeLabel} · 192×136${zTag}`, 10, 10, false, light);
       drawPill(
         `t=${stepCount} · |p|=${metrics.maxP.toFixed(2)} · Ah=${metrics.cAhead.toFixed(2)}/Bh=${metrics.cBehind.toFixed(2)} (${metrics.ahRatio.toFixed(1)}×) · C/Cf=${metrics.freezeRatio.toFixed(2)}`,
         cw - 10, 10, true, light
       );
-      const leg = viewMode === 0
-        ? 'Ice-Cyan/White: Forward Chill Cone C (ahead of flow) · Gold+White: Momentum p · Drag to fire'
-        : (viewMode === 1
-          ? 'Cyan->Ice-White: Cumulative Forward Cooling Field C (projected ahead of flow)'
-          : 'Gold + White Arrows: Directed Forward Momentum A (zero fluid pressure)');
+      const leg = zoom > 1.5
+        ? 'Cell Microscope · Arrows: Momentum p · Rose (G): −∇C Slope · Z/X Zoom · Arrow keys pan · Drag to fire'
+        : (viewMode === 0
+          ? 'Ice-Cyan/White: Forward Chill Cone C · Gold+White: Momentum p · Z/X Cell Zoom · G Slope · Drag to fire'
+          : (viewMode === 1
+            ? 'Cyan->Ice-White: Cumulative Forward Cooling Field C · Z/X Cell Zoom · G −∇C Slope'
+            : 'Gold + White Arrows: Directed Forward Momentum A · Z/X Cell Zoom'));
       drawPill(leg, 10, ch - 30, false, light);
     }
 
@@ -597,6 +717,8 @@
   const btnPass = document.getElementById('btnPass');
   const btnSust = document.getElementById('btnSust');
   const btnView = document.getElementById('btnView');
+  const btnZoom = document.getElementById('btnZoom');
+  const btnGrad = document.getElementById('btnGrad');
   const btnHud  = document.getElementById('btnHud');
   const btnPlay = document.getElementById('btnPlay');
   const btnStep = document.getElementById('btnStep');
@@ -620,6 +742,10 @@
     btnPass.classList.toggle('active', mode === 'pass');
     btnSust.classList.toggle('active', mode === 'sust');
     btnView.textContent = VIEW_NAMES[viewMode];
+    btnZoom.textContent = `Zoom: ${zoom === 1 ? '1×' : zoom + '×'}`;
+    btnZoom.classList.toggle('active', zoom > 1.5);
+    btnGrad.textContent = showGrad ? 'Slope −∇C: ON' : 'Slope −∇C: OFF';
+    btnGrad.classList.toggle('active', showGrad);
     btnHud.textContent = showHud ? 'HUD: ON' : 'HUD: OFF';
     btnPlay.textContent = playing ? '⏸ Pause' : '▶ Play';
     btnPlay.classList.toggle('active', playing);
@@ -630,6 +756,12 @@
   btnPass.onclick  = () => { applyMode('pass'); resetSim(false); };
   btnSust.onclick  = () => { applyMode('sust'); resetSim(false); };
   btnView.onclick  = () => { viewMode = (viewMode + 1) % 3; syncButtons(); draw(); };
+  btnZoom.onclick  = () => {
+    zoom = (zoom === 1.0) ? 4.5 : (zoom === 4.5 ? 8.0 : 1.0);
+    if (zoom === 1.0) { camX = NX * 0.5; camY = NY * 0.5; }
+    syncButtons(); draw();
+  };
+  btnGrad.onclick  = () => { showGrad = !showGrad; syncButtons(); draw(); };
   btnHud.onclick   = () => { showHud = !showHud; syncButtons(); draw(); };
   btnPlay.onclick  = () => { playing = !playing; syncButtons(); };
   btnStep.onclick  = () => { playing = false; syncButtons(); stepSim(); updateMetrics(); draw(); };
@@ -683,6 +815,26 @@
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space') { e.preventDefault(); playing = !playing; syncButtons(); }
     else if (e.key === 'h' || e.key === 'H') { showHud = !showHud; syncButtons(); draw(); }
+    else if (e.key === 'z' || e.key === 'Z') {
+      zoom = (zoom === 4.5) ? 1.0 : 4.5;
+      if (zoom === 1.0) { camX = NX * 0.5; camY = NY * 0.5; }
+      syncButtons(); draw();
+    } else if (e.key === 'x' || e.key === 'X') {
+      zoom = (zoom === 8.0) ? 1.0 : 8.0;
+      if (zoom === 1.0) { camX = NX * 0.5; camY = NY * 0.5; }
+      syncButtons(); draw();
+    } else if (e.key === 'g' || e.key === 'G') { showGrad = !showGrad; syncButtons(); draw(); }
+    else if (e.key === 'v' || e.key === 'V') { viewMode = (viewMode + 1) % 3; syncButtons(); draw(); }
+    else if (e.key === 'r' || e.key === 'R') { resetSim(false); }
+    else if (zoom > 1.5 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      const step = 12.0 / zoom;
+      if (e.key === 'ArrowLeft')  camX = Math.max(8, camX - step);
+      if (e.key === 'ArrowRight') camX = Math.min(NX - 8, camX + step);
+      if (e.key === 'ArrowUp')    camY = Math.min(NY - 8, camY + step);
+      if (e.key === 'ArrowDown')  camY = Math.max(8, camY - step);
+      draw();
+    }
   });
   window.addEventListener('resize', () => { resizeCanvas(); draw(); });
 
