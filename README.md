@@ -17,6 +17,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
    - [Coupled Complex-Wave Form](#coupled-complex-wave-form)
    - [Equivalent Vector Form](#equivalent-vector-form)
 2. [2D Forward-Chilling Momentum Medium](#2-2d-forward-chilling-momentum-medium)
+   - [Engine Variants: From Nonlocal Prototype to Strictly Local 3x3 PDEs](#engine-variants-from-nonlocal-prototype-to-strictly-local-3x3-pdes)
 3. [Relation to Known Physics](#3-relation-to-known-physics)
 4. [Conceptual Origin: Compression Pyramid vs. Fluid Dent](#4-conceptual-origin-compression-pyramid-vs-fluid-dent)
 5. [3D and 2D Kinematic Deflection Visualizers](#5-3d-and-2d-kinematic-deflection-visualizers)
@@ -127,13 +128,39 @@ An emergent **non-fluid 2-field continuum prototype** (zero Navier–Stokes `−
 
 - **How the cascade unfolds:** Because $C$ builds cumulatively over time with absorption, a single narrow straight push penetrates freely forward first (**Panel I**), locks a filled central bell-curve freeze peak ahead of itself (**Panel II**), splits **`1 → 2`** symmetrically down the $-\nabla C$ flanks (**Panel III**), and curls into long-lived **curved golden arch gliders** projecting visible icy-blue forward cooling cones past `t = 3,000+` steps.
 - **Default Sweet-Spot Settings (captured above at `t = 3145`):** `1-Push Hold` (`192 × 136` periodic torus), **`Chill Rate = 1.15`**, **`Freeze C_f = 1.10`**, **`Thaw τ = 9.5`**, **`Self-Hold = 1.25`**. At this sub-critical ratio ($\max C / C_f \approx 0.80$), each crescent's inner edge slows and refracts while its outer edge glides faster, locking steady closed orbits around hollow dark eyes.
-- **Interactive Modes &amp; Grid-Cell Microscope:** Includes **`Head-On`** (opposing forward cooling cones deflecting at arm's length), **`1-Push Passive`** (`Self-Hold = 0`), **`Sustained`**, click-and-drag launch at any angle, and **Grid-Cell Microscope Zoom** (`Z` = `4.5×`, `X` = `8×`, `Arrow keys` to pan, `G` to toggle rose `−∇C` downhill refraction slope arrows, `V` to cycle views, `R` to reset, `Space` to pause, `H` to hide HUD).
+- **Interactive Modes &amp; Grid-Cell Microscope:** Includes **`1-Push Hold`**, **`45° Diag`**, **`Head-On`**, **`1-Push Passive`** (`Self-Hold = 0`), **`Sustained`**, **`⚡ Strike`** (`F` key to fire a live projectile at the active loop), **`Boundary: Torus / Open Box`** (`B`), click-and-drag launch at any angle, and **Grid-Cell Microscope Zoom** (`Z` = `4.5×`, `X` = `8×`, `Arrow keys` to pan, `G` to toggle rose `−∇C` downhill refraction slope arrows, `V` to cycle views including the local precursor wave, `R` to reset, `Space` to pause, `H` to hide HUD).
 
 <p>
   <img src="assets/forward-chill-2field-action.png" alt="2-Field Forward-Chilling Momentum Action Diagram: I. Advance and Cone Casting, II. Freeze Peak and 1-to-2 Split off -grad C, III. Curved Arches and Closed Loops" width="880" />
 </p>
 
-> **Honest scope caveats:** The widening forward cone ($s \in [3.2, 17.5]$) is a phenomenological Purwins-style nonlocal kernel rather than derived from microscopic local contacts, $C$ is stationary (no substrate recoil $F_{\text{tan}}$ yet), each grid cell stores a single momentum vector slot (so beams only stay separate when their forward freeze cones deflect them at arm's length before cores overlap), and **`1-Push Hold` / `Head-On`** use a Purwins-style cubic amplitude hold to keep split branches from fading (slide **`Self-Hold`** to `0.00` anytime to test the strictly passive limit).
+### Engine Variants: From Nonlocal Prototype to Strictly Local 3x3 PDEs
+
+While **`Original (Ver A)`** remains the default startup mode in `forward-chill.html`, systematic C stress-testing exposed **three physical objections a physicist would immediately raise** against the original prototype:
+
+1. **Grid-angle bias (`45°` anisotropy):** In `Ver A`, first-order bilinear splatting adds zero sideways blur at `90°` (locking cleanly at `4` arches) but heavy sideways numerical diffusion at `45°` (widening the beam into `40` arches even with zero noise).
+2. **Collision mitosis (`4 → 44` arches):** Because `Ver A` uses a tiny ignition threshold (`m_th = 0.08`), hard live projectile strikes shear fragments that ignite into a growing breeding colony instead of scattering cleanly.
+3. **Action-at-a-distance (`17.5`-cell nonlocal jump):** Painting chill `3.2` to `17.5` cells ahead in one step is a phenomenological shortcut — a strictly causal physical medium should only pass information locally from neighbor to neighbor (`3×3`).
+
+To resolve all three without losing the emergent curved arches, `forward-chill.html` includes **four selectable engines** that all move the golden momentum field $\psi$ via the same refraction physics, differing only in transport isotropy and **how the chill barrier `C` gets out in front of the push without freezing the push itself on the spot**:
+
+- **`Original (Ver A)` *(Default)* — Nonlocal "Flashlight" Prototype:** Reproduces the exact `t = 3145` periodic-torus sweet spot (`1.15 / 1.10 / 9.5 / 1.25`, `m_th = 0.08`). Kept as default for continuity and direct side-by-side testing on `45° Diag` and `⚡ Strike`.
+- **`Ver B (Iso 3×3)` — Isotropic Transport + Anti-Mitosis Patch:** Replaces bilinear splatting with an exact-isotropic constant-variance `3×3` conservative splat ($w_{\pm 1}(d) = \frac{c \pm d + d^2}{2}$, $w_0(d) = 1 - c - d^2$, $c = 0.22$, whose 2nd moment is identically $0.22$ in $x$ and $y$ at every angle) plus a raised Allee threshold (`m_th = 0.14`, `Hold = 1.95`). Locks into **2 clean counter-orbiting arches** with `~1%` rotational invariance across `90°`, `23°`, and `45°` in an open box and zero mitosis on point-blank strikes (`2 → 3` or `4` locked arches).
+- **`Local L2 (3×3 Pure)` — The "Two-Step Relay" *(100% Strictly Local)*:** Eliminates the `17.5`-cell jump completely. Every cell talks **only to its immediate `3×3` neighbors**: moving momentum $\psi$ emits a fast forward ripple $\mathbf{a}_1$ (`v_a = 5.5`), which hands off to a second ripple $\mathbf{a}_2$ while flying ahead ($\psi \to \mathbf{a}_1 \to \mathbf{a}_2 \to C$). Because the two-step relay takes a brief beat as the wave advances, the chill peak **naturally lands ~6 cells ahead** (zero gap hacks, zero core-suppression tricks). The resulting twin counter-spinning pair **swims steadily across open space**, stays rotationally isotropic (`90° / 23° / 45°` within `~2%`), and **bounces cleanly apart into `4` distinct arches** in point-blank head-on collisions.
+- **`Local L1 (3×3 Fluid)` — The "Moving Water Doesn't Freeze" Rule *(100% Strictly Local)*:** Uses only **one** fast local `3×3` precursor ripple ($\psi \to \mathbf{a}_1 \to C$) paired with one local physical rule — wherever momentum flows hard, the medium stays fluidized (`1 / (1 + |ψ|² / 0.25²)`), so ice only locks *outside* the moving jet. Each crescent actively melts its own track while freezing a sharp icy wall right around it, carving **tight C-shaped golden rings** separated by a bright double-compressed central spine (closely echoing the `Dual + Hard Core` diagram below):
+
+<p>
+  <img src="assets/local-l1-tight-rings.jpg" alt="Local L1 3x3 Fluid engine showing tight counter-rotating golden C-shaped rings separated by a bright ice-white central spine" width="380" />
+</p>
+
+| Engine | Local `3×3` Only? | How It Avoids Freezing Itself | `90°` / `45°` / `23°` Isotropy | Motion &amp; Shape | Point-Blank Head-On Crash |
+| :--- | :---: | :--- | :---: | :--- | :--- |
+| **`Original (Ver A)`** *(default)* | No (`17.5`-cell jump) | Hardcoded `3.2`-cell gap | Biased (`4` vs `40` at `45°`) | `4`-arch oscillating cluster | Mitosis (`4 → 44` under strikes) |
+| **`Ver B (Iso 3×3)`** | Transport only | Hardcoded `3.2`-cell gap | **Exact** (`2 / 2 / 2`, `~1%`) | Clean stationary `2`-arch pair | **Clean (`4` arches, zero mitosis)** |
+| **`Local L2 (3×3 Pure)`** | **Yes (100% local)** | Natural `2`-step delay (`a₁ → a₂`) | **Exact** (`2 / 2 / 2`, `~2%`) | **Swims forward** as bound pair | **Clean (`4` arches bounce apart)** |
+| **`Local L1 (3×3 Fluid)`** | **Yes (100% local)** | Active flow melts its own core | **Exact** (`2 / 2 / 2`) | **Tight C-rings** + bright spine | Melts down to `1` arch at `sep = 28` |
+
+> **Honest remaining caveats:** Even in the strictly local `3×3` engines (`Local L2` and `Local L1`), long-lived closed loops still rely on the Purwins-style cubic amplitude hold (`Self-Hold`, slide to `0.00` anytime to test the strictly passive limit), $C$ is still stationary (no elastic recoil $F_{\text{tan}}$ returned to $\psi$ yet), and each grid cell stores a single momentum vector slot (so beams stay distinct only while their forward freeze barriers deflect them at arm's length).
 
 ---
 
@@ -270,9 +297,9 @@ Moving from the current 2D Forward-Chilling prototype to a **purely local, momen
   <img src="assets/directional-jamming-physics.png" alt="Directional Jamming Medium Physics: Symmetric Tensor Q vs Raw Vector Normal and Energy-Returning Corner Cycle" width="760" />
 </p>
 
-1. **Localizing the Forward Cone into a Fast Precursor PDE (Path to 3D):**
-   - Replace the nonlocal $s \in [3.2, 17.5]$ cone kernel $K_{\text{fwd}}[\psi]$ with a purely local fast advected-diffusive precursor wave ($\partial_t C = -v_c\,\hat{\mathbf{u}}\cdot\nabla C + D_C \nabla^2 C + k_{\text{chill}}|\psi| - C/\tau_{\text{thaw}}$), whose steady Green's function is itself a widening bell-curve cone ahead of the source — making direct **3D GPU simulation** tractable.
-2. **Directional Jamming Tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ with Elastic Energy Return:**
+1. **Lifting the Strictly Local `3×3` Precursor PDE into 3D (`3×3×3` Voxels):**
+   - With Test 2 solved in 2D (`Local L2` and `Local L1` now run strictly on immediate `3×3` neighbors with zero nonlocal `17.5`-cell reach), lifting the system to **3D (`3×3×3` = `27` neighbors)** is now computationally tractable (instead of an impossible `15,000`-tap 3D sphere gather). The key 3D physics question is how an axisymmetric 3D narrow push (naturally forming a **closed 3D toroidal ring/shell**) breaks chirality into **helical spirals and `(2, 3)` trefoil knots** (via oblique collisions or chiral twist-bend coupling).
+2. **Reducing `Self-Hold` via Directional Jamming Tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ &amp; Elastic Energy Return:**
    - A compressed facet has head-tail symmetry (`+n̂` and `−n̂` describe the same barrier). Storing it as a rank-1 symmetric tensor $\mathbf{Q} = \sigma(\hat{\mathbf{n}}\otimes\hat{\mathbf{n}})$ avoids sign-flip cancellation when neighbors average together, fits in 3 floats `(Q_xx, Q_xy, Q_yy)` per 2D GPU pixel, and recovers both strength $\sigma = \mathrm{tr}(\mathbf{Q})$ and barrier orientation $\hat{\mathbf{n}}$.
    - To avoid losing energy at every bend (or injecting fake energy), relaxing $\mathbf{Q}$ must return stored compression elastically (`−∇·Q` recoil) rather than decaying away naively.
 3. **Compression-Triggered Inertial Twist-Bend / Splay-Bend Nematics (Dozov 2001 / Bent-Core Continuum):**

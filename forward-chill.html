@@ -47,12 +47,15 @@
       border-color: var(--primary);
       font-weight: 500;
     }
+    .pill.engB.active  { background: #0d9488; color: #ffffff; border-color: #0d9488; }
+    .pill.engL2.active { background: #10b981; color: #ffffff; border-color: #10b981; }
+    .pill.engL1.active { background: #8b5cf6; color: #ffffff; border-color: #8b5cf6; }
     .sep { width: 1px; height: 18px; background: var(--card-border); flex-shrink: 0; }
     input[type="range"] { height: 4px; cursor: pointer; }
   </style>
 </head>
 <body class="min-h-screen antialiased m-0 p-3 sm:p-4">
-  <div class="max-w-6xl mx-auto space-y-2.5 min-w-0 select-none">
+  <div class="max-w-6xl mx-auto space-y-2 min-w-0 select-none">
     <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
       <div class="flex items-center gap-2.5">
         <h1 class="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)]">
@@ -69,28 +72,44 @@
       </nav>
     </header>
 
-    <!-- Mode & Playback Bar -->
+    <!-- Row 1: Engine Selector + Presets + Playback -->
     <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-[var(--card-border)]">
       <div class="flex flex-wrap items-center gap-1.5">
-        <button id="btnHold" class="pill active" title="ONE single straight push + Purwins-style hold -> curved golden arch gliders with forward icy cooling cones">1-Push Hold</button>
-        <button id="btnHead" class="pill" title="Two opposing pulses aimed head-on -> forward cooling cones collide & deflect at arm's length">Head-On</button>
-        <button id="btnPass" class="pill" title="ONE single free impulse, strictly passive (Self-Hold = 0) -> cumulative bell freeze + 1->2 split + thaw">1-Push Passive</button>
-        <button id="btnSust" class="pill" title="Continuous single-nozzle narrow push (strictly passive) -> steady frozen bell pyramid + flanking split">Sustained</button>
+        <button id="btnEngA"  class="pill active" title="Default Original Prototype (Ver A): 17.5-cell nonlocal cone + bilinear splat + m_th=0.08 + Torus (reproduces t=3145 default)">Original (Ver A)</button>
+        <button id="btnEngB"  class="pill engB"   title="Test 1 Patched (Ver B): Exact-isotropic constant-variance 3x3 splat (c=0.22) + m_th=0.14 (zero 45° grid bias, zero mitosis)">Ver B (Iso 3×3)</button>
+        <button id="btnEngL2" class="pill engL2"  title="Test 2 Strictly Local 3x3 Pure (L2): 2-step relay psi -> a1 -> a2 -> C, zero nonlocal jump, zero core suppression, swims forward">Local L2 (3×3 Pure)</button>
+        <button id="btnEngL1" class="pill engL1"  title="Test 2 Strictly Local 3x3 Fluid (L1): 1-stage precursor psi -> a1 -> C + local core fluidization (tight C-rings & bright central spine)">Local L1 (3×3 Fluid)</button>
         <span class="sep"></span>
-        <button id="btnView"  class="pill" title="Cycle visualization layer (V)">View: Momentum + Chill</button>
-        <button id="btnZoom"  class="pill" title="Grid-Cell Microscope Zoom: 1x / 4.5x (Z) / 8x (X) · Arrow keys pan">Zoom: 1×</button>
-        <button id="btnGrad"  class="pill" title="Show downhill refraction slope arrows −∇C (G)">Slope −∇C: OFF</button>
-        <button id="btnHud"   class="pill" title="Toggle canvas HUD overlay (H)">HUD: ON</button>
+        <button id="btnHold" class="pill active" title="ONE single straight push -> curved golden arch gliders with forward icy cooling cones">1-Push Hold</button>
+        <button id="btnDiag" class="pill" title="Clean 45° diagonal push (compare Ver A grid spread vs Ver B / Local L2 / Local L1 isotropy)">45° Diag</button>
+        <button id="btnHead" class="pill" title="Two opposing pulses aimed head-on -> forward cooling cones collide & deflect at arm's length">Head-On</button>
+        <button id="btnPass" class="pill" title="ONE single free impulse, strictly passive (Self-Hold = 0)">1-Push Passive</button>
+        <button id="btnSust" class="pill" title="Continuous single-nozzle narrow push (strictly passive)">Sustained</button>
       </div>
       <div class="flex items-center gap-1.5">
+        <button id="btnFire"  class="pill" title="Fire a live horizontal projectile at the active loop right now (F)">⚡ Strike</button>
         <button id="btnPlay"  class="pill active" title="Pause / Resume (Space)">⏸ Pause</button>
         <button id="btnStep"  class="pill">+Step</button>
-        <button id="btnReset" class="pill">Reset</button>
+        <button id="btnReset" class="pill" title="Reset (R)">Reset</button>
       </div>
     </div>
 
+    <!-- Row 2: Boundary, Visualization Layers & Grid-Cell Microscope -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-0.5 text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnBox"  class="pill" title="Toggle Periodic Torus vs Open Absorbing Box (B)">Boundary: Torus</button>
+        <button id="btnView" class="pill" title="Cycle visualization layer (V): Momentum+Chill / Local Precursor Wave / Freeze Cone C / Momentum A">View: Momentum + Chill</button>
+        <button id="btnZoom" class="pill" title="Grid-Cell Microscope Zoom: 1x / 4.5x (Z) / 8x (X) · Arrow keys pan">Zoom: 1×</button>
+        <button id="btnGrad" class="pill" title="Show downhill refraction slope arrows −∇C (G)">Slope −∇C: OFF</button>
+        <button id="btnHud"  class="pill" title="Toggle canvas HUD overlay (H)">HUD: ON</button>
+      </div>
+      <span id="engNote" class="font-mono text-xs text-[var(--muted-foreground)]">
+        Default Ver A · Nonlocal cone (s∈[3.2..17.5]) · Try 45° Diag vs Ver B / Local L2 / L1
+      </span>
+    </div>
+
     <!-- Main Simulation Canvas -->
-    <div class="relative w-full rounded-lg overflow-hidden border border-[var(--border)]" style="height: clamp(440px, 68vh, 680px);">
+    <div class="relative w-full rounded-lg overflow-hidden border border-[var(--border)]" style="height: clamp(440px, 66vh, 660px);">
       <canvas id="cv" class="w-full h-full cursor-crosshair"></canvas>
     </div>
 
@@ -98,23 +117,28 @@
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-0.5 text-xs">
       <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
         <span class="whitespace-nowrap">Chill Rate</span>
-        <input id="slChill" type="range" min="0.20" max="2.40" step="0.05" value="1.15" class="w-24 sm:w-28 accent-[var(--primary)]" />
-        <span id="valChill" class="font-mono tabular-nums text-[var(--foreground)] w-9">1.15</span>
+        <input id="slChill" type="range" min="0.20" max="2.80" step="0.05" value="1.15" class="w-20 sm:w-24 accent-[var(--primary)]" />
+        <span id="valChill" class="font-mono tabular-nums text-[var(--foreground)] w-8">1.15</span>
       </label>
       <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
         <span class="whitespace-nowrap">Freeze C<sub>f</sub></span>
-        <input id="slFreeze" type="range" min="0.30" max="1.50" step="0.04" value="1.10" class="w-24 sm:w-28 accent-[var(--primary)]" />
-        <span id="valFreeze" class="font-mono tabular-nums text-[var(--foreground)] w-9">1.10</span>
+        <input id="slFreeze" type="range" min="0.30" max="1.50" step="0.04" value="1.10" class="w-20 sm:w-24 accent-[var(--primary)]" />
+        <span id="valFreeze" class="font-mono tabular-nums text-[var(--foreground)] w-8">1.10</span>
       </label>
       <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
         <span class="whitespace-nowrap">Thaw τ</span>
-        <input id="slThaw" type="range" min="2.5" max="20.0" step="0.5" value="9.5" class="w-24 sm:w-28 accent-[var(--primary)]" />
-        <span id="valThaw" class="font-mono tabular-nums text-[var(--foreground)] w-8">9.5</span>
+        <input id="slThaw" type="range" min="2.5" max="20.0" step="0.5" value="9.5" class="w-20 sm:w-24 accent-[var(--primary)]" />
+        <span id="valThaw" class="font-mono tabular-nums text-[var(--foreground)] w-7">9.5</span>
       </label>
       <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
         <span class="whitespace-nowrap">Self-Hold</span>
-        <input id="slHold" type="range" min="0.00" max="1.60" step="0.05" value="1.25" class="w-24 sm:w-28 accent-[var(--primary)]" />
-        <span id="valHold" class="font-mono tabular-nums text-[var(--foreground)] w-9">1.25</span>
+        <input id="slHold" type="range" min="0.00" max="2.50" step="0.05" value="1.25" class="w-20 sm:w-24 accent-[var(--primary)]" />
+        <span id="valHold" class="font-mono tabular-nums text-[var(--foreground)] w-8">1.25</span>
+      </label>
+      <label class="flex items-center gap-2 text-[var(--muted-foreground)]" title="Allee ignition threshold m_th (0.08 in Ver A; 0.14 in Ver B / L2 / L1 suppresses collision mitosis)">
+        <span class="whitespace-nowrap">Allee m<sub>th</sub></span>
+        <input id="slMth" type="range" min="0.04" max="0.30" step="0.01" value="0.08" class="w-20 sm:w-24 accent-[var(--primary)]" />
+        <span id="valMth" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.08</span>
       </label>
     </div>
   </div>
@@ -124,29 +148,47 @@
   'use strict';
 
   // =========================================================================
-  //  NON-FLUID 2-FIELD FORWARD-CHILLING MOMENTUM MEDIUM (Purwins-Inspired Kernel)
-  //  - ZERO Navier-Stokes (-grad P), ZERO cavitation, ZERO DEM marbles, ZERO hardcoded 45°!
-  //  - Field A: Directed Momentum p = (px, py) propagating along u = p / |p|
-  //             at chilled speed v(C) = v0 * (1 - 0.88 * freezeLock(C/C_f))
-  //             and refracting downhill off the frozen bell-curve slope (-grad C)
-  //  - Field B: Cumulative Forward Chilling / Freezing scalar C >= 0
-  //             projected strictly AHEAD (s in [3.2 .. 17.5]) via a widening bell-curve cone.
-  //  - Default settings: Chill Rate=1.15, Freeze C_f=1.10, Thaw tau=9.5, Self-Hold=1.25
-  //    (produces long-lived, self-sustaining curved golden arch gliders projecting visible
-  //    icy-blue forward cooling fans beyond t = 3000+ steps).
+  //  NON-FLUID 2-FIELD FORWARD-CHILLING MOMENTUM MEDIUM
+  //  Four selectable engines sharing the exact same directed-momentum physics:
+  //   - Original (Ver A) [DEFAULT]: exact 192x136 periodic torus, nonlocal cone
+  //     (s in [3.2..17.5]), bilinear splat, m_th=0.08, Hold=1.25 (reproduces t=3145).
+  //   - Ver B (Iso 3x3): exact-isotropic constant-variance 3x3 conservative splat
+  //     (c=0.22, D_p=0) + m_th=0.14, Hold=1.95 (fixes 45° bias & strike mitosis).
+  //   - Local L2 (3x3 Pure): 100% strictly local 3x3 2-step precursor cascade
+  //     (psi -> a1 -> a2 -> C), zero nonlocal jump, zero core suppression, swims forward.
+  //   - Local L1 (3x3 Fluid): 100% strictly local 3x3 1-step precursor (psi -> a1 -> C)
+  //     + local core fluidization (carves tight C-rings & bright central spine).
   // =========================================================================
 
   const NX = 192;
   const NY = 136;
   const N2 = NX * NY;
   const DT = 0.25;
+  const CVAR_P = 0.22;
+  const CVAR_A = 0.25;
 
   const px   = new Float64Array(N2);
   const py   = new Float64Array(N2);
   const C    = new Float64Array(N2);
+  const pxm  = new Float64Array(N2);
+  const pym  = new Float64Array(N2);
   const px2  = new Float64Array(N2);
   const py2  = new Float64Array(N2);
   const Csrc = new Float64Array(N2);
+
+  // Fast strictly-local 3x3 precursor vector fields (used by Local L2 and Local L1)
+  const a1x  = new Float64Array(N2);
+  const a1y  = new Float64Array(N2);
+  const a1x2 = new Float64Array(N2);
+  const a1y2 = new Float64Array(N2);
+  const a2x  = new Float64Array(N2);
+  const a2y  = new Float64Array(N2);
+  const a2x2 = new Float64Array(N2);
+  const a2y2 = new Float64Array(N2);
+
+  const vis  = new Uint8Array(N2);
+  const bfsX = new Int32Array(N2);
+  const bfsY = new Int32Array(N2);
 
   const OFFS = [-1.5, -0.75, 0.0, 0.75, 1.5];
   const GW   = [0.0682, 0.2417, 0.3802, 0.2417, 0.0682];
@@ -163,12 +205,26 @@
     spread: 0.34,
     diffP: 0.05,
     holdGain: 1.25,
-    freezeKill: 0.38
+    mThresh: 0.08,
+    mCap: 0.95,
+    freezeKill: 0.38,
+    // Strictly local 3x3 precursor params (L2 / L1)
+    substeps: 5,
+    vA: 5.5,
+    tauA: 1.15,
+    coreSup: 0.0
   };
 
-  let mode = 'hold';
+  let engine   = 'A';    // 'A' (Default Original) | 'B' (Iso 3x3) | 'L2' (3x3 Pure) | 'L1' (3x3 Fluid)
+  let mode     = 'hold'; // 'hold' | 'diag' | 'head' | 'pass' | 'sust'
+  let openBox  = false;  // false = Periodic Torus (Ver A default), true = Open Absorbing Box
   let viewMode = 0;
-  const VIEW_NAMES = ['View: Momentum + Chill', 'View: Freeze Cone C', 'View: Momentum A'];
+  const VIEW_NAMES = [
+    'View: Momentum + Chill',
+    'View: Local Precursor a',
+    'View: Freeze Cone C',
+    'View: Momentum A'
+  ];
 
   let playing = true;
   let showHud = true;
@@ -177,44 +233,106 @@
   let camX = NX * 0.5, camY = NY * 0.5;
   let stepCount = 0;
   let pushOx = NX * 0.5, pushOy = 34.0, pushUx = 0.0, pushUy = 1.0;
-  let metrics = { sumP: 0, maxP: 0, maxC: 0, cAhead: 0, cBehind: 0, ahRatio: 0, freezeRatio: 0 };
+  let strikeBannerStep = -999;
+
+  let metrics = {
+    blobs: 0, sumP: 0, maxP: 0, maxC: 0,
+    cAhead: 0, cBehind: 0, ahRatio: 0, freezeRatio: 0,
+    b0x: NX * 0.5, b0y: NY * 0.5
+  };
 
   const offCv = document.createElement('canvas');
   offCv.width = NX; offCv.height = NY;
   const offCtx = offCv.getContext('2d');
   const imgData = offCtx.createImageData(NX, NY);
 
+  function clampI(v, n) { return v < 0 ? 0 : (v >= n ? n - 1 : v); }
+  function wrapX(x) { return x < 0 ? NX - 1 : (x >= NX ? 0 : x); }
+  function wrapY(y) { return y < 0 ? NY - 1 : (y >= NY ? 0 : y); }
+
   function splat(arr, x, y, val) {
-    let wx = x % NX; if (wx < 0) wx += NX;
-    let wy = y % NY; if (wy < 0) wy += NY;
-    const x0 = wx | 0, y0 = wy | 0;
-    const x1 = x0 + 1 < NX ? x0 + 1 : 0;
-    const y1 = y0 + 1 < NY ? y0 + 1 : 0;
-    const fx = wx - x0, fy = wy - y0;
-    const r0 = y0 * NX, r1 = y1 * NX;
-    arr[r0 + x0] += val * (1 - fx) * (1 - fy);
-    arr[r0 + x1] += val * fx * (1 - fy);
-    arr[r1 + x0] += val * (1 - fx) * fy;
-    arr[r1 + x1] += val * fx * fy;
+    if (openBox) {
+      if (x < 0 || x >= NX - 1 || y < 0 || y >= NY - 1) return;
+      const x0 = x | 0, y0 = y | 0;
+      const fx = x - x0, fy = y - y0;
+      const r0 = y0 * NX, r1 = (y0 + 1) * NX;
+      arr[r0 + x0]     += val * (1 - fx) * (1 - fy);
+      arr[r0 + x0 + 1] += val * fx * (1 - fy);
+      arr[r1 + x0]     += val * (1 - fx) * fy;
+      arr[r1 + x0 + 1] += val * fx * fy;
+    } else {
+      let wx = x % NX; if (wx < 0) wx += NX;
+      let wy = y % NY; if (wy < 0) wy += NY;
+      const x0 = wx | 0, y0 = wy | 0;
+      const x1 = x0 + 1 < NX ? x0 + 1 : 0;
+      const y1 = y0 + 1 < NY ? y0 + 1 : 0;
+      const fx = wx - x0, fy = wy - y0;
+      const r0 = y0 * NX, r1 = y1 * NX;
+      arr[r0 + x0] += val * (1 - fx) * (1 - fy);
+      arr[r0 + x1] += val * fx * (1 - fy);
+      arr[r1 + x0] += val * (1 - fx) * fy;
+      arr[r1 + x1] += val * fx * fy;
+    }
+  }
+
+  function splatIso3x3(arr, x, y, dx, dy, val, cvar) {
+    const wx0 = 0.5 * (cvar - dx + dx * dx);
+    const wx1 = 1.0 - cvar - dx * dx;
+    const wx2 = 0.5 * (cvar + dx + dx * dx);
+    const wy0 = 0.5 * (cvar - dy + dy * dy);
+    const wy1 = 1.0 - cvar - dy * dy;
+    const wy2 = 0.5 * (cvar + dy + dy * dy);
+    if (openBox) {
+      if (x < 1 || x >= NX - 1 || y < 1 || y >= NY - 1) return;
+      const rm = (y - 1) * NX, r0 = y * NX, rp = (y + 1) * NX;
+      arr[rm + x - 1] += val * wx0 * wy0;
+      arr[rm + x    ] += val * wx1 * wy0;
+      arr[rm + x + 1] += val * wx2 * wy0;
+      arr[r0 + x - 1] += val * wx0 * wy1;
+      arr[r0 + x    ] += val * wx1 * wy1;
+      arr[r0 + x + 1] += val * wx2 * wy1;
+      arr[rp + x - 1] += val * wx0 * wy2;
+      arr[rp + x    ] += val * wx1 * wy2;
+      arr[rp + x + 1] += val * wx2 * wy2;
+    } else {
+      const xm = x === 0 ? NX - 1 : x - 1, xp = x === NX - 1 ? 0 : x + 1;
+      const ym = y === 0 ? NY - 1 : y - 1, yp = y === NY - 1 ? 0 : y + 1;
+      const rm = ym * NX, r0 = y * NX, rp = yp * NX;
+      arr[rm + xm] += val * wx0 * wy0;
+      arr[rm + x ] += val * wx1 * wy0;
+      arr[rm + xp] += val * wx2 * wy0;
+      arr[r0 + xm] += val * wx0 * wy1;
+      arr[r0 + x ] += val * wx1 * wy1;
+      arr[r0 + xp] += val * wx2 * wy1;
+      arr[rp + xm] += val * wx0 * wy2;
+      arr[rp + x ] += val * wx1 * wy2;
+      arr[rp + xp] += val * wx2 * wy2;
+    }
   }
 
   function gx9(f, x, y) {
-    const xm = x === 0 ? NX - 1 : x - 1, xp = x === NX - 1 ? 0 : x + 1;
-    const ym = y === 0 ? NY - 1 : y - 1, yp = y === NY - 1 ? 0 : y + 1;
+    const xm = openBox ? clampI(x - 1, NX) : wrapX(x - 1);
+    const xp = openBox ? clampI(x + 1, NX) : wrapX(x + 1);
+    const ym = openBox ? clampI(y - 1, NY) : wrapY(y - 1);
+    const yp = openBox ? clampI(y + 1, NY) : wrapY(y + 1);
     const r0 = y * NX, rm = ym * NX, rp = yp * NX;
     return (1 / 3) * (f[r0 + xp] - f[r0 + xm])
          + (1 / 12) * (f[rp + xp] - f[rp + xm] + f[rm + xp] - f[rm + xm]);
   }
   function gy9(f, x, y) {
-    const xm = x === 0 ? NX - 1 : x - 1, xp = x === NX - 1 ? 0 : x + 1;
-    const ym = y === 0 ? NY - 1 : y - 1, yp = y === NY - 1 ? 0 : y + 1;
+    const xm = openBox ? clampI(x - 1, NX) : wrapX(x - 1);
+    const xp = openBox ? clampI(x + 1, NX) : wrapX(x + 1);
+    const ym = openBox ? clampI(y - 1, NY) : wrapY(y - 1);
+    const yp = openBox ? clampI(y + 1, NY) : wrapY(y + 1);
     const r0 = y * NX, rm = ym * NX, rp = yp * NX;
     return (1 / 3) * (f[rp + x] - f[rm + x])
          + (1 / 12) * (f[rp + xp] - f[rm + xp] + f[rp + xm] - f[rm + xm]);
   }
   function lap9(f, x, y) {
-    const xm = x === 0 ? NX - 1 : x - 1, xp = x === NX - 1 ? 0 : x + 1;
-    const ym = y === 0 ? NY - 1 : y - 1, yp = y === NY - 1 ? 0 : y + 1;
+    const xm = openBox ? clampI(x - 1, NX) : wrapX(x - 1);
+    const xp = openBox ? clampI(x + 1, NX) : wrapX(x + 1);
+    const ym = openBox ? clampI(y - 1, NY) : wrapY(y - 1);
+    const yp = openBox ? clampI(y + 1, NY) : wrapY(y + 1);
     const r0 = y * NX, rm = ym * NX, rp = yp * NX;
     return (2 / 3) * (f[r0 + xp] + f[r0 + xm] + f[rp + x] + f[rm + x])
          + (1 / 6) * (f[rp + xp] + f[rp + xm] + f[rm + xp] + f[rm + xm])
@@ -241,94 +359,216 @@
     }
   }
 
-  function applyMode(m) {
+  function applyEngineAndMode(eng, m, keepBoundary) {
+    engine = eng;
     mode = m;
-    if (m === 'hold' || m === 'head') {
-      P.kChill = 1.15; P.cFreeze = 1.10; P.tauThaw = 9.5; P.kDefl = 2.40; P.holdGain = 1.25;
-    } else if (m === 'pass') {
-      P.kChill = 1.15; P.cFreeze = 0.72; P.tauThaw = 9.0; P.kDefl = 2.20; P.holdGain = 0.00;
-    } else {
-      P.kChill = 0.85; P.cFreeze = 0.80; P.tauThaw = 7.5; P.kDefl = 2.25; P.holdGain = 0.00;
+    if (!keepBoundary) {
+      openBox = (engine !== 'A');
+    }
+
+    if (engine === 'A') {
+      P.diffP = 0.05; P.mThresh = 0.08; P.coreSup = 0.0;
+      if (mode === 'hold' || mode === 'diag' || mode === 'head') {
+        P.kChill = 1.15; P.cFreeze = 1.10; P.tauThaw = 9.5; P.kDefl = 2.40; P.holdGain = 1.25;
+      } else if (mode === 'pass') {
+        P.kChill = 1.15; P.cFreeze = 0.72; P.tauThaw = 9.0; P.kDefl = 2.20; P.holdGain = 0.00;
+      } else {
+        P.kChill = 0.85; P.cFreeze = 0.80; P.tauThaw = 7.5; P.kDefl = 2.25; P.holdGain = 0.00;
+      }
+    } else if (engine === 'B') {
+      P.diffP = 0.00; P.mThresh = 0.14; P.coreSup = 0.0; P.kDefl = 2.40;
+      if (mode === 'pass') {
+        P.kChill = 1.15; P.cFreeze = 0.72; P.tauThaw = 9.0; P.holdGain = 0.00;
+      } else if (mode === 'sust') {
+        P.kChill = 0.85; P.cFreeze = 0.80; P.tauThaw = 7.5; P.holdGain = 0.00;
+      } else {
+        P.kChill = 1.15; P.cFreeze = 1.10; P.tauThaw = 9.5; P.holdGain = 1.95;
+      }
+    } else if (engine === 'L2') {
+      P.diffP = 0.00; P.mThresh = 0.14; P.tauA = 1.15; P.coreSup = 0.0; P.kDefl = 2.40;
+      if (mode === 'pass') {
+        P.kChill = 1.90; P.cFreeze = 0.72; P.tauThaw = 9.0; P.holdGain = 0.00;
+      } else if (mode === 'sust') {
+        P.kChill = 1.50; P.cFreeze = 0.80; P.tauThaw = 7.5; P.holdGain = 0.00;
+      } else {
+        P.kChill = 1.90; P.cFreeze = 1.10; P.tauThaw = 9.5; P.holdGain = 1.95;
+      }
+    } else { // L1
+      P.diffP = 0.00; P.mThresh = 0.14; P.tauA = 1.80; P.coreSup = 0.25; P.kDefl = 2.40;
+      if (mode === 'pass') {
+        P.kChill = 1.30; P.cFreeze = 0.72; P.tauThaw = 9.0; P.holdGain = 0.00;
+      } else if (mode === 'sust') {
+        P.kChill = 1.05; P.cFreeze = 0.80; P.tauThaw = 7.5; P.holdGain = 0.00;
+      } else {
+        P.kChill = 1.30; P.cFreeze = 1.10; P.tauThaw = 9.5; P.holdGain = 1.95;
+      }
     }
     syncSliders();
     syncButtons();
   }
 
+  function fireLiveStrike() {
+    const tx = metrics.blobs > 0 ? metrics.b0x : NX * 0.5;
+    const ty = metrics.blobs > 0 ? metrics.b0y : NY * 0.5;
+    const sx = Math.max(14, tx - 18.0);
+    injectPush(sx, ty, 1.0, 0.0, 1.35, 2.5);
+    strikeBannerStep = stepCount;
+    updateMetrics(true);
+    draw();
+  }
+
   function resetSim(noPush) {
     px.fill(0); py.fill(0); C.fill(0);
+    a1x.fill(0); a1y.fill(0); a2x.fill(0); a2y.fill(0);
     stepCount = 0;
+    strikeBannerStep = -999;
     camX = NX * 0.5; camY = NY * 0.5;
-    pushOx = NX * 0.5; pushOy = (mode === 'head') ? NY * 0.5 : 34.0;
-    pushUx = 0.0; pushUy = 1.0;
+
+    // Preserve exact Original (Ver A) launch position (96, 34); center Ver B / L2 / L1 cleanly inside Open Box
+    if (mode === 'head') {
+      pushOx = NX * 0.5; pushOy = NY * 0.5; pushUx = 1.0; pushUy = 0.0;
+    } else if (mode === 'diag') {
+      pushOx = NX * 0.5 - 6.0; pushOy = NY * 0.5 - 6.0; pushUx = Math.SQRT1_2; pushUy = Math.SQRT1_2;
+    } else if (engine === 'A') {
+      pushOx = NX * 0.5; pushOy = 34.0; pushUx = 0.0; pushUy = 1.0;
+    } else if (engine === 'L2') {
+      pushOx = NX * 0.5; pushOy = (mode === 'pass' || mode === 'sust') ? 42.0 : 86.0; pushUx = 0.0; pushUy = 1.0;
+    } else {
+      pushOx = NX * 0.5; pushOy = (mode === 'pass' || mode === 'sust') ? 42.0 : 62.0; pushUx = 0.0; pushUy = 1.0;
+    }
+
     if (!noPush) {
       if (mode === 'hold') {
         injectPush(pushOx, pushOy, 0.0, 1.0, 1.35, 2.5);
+      } else if (mode === 'diag') {
+        injectPush(pushOx, pushOy, Math.SQRT1_2, Math.SQRT1_2, 1.35, 2.5);
       } else if (mode === 'head') {
-        injectPush(NX * 0.5 - 26.0, NY * 0.5, +1.0, 0.0, 1.30, 2.5);
-        injectPush(NX * 0.5 + 26.0, NY * 0.5, -1.0, 0.0, 1.30, 2.5);
+        const halfSep = (engine === 'A') ? 26.0 : 14.0;
+        const amp = (engine === 'A') ? 1.30 : 1.35;
+        injectPush(NX * 0.5 - halfSep, NY * 0.5, +1.0, 0.0, amp, 2.5);
+        injectPush(NX * 0.5 + halfSep, NY * 0.5, -1.0, 0.0, amp, 2.5);
       } else if (mode === 'pass') {
         injectPush(pushOx, pushOy, 0.0, 1.0, 1.85, 2.6);
       }
     }
-    updateMetrics();
+    updateMetrics(true);
     draw();
   }
 
-  function stepSim() {
-    Csrc.fill(0);
-    const NS = 8;
-    const sMin = P.sMin, sSpan = P.sMax - sMin, spread = P.spread;
-    for (let y = 0; y < NY; y++) {
-      const row = y * NX;
-      for (let x = 0; x < NX; x++) {
-        const i = row + x;
-        const pxi = px[i], pyi = py[i];
-        const m = Math.hypot(pxi, pyi);
-        if (m < 0.02) continue;
-        const ux = pxi / m, uy = pyi / m;
-        const tx = -uy, ty = ux;
+  function stepLocalPrecursor() {
+    const subs = P.substeps;
+    const dts = DT / subs;
+    const dec = Math.exp(-dts / P.tauA);
+    const invTau = 1.0 / P.tauA;
+    const vAdt = P.vA * dts;
+    const yStart = openBox ? 1 : 0, yEnd = openBox ? NY - 1 : NY;
+    const xStart = openBox ? 1 : 0, xEnd = openBox ? NX - 1 : NX;
 
-        for (let ks = 0; ks < NS; ks++) {
-          const frac = (ks + 0.5) / NS;
-          const s = sMin + frac * sSpan;
-          const sig = 0.65 + spread * (s - sMin + 1.0);
-          const wLong = m * (1.25 * Math.exp(-0.80 * frac)) / NS;
-          const cx = x + ux * s, cy = y + uy * s;
-          for (let kt = 0; kt < 5; kt++) {
-            const rt = OFFS[kt] * sig;
-            splat(Csrc, cx + tx * rt, cy + ty * rt, wLong * GW[kt]);
+    for (let sub = 0; sub < subs; sub++) {
+      a1x2.fill(0); a1y2.fill(0);
+      for (let y = yStart; y < yEnd; y++) {
+        const row = y * NX;
+        for (let x = xStart; x < xEnd; x++) {
+          const i = row + x;
+          const ax = a1x[i] * dec + px[i] * invTau * dts;
+          const ay = a1y[i] * dec + py[i] * invTau * dts;
+          const am = Math.hypot(ax, ay);
+          if (am < 1e-5) continue;
+          splatIso3x3(a1x2, x, y, (ax / am) * vAdt, (ay / am) * vAdt, ax, CVAR_A);
+          splatIso3x3(a1y2, x, y, (ax / am) * vAdt, (ay / am) * vAdt, ay, CVAR_A);
+        }
+      }
+      a1x.set(a1x2); a1y.set(a1y2);
+
+      if (engine === 'L2') {
+        a2x2.fill(0); a2y2.fill(0);
+        for (let y = yStart; y < yEnd; y++) {
+          const row = y * NX;
+          for (let x = xStart; x < xEnd; x++) {
+            const i = row + x;
+            const ax = a2x[i] * dec + a1x[i] * invTau * dts;
+            const ay = a2y[i] * dec + a1y[i] * invTau * dts;
+            const am = Math.hypot(ax, ay);
+            if (am < 1e-5) continue;
+            splatIso3x3(a2x2, x, y, (ax / am) * vAdt, (ay / am) * vAdt, ax, CVAR_A);
+            splatIso3x3(a2y2, x, y, (ax / am) * vAdt, (ay / am) * vAdt, ay, CVAR_A);
           }
+        }
+        a2x.set(a2x2); a2y.set(a2y2);
+      }
+    }
+  }
+
+  function stepSim() {
+    const invThaw = 1.0 / P.tauThaw;
+    const kChill = P.kChill;
+
+    // 1. Field B (Forward Chill Barrier C): Nonlocal (Ver A / B) OR Strictly Local 3x3 (L2 / L1)
+    if (engine === 'L2' || engine === 'L1') {
+      stepLocalPrecursor();
+      const invSup2 = (engine === 'L1' && P.coreSup > 1e-6) ? (1.0 / (P.coreSup * P.coreSup)) : 0.0;
+      const isL2 = (engine === 'L2');
+      for (let y = 0; y < NY; y++) {
+        const row = y * NX;
+        for (let x = 0; x < NX; x++) {
+          const i = row + x;
+          let src = isL2 ? Math.hypot(a2x[i], a2y[i]) : Math.hypot(a1x[i], a1y[i]);
+          if (invSup2 > 0) {
+            const pm2 = px[i] * px[i] + py[i] * py[i];
+            src /= (1.0 + pm2 * invSup2);
+          }
+          const cNew = C[i] + (kChill * src - C[i] * invThaw + 0.06 * lap9(C, x, y)) * DT;
+          C[i] = cNew > 0 ? cNew : 0;
+        }
+      }
+    } else {
+      Csrc.fill(0);
+      const NS = 8, sMin = P.sMin, sSpan = P.sMax - sMin, spread = P.spread;
+      for (let y = 0; y < NY; y++) {
+        const row = y * NX;
+        for (let x = 0; x < NX; x++) {
+          const i = row + x;
+          const pxi = px[i], pyi = py[i], m = Math.hypot(pxi, pyi);
+          if (m < 0.02) continue;
+          const ux = pxi / m, uy = pyi / m, tx = -uy, ty = ux;
+          for (let ks = 0; ks < NS; ks++) {
+            const frac = (ks + 0.5) / NS;
+            const sd = sMin + frac * sSpan;
+            const sig = 0.65 + spread * (sd - sMin + 1.0);
+            const wLong = m * (1.25 * Math.exp(-0.80 * frac)) / NS;
+            const cx = x + ux * sd, cy = y + uy * sd;
+            for (let kt = 0; kt < 5; kt++) {
+              const rt = OFFS[kt] * sig;
+              splat(Csrc, cx + tx * rt, cy + ty * rt, wLong * GW[kt]);
+            }
+          }
+        }
+      }
+      for (let y = 0; y < NY; y++) {
+        const row = y * NX;
+        for (let x = 0; x < NX; x++) {
+          const i = row + x;
+          const cNew = C[i] + (kChill * Csrc[i] - C[i] * invThaw + 0.06 * lap9(C, x, y)) * DT;
+          C[i] = cNew > 0 ? cNew : 0;
         }
       }
     }
 
-    const invThaw = 1.0 / P.tauThaw;
-    const kChill = P.kChill;
-    for (let y = 0; y < NY; y++) {
-      const row = y * NX;
-      for (let x = 0; x < NX; x++) {
-        const i = row + x;
-        const cNew = C[i] + (kChill * Csrc[i] - C[i] * invThaw + 0.06 * lap9(C, x, y)) * DT;
-        C[i] = cNew > 0 ? cNew : 0;
-      }
-    }
-
+    // 2. Field A (Directed Momentum p): braking + downhill refraction + absorption + Allee hold + transport
     px2.fill(0); py2.fill(0);
     const v0 = P.v0, invCf = 1.0 / P.cFreeze, kDefl = P.kDefl;
-    const kAbs = P.kAbsorb, hold = P.holdGain, fk = P.freezeKill;
+    const kAbs = P.kAbsorb, hold = P.holdGain, mTh = P.mThresh, mCap = P.mCap, fk = P.freezeKill;
+    const useIso = (engine !== 'A');
 
     for (let y = 0; y < NY; y++) {
       const row = y * NX;
       for (let x = 0; x < NX; x++) {
         const i = row + x;
-        const pxi = px[i], pyi = py[i];
-        const m = Math.hypot(pxi, pyi);
+        const pxi = px[i], pyi = py[i], m = Math.hypot(pxi, pyi);
         if (m < 1e-6) continue;
         const ux = pxi / m, uy = pyi / m;
 
-        const rC = C[i] * invCf;
-        const rC2 = rC * rC;
-        const rC4 = rC2 * rC2;
+        const rC = C[i] * invCf, rC2 = rC * rC, rC4 = rC2 * rC2;
         const fl = rC4 / (1.0 + rC4);
         const spd = v0 * (1.0 - 0.88 * fl);
 
@@ -347,25 +587,54 @@
         let mn = m * Math.exp(-damp * DT);
 
         if (hold > 0.0) {
-          const dm = hold * (mn * (mn - 0.08) * (0.95 - mn) - fk * fl * mn) * DT;
-          mn = mn + dm;
+          const dm = hold * (mn * (mn - mTh) * (mCap - mn) - fk * fl * mn) * DT;
+          mn += dm;
           if (mn < 0) mn = 0;
         }
 
-        const nx = x + uxn * spd * DT;
-        const ny = y + uyn * spd * DT;
-        splat(px2, nx, ny, mn * uxn);
-        splat(py2, nx, ny, mn * uyn);
+        const dx = uxn * spd * DT;
+        const dy = uyn * spd * DT;
+        if (useIso) {
+          splatIso3x3(px2, x, y, dx, dy, mn * uxn, CVAR_P);
+          splatIso3x3(py2, x, y, dx, dy, mn * uyn, CVAR_P);
+        } else {
+          splat(px2, x + dx, y + dy, mn * uxn);
+          splat(py2, x + dx, y + dy, mn * uyn);
+        }
       }
     }
 
     const dpDt = P.diffP * DT;
-    for (let y = 0; y < NY; y++) {
-      const row = y * NX;
-      for (let x = 0; x < NX; x++) {
-        const i = row + x;
-        px[i] = px2[i] + dpDt * lap9(px2, x, y);
-        py[i] = py2[i] + dpDt * lap9(py2, x, y);
+    if (dpDt > 0) {
+      for (let y = 0; y < NY; y++) {
+        const row = y * NX;
+        for (let x = 0; x < NX; x++) {
+          const i = row + x;
+          px[i] = px2[i] + dpDt * lap9(px2, x, y);
+          py[i] = py2[i] + dpDt * lap9(py2, x, y);
+        }
+      }
+    } else {
+      px.set(px2);
+      py.set(py2);
+    }
+
+    if (openBox) {
+      const M = 10;
+      for (let y = 0; y < NY; y++) {
+        const dy = y < M ? (M - y) : (y >= NY - M ? (y - (NY - 1 - M)) : 0);
+        const row = y * NX;
+        for (let x = 0; x < NX; x++) {
+          const dx = x < M ? (M - x) : (x >= NX - M ? (x - (NX - 1 - M)) : 0);
+          const d = dx > dy ? dx : dy;
+          if (d > 0) {
+            const t = d / M, att = Math.exp(-0.8 * t * t);
+            const i = row + x;
+            px[i] *= att; py[i] *= att; C[i] *= att;
+            a1x[i] *= att; a1y[i] *= att;
+            a2x[i] *= att; a2y[i] *= att;
+          }
+        }
       }
     }
 
@@ -375,23 +644,21 @@
     stepCount++;
   }
 
-  function updateMetrics() {
-    let sumP = 0, maxP = 0, maxC = 0;
-    let cAh = 0, cBh = 0, wSum = 0;
+  function updateMetrics(forceBlobs) {
+    let sumP = 0, maxP = 0, maxC = 0, cAh = 0, cBh = 0, wSum = 0;
     for (let y = 0; y < NY; y++) {
       const row = y * NX;
       for (let x = 0; x < NX; x++) {
-        const i = row + x;
-        const m = Math.hypot(px[i], py[i]);
+        const i = row + x, m = Math.hypot(px[i], py[i]);
         sumP += m;
         if (m > maxP) maxP = m;
         if (C[i] > maxC) maxC = C[i];
         if (m >= 0.12) {
           const ux = px[i] / m, uy = py[i] / m;
-          const ax = ((Math.round(x + ux * 7) % NX) + NX) % NX;
-          const ay = ((Math.round(y + uy * 7) % NY) + NY) % NY;
-          const bx = ((Math.round(x - ux * 7) % NX) + NX) % NX;
-          const by = ((Math.round(y - uy * 7) % NY) + NY) % NY;
+          const ax = openBox ? clampI(Math.round(x + ux * 7), NX) : (((Math.round(x + ux * 7) % NX) + NX) % NX);
+          const ay = openBox ? clampI(Math.round(y + uy * 7), NY) : (((Math.round(y + uy * 7) % NY) + NY) % NY);
+          const bx = openBox ? clampI(Math.round(x - ux * 7), NX) : (((Math.round(x - ux * 7) % NX) + NX) % NX);
+          const by = openBox ? clampI(Math.round(y - uy * 7), NY) : (((Math.round(y - uy * 7) % NY) + NY) % NY);
           cAh += C[ay * NX + ax] * m;
           cBh += C[by * NX + bx] * m;
           wSum += m;
@@ -405,15 +672,52 @@
     metrics.cBehind = wSum > 1e-6 ? (cBh / wSum) : 0;
     metrics.ahRatio = metrics.cBehind > 1e-4 ? (metrics.cAhead / metrics.cBehind) : (metrics.cAhead > 1e-4 ? 9.9 : 0);
     metrics.freezeRatio = maxC / P.cFreeze;
+
+    if (forceBlobs || (stepCount % 6) === 0) {
+      vis.fill(0);
+      let nb = 0, gotFirst = false;
+      for (let y = 0; y < NY; y++) {
+        const row = y * NX;
+        for (let x = 0; x < NX; x++) {
+          const i = row + x;
+          if (vis[i] || Math.hypot(px[i], py[i]) <= 0.25) continue;
+          let h = 0, tl = 0; bfsX[tl] = x; bfsY[tl] = y; tl++; vis[i] = 1;
+          let sx = 0, sy = 0, sm = 0;
+          while (h < tl) {
+            const cx = bfsX[h], cy = bfsY[h]; h++;
+            const ci = cy * NX + cx, m = Math.hypot(px[ci], py[ci]);
+            sx += cx * m; sy += cy * m; sm += m;
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              let nx = cx + dx, ny = cy + dy;
+              if (openBox) {
+                if (nx < 0 || nx >= NX || ny < 0 || ny >= NY) continue;
+              } else {
+                if (nx < 0) nx += NX; else if (nx >= NX) nx -= NX;
+                if (ny < 0) ny += NY; else if (ny >= NY) ny -= NY;
+              }
+              const ni = ny * NX + nx;
+              if (!vis[ni] && Math.hypot(px[ni], py[ni]) > 0.25) {
+                vis[ni] = 1; bfsX[tl] = nx; bfsY[tl] = ny; tl++;
+              }
+            }
+          }
+          if (sm > 1.0) {
+            if (!gotFirst) { metrics.b0x = sx / sm; metrics.b0y = sy / sm; gotFirst = true; }
+            nb++;
+          }
+        }
+      }
+      metrics.blobs = nb;
+    }
   }
 
   // =========================================================================
-  //  CANVAS RENDERER
+  //  CANVAS RENDERER (Theme-Aware + Precursor Wave View + Cell Microscope)
   // =========================================================================
   const cv = document.getElementById('cv');
   const ctx = cv.getContext('2d');
-  let dpr = 1, cw = 900, ch = 560;
-  let scale = 1, offX = 0, offY = 0;
+  let dpr = 1, cw = 900, ch = 560, scale = 1;
 
   function resizeCanvas() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -423,8 +727,6 @@
     cv.width = Math.round(cw * dpr);
     cv.height = Math.round(ch * dpr);
     scale = Math.min(cw / NX, ch / NY);
-    offX = (cw - NX * scale) * 0.5;
-    offY = (ch - NY * scale) * 0.5;
   }
   function effScale() { return scale * zoom; }
   function gxToCx(x) { return cw * 0.5 + (x - camX) * scale * zoom; }
@@ -439,20 +741,13 @@
     const hl = Math.min(halfLenPx * 0.92, Math.max(3.5, lw * 3.1));
     const hw = hl * 0.58;
     const bx = x1 - ux * hl, by = y1 + uy * hl;
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = lw;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    ctx.lineTo(bx, by);
-    ctx.stroke();
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(bx, by); ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(bx - uy * hw, by - ux * hw);
     ctx.lineTo(bx + uy * hw, by + ux * hw);
-    ctx.closePath();
-    ctx.fill();
+    ctx.closePath(); ctx.fill();
   }
 
   let drag = { active: false, x0: 0, y0: 0, x1: 0, y1: 0 };
@@ -474,13 +769,13 @@
     ctx.restore();
   }
 
-  function drawPill(text, x, y, alignRight, light) {
+  function drawPill(text, x, y, alignRight, light, accentColor) {
     ctx.save();
     ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
     const w = ctx.measureText(text).width + 14, h = 22;
     const bx = alignRight ? (x - w) : x;
     ctx.fillStyle = light ? 'rgba(248,250,252,0.88)' : 'rgba(10,14,22,0.82)';
-    ctx.strokeStyle = light ? 'rgba(148,163,184,0.45)' : 'rgba(148,163,184,0.22)';
+    ctx.strokeStyle = accentColor || (light ? 'rgba(148,163,184,0.45)' : 'rgba(148,163,184,0.22)');
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect(bx, y, w, h, 5); ctx.fill(); ctx.stroke();
     ctx.fillStyle = light ? '#1e293b' : '#cbd5e1';
@@ -496,17 +791,30 @@
     const pScale = Math.max(0.45, Math.min(1.15, metrics.maxP * 0.95));
 
     for (let y = 0; y < NY; y++) {
-      const imgRow = (NY - 1 - y) * NX;
-      const row = y * NX;
+      const imgRow = (NY - 1 - y) * NX, row = y * NX;
       for (let x = 0; x < NX; x++) {
-        const i = row + x;
-        const p4 = (imgRow + x) * 4;
+        const i = row + x, p4 = (imgRow + x) * 4;
         const cNorm = Math.min(1.4, C[i] * invCf);
         const mNorm = Math.min(1.0, Math.hypot(px[i], py[i]) / pScale);
-
         let r = bgR, g = bgG, b = bgB;
 
-        if (viewMode === 0 || viewMode === 1) {
+        if (viewMode === 1) {
+          const aVal = engine === 'L2' ? Math.hypot(a2x[i], a2y[i])
+                     : (engine === 'L1' ? Math.hypot(a1x[i], a1y[i]) : Csrc[i]);
+          const aNorm = Math.min(1.0, aVal / 0.22);
+          if (aNorm > 0.02) {
+            const ta = Math.pow(aNorm, 0.72);
+            if (light) {
+              r = Math.round(bgR - 115 * ta);
+              g = Math.round(bgG - 175 * ta);
+              b = Math.round(bgB - 15 * ta);
+            } else {
+              r = Math.round(bgR + 125 * ta + 85 * ta * ta);
+              g = Math.round(bgG + 80 * ta + 130 * ta * ta);
+              b = Math.round(bgB + 225 * ta);
+            }
+          }
+        } else if (viewMode === 0 || viewMode === 2) {
           if (cNorm > 0.025) {
             const tc = Math.pow(Math.min(1.0, cNorm / 0.95), 0.72);
             const frozen = cNorm > 0.85 ? Math.min(1.0, (cNorm - 0.85) / 0.45) : 0.0;
@@ -522,7 +830,7 @@
           }
         }
 
-        if ((viewMode === 0 || viewMode === 2) && mNorm > 0.03) {
+        if ((viewMode === 0 || viewMode === 1 || viewMode === 3) && mNorm > 0.03) {
           const u = Math.pow(mNorm, 0.78);
           if (light) {
             const mr = 234, mg = Math.round(88 + 90 * u), mb = Math.round(12 + 35 * u);
@@ -561,54 +869,48 @@
     const imgX = gxToCx(0), imgY = gyToCy(NY);
 
     if (zoom > 1.5) {
-      // =====================================================================
-      //  GRID-CELL MICROSCOPE ZOOM VIEW (4.5x / 8.0x)
-      //  Raw flat cell tiles + crisp gridlines + auto-contrast per-cell arrows
-      // =====================================================================
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(offCv, imgX, imgY, imgW, imgH);
-
       const xMin = Math.max(0, Math.floor(cxToGx(0)) - 1);
       const xMax = Math.min(NX - 1, Math.ceil(cxToGx(cw)) + 1);
       const yMin = Math.max(0, Math.floor(cyToGy(ch)) - 1);
       const yMax = Math.min(NY - 1, Math.ceil(cyToGy(0)) + 1);
 
-      // Crisp cell border gridlines
       ctx.strokeStyle = light ? 'rgba(15, 23, 42, 0.16)' : 'rgba(148, 163, 184, 0.16)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let x = xMin; x <= xMax + 1; x++) {
-        const pxLine = Math.round(gxToCx(x)) + 0.5;
-        ctx.moveTo(pxLine, gyToCy(yMax + 1));
-        ctx.lineTo(pxLine, gyToCy(yMin));
+        const lx = Math.round(gxToCx(x)) + 0.5;
+        ctx.moveTo(lx, gyToCy(yMax + 1)); ctx.lineTo(lx, gyToCy(yMin));
       }
       for (let y = yMin; y <= yMax + 1; y++) {
-        const pyLine = Math.round(gyToCy(y)) + 0.5;
-        ctx.moveTo(gxToCx(xMin), pyLine);
-        ctx.lineTo(gxToCx(xMax + 1), pyLine);
+        const ly = Math.round(gyToCy(y)) + 0.5;
+        ctx.moveTo(gxToCx(xMin), ly); ctx.lineTo(gxToCx(xMax + 1), ly);
       }
       ctx.stroke();
 
-      // Per-cell vectors (optional rose -grad C slope + auto-contrast momentum p)
       const imgBuf = imgData.data;
       for (let y = yMin; y <= yMax; y++) {
-        const row = y * NX;
-        const imgRow = (NY - 1 - y) * NX;
-        const cy = gyToCy(y + 0.5);
+        const row = y * NX, imgRow = (NY - 1 - y) * NX, cy = gyToCy(y + 0.5);
         for (let x = xMin; x <= xMax; x++) {
-          const i = row + x;
-          const cx = gxToCx(x + 0.5);
-
+          const i = row + x, cx = gxToCx(x + 0.5);
           if (showGrad) {
-            const gCx = gx9(C, x, y), gCy = gy9(C, x, y);
-            const gM = Math.hypot(gCx, gCy);
+            const gCx = gx9(C, x, y), gCy = gy9(C, x, y), gM = Math.hypot(gCx, gCy);
             if (gM > 0.015) {
               const gLen = Math.min(0.36, 0.14 + 0.45 * gM) * sc;
               drawCellArrow(cx, cy, -gCx / gM, -gCy / gM, gLen, Math.max(1.0, sc * 0.055), 'rgba(251, 113, 133, 0.92)');
             }
           }
-
-          if (viewMode === 0 || viewMode === 2) {
+          if (viewMode === 1 && (engine === 'L2' || engine === 'L1')) {
+            const ax = engine === 'L2' ? a2x[i] : a1x[i];
+            const ay = engine === 'L2' ? a2y[i] : a1y[i];
+            const am = Math.hypot(ax, ay);
+            if (am > 0.012) {
+              const aLen = Math.min(0.35, 0.14 + 1.1 * am) * sc;
+              drawCellArrow(cx, cy, ax / am, ay / am, aLen, Math.max(1.0, sc * 0.048), 'rgba(196, 181, 253, 0.90)');
+            }
+          }
+          if (viewMode === 0 || viewMode === 1 || viewMode === 3) {
             const m = Math.hypot(px[i], py[i]);
             if (m > 0.015) {
               const p4 = (imgRow + x) * 4;
@@ -622,46 +924,37 @@
         }
       }
     } else {
-      // =====================================================================
-      //  FULL VIEW (1.0x)
-      // =====================================================================
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(offCv, imgX, imgY, imgW, imgH);
-
+      if (openBox) {
+        ctx.strokeStyle = light ? 'rgba(100,116,139,0.22)' : 'rgba(148,163,184,0.16)';
+        ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+        ctx.strokeRect(gxToCx(10), gyToCy(NY - 10), (NX - 20) * sc, (NY - 20) * sc);
+        ctx.setLineDash([]);
+      }
       if (showGrad) {
-        ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)'; ctx.lineWidth = 1.2;
         ctx.beginPath();
-        for (let y = 2; y < NY - 2; y += 4) {
-          for (let x = 2; x < NX - 2; x += 4) {
-            const gCx = gx9(C, x, y), gCy = gy9(C, x, y);
-            const gM = Math.hypot(gCx, gCy);
-            if (gM < 0.03) continue;
-            const cx = gxToCx(x + 0.5), cy = gyToCy(y + 0.5);
-            const len = (1.1 + Math.min(2.2, gM * 6.0)) * sc;
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(cx - (gCx / gM) * len, cy + (gCy / gM) * len);
-          }
+        for (let y = 2; y < NY - 2; y += 4) for (let x = 2; x < NX - 2; x += 4) {
+          const gCx = gx9(C, x, y), gCy = gy9(C, x, y), gM = Math.hypot(gCx, gCy);
+          if (gM < 0.03) continue;
+          const cx = gxToCx(x + 0.5), cy = gyToCy(y + 0.5);
+          const len = (1.1 + Math.min(2.2, gM * 6.0)) * sc;
+          ctx.moveTo(cx, cy); ctx.lineTo(cx - (gCx / gM) * len, cy + (gCy / gM) * len);
         }
         ctx.stroke();
       }
-
-      if (viewMode === 0 || viewMode === 2) {
+      if (viewMode === 0 || viewMode === 1 || viewMode === 3) {
         const thresh = Math.max(0.06, metrics.maxP * 0.16);
         ctx.strokeStyle = light ? 'rgba(15, 23, 42, 0.82)' : 'rgba(255, 255, 255, 0.88)';
         ctx.lineWidth = 1.25;
         ctx.beginPath();
-        for (let y = 2; y < NY - 2; y += 4) {
-          for (let x = 2; x < NX - 2; x += 4) {
-            const i = y * NX + x;
-            const m = Math.hypot(px[i], py[i]);
-            if (m < thresh) continue;
-            const ux = px[i] / m, uy = py[i] / m;
-            const cx = gxToCx(x + 0.5), cy = gyToCy(y + 0.5);
-            const len = (1.3 + Math.min(2.0, m * 1.8)) * sc;
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(cx + ux * len, cy - uy * len);
-          }
+        for (let y = 2; y < NY - 2; y += 4) for (let x = 2; x < NX - 2; x += 4) {
+          const i = y * NX + x, m = Math.hypot(px[i], py[i]);
+          if (m < thresh) continue;
+          const cx = gxToCx(x + 0.5), cy = gyToCy(y + 0.5);
+          const len = (1.3 + Math.min(2.0, m * 1.8)) * sc;
+          ctx.moveTo(cx, cy); ctx.lineTo(cx + (px[i] / m) * len, cy - (py[i] / m) * len);
         }
         ctx.stroke();
       }
@@ -671,8 +964,9 @@
     if (showOrigin > 0.03) {
       const col = `rgba(251, 191, 36, ${(0.90 * showOrigin).toFixed(2)})`;
       if (mode === 'head') {
-        drawArrow(gxToCx(NX * 0.5 - 35), gyToCy(NY * 0.5), gxToCx(NX * 0.5 - 26), gyToCy(NY * 0.5), col, 2.0, true);
-        drawArrow(gxToCx(NX * 0.5 + 35), gyToCy(NY * 0.5), gxToCx(NX * 0.5 + 26), gyToCy(NY * 0.5), col, 2.0, true);
+        const hs = (engine === 'A') ? 26 : 14;
+        drawArrow(gxToCx(NX * 0.5 - hs - 9), gyToCy(NY * 0.5), gxToCx(NX * 0.5 - hs), gyToCy(NY * 0.5), col, 2.0, true);
+        drawArrow(gxToCx(NX * 0.5 + hs + 9), gyToCy(NY * 0.5), gxToCx(NX * 0.5 + hs), gyToCy(NY * 0.5), col, 2.0, true);
       } else {
         drawArrow(
           gxToCx(pushOx - pushUx * 10), gyToCy(pushOy - pushUy * 10),
@@ -691,20 +985,24 @@
     }
 
     if (showHud) {
-      const modeLabel = mode === 'hold' ? '1-Push Hold' : (mode === 'head' ? 'Head-On' : (mode === 'pass' ? '1-Push Passive' : 'Sustained'));
-      const zTag = zoom > 1.5 ? ` · Zoom ${zoom}×` : '';
-      drawPill(`${modeLabel} · 192×136${zTag}`, 10, 10, false, light);
+      const eLabel = engine === 'A' ? 'Ver A'
+                   : (engine === 'B' ? 'Ver B · Iso' : (engine === 'L2' ? 'Local L2 · 3×3' : 'Local L1 · Fluid'));
+      const mLabel = mode === 'hold' ? '1-Push' : (mode === 'diag' ? '45° Diag' : (mode === 'head' ? 'Head-On' : (mode === 'pass' ? 'Passive' : 'Sustained')));
+      const zTag = zoom > 1.5 ? ` · ${zoom}×` : '';
+      const eCol = engine === 'L2' ? 'rgba(16,185,129,0.55)'
+                 : (engine === 'L1' ? 'rgba(139,92,246,0.55)' : (engine === 'B' ? 'rgba(13,148,136,0.55)' : null));
+      drawPill(`${eLabel} · ${mLabel}${zTag}`, 10, 10, false, light, eCol);
+
+      const sFlash = (stepCount - strikeBannerStep >= 0 && stepCount - strikeBannerStep < 60) ? ' · ⚡STRIKE' : '';
       drawPill(
-        `t=${stepCount} · |p|=${metrics.maxP.toFixed(2)} · Ah=${metrics.cAhead.toFixed(2)}/Bh=${metrics.cBehind.toFixed(2)} (${metrics.ahRatio.toFixed(1)}×) · C/Cf=${metrics.freezeRatio.toFixed(2)}`,
+        `t=${stepCount} · Arches=${metrics.blobs} · |p|=${metrics.maxP.toFixed(2)} · Ah/Bh=${metrics.cAhead.toFixed(2)}/${metrics.cBehind.toFixed(2)} · C/Cf=${metrics.freezeRatio.toFixed(2)}${sFlash}`,
         cw - 10, 10, true, light
       );
-      const leg = zoom > 1.5
-        ? 'Cell Microscope · Arrows: Momentum p · Rose (G): −∇C Slope · Z/X Zoom · Arrow keys pan · Drag to fire'
-        : (viewMode === 0
-          ? 'Ice-Cyan/White: Forward Chill Cone C · Gold+White: Momentum p · Z/X Cell Zoom · G Slope · Drag to fire'
-          : (viewMode === 1
-            ? 'Cyan->Ice-White: Cumulative Forward Cooling Field C · Z/X Cell Zoom · G −∇C Slope'
-            : 'Gold + White Arrows: Directed Forward Momentum A · Z/X Cell Zoom'));
+      const leg = viewMode === 1
+        ? 'Violet/Cyan: Local 3×3 Precursor Wave (a₂/a₁) · Gold: Momentum ψ · Z/X Microscope · V Cycle Views'
+        : (zoom > 1.5
+          ? 'Cell Microscope · Arrows: Momentum p · Rose (G): −∇C Slope · Z/X Zoom · Arrow keys pan · Drag or F Strike'
+          : 'Ice-Cyan: Forward Chill C · Gold: Momentum p · Z/X Cell Zoom · G Slope · V Precursor · F Strike · Drag to fire');
       drawPill(leg, 10, ch - 30, false, light);
     }
 
@@ -712,35 +1010,38 @@
   }
 
   // UI wiring
-  const btnHold = document.getElementById('btnHold');
-  const btnHead = document.getElementById('btnHead');
-  const btnPass = document.getElementById('btnPass');
-  const btnSust = document.getElementById('btnSust');
-  const btnView = document.getElementById('btnView');
-  const btnZoom = document.getElementById('btnZoom');
-  const btnGrad = document.getElementById('btnGrad');
-  const btnHud  = document.getElementById('btnHud');
-  const btnPlay = document.getElementById('btnPlay');
-  const btnStep = document.getElementById('btnStep');
-  const btnReset = document.getElementById('btnReset');
-  const btnTheme = document.getElementById('btnTheme');
+  const el = (id) => document.getElementById(id);
+  const btnEngA = el('btnEngA'), btnEngB = el('btnEngB'), btnEngL2 = el('btnEngL2'), btnEngL1 = el('btnEngL1');
+  const btnHold = el('btnHold'), btnDiag = el('btnDiag'), btnHead = el('btnHead'), btnPass = el('btnPass'), btnSust = el('btnSust');
+  const btnFire = el('btnFire'), btnPlay = el('btnPlay'), btnStep = el('btnStep'), btnReset = el('btnReset');
+  const btnBox = el('btnBox'), btnView = el('btnView'), btnZoom = el('btnZoom'), btnGrad = el('btnGrad'), btnHud = el('btnHud'), btnTheme = el('btnTheme');
+  const engNote = el('engNote');
 
-  const slChill = document.getElementById('slChill'), valChill = document.getElementById('valChill');
-  const slFreeze = document.getElementById('slFreeze'), valFreeze = document.getElementById('valFreeze');
-  const slThaw = document.getElementById('slThaw'), valThaw = document.getElementById('valThaw');
-  const slHold = document.getElementById('slHold'), valHold = document.getElementById('valHold');
+  const slChill = el('slChill'), valChill = el('valChill');
+  const slFreeze = el('slFreeze'), valFreeze = el('valFreeze');
+  const slThaw = el('slThaw'), valThaw = el('valThaw');
+  const slHold = el('slHold'), valHold = el('valHold');
+  const slMth = el('slMth'), valMth = el('valMth');
 
   function syncSliders() {
     slChill.value = P.kChill; valChill.textContent = P.kChill.toFixed(2);
     slFreeze.value = P.cFreeze; valFreeze.textContent = P.cFreeze.toFixed(2);
     slThaw.value = P.tauThaw; valThaw.textContent = P.tauThaw.toFixed(1);
     slHold.value = P.holdGain; valHold.textContent = P.holdGain.toFixed(2);
+    slMth.value = P.mThresh; valMth.textContent = P.mThresh.toFixed(2);
   }
   function syncButtons() {
+    btnEngA.classList.toggle('active', engine === 'A');
+    btnEngB.classList.toggle('active', engine === 'B');
+    btnEngL2.classList.toggle('active', engine === 'L2');
+    btnEngL1.classList.toggle('active', engine === 'L1');
     btnHold.classList.toggle('active', mode === 'hold');
+    btnDiag.classList.toggle('active', mode === 'diag');
     btnHead.classList.toggle('active', mode === 'head');
     btnPass.classList.toggle('active', mode === 'pass');
     btnSust.classList.toggle('active', mode === 'sust');
+    btnBox.textContent = openBox ? 'Boundary: Open Box' : 'Boundary: Torus';
+    btnBox.classList.toggle('active', openBox);
     btnView.textContent = VIEW_NAMES[viewMode];
     btnZoom.textContent = `Zoom: ${zoom === 1 ? '1×' : zoom + '×'}`;
     btnZoom.classList.toggle('active', zoom > 1.5);
@@ -749,13 +1050,29 @@
     btnHud.textContent = showHud ? 'HUD: ON' : 'HUD: OFF';
     btnPlay.textContent = playing ? '⏸ Pause' : '▶ Play';
     btnPlay.classList.toggle('active', playing);
+    engNote.textContent = engine === 'A'
+      ? 'Default Ver A · Nonlocal cone (s∈[3.2..17.5]) · Try 45° Diag vs Ver B / Local L2 / L1'
+      : (engine === 'B'
+        ? 'Ver B · Iso-Var 3×3 transport (c=0.22) + m_th=0.14 · Zero 45° bias · Zero mitosis'
+        : (engine === 'L2'
+          ? 'Local L2 · 100% 3×3 neighbors (ψ → a₁ → a₂ → C) · Zero nonlocal jump · Swims forward'
+          : 'Local L1 · 100% 3×3 neighbors (ψ → a₁ → C + core fluidization) · Tight C-rings & central spine'));
   }
 
-  btnHold.onclick  = () => { applyMode('hold'); resetSim(false); };
-  btnHead.onclick  = () => { applyMode('head'); resetSim(false); };
-  btnPass.onclick  = () => { applyMode('pass'); resetSim(false); };
-  btnSust.onclick  = () => { applyMode('sust'); resetSim(false); };
-  btnView.onclick  = () => { viewMode = (viewMode + 1) % 3; syncButtons(); draw(); };
+  btnEngA.onclick  = () => { applyEngineAndMode('A', mode, false); resetSim(false); };
+  btnEngB.onclick  = () => { applyEngineAndMode('B', mode, false); resetSim(false); };
+  btnEngL2.onclick = () => { applyEngineAndMode('L2', mode, false); resetSim(false); };
+  btnEngL1.onclick = () => { applyEngineAndMode('L1', mode, false); resetSim(false); };
+
+  btnHold.onclick  = () => { applyEngineAndMode(engine, 'hold', true); resetSim(false); };
+  btnDiag.onclick  = () => { applyEngineAndMode(engine, 'diag', true); resetSim(false); };
+  btnHead.onclick  = () => { applyEngineAndMode(engine, 'head', true); resetSim(false); };
+  btnPass.onclick  = () => { applyEngineAndMode(engine, 'pass', true); resetSim(false); };
+  btnSust.onclick  = () => { applyEngineAndMode(engine, 'sust', true); resetSim(false); };
+
+  btnFire.onclick  = () => { fireLiveStrike(); };
+  btnBox.onclick   = () => { openBox = !openBox; syncButtons(); draw(); };
+  btnView.onclick  = () => { viewMode = (viewMode + 1) % 4; syncButtons(); draw(); };
   btnZoom.onclick  = () => {
     zoom = (zoom === 1.0) ? 4.5 : (zoom === 4.5 ? 8.0 : 1.0);
     if (zoom === 1.0) { camX = NX * 0.5; camY = NY * 0.5; }
@@ -764,7 +1081,7 @@
   btnGrad.onclick  = () => { showGrad = !showGrad; syncButtons(); draw(); };
   btnHud.onclick   = () => { showHud = !showHud; syncButtons(); draw(); };
   btnPlay.onclick  = () => { playing = !playing; syncButtons(); };
-  btnStep.onclick  = () => { playing = false; syncButtons(); stepSim(); updateMetrics(); draw(); };
+  btnStep.onclick  = () => { playing = false; syncButtons(); stepSim(); updateMetrics(true); draw(); };
   btnReset.onclick = () => { resetSim(false); };
   btnTheme.onclick = () => {
     const light = document.documentElement.classList.toggle('light');
@@ -776,6 +1093,7 @@
   slFreeze.oninput = () => { P.cFreeze = parseFloat(slFreeze.value); valFreeze.textContent = P.cFreeze.toFixed(2); draw(); };
   slThaw.oninput   = () => { P.tauThaw = parseFloat(slThaw.value); valThaw.textContent = P.tauThaw.toFixed(1); draw(); };
   slHold.oninput   = () => { P.holdGain = parseFloat(slHold.value); valHold.textContent = P.holdGain.toFixed(2); draw(); };
+  slMth.oninput    = () => { P.mThresh = parseFloat(slMth.value); valMth.textContent = P.mThresh.toFixed(2); draw(); };
 
   function getPos(e) {
     const r = cv.getBoundingClientRect();
@@ -800,20 +1118,22 @@
     const dx = p.x - drag.x0, dy = -(p.y - drag.y0);
     const len = Math.hypot(dx, dy);
     const ux = len > 6 ? dx / len : 0.0, uy = len > 6 ? dy / len : 1.0;
-    const gx = Math.max(8, Math.min(NX - 8, cxToGx(drag.x0)));
-    const gy = Math.max(8, Math.min(NY - 8, cyToGy(drag.y0)));
+    const gx = Math.max(12, Math.min(NX - 12, cxToGx(drag.x0)));
+    const gy = Math.max(12, Math.min(NY - 12, cyToGy(drag.y0)));
     if (mode === 'sust') {
       pushOx = gx; pushOy = gy; pushUx = ux; pushUy = uy;
     } else {
       const amp = len > 6 ? Math.min(2.0, Math.max(1.1, 1.0 + len * 0.012)) : 1.35;
       injectPush(gx, gy, ux, uy, amp, 2.5);
     }
-    updateMetrics();
+    updateMetrics(true);
     draw();
   });
 
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space') { e.preventDefault(); playing = !playing; syncButtons(); }
+    else if (e.key === 'f' || e.key === 'F') { fireLiveStrike(); }
+    else if (e.key === 'b' || e.key === 'B') { openBox = !openBox; syncButtons(); draw(); }
     else if (e.key === 'h' || e.key === 'H') { showHud = !showHud; syncButtons(); draw(); }
     else if (e.key === 'z' || e.key === 'Z') {
       zoom = (zoom === 4.5) ? 1.0 : 4.5;
@@ -824,7 +1144,7 @@
       if (zoom === 1.0) { camX = NX * 0.5; camY = NY * 0.5; }
       syncButtons(); draw();
     } else if (e.key === 'g' || e.key === 'G') { showGrad = !showGrad; syncButtons(); draw(); }
-    else if (e.key === 'v' || e.key === 'V') { viewMode = (viewMode + 1) % 3; syncButtons(); draw(); }
+    else if (e.key === 'v' || e.key === 'V') { viewMode = (viewMode + 1) % 4; syncButtons(); draw(); }
     else if (e.key === 'r' || e.key === 'R') { resetSim(false); }
     else if (zoom > 1.5 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault();
@@ -841,14 +1161,14 @@
   function loop() {
     if (playing) {
       stepSim();
-      updateMetrics();
+      updateMetrics(false);
       draw();
     }
     requestAnimationFrame(loop);
   }
 
   resizeCanvas();
-  applyMode('hold');
+  applyEngineAndMode('A', 'hold', false);
   resetSim(false);
   requestAnimationFrame(loop);
 })();
