@@ -4,6 +4,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 
 **Live in-browser apps (GitHub Pages) & Demo Video:**
 - **2D Forward-Chilling Momentum Medium (`forward-chill.html` — Main Emergent Prototype):** https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html
+- **3D Forward-Chilling Momentum Medium (`3d-chill.html` — Early 64³ WebGL2 3D Exploration):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html
 - **3D Deflection Spirals (`index.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/
 - **2D Deflection Cascade Foundation (`2d.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d.html
 - **Compression Pyramid DEM Toy Analogy (`pyramid-dem.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html

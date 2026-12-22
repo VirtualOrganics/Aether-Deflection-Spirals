@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether-Deflection-Spirals — 3D Forward-Chilling Momentum Medium (WebGL2 64³)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0c1118;
+      --card: #111824;
+      --card-border: #1e293b;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #0284c7;
+      --primary-foreground: #f8fafc;
+    }
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+    }
+    html, body { background: var(--background); color: var(--foreground); }
+    canvas { display: block; touch-action: none; }
+    .pill {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.3;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+      white-space: nowrap;
+    }
+    .pill:hover { color: var(--foreground); }
+    .pill.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 500;
+    }
+    .pill.engL2.active { background: #10b981; color: #ffffff; border-color: #10b981; }
+    .pill.engL1.active { background: #8b5cf6; color: #ffffff; border-color: #8b5cf6; }
+    .sep { width: 1px; height: 18px; background: var(--card-border); flex-shrink: 0; }
+    input[type="range"] { height: 4px; cursor: pointer; }
+  </style>
+</head>
+<body class="min-h-screen antialiased m-0 p-3 sm:p-4">
+  <div class="max-w-6xl mx-auto space-y-2 min-w-0 select-none">
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)]">
+          Aether-Deflection-Spirals
+          <span class="text-xs font-mono font-normal text-[var(--muted-foreground)]">· 3D Forward-Chilling Momentum Medium (Early 64³ WebGL2 Exploration)</span>
+        </h1>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs">
+        <a href="./forward-chill.html" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">2D Forward-Chill</a>
+        <a href="./index.html" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">3D Spirals</a>
+        <a href="./2d.html" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">2D Cascade</a>
+        <a href="./pyramid-dem.html" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">DEM Toy</a>
+        <button id="btnTheme" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Toggle Dark / Light theme">☀ Light</button>
+        <a href="https://github.com/VirtualOrganics/Aether-Deflection-Spirals" target="_blank" rel="noopener" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">GitHub</a>
+      </nav>
+    </header>
+
+    <!-- Row 1: Engine + 3D Presets + Playback -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)]">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnL2" class="pill engL2 active" title="Strictly local 3x3x3 2-step cascade (psi -> a1 -> a2 -> C), zero core suppression">3D L2 (Pure)</button>
+        <button id="btnL1" class="pill engL1" title="Strictly local 3x3x3 1-step precursor (psi -> a1 -> C) + local core fluidization">3D L1 (Fluid)</button>
+        <span class="sep"></span>
+        <button id="btnTorus"   class="pill active" title="Single +Z narrow push -> hollow 3D torus & 8-lobe breakup (L2-S3)">L2 Torus (+Z)</button>
+        <button id="btnL1Ring"  class="pill" title="L1 core-fluidized steady swimming 3D toroidal shell">L1 Tight Toroid</button>
+        <button id="btnChiral"  class="pill" title="L1 + Chiral twist (chi=0.18, u x grad C) -> sustained helical 3D swirl">Chiral Helix</button>
+        <button id="btnDiag"    class="pill" title="L2 push along 3D cube body-diagonal (1,1,1)/sqrt(3) -> 3D isotropy check">Body-Diag (1,1,1)</button>
+        <button id="btnHead"    class="pill" title="Two opposing +Z/-Z 3D pushes (sep=26) slamming head-on">Head-On Rings</button>
+        <button id="btnGraze"   class="pill" title="Two offset opposing 3D pushes (chi=0) breaking axisymmetry via collision">Offset Grazing</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btnStrike" class="pill" title="Fire a live oblique 3D push toward the center right now (F)">⚡ 3D Strike</button>
+        <button id="btnPlay"   class="pill active" title="Pause / Resume (Space)">⏸ Pause</button>
+        <button id="btnStep"   class="pill">+Step</button>
+        <button id="btnReset"  class="pill" title="Reset (R)">Reset</button>
+      </div>
+    </div>
+
+    <!-- Row 2: View Modes, Orbit, Boundary, Live HUD Readout -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1 text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnView"  class="pill" title="Cycle 3D volumetric view (V)">View: Momentum + Chill</button>
+        <button id="btnOrbit" class="pill active" title="Toggle gentle auto-orbit camera (O)">Auto-Orbit: ON</button>
+        <button id="btnBox"   class="pill active" title="Toggle Open Absorbing Box vs Periodic 3D Torus (B)">Open Box</button>
+        <button id="btnSpeed" class="pill" title="Simulation steps per rendered frame (1x / 2x / 4x)">Speed: 2×</button>
+      </div>
+      <span id="hudText" class="font-mono text-xs text-[var(--muted-foreground)] tabular-nums">
+        64³ WebGL2 GPU · t=0 · Drag to orbit · Scroll to zoom
+      </span>
+    </div>
+
+    <!-- Main WebGL2 3D Volumetric Canvas -->
+    <div class="relative w-full rounded-lg overflow-hidden border border-[var(--border)]" style="height: clamp(440px, 65vh, 660px);">
+      <canvas id="glcv" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+      <div id="errBox" class="hidden absolute inset-0 flex items-center justify-center p-6 text-sm font-mono bg-black/85 text-rose-300"></div>
+      <div class="pointer-events-none absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded text-xs font-mono bg-black/65 text-slate-200 border border-slate-700/60">
+        Drag: Orbit 3D · Scroll: Zoom · V: View · F: 3D Strike · Space: Pause · R: Reset
+      </div>
+    </div>
+
+    <!-- Bottom Live 3D Parameter Sliders -->
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 pt-0.5 text-xs">
+      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+        <span class="whitespace-nowrap">Chill Rate</span>
+        <input id="slChill" type="range" min="0.80" max="4.40" step="0.05" value="3.00" class="w-20 sm:w-24 accent-[var(--primary)]" />
+        <span id="valChill" class="font-mono tabular-nums text-[var(--foreground)] w-8">3.00</span>
+      </label>
+      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+        <span class="whitespace-nowrap">Self-Hold</span>
+        <input id="slHold" type="range" min="0.00" max="5.20" step="0.10" value="4.20" class="w-20 sm:w-24 accent-[var(--primary)]" />
+        <span id="valHold" class="font-mono tabular-nums text-[var(--foreground)] w-8">4.20</span>
+      </label>
+      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="3D Chiral twist-bend coupling chi * (u x grad C): 0 = achiral torus, +/- = R/L helical swirl">
+        <span class="whitespace-nowrap">Chiral χ</span>
+        <input id="slChi" type="range" min="-0.40" max="0.40" step="0.02" value="0.00" class="w-20 sm:w-24 accent-[var(--primary)]" />
+        <span id="valChi" class="font-mono tabular-nums text-[var(--foreground)] w-9">+0.00</span>
+      </label>
+      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Slice cutaway plane through the 3D volume (1.0 = full volume, 0.5 = half cutaway revealing hollow core)">
+        <span class="whitespace-nowrap">Cutaway</span>
+        <input id="slCut" type="range" min="0.20" max="1.00" step="0.02" value="1.00" class="w-20 sm:w-24 accent-[var(--primary)]" />
+        <span id="valCut" class="font-mono tabular-nums text-[var(--foreground)] w-8">1.00</span>
+      </label>
+      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Chill opacity in volumetric view">
+        <span class="whitespace-nowrap">Chill Haze</span>
+        <input id="slHaze" type="range" min="0.00" max="1.60" step="0.05" value="0.75" class="w-20 sm:w-24 accent-[var(--primary)]" />
+        <span id="valHaze" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.75</span>
+      </label>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const N = 64;        // 64 x 64 x 64 = 262,144 voxels
+  const TILES = 8;     // 8 x 8 Z-slices
+  const ATLAS = N * TILES; // 512 x 512 RGBA16F atlas
+  const DT = 0.25;
+  const CVAR_P = 0.22;
+  const CVAR_A = 0.25;
+
+  const canvas = document.getElementById('glcv');
+  const errBox = document.getElementById('errBox');
+  const hudText = document.getElementById('hudText');
+
+  function showErr(msg) {
+    errBox.textContent = msg;
+    errBox.classList.remove('hidden');
+  }
+
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: false });
+  if (!gl) { showErr('WebGL2 is required to run the real-time 64³ 3D volumetric PDE.'); return; }
+  const extFloat = gl.getExtension('EXT_color_buffer_float');
+  if (!extFloat) { showErr('WebGL2 EXT_color_buffer_float is not available on this device.'); return; }
+
+  // =========================================================================
+  //  GLSL ES 3.00 SHADERS (All 3D ops strictly local 3x3x3 on 512x512 atlas)
+  // =========================================================================
+  const VS_QUAD = `#version 300 es
+  precision highp float;
+  out vec2 vUv;
+  void main() {
+    vec2 p = vec2((gl_VertexID & 1) * 2, (gl_VertexID >> 1) * 2);
+    vUv = p;
+    gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+  }`;
+
+  const ATLAS_COMMON = `
+  const int N = 64;
+  const int TILES = 8;
+
+  ivec3 atlasToVoxel(ivec2 px) {
+    int tx = px.x >> 6;
+    int ty = px.y >> 6;
+    return ivec3(px.x & 63, px.y & 63, ty * 8 + tx);
+  }
+  ivec2 voxelToAtlas(ivec3 v) {
+    int tx = v.z & 7;
+    int ty = v.z >> 3;
+    return ivec2(tx * 64 + v.x, ty * 64 + v.y);
+  }
+  bool inBounds(ivec3 v) {
+    return all(greaterThanEqual(v, ivec3(0))) && all(lessThan(v, ivec3(64)));
+  }
+  ivec3 wrapVoxel(ivec3 v, int openBox) {
+    if (openBox == 1) return clamp(v, ivec3(0), ivec3(63));
+    return (v + 64) & 63;
+  }
+  vec4 fetchV(sampler2D tex, ivec3 v, int openBox) {
+    if (openBox == 1 && !inBounds(v)) return vec4(0.0);
+    ivec3 w = (v + 64) & 63;
+    return texelFetch(tex, voxelToAtlas(w), 0);
+  }
+  // Exact-isotropic 1D constant-variance 3-point weight:
+  // k in {-1, 0, +1} is target offset (v - q), s is displacement of source q
+  float w1d(int k, float s, float cvar) {
+    if (k == -1) return 0.5 * (cvar - s + s * s);
+    if (k ==  1) return 0.5 * (cvar + s + s * s);
+    return 1.0 - cvar - s * s;
+  }
+  `;
+
+  // Pass 1: Inject 3D Gaussian push into P = (px, py, pz, C)
+  const FS_INJECT = `#version 300 es
+  precision highp float;
+  uniform sampler2D uP;
+  uniform vec3 uOrigin;
+  uniform vec3 uDir;
+  uniform float uAmp;
+  uniform float uSigma;
+  out vec4 fragColor;
+  ${ATLAS_COMMON}
+  void main() {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    ivec3 v = atlasToVoxel(px);
+    vec4 cur = texelFetch(uP, px, 0);
+    vec3 d = vec3(v) - uOrigin;
+    float r2 = dot(d, d);
+    float lim = 9.0 * uSigma * uSigma;
+    if (r2 < lim) {
+      float w = exp(-0.5 * r2 / (uSigma * uSigma));
+      cur.xyz += uAmp * uDir * w;
+    }
+    fragColor = cur;
+  }`;
+
+  // Pass 2: Strictly local 3x3x3 precursor step (exact transpose-gather of Iso-Var 3x3x3 splat)
+  const FS_PRECURSOR = `#version 300 es
+  precision highp float;
+  uniform sampler2D uPrevA;
+  uniform sampler2D uEmit;
+  uniform float uDec;
+  uniform float uInvTauDt;
+  uniform float uVAdt;
+  uniform float uCvarA;
+  uniform int uOpenBox;
+  out vec4 fragColor;
+  ${ATLAS_COMMON}
+  void main() {
+    ivec3 v = atlasToVoxel(ivec2(gl_FragCoord.xy));
+    if (uOpenBox == 1 && (v.x == 0 || v.x == 63 || v.y == 0 || v.y == 63 || v.z == 0 || v.z == 63)) {
+      fragColor = vec4(0.0);
+      return;
+    }
+    vec3 acc = vec3(0.0);
+    for (int dz = -1; dz <= 1; dz++) {
+      for (int dy = -1; dy <= 1; dy++) {
+        for (int dx = -1; dx <= 1; dx++) {
+          ivec3 q = v + ivec3(dx, dy, dz);
+          if (uOpenBox == 1 && (q.x <= 0 || q.x >= 63 || q.y <= 0 || q.y >= 63 || q.z <= 0 || q.z >= 63)) continue;
+          ivec2 qa = voxelToAtlas((q + 64) & 63);
+          vec3 a = texelFetch(uPrevA, qa, 0).xyz * uDec + texelFetch(uEmit, qa, 0).xyz * uInvTauDt;
+          float am2 = dot(a, a);
+          if (am2 < 1e-10) continue;
+          vec3 disp = (a * inversesqrt(am2)) * uVAdt;
+          float w = w1d(-dx, disp.x, uCvarA) * w1d(-dy, disp.y, uCvarA) * w1d(-dz, disp.z, uCvarA);
+          acc += a * w;
+        }
+      }
+    }
+    fragColor = vec4(acc, 0.0);
+  }`;
+
+  // Pass 3: Update C (27-pt isotropic laplacian + local precursor) & local 3D momentum reaction/refraction/chiral twist
+  const FS_REACT = `#version 300 es
+  precision highp float;
+  uniform sampler2D uP;
+  uniform sampler2D uPreSrc;
+  uniform int uMode;     // 2 = L2, 1 = L1
+  uniform int uOpenBox;
+  uniform float uDt;
+  uniform float uKChill;
+  uniform float uInvThaw;
+  uniform float uInvCf;
+  uniform float uCoreSup;
+  uniform float uKDefl;
+  uniform float uChiral;
+  uniform float uKAbsorb;
+  uniform float uHoldGain;
+  uniform float uMThresh;
+  uniform float uMCap;
+  uniform float uFreezeKill;
+  out vec4 fragColor;
+  ${ATLAS_COMMON}
+  void main() {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    ivec3 v = atlasToVoxel(px);
+    if (uOpenBox == 1 && (v.x == 0 || v.x == 63 || v.y == 0 || v.y == 63 || v.z == 0 || v.z == 63)) {
+      fragColor = vec4(0.0);
+      return;
+    }
+
+    vec4 cur = texelFetch(uP, px, 0);
+    vec3 p = cur.xyz;
+    float C0 = cur.w;
+
+    // 27-point exact 4th-order isotropic 3D gradient & Laplacian of C
+    float cmmm = fetchV(uP, v + ivec3(-1,-1,-1), uOpenBox).w;
+    float c0mm = fetchV(uP, v + ivec3( 0,-1,-1), uOpenBox).w;
+    float cpmm = fetchV(uP, v + ivec3( 1,-1,-1), uOpenBox).w;
+    float cm0m = fetchV(uP, v + ivec3(-1, 0,-1), uOpenBox).w;
+    float c00m = fetchV(uP, v + ivec3( 0, 0,-1), uOpenBox).w;
+    float cp0m = fetchV(uP, v + ivec3( 1, 0,-1), uOpenBox).w;
+    float cmpm = fetchV(uP, v + ivec3(-1, 1,-1), uOpenBox).w;
+    float c0pm = fetchV(uP, v + ivec3( 0, 1,-1), uOpenBox).w;
+    float cppm = fetchV(uP, v + ivec3( 1, 1,-1), uOpenBox).w;
+
+    float cmm0 = fetchV(uP, v + ivec3(-1,-1, 0), uOpenBox).w;
+    float c0m0 = fetchV(uP, v + ivec3( 0,-1, 0), uOpenBox).w;
+    float cpm0 = fetchV(uP, v + ivec3( 1,-1, 0), uOpenBox).w;
+    float cm00 = fetchV(uP, v + ivec3(-1, 0, 0), uOpenBox).w;
+    float cp00 = fetchV(uP, v + ivec3( 1, 0, 0), uOpenBox).w;
+    float cmp0 = fetchV(uP, v + ivec3(-1, 1, 0), uOpenBox).w;
+    float c0p0 = fetchV(uP, v + ivec3( 0, 1, 0), uOpenBox).w;
+    float cpp0 = fetchV(uP, v + ivec3( 1, 1, 0), uOpenBox).w;
+
+    float cmmp = fetchV(uP, v + ivec3(-1,-1, 1), uOpenBox).w;
+    float c0mp = fetchV(uP, v + ivec3( 0,-1, 1), uOpenBox).w;
+    float cpmp = fetchV(uP, v + ivec3( 1,-1, 1), uOpenBox).w;
+    float cm0p = fetchV(uP, v + ivec3(-1, 0, 1), uOpenBox).w;
+    float c00p = fetchV(uP, v + ivec3( 0, 0, 1), uOpenBox).w;
+    float cp0p = fetchV(uP, v + ivec3( 1, 0, 1), uOpenBox).w;
+    float cmpp = fetchV(uP, v + ivec3(-1, 1, 1), uOpenBox).w;
+    float c0pp = fetchV(uP, v + ivec3( 0, 1, 1), uOpenBox).w;
+    float cppp = fetchV(uP, v + ivec3( 1, 1, 1), uOpenBox).w;
+
+    float s1 = cm00 + cp00 + c0m0 + c0p0 + c00m + c00p;
+    float s2 = cmm0 + cpm0 + cmp0 + cpp0 + cm0m + cp0m + cm0p + cp0p + c0mm + c0pm + c0mp + c0pp;
+    float s3 = cmmm + cpmm + cmpm + cppm + cmmp + cpmp + cmpp + cppp;
+    float lapC = (4.0/9.0)*s1 + (1.0/9.0)*s2 + (1.0/36.0)*s3 - (38.0/9.0)*C0;
+
+    // 1. Updated C_new from local precursor
+    float src = length(texelFetch(uPreSrc, px, 0).xyz);
+    if (uMode == 1 && uCoreSup > 1e-5) {
+      src /= (1.0 + dot(p, p) / (uCoreSup * uCoreSup));
+    }
+    float cNew = max(0.0, C0 + (uKChill * src - C0 * uInvThaw + 0.05 * lapC) * uDt);
+
+    // 2. Local momentum refraction + optional chiral twist + absorption + Allee hold
+    float m2 = dot(p, p);
+    if (m2 < 1e-10) {
+      fragColor = vec4(0.0, 0.0, 0.0, cNew);
+      return;
+    }
+    float m = sqrt(m2);
+    vec3 u = p / m;
+
+    const float wf = 2.0/9.0, we = 1.0/18.0, wc = 1.0/72.0;
+    vec3 gC = vec3(
+      wf*(cp00-cm00) + we*((cpm0-cmm0)+(cpp0-cmp0)+(cp0m-cm0m)+(cp0p-cm0p)) + wc*((cpmm-cmmm)+(cppm-cmpm)+(cpmp-cmmp)+(cppp-cmpp)),
+      wf*(c0p0-c0m0) + we*((cmp0-cmm0)+(cpp0-cpm0)+(c0pm-c0mm)+(c0pp-c0mp)) + wc*((cmpm-cmmm)+(cppm-cpmm)+(cmpp-cmmp)+(cppp-cpmp)),
+      wf*(c00p-c00m) + we*((cm0p-cm0m)+(cp0p-cp0m)+(c0mp-c0mm)+(c0pp-c0pm)) + wc*((cmmp-cmmm)+(cpmp-cpmm)+(cmpp-cmpm)+(cppp-cppm))
+    );
+    float gMag = length(gC);
+    float uG = dot(u, gC);
+
+    float rC = cNew * uInvCf;
+    float rC2 = rC * rC;
+    float rC4 = rC2 * rC2;
+    float fl = rC4 / (1.0 + rC4);
+    float cg = rC2 / (0.25 + rC2);
+    float steer = uKDefl * cg * uDt;
+
+    vec3 un = u - (gC - uG * u) * steer;
+    if (abs(uChiral) > 1e-5) {
+      un += cross(u, gC) * (uChiral * steer);
+    }
+    float uLen = length(un);
+    if (uLen > 1e-7) un /= uLen;
+
+    float headOn = (gMag > 1e-6 && uG > 0.0) ? (uG / gMag) : 0.0;
+    float damp = uKAbsorb * (0.04 + 0.96 * fl * (0.35 + 0.65 * headOn));
+    float mn = m * exp(-damp * uDt);
+
+    if (uHoldGain > 0.0) {
+      float dm = uHoldGain * (mn * (mn - uMThresh) * (uMCap - mn) - uFreezeKill * fl * mn) * uDt;
+      mn = max(0.0, mn + dm);
+    }
+    fragColor = vec4(un * mn, cNew);
+  }`;
+
+  // Pass 4: Exact transpose-gather 3x3x3 isotropic conservative transport of momentum + open-box sponge
+  const FS_TRANSPORT = `#version 300 es
+  precision highp float;
+  uniform sampler2D uTmp;
+  uniform float uV0Dt;
+  uniform float uInvCf;
+  uniform float uCvarP;
+  uniform int uOpenBox;
+  out vec4 fragColor;
+  ${ATLAS_COMMON}
+  void main() {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    ivec3 v = atlasToVoxel(px);
+    float cNew = texelFetch(uTmp, px, 0).w;
+
+    vec3 accP = vec3(0.0);
+    for (int dz = -1; dz <= 1; dz++) {
+      for (int dy = -1; dy <= 1; dy++) {
+        for (int dx = -1; dx <= 1; dx++) {
+          ivec3 q = v + ivec3(dx, dy, dz);
+          if (uOpenBox == 1 && (q.x <= 0 || q.x >= 63 || q.y <= 0 || q.y >= 63 || q.z <= 0 || q.z >= 63)) continue;
+          ivec2 qa = voxelToAtlas((q + 64) & 63);
+          vec4 qt = texelFetch(uTmp, qa, 0);
+          vec3 pm = qt.xyz;
+          float m2 = dot(pm, pm);
+          if (m2 < 1e-10) continue;
+          float rC = qt.w * uInvCf;
+          float rC4 = (rC * rC) * (rC * rC);
+          float fl = rC4 / (1.0 + rC4);
+          vec3 disp = (pm * inversesqrt(m2)) * (uV0Dt * (1.0 - 0.88 * fl));
+          float w = w1d(-dx, disp.x, uCvarP) * w1d(-dy, disp.y, uCvarP) * w1d(-dz, disp.z, uCvarP);
+          accP += pm * w;
+        }
+      }
+    }
+
+    if (uOpenBox == 1) {
+      int dx = v.x < 6 ? (6 - v.x) : (v.x >= 58 ? (v.x - 57) : 0);
+      int dy = v.y < 6 ? (6 - v.y) : (v.y >= 58 ? (v.y - 57) : 0);
+      int dz = v.z < 6 ? (6 - v.z) : (v.z >= 58 ? (v.z - 57) : 0);
+      int d = max(dx, max(dy, dz));
+      if (d > 0) {
+        float tf = float(d) / 6.0;
+        float att = exp(-0.9 * tf * tf);
+        accP *= att;
+        cNew *= att;
+      }
+    }
+    fragColor = vec4(accP, cNew);
+  }`;
+
+  // Pass 5: Open-box sponge pass for A1 / A2 precursors
+  const FS_SPONGE_A = `#version 300 es
+  precision highp float;
+  uniform sampler2D uA;
+  uniform int uOpenBox;
+  out vec4 fragColor;
+  ${ATLAS_COMMON}
+  void main() {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    vec4 a = texelFetch(uA, px, 0);
+    if (uOpenBox == 1) {
+      ivec3 v = atlasToVoxel(px);
+      int dx = v.x < 6 ? (6 - v.x) : (v.x >= 58 ? (v.x - 57) : 0);
+      int dy = v.y < 6 ? (6 - v.y) : (v.y >= 58 ? (v.y - 57) : 0);
+      int dz = v.z < 6 ? (6 - v.z) : (v.z >= 58 ? (v.z - 57) : 0);
+      int d = max(dx, max(dy, dz));
+      if (d > 0) {
+        float tf = float(d) / 6.0;
+        a.xyz *= exp(-0.9 * tf * tf);
+      }
+    }
+    fragColor = a;
+  }`;
+
+  // Pass 6: Real-time 3D Volumetric Raymarcher with sculptural rim-lit gold tubes & translucent chill dome
+  const FS_RENDER = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform sampler2D uP;
+  uniform sampler2D uPre;
+  uniform vec2 uRes;
+  uniform float uYaw;
+  uniform float uPitch;
+  uniform float uDist;
+  uniform float uInvCf;
+  uniform float uCutaway;
+  uniform float uHaze;
+  uniform int uViewMode; // 0: Mom+Chill, 1: Mom Tubes Only, 2: Chill Dome C, 3: Precursor a
+  uniform int uLightTheme;
+  out vec4 fragColor;
+
+  vec2 tileCoord(float x, float y, float zSlice) {
+    float tx = mod(zSlice, 8.0);
+    float ty = floor(zSlice / 8.0);
+    return vec2((tx * 64.0 + x + 0.5) / 512.0, (ty * 64.0 + y + 0.5) / 512.0);
+  }
+
+  // Smooth trilinear lookup from 64^3 2D atlas (p in [0..63])
+  vec4 sampleTrilinear(sampler2D tex, vec3 p) {
+    vec3 pc = clamp(p, vec3(0.0), vec3(62.999));
+    vec3 f = fract(pc);
+    vec3 i0 = floor(pc);
+    vec3 i1 = min(i0 + 1.0, vec3(63.0));
+
+    vec4 c000 = texelFetch(tex, ivec2(int(mod(i0.z,8.0))*64 + int(i0.x), int(floor(i0.z/8.0))*64 + int(i0.y)), 0);
+    vec4 c100 = texelFetch(tex, ivec2(int(mod(i0.z,8.0))*64 + int(i1.x), int(floor(i0.z/8.0))*64 + int(i0.y)), 0);
+    vec4 c010 = texelFetch(tex, ivec2(int(mod(i0.z,8.0))*64 + int(i0.x), int(floor(i0.z/8.0))*64 + int(i1.y)), 0);
+    vec4 c110 = texelFetch(tex, ivec2(int(mod(i0.z,8.0))*64 + int(i1.x), int(floor(i0.z/8.0))*64 + int(i1.y)), 0);
+
+    vec4 c001 = texelFetch(tex, ivec2(int(mod(i1.z,8.0))*64 + int(i0.x), int(floor(i1.z/8.0))*64 + int(i0.y)), 0);
+    vec4 c101 = texelFetch(tex, ivec2(int(mod(i1.z,8.0))*64 + int(i1.x), int(floor(i1.z/8.0))*64 + int(i0.y)), 0);
+    vec4 c011 = texelFetch(tex, ivec2(int(mod(i1.z,8.0))*64 + int(i0.x), int(floor(i1.z/8.0))*64 + int(i1.y)), 0);
+    vec4 c111 = texelFetch(tex, ivec2(int(mod(i1.z,8.0))*64 + int(i1.x), int(floor(i1.z/8.0))*64 + int(i1.y)), 0);
+
+    vec4 c00 = mix(c000, c100, f.x);
+    vec4 c10 = mix(c010, c110, f.x);
+    vec4 c01 = mix(c001, c101, f.x);
+    vec4 c11 = mix(c011, c111, f.x);
+    return mix(mix(c00, c10, f.y), mix(c01, c11, f.y), f.z);
+  }
+
+  vec2 intersectBox(vec3 ro, vec3 rd, vec3 bmin, vec3 bmax) {
+    vec3 invR = 1.0 / rd;
+    vec3 t0 = (bmin - ro) * invR;
+    vec3 t1 = (bmax - ro) * invR;
+    vec3 tmin = min(t0, t1);
+    vec3 tmax = max(t0, t1);
+    float tn = max(max(tmin.x, tmin.y), tmin.z);
+    float tf = min(min(tmax.x, tmax.y), tmax.z);
+    return vec2(tn, tf);
+  }
+
+  // Subtle glowing bounding box edges
+  float boxEdgeGlow(vec3 p) {
+    vec3 d = abs(p) - vec3(1.0);
+    vec3 e = abs(d);
+    float ex = max(e.y, e.z);
+    float ey = max(e.x, e.z);
+    float ez = max(e.x, e.y);
+    float m = min(ex, min(ey, ez));
+    return smoothstep(0.014, 0.003, m);
+  }
+
+  void main() {
+    vec2 ndc = (gl_FragCoord.xy / uRes) * 2.0 - 1.0;
+    ndc.x *= uRes.x / uRes.y;
+
+    // Camera orbit around origin (0,0,0) with Z up
+    float cy = cos(uYaw), sy = sin(uYaw);
+    float cp = cos(uPitch), sp = sin(uPitch);
+    vec3 ro = vec3(uDist * cp * cy, uDist * cp * sy, uDist * sp);
+    vec3 fwd = normalize(-ro);
+    vec3 right = normalize(cross(fwd, vec3(0.0, 0.0, 1.0)));
+    vec3 up = cross(right, fwd);
+    vec3 rd = normalize(fwd * 1.9 + right * ndc.x + up * ndc.y);
+
+    vec3 bg = uLightTheme == 1
+      ? mix(vec3(0.95, 0.97, 0.99), vec3(0.88, 0.92, 0.97), length(ndc) * 0.45)
+      : mix(vec3(0.035, 0.055, 0.095), vec3(0.015, 0.022, 0.042), length(ndc) * 0.55);
+
+    // Cutaway trims along Y (y in [-1, 2*uCutaway - 1])
+    vec3 bmin = vec3(-1.0);
+    vec3 bmax = vec3(1.0, 2.0 * uCutaway - 1.0, 1.0);
+    vec2 hit = intersectBox(ro, rd, bmin, bmax);
+
+    vec3 col = vec3(0.0);
+    float alpha = 0.0;
+
+    // Subtle full-box outer wireframe reference
+    vec2 hitFull = intersectBox(ro, rd, vec3(-1.0), vec3(1.0));
+    float wire = 0.0;
+    if (hitFull.x < hitFull.y && hitFull.y > 0.0) {
+      if (hitFull.x > 0.0) wire += boxEdgeGlow(ro + rd * hitFull.x) * 0.35;
+      wire += boxEdgeGlow(ro + rd * hitFull.y) * 0.20;
+    }
+
+    if (hit.x < hit.y && hit.y > 0.0) {
+      float tStart = max(0.0, hit.x);
+      float tEnd = hit.y;
+      const int STEPS = 84;
+      float dt = (tEnd - tStart) / float(STEPS);
+      // Small deterministic hash jitter to remove slice banding
+      float jitter = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+      float t = tStart + dt * jitter;
+
+      vec3 lightDir = normalize(vec3(0.55, -0.45, 0.72));
+
+      for (int i = 0; i < STEPS; i++) {
+        if (alpha > 0.96) break;
+        vec3 wp = ro + rd * t;
+        vec3 vp = (wp * 0.5 + 0.5) * 63.0;
+        vec4 s = sampleTrilinear(uP, vp);
+        float pMag = length(s.xyz);
+        float cNorm = s.w * uInvCf;
+
+        vec3 srcCol = vec3(0.0);
+        float srcA = 0.0;
+
+        // 1. Chill dome C (or Precursor wave a)
+        if (uViewMode == 0 || uViewMode == 2) {
+          float hazeGain = (uViewMode == 2) ? 1.8 : uHaze;
+          if (cNorm > 0.12 && hazeGain > 0.01) {
+            float tc = smoothstep(0.12, 1.6, cNorm);
+            float core = smoothstep(0.80, 2.0, cNorm);
+            vec3 cCol = mix(vec3(0.06, 0.58, 0.98), vec3(0.80, 0.96, 1.0), core);
+            float aC = tc * 0.064 * hazeGain * (dt * 42.0);
+            srcCol += cCol * aC;
+            srcA += aC;
+          }
+        } else if (uViewMode == 3) {
+          float aMag = length(sampleTrilinear(uPre, vp).xyz);
+          if (aMag > 0.015) {
+            float ta = smoothstep(0.015, 0.18, aMag);
+            vec3 aCol = mix(vec3(0.45, 0.25, 0.95), vec3(0.45, 0.95, 1.0), ta);
+            float aA = ta * 0.14 * (dt * 42.0);
+            srcCol += aCol * aA;
+            srcA += aA;
+          }
+        }
+
+        // 2. Sculptural 3D Momentum Tubes / Torus Rings (|p|)
+        if (uViewMode != 2 && pMag > 0.14) {
+          float u = smoothstep(0.14, 0.92, pMag);
+          // Estimate local surface normal for solid 3D shading
+          float px1 = length(sampleTrilinear(uP, vp + vec3(1.2, 0.0, 0.0)).xyz);
+          float py1 = length(sampleTrilinear(uP, vp + vec3(0.0, 1.2, 0.0)).xyz);
+          float pz1 = length(sampleTrilinear(uP, vp + vec3(0.0, 0.0, 1.2)).xyz);
+          vec3 nrm = normalize(vec3(pMag - px1, pMag - py1, pMag - pz1) + 1e-4);
+          float diff = 0.52 + 0.48 * max(0.0, dot(nrm, lightDir));
+          float rim = pow(1.0 - abs(dot(nrm, -rd)), 2.0) * 0.45;
+          // Color subtly encodes Z-flow polarity (warm gold + orange-amber depth + white-hot crest)
+          float zPol = s.z / (pMag + 1e-5);
+          vec3 baseP = mix(vec3(0.98, 0.42, 0.08), vec3(1.0, 0.78, 0.18), 0.5 + 0.5 * zPol);
+          vec3 pCol = mix(baseP, vec3(1.0, 0.97, 0.80), u * u) * diff + vec3(1.0, 0.85, 0.40) * rim;
+          float aP = pow(u, 1.15) * 0.44 * (dt * 42.0);
+          srcCol += pCol * aP;
+          srcA += aP;
+        }
+
+        // Cutaway cross-section bright highlight right at the cut face (when uCutaway < 0.98)
+        if (uCutaway < 0.98 && i == 0 && hit.x > 0.0 && abs(wp.y - bmax.y) < 0.02) {
+          if (pMag > 0.16) {
+            srcCol += vec3(1.0, 0.95, 0.65) * smoothstep(0.16, 0.85, pMag) * 0.75;
+            srcA += 0.65 * smoothstep(0.16, 0.85, pMag);
+          } else if (cNorm > 0.25) {
+            srcCol += vec3(0.35, 0.85, 1.0) * smoothstep(0.25, 1.6, cNorm) * 0.28;
+            srcA += 0.22 * smoothstep(0.25, 1.6, cNorm);
+          }
+        }
+
+        if (srcA > 0.0005) {
+          float sa = clamp(srcA, 0.0, 0.95);
+          col += (1.0 - alpha) * srcCol;
+          alpha += (1.0 - alpha) * sa;
+        }
+        t += dt;
+      }
+    }
+
+    vec3 wireCol = uLightTheme == 1 ? vec3(0.35, 0.45, 0.60) : vec3(0.35, 0.52, 0.72);
+    vec3 outCol = col + (1.0 - alpha) * bg + wire * wireCol;
+    // Gentle filmic tone mapping
+    outCol = outCol / (1.0 + outCol * 0.22);
+    fragColor = vec4(pow(clamp(outCol, 0.0, 1.0), vec3(1.0 / 1.05)), 1.0);
+  }`;
+
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(sh) || 'Shader compile error');
+    }
+    return sh;
+  }
+  function makeProg(fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, VS_QUAD));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(p) || 'Program link error');
+    }
+    return p;
+  }
+
+  let progInject, progPrecursor, progReact, progTransport, progSpongeA, progRender;
+  try {
+    progInject    = makeProg(FS_INJECT);
+    progPrecursor = makeProg(FS_PRECURSOR);
+    progReact     = makeProg(FS_REACT);
+    progTransport = makeProg(FS_TRANSPORT);
+    progSpongeA   = makeProg(FS_SPONGE_A);
+    progRender    = makeProg(FS_RENDER);
+  } catch (err) {
+    showErr('WebGL2 Shader Error: ' + err.message);
+    return;
+  }
+
+  function makeTexFBO() {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, ATLAS, ATLAS, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      throw new Error('Incomplete RGBA16F framebuffer');
+    }
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    return { tex, fbo };
+  }
+
+  let texP, texA1, texA2, texTmp;
+  try {
+    texP   = [makeTexFBO(), makeTexFBO()];
+    texA1  = [makeTexFBO(), makeTexFBO()];
+    texA2  = [makeTexFBO(), makeTexFBO()];
+    texTmp = makeTexFBO();
+  } catch (err) {
+    showErr('WebGL2 FBO Error: ' + err.message);
+    return;
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+
+  let curP = 0, curA1 = 0, curA2 = 0;
+
+  // Simulation state & C-verified 3D parameters
+  const P = {
+    mode: 2,          // 2 = L2 Pure 3x3x3, 1 = L1 Fluid 3x3x3
+    v0: 1.20,
+    cFreeze: 1.10,
+    kChill: 3.00,
+    tauThaw: 9.5,
+    kAbsorb: 0.14,
+    kDefl: 2.40,
+    chiral: 0.00,
+    holdGain: 4.20,
+    mThresh: 0.14,
+    mCap: 0.95,
+    freezeKill: 0.38,
+    substeps: 5,
+    vA: 5.5,
+    tauA: 1.15,
+    coreSup: 0.25
+  };
+
+  let preset = 'torus';
+  let openBox = 1;
+  let viewMode = 0;
+  const VIEW_NAMES = ['View: Momentum + Chill', 'View: Momentum Tubes', 'View: Chill Dome C', 'View: Local Precursor a'];
+  let playing = true;
+  let autoOrbit = true;
+  let stepsPerFrame = 2;
+  let stepCount = 0;
+
+  let yaw = 0.65, pitch = 0.38, camDist = 2.75;
+  let cutaway = 1.00, chillHaze = 0.75;
+
+  function bindTex(unit, tex) {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+  }
+  function clearAllBuffers() {
+    gl.viewport(0, 0, ATLAS, ATLAS);
+    gl.clearColor(0, 0, 0, 0);
+    for (const buf of [texP[0], texP[1], texA1[0], texA1[1], texA2[0], texA2[1], texTmp]) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, buf.fbo);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    curP = 0; curA1 = 0; curA2 = 0;
+  }
+
+  function injectPush3D(ox, oy, oz, ux, uy, uz, amp, sigma) {
+    const len = Math.hypot(ux, uy, uz) || 1;
+    const dst = 1 - curP;
+    gl.viewport(0, 0, ATLAS, ATLAS);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, texP[dst].fbo);
+    gl.useProgram(progInject);
+    bindTex(0, texP[curP].tex);
+    gl.uniform1i(gl.getUniformLocation(progInject, 'uP'), 0);
+    gl.uniform3f(gl.getUniformLocation(progInject, 'uOrigin'), ox, oy, oz);
+    gl.uniform3f(gl.getUniformLocation(progInject, 'uDir'), ux / len, uy / len, uz / len);
+    gl.uniform1f(gl.getUniformLocation(progInject, 'uAmp'), amp);
+    gl.uniform1f(gl.getUniformLocation(progInject, 'uSigma'), sigma);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    curP = dst;
+  }
+
+  function step3D() {
+    gl.viewport(0, 0, ATLAS, ATLAS);
+
+    // 1. Fast local 3x3x3 precursor substeps
+    const dts = DT / P.substeps;
+    const dec = Math.exp(-dts / P.tauA);
+    const invTauDt = dts / P.tauA;
+    const vAdt = P.vA * dts;
+
+    gl.useProgram(progPrecursor);
+    gl.uniform1i(gl.getUniformLocation(progPrecursor, 'uPrevA'), 0);
+    gl.uniform1i(gl.getUniformLocation(progPrecursor, 'uEmit'), 1);
+    gl.uniform1f(gl.getUniformLocation(progPrecursor, 'uDec'), dec);
+    gl.uniform1f(gl.getUniformLocation(progPrecursor, 'uInvTauDt'), invTauDt);
+    gl.uniform1f(gl.getUniformLocation(progPrecursor, 'uVAdt'), vAdt);
+    gl.uniform1f(gl.getUniformLocation(progPrecursor, 'uCvarA'), CVAR_A);
+    gl.uniform1i(gl.getUniformLocation(progPrecursor, 'uOpenBox'), openBox);
+
+    for (let s = 0; s < P.substeps; s++) {
+      // Stage 1: psi -> a1
+      const nextA1 = 1 - curA1;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, texA1[nextA1].fbo);
+      bindTex(0, texA1[curA1].tex);
+      bindTex(1, texP[curP].tex);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      curA1 = nextA1;
+
+      // Stage 2 (L2): a1 -> a2
+      if (P.mode === 2) {
+        const nextA2 = 1 - curA2;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, texA2[nextA2].fbo);
+        bindTex(0, texA2[curA2].tex);
+        bindTex(1, texA1[curA1].tex);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        curA2 = nextA2;
+      }
+    }
+
+    // 2. React + Update C -> texTmp
+    gl.bindFramebuffer(gl.FRAMEBUFFER, texTmp.fbo);
+    gl.useProgram(progReact);
+    bindTex(0, texP[curP].tex);
+    bindTex(1, P.mode === 2 ? texA2[curA2].tex : texA1[curA1].tex);
+    gl.uniform1i(gl.getUniformLocation(progReact, 'uP'), 0);
+    gl.uniform1i(gl.getUniformLocation(progReact, 'uPreSrc'), 1);
+    gl.uniform1i(gl.getUniformLocation(progReact, 'uMode'), P.mode);
+    gl.uniform1i(gl.getUniformLocation(progReact, 'uOpenBox'), openBox);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uDt'), DT);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uKChill'), P.kChill);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uInvThaw'), 1.0 / P.tauThaw);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uInvCf'), 1.0 / P.cFreeze);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uCoreSup'), P.coreSup);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uKDefl'), P.kDefl);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uChiral'), P.chiral);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uKAbsorb'), P.kAbsorb);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uHoldGain'), P.holdGain);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uMThresh'), P.mThresh);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uMCap'), P.mCap);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uFreezeKill'), P.freezeKill);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 3. Conservative 3x3x3 Iso-Var Transport of Momentum -> texP[nextP]
+    const nextP = 1 - curP;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, texP[nextP].fbo);
+    gl.useProgram(progTransport);
+    bindTex(0, texTmp.tex);
+    gl.uniform1i(gl.getUniformLocation(progTransport, 'uTmp'), 0);
+    gl.uniform1f(gl.getUniformLocation(progTransport, 'uV0Dt'), P.v0 * DT);
+    gl.uniform1f(gl.getUniformLocation(progTransport, 'uInvCf'), 1.0 / P.cFreeze);
+    gl.uniform1f(gl.getUniformLocation(progTransport, 'uCvarP'), CVAR_P);
+    gl.uniform1i(gl.getUniformLocation(progTransport, 'uOpenBox'), openBox);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    curP = nextP;
+
+    // 4. Open-box sponge on precursors A1 / A2
+    if (openBox === 1) {
+      gl.useProgram(progSpongeA);
+      gl.uniform1i(gl.getUniformLocation(progSpongeA, 'uA'), 0);
+      gl.uniform1i(gl.getUniformLocation(progSpongeA, 'uOpenBox'), 1);
+      const nA1 = 1 - curA1;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, texA1[nA1].fbo);
+      bindTex(0, texA1[curA1].tex);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      curA1 = nA1;
+      if (P.mode === 2) {
+        const nA2 = 1 - curA2;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, texA2[nA2].fbo);
+        bindTex(0, texA2[curA2].tex);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        curA2 = nA2;
+      }
+    }
+
+    stepCount++;
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = canvas.getBoundingClientRect();
+    const w = Math.max(300, Math.round((r.width || 860) * dpr));
+    const h = Math.max(260, Math.round((r.height || 520) * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+    }
+  }
+
+  function renderVolume() {
+    resize();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.useProgram(progRender);
+    bindTex(0, texP[curP].tex);
+    bindTex(1, P.mode === 2 ? texA2[curA2].tex : texA1[curA1].tex);
+    gl.uniform1i(gl.getUniformLocation(progRender, 'uP'), 0);
+    gl.uniform1i(gl.getUniformLocation(progRender, 'uPre'), 1);
+    gl.uniform2f(gl.getUniformLocation(progRender, 'uRes'), canvas.width, canvas.height);
+    gl.uniform1f(gl.getUniformLocation(progRender, 'uYaw'), yaw);
+    gl.uniform1f(gl.getUniformLocation(progRender, 'uPitch'), pitch);
+    gl.uniform1f(gl.getUniformLocation(progRender, 'uDist'), camDist);
+    gl.uniform1f(gl.getUniformLocation(progRender, 'uInvCf'), 1.0 / P.cFreeze);
+    gl.uniform1f(gl.getUniformLocation(progRender, 'uCutaway'), cutaway);
+    gl.uniform1f(gl.getUniformLocation(progRender, 'uHaze'), chillHaze);
+    gl.uniform1i(gl.getUniformLocation(progRender, 'uViewMode'), viewMode);
+    gl.uniform1i(gl.getUniformLocation(progRender, 'uLightTheme'), document.documentElement.classList.contains('light') ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    const engTag = P.mode === 2 ? '3D L2 (3×3×3 Pure)' : '3D L1 (3×3×3 Fluid)';
+    hudText.textContent = `${engTag} · 64³ GPU · t=${stepCount} · χ=${P.chiral >= 0 ? '+' : ''}${P.chiral.toFixed(2)}`;
+  }
+
+  function applyPreset(name) {
+    preset = name;
+    if (name === 'torus' || name === 'diag' || name === 'head' || name === 'graze') {
+      P.mode = 2; P.tauA = 1.15; P.kChill = 3.00; P.holdGain = 4.20; P.mThresh = 0.14; P.chiral = 0.00;
+    } else if (name === 'l1ring') {
+      P.mode = 1; P.tauA = 1.80; P.kChill = 1.80; P.holdGain = 3.00; P.mThresh = 0.14; P.chiral = 0.00;
+    } else if (name === 'chiral') {
+      P.mode = 1; P.tauA = 1.80; P.kChill = 1.70; P.holdGain = 3.10; P.mThresh = 0.14; P.chiral = 0.18;
+    }
+    syncUI();
+    reset3D();
+  }
+
+  function reset3D() {
+    clearAllBuffers();
+    stepCount = 0;
+    const c = N * 0.5;
+    if (preset === 'torus' || preset === 'l1ring' || preset === 'chiral') {
+      injectPush3D(c, c, c + 2.0, 0, 0, 1, 1.85, 2.8);
+    } else if (preset === 'diag') {
+      const d = 1 / Math.sqrt(3);
+      injectPush3D(c, c, c, d, d, d, 1.85, 2.8);
+    } else if (preset === 'head') {
+      injectPush3D(c, c, c - 12.0, 0, 0, +1, 1.85, 2.8);
+      injectPush3D(c, c, c + 12.0, 0, 0, -1, 1.85, 2.8);
+    } else if (preset === 'graze') {
+      injectPush3D(c - 5.0, c, c - 12.0, 0, 0, +1, 1.85, 2.8);
+      injectPush3D(c + 5.0, c, c + 12.0, 0, 0, -1, 1.85, 2.8);
+    }
+    renderVolume();
+  }
+
+  function fire3DStrike() {
+    // Launch a fresh narrow push from the camera's right flank straight through center
+    const c = N * 0.5;
+    const sx = c + Math.cos(yaw + 0.8) * 18.0;
+    const sy = c + Math.sin(yaw + 0.8) * 18.0;
+    const sz = c - 4.0;
+    injectPush3D(sx, sy, sz, c - sx, c - sy, c - sz, 1.85, 2.8);
+    renderVolume();
+  }
+
+  // UI wiring
+  const el = (id) => document.getElementById(id);
+  const btnL2 = el('btnL2'), btnL1 = el('btnL1');
+  const btnTorus = el('btnTorus'), btnL1Ring = el('btnL1Ring'), btnChiral = el('btnChiral');
+  const btnDiag = el('btnDiag'), btnHead = el('btnHead'), btnGraze = el('btnGraze');
+  const btnStrike = el('btnStrike'), btnPlay = el('btnPlay'), btnStep = el('btnStep'), btnReset = el('btnReset');
+  const btnView = el('btnView'), btnOrbit = el('btnOrbit'), btnBox = el('btnBox'), btnSpeed = el('btnSpeed');
+  const slChill = el('slChill'), valChill = el('valChill');
+  const slHold = el('slHold'), valHold = el('valHold');
+  const slChi = el('slChi'), valChi = el('valChi');
+  const slCut = el('slCut'), valCut = el('valCut');
+  const slHaze = el('slHaze'), valHaze = el('valHaze');
+
+  function syncUI() {
+    btnL2.classList.toggle('active', P.mode === 2);
+    btnL1.classList.toggle('active', P.mode === 1);
+    btnTorus.classList.toggle('active', preset === 'torus');
+    btnL1Ring.classList.toggle('active', preset === 'l1ring');
+    btnChiral.classList.toggle('active', preset === 'chiral');
+    btnDiag.classList.toggle('active', preset === 'diag');
+    btnHead.classList.toggle('active', preset === 'head');
+    btnGraze.classList.toggle('active', preset === 'graze');
+    btnPlay.textContent = playing ? '⏸ Pause' : '▶ Play';
+    btnPlay.classList.toggle('active', playing);
+    btnView.textContent = VIEW_NAMES[viewMode];
+    btnOrbit.textContent = autoOrbit ? 'Auto-Orbit: ON' : 'Auto-Orbit: OFF';
+    btnOrbit.classList.toggle('active', autoOrbit);
+    btnBox.textContent = openBox === 1 ? 'Open Box' : '3D Torus Box';
+    btnBox.classList.toggle('active', openBox === 1);
+    btnSpeed.textContent = `Speed: ${stepsPerFrame}×`;
+
+    slChill.value = P.kChill; valChill.textContent = P.kChill.toFixed(2);
+    slHold.value = P.holdGain; valHold.textContent = P.holdGain.toFixed(2);
+    slChi.value = P.chiral; valChi.textContent = `${P.chiral >= 0 ? '+' : ''}${P.chiral.toFixed(2)}`;
+    slCut.value = cutaway; valCut.textContent = cutaway.toFixed(2);
+    slHaze.value = chillHaze; valHaze.textContent = chillHaze.toFixed(2);
+  }
+
+  const btnTheme = el('btnTheme');
+  if (btnTheme) btnTheme.onclick = () => {
+    const light = document.documentElement.classList.toggle('light');
+    btnTheme.textContent = light ? '☾ Dark' : '☀ Light';
+    renderVolume();
+  };
+  btnL2.onclick = () => {
+    P.mode = 2; P.tauA = 1.15; P.kChill = 3.00; P.holdGain = 4.20;
+    syncUI(); reset3D();
+  };
+  btnL1.onclick = () => {
+    P.mode = 1; P.tauA = 1.80; P.kChill = 1.80; P.holdGain = 3.00;
+    syncUI(); reset3D();
+  };
+  btnTorus.onclick  = () => applyPreset('torus');
+  btnL1Ring.onclick = () => applyPreset('l1ring');
+  btnChiral.onclick = () => applyPreset('chiral');
+  btnDiag.onclick   = () => applyPreset('diag');
+  btnHead.onclick   = () => applyPreset('head');
+  btnGraze.onclick  = () => applyPreset('graze');
+  btnStrike.onclick = () => fire3DStrike();
+  btnPlay.onclick   = () => { playing = !playing; syncUI(); };
+  btnStep.onclick   = () => { playing = false; syncUI(); step3D(); renderVolume(); };
+  btnReset.onclick  = () => reset3D();
+  btnView.onclick   = () => { viewMode = (viewMode + 1) % 4; syncUI(); renderVolume(); };
+  btnOrbit.onclick  = () => { autoOrbit = !autoOrbit; syncUI(); };
+  btnBox.onclick    = () => { openBox = 1 - openBox; syncUI(); };
+  btnSpeed.onclick  = () => { stepsPerFrame = stepsPerFrame === 1 ? 2 : (stepsPerFrame === 2 ? 4 : 1); syncUI(); };
+
+  slChill.oninput = () => { P.kChill = parseFloat(slChill.value); valChill.textContent = P.kChill.toFixed(2); };
+  slHold.oninput  = () => { P.holdGain = parseFloat(slHold.value); valHold.textContent = P.holdGain.toFixed(2); };
+  slChi.oninput   = () => { P.chiral = parseFloat(slChi.value); valChi.textContent = `${P.chiral >= 0 ? '+' : ''}${P.chiral.toFixed(2)}`; };
+  slCut.oninput   = () => { cutaway = parseFloat(slCut.value); valCut.textContent = cutaway.toFixed(2); renderVolume(); };
+  slHaze.oninput  = () => { chillHaze = parseFloat(slHaze.value); valHaze.textContent = chillHaze.toFixed(2); renderVolume(); };
+
+  // Orbit drag & scroll zoom
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    yaw -= dx * 0.008;
+    pitch = Math.max(-1.42, Math.min(1.42, pitch + dy * 0.008));
+    renderVolume();
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    camDist = Math.max(1.7, Math.min(6.0, camDist * (1 + e.deltaY * 0.0012)));
+    renderVolume();
+  }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { e.preventDefault(); playing = !playing; syncUI(); }
+    else if (e.key === 'f' || e.key === 'F') { fire3DStrike(); }
+    else if (e.key === 'v' || e.key === 'V') { viewMode = (viewMode + 1) % 4; syncUI(); renderVolume(); }
+    else if (e.key === 'o' || e.key === 'O') { autoOrbit = !autoOrbit; syncUI(); }
+    else if (e.key === 'b' || e.key === 'B') { openBox = 1 - openBox; syncUI(); }
+    else if (e.key === 'r' || e.key === 'R') { reset3D(); }
+  });
+  window.addEventListener('resize', renderVolume);
+  window.addEventListener('themechange', renderVolume);
+
+  function frame() {
+    if (playing) {
+      for (let i = 0; i < stepsPerFrame; i++) step3D();
+    }
+    if (autoOrbit && !dragging) {
+      yaw += 0.0045;
+    }
+    renderVolume();
+    requestAnimationFrame(frame);
+  }
+
+  applyPreset('torus');
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
