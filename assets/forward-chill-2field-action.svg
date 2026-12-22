@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 468" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2700 1170" role="img" aria-label="2-Field Forward-Chilling Momentum Action Diagram" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif">
   <defs>
     <!-- Soft glow filters -->
     <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
@@ -50,6 +50,7 @@
       <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#e2e8f0"/>
     </marker>
   </defs>
+  <g transform="scale(2.5)">
 
   <!-- Outer background -->
   <rect width="1080" height="468" rx="14" fill="#0b1018"/>
@@ -228,5 +229,6 @@
     <rect x="12" y="330" width="308" height="42" rx="7" fill="#0b1018" stroke="#1e293b"/>
     <text x="166" y="348" fill="#fde68a" font-size="12" font-family="ui-monospace, Menlo, monospace" text-anchor="middle">Chill=1.15 · C_f=1.10 · τ=9.5 · Hold=1.25</text>
     <text x="166" y="364" fill="#94a3b8" font-size="12" text-anchor="middle">Sub-critical orbit: max C/C_f ≈ 0.80</text>
+  </g>
   </g>
 </svg>

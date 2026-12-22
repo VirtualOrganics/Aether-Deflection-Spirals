@@ -32,7 +32,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 At the center of the emergent 2D continuum model (`forward-chill.html`) is a **coupled non-fluid 2-field PDE system** — pairing a complex directed-momentum field $\psi = p_x + i p_y$ with a cumulative forward-projected chilling/freezing barrier field $C \ge 0$, with **zero isotropic fluid pressure (`−∇P`)** and **zero hardcoded deflection angles**:
 
 <p align="center">
-  <img src="assets/forward-chill-equations.svg" alt="Governing Continuum Equations of the 2D Forward-Chilling Momentum Medium: Field A Complex Momentum Wave and Field B Cumulative Forward Chill Cone" width="880" />
+  <img src="assets/forward-chill-equations.png" alt="Governing Continuum Equations of the 2D Forward-Chilling Momentum Medium: Field A Complex Momentum Wave and Field B Cumulative Forward Chill Cone" width="880" />
 </p>
 
 ### Coupled Complex-Wave Form
@@ -130,7 +130,7 @@ An emergent **non-fluid 2-field continuum prototype** (zero Navier–Stokes `−
 - **Interactive Modes &amp; Grid-Cell Microscope:** Includes **`Head-On`** (opposing forward cooling cones deflecting at arm's length), **`1-Push Passive`** (`Self-Hold = 0`), **`Sustained`**, click-and-drag launch at any angle, and **Grid-Cell Microscope Zoom** (`Z` = `4.5×`, `X` = `8×`, `Arrow keys` to pan, `G` to toggle rose `−∇C` downhill refraction slope arrows, `V` to cycle views, `R` to reset, `Space` to pause, `H` to hide HUD).
 
 <p>
-  <img src="assets/forward-chill-2field-action.svg" alt="2-Field Forward-Chilling Momentum Action Diagram: I. Advance and Cone Casting, II. Freeze Peak and 1-to-2 Split off -grad C, III. Curved Arches and Closed Loops" width="880" />
+  <img src="assets/forward-chill-2field-action.png" alt="2-Field Forward-Chilling Momentum Action Diagram: I. Advance and Cone Casting, II. Freeze Peak and 1-to-2 Split off -grad C, III. Curved Arches and Closed Loops" width="880" />
 </p>
 
 > **Honest scope caveats:** The widening forward cone ($s \in [3.2, 17.5]$) is a phenomenological Purwins-style nonlocal kernel rather than derived from microscopic local contacts, $C$ is stationary (no substrate recoil $F_{\text{tan}}$ yet), each grid cell stores a single momentum vector slot (so beams only stay separate when their forward freeze cones deflect them at arm's length before cores overlap), and **`1-Push Hold` / `Head-On`** use a Purwins-style cubic amplitude hold to keep split branches from fading (slide **`Self-Hold`** to `0.00` anytime to test the strictly passive limit).
@@ -215,7 +215,7 @@ Five interactive 3D geometries with drag-to-orbit camera, scroll zoom, **`Walls:
 In every ring geometry, the `45°` specular deflections (`i = 2`) bounce symmetrically (`Δv_tan = 0`), imparting only a lighter normal kick and **zero axial spin torque**. Instead, it is the **sideways-offset blocked hits (`i = 0, 1`, below `45°`, e.g. `27°` and `38°`)** stepping sideways up to each deflection corner that jam into the medium and transfer tangential momentum (`F_tan`) — producing a net **lateral shift / twist (`τ = r × F_tan`)** on every ring, and net **axial spiral thrust (`F`)** wherever inner-funnel and outer-rim geometry breaks up/down symmetry:
 
 <p>
-  <img src="assets/lateral-push-mechanism.svg" alt="Lateral Push Mechanism Diagram: Blocked Hit Impulse Decomposition, Inner Funnel Pitch Asymmetry, and Dual 3D Hard Core Outward vs Inward Spiral" width="880" />
+  <img src="assets/lateral-push-mechanism.png" alt="Lateral Push Mechanism Diagram: Blocked Hit Impulse Decomposition, Inner Funnel Pitch Asymmetry, and Dual 3D Hard Core Outward vs Inward Spiral" width="880" />
 </p>
 
 1. **Single-bend lateral shear (`27°`, `38°` vs. `45°`):** Blocked hits jam obliquely into the medium and deliver sideways tangential impulse `F_tan`; the `45°` glancing ricochet delivers normal impulse `F⊥` only (`τ = 0`).
@@ -267,7 +267,7 @@ Before lifting the cascade into 3D spirals and torus knots, the 2D foundation es
 Moving from the current 2D Forward-Chilling prototype to a **purely local, momentum-conserving, 3D emergent continuum simulation** remains an **open research question**. Standard isotropic fluids fail because scalar pressure (`−∇P`) pushes equally in all directions and washes out into radial waves or concave dents. Three leading directions are under investigation:
 
 <p>
-  <img src="assets/directional-jamming-physics.svg" alt="Directional Jamming Medium Physics: Symmetric Tensor Q vs Raw Vector Normal and Energy-Returning Corner Cycle" width="760" />
+  <img src="assets/directional-jamming-physics.png" alt="Directional Jamming Medium Physics: Symmetric Tensor Q vs Raw Vector Normal and Energy-Returning Corner Cycle" width="760" />
 </p>
 
 1. **Localizing the Forward Cone into a Fast Precursor PDE (Path to 3D):**
