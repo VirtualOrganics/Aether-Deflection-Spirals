@@ -59,7 +59,7 @@
       <div class="flex items-center gap-2.5">
         <h1 class="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)]">
           Aether-Deflection-Spirals
-          <span class="text-xs font-mono font-normal text-[var(--muted-foreground)]">· 3D Forward-Chilling Momentum Medium (64³ WebGL2 · Torus &amp; Collisions)</span>
+          <span class="text-xs font-mono font-normal text-[var(--muted-foreground)]">· 3D Unified Signed-Θ Fiber Medium (64³ WebGL2)</span>
         </h1>
       </div>
       <nav class="flex flex-wrap items-center gap-1.5 text-xs">
@@ -78,15 +78,16 @@
         <button id="btnL2" class="pill engL2 active" title="Strictly local 3x3x3 2-step cascade (psi -> a1 -> a2 -> C), zero core suppression">3D L2 (Pure)</button>
         <button id="btnL1" class="pill engL1" title="Strictly local 3x3x3 1-step precursor (psi -> a1 -> C) + local core fluidization">3D L1 (Fluid)</button>
         <span class="sep"></span>
-        <button id="btnTorus"   class="pill active" title="Fundamental 1-push object in isotropic 3D space: unbroken hollow 3D torus (L2, chi=0)">L2 Torus</button>
-        <button id="btnL1Ring"  class="pill" title="L1 core-fluidized compact 3D toroidal shell (chi=0)">L1 Toroid</button>
-        <button id="btnSkew"    class="pill" title="Non-coplanar 90° skew grazing pushes (L1, chi=0.00): breaks axisymmetry & mirror symmetry purely by geometry -> discrete 3D filaments + spontaneous helicity">Skew 90° (χ=0)</button>
-        <button id="btnOblique" class="pill" title="Coplanar 90° converging twin pushes (L1, chi=0.00) -> 3-6 discrete curved 3D filaments">Oblique 90°</button>
-        <button id="btnGraze"   class="pill" title="Two parallel offset opposing pushes (L2, dx=+-5.5, chi=0.00) -> non-planar 3D filaments">Offset Grazing</button>
-        <button id="btnHead"    class="pill" title="Two opposing +Z/-Z 3D torus rings (sep=24) bouncing head-on">Head-On</button>
-        <button id="btnL2Chi"   class="pill" title="L2 with weak non-pinching chiral twist (chi=0.06) -> 4-6 discrete helical filaments">L2 Weak χ</button>
-        <button id="btnChiral"  class="pill" title="L1 + chiral twist (chi=0.15, u x grad C) -> high-helicity 3D swirling loops">L1 Chiral</button>
-        <button id="btnDiag"    class="pill" title="L2 push along 3D cube body-diagonal (1,1,1)/sqrt(3) -> 3D isotropy check">Diag (1,1,1)</button>
+        <button id="btnBullet"  class="pill active" title="1D Fiber Bullet (kChill=0, kWarm=0.25, Hold=2.40, periodic box): self-guided non-bloating optical fiber (Rp=1.4)">1D Fiber Bullet</button>
+        <button id="btnSplit2"  class="pill" title="Free-Space 2-Split (5% noise, kChill=3.60, kWarm=0.45, Hold=3.80): breaks 360° donut into discrete 1D fiber branches">Free-Space 2-Split</button>
+        <button id="btnSkewF"   class="pill" title="Skew 90° Fiber Collision (chi=0, kChill=3.00, kWarm=0.25, Hold=2.60): 3-6 continuous curved 1D filaments (zero popcorn)">Skew 90° Fiber</button>
+        <button id="btnThRing"  class="pill" title="Non-swelling Theta-guided toroidal fiber ring (kChill=3.00, kWarm=0.25, Hold=2.60)">Θ-Fiber Torus</button>
+        <span class="sep"></span>
+        <button id="btnTorus"   class="pill" title="Legacy achiral L2 hollow torus control (kWarm=0.00, Hold=4.20)">L2 Torus (kW=0)</button>
+        <button id="btnL1Ring"  class="pill" title="L1 core-fluidized toroid control (kWarm=0.00, Hold=3.00)">L1 Toroid</button>
+        <button id="btnSkew"    class="pill" title="L1 Skew 90° (kWarm=0, chi=0): geometry-born helicity baseline">L1 Skew 90°</button>
+        <button id="btnL2Chi"   class="pill" title="L2 Weak Chiral (chi=+0.06, kWarm=0): 4-6 helical arms">L2 Weak χ</button>
+        <button id="btnHead"    class="pill" title="Head-On Fiber Torus Pair (kChill=3.00, kWarm=0.25, Hold=2.60)">Head-On</button>
       </div>
       <div class="flex items-center gap-1.5">
         <button id="btnStrike" class="pill" title="Fire a live oblique 3D push toward the center right now (F)">⚡ 3D Strike</button>
@@ -119,30 +120,35 @@
     </div>
 
     <!-- Bottom Live 3D Parameter Sliders -->
-    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 pt-0.5 text-xs">
-      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-0.5 text-xs">
+      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Cold front Compression Pyramid deposition rate (+Theta)">
         <span class="whitespace-nowrap">Chill Rate</span>
-        <input id="slChill" type="range" min="0.80" max="4.40" step="0.05" value="3.00" class="w-20 sm:w-24 accent-[var(--primary)]" />
-        <span id="valChill" class="font-mono tabular-nums text-[var(--foreground)] w-8">3.00</span>
+        <input id="slChill" type="range" min="0.00" max="4.40" step="0.05" value="0.00" class="w-16 sm:w-20 accent-[var(--primary)]" />
+        <span id="valChill" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.00</span>
+      </label>
+      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Warm optical-fiber core melt rate (-Theta): focuses outer rays inward via Total Internal Reflection (-grad Theta)">
+        <span class="whitespace-nowrap text-amber-300">Warm Core</span>
+        <input id="slWarm" type="range" min="0.00" max="0.80" step="0.01" value="0.25" class="w-16 sm:w-20 accent-amber-400" />
+        <span id="valWarm" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.25</span>
       </label>
       <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
         <span class="whitespace-nowrap">Self-Hold</span>
-        <input id="slHold" type="range" min="0.00" max="5.20" step="0.10" value="4.20" class="w-20 sm:w-24 accent-[var(--primary)]" />
-        <span id="valHold" class="font-mono tabular-nums text-[var(--foreground)] w-8">4.20</span>
+        <input id="slHold" type="range" min="0.00" max="5.00" step="0.10" value="2.40" class="w-16 sm:w-20 accent-[var(--primary)]" />
+        <span id="valHold" class="font-mono tabular-nums text-[var(--foreground)] w-8">2.40</span>
       </label>
-      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="3D Chiral twist-bend coupling chi * (u x grad C): 0 = achiral torus, +/- = R/L helical swirl">
+      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="3D Chiral twist-bend coupling chi * (u x grad Theta): 0 = achiral, +/- = R/L helical swirl">
         <span class="whitespace-nowrap">Chiral χ</span>
-        <input id="slChi" type="range" min="-0.40" max="0.40" step="0.02" value="0.00" class="w-20 sm:w-24 accent-[var(--primary)]" />
+        <input id="slChi" type="range" min="-0.30" max="0.30" step="0.02" value="0.00" class="w-16 sm:w-20 accent-[var(--primary)]" />
         <span id="valChi" class="font-mono tabular-nums text-[var(--foreground)] w-9">+0.00</span>
       </label>
-      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Slice cutaway plane through the 3D volume (1.0 = full volume, 0.5 = half cutaway revealing hollow core)">
+      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Slice cutaway plane through the 3D volume (1.0 = full volume, 0.5 = half cutaway)">
         <span class="whitespace-nowrap">Cutaway</span>
-        <input id="slCut" type="range" min="0.20" max="1.00" step="0.02" value="1.00" class="w-20 sm:w-24 accent-[var(--primary)]" />
+        <input id="slCut" type="range" min="0.20" max="1.00" step="0.02" value="1.00" class="w-16 sm:w-20 accent-[var(--primary)]" />
         <span id="valCut" class="font-mono tabular-nums text-[var(--foreground)] w-8">1.00</span>
       </label>
-      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Chill opacity in volumetric view">
-        <span class="whitespace-nowrap">Chill Haze</span>
-        <input id="slHaze" type="range" min="0.00" max="1.60" step="0.05" value="0.75" class="w-20 sm:w-24 accent-[var(--primary)]" />
+      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Signed Theta field opacity (ice-blue cold barrier + warm magenta-amber fiber core)">
+        <span class="whitespace-nowrap">Θ Haze</span>
+        <input id="slHaze" type="range" min="0.00" max="1.60" step="0.05" value="0.75" class="w-16 sm:w-20 accent-[var(--primary)]" />
         <span id="valHaze" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.75</span>
       </label>
     </div>
@@ -220,26 +226,35 @@
   }
   `;
 
-  // Pass 1: Inject 3D Gaussian push into P = (px, py, pz, C)
+  // Pass 1: Inject 3D Gaussian push (with optional anisotropic fiber aspect & deterministic 3D noise) into P = (px, py, pz, Theta)
   const FS_INJECT = `#version 300 es
   precision highp float;
   uniform sampler2D uP;
   uniform vec3 uOrigin;
   uniform vec3 uDir;
   uniform float uAmp;
-  uniform float uSigma;
+  uniform float uSigPerp;
+  uniform float uSigPar;
+  uniform float uNoiseAmp;
   out vec4 fragColor;
   ${ATLAS_COMMON}
+  float hash31(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.yzx + 33.33);
+    return fract((p.x + p.y) * p.z) * 2.0 - 1.0;
+  }
   void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
     ivec3 v = atlasToVoxel(px);
     vec4 cur = texelFetch(uP, px, 0);
     vec3 d = vec3(v) - uOrigin;
-    float r2 = dot(d, d);
-    float lim = 9.0 * uSigma * uSigma;
-    if (r2 < lim) {
-      float w = exp(-0.5 * r2 / (uSigma * uSigma));
-      cur.xyz += uAmp * uDir * w;
+    float par = dot(d, uDir);
+    vec3 perp = d - par * uDir;
+    float q = dot(perp, perp) / (2.0 * uSigPerp * uSigPerp) + (par * par) / (2.0 * uSigPar * uSigPar);
+    if (q < 5.0) {
+      float w = exp(-q);
+      float n = uNoiseAmp > 0.0 ? (1.0 + uNoiseAmp * hash31(vec3(v) + uOrigin * 0.37)) : 1.0;
+      cur.xyz += uAmp * n * uDir * w;
     }
     fragColor = cur;
   }`;
@@ -281,7 +296,8 @@
     fragColor = vec4(acc, 0.0);
   }`;
 
-  // Pass 3: Update C (27-pt isotropic laplacian + local precursor) & local 3D momentum reaction/refraction/chiral twist
+  // Pass 3: Unified Signed-Theta update (Theta > 0 cold front barrier, Theta < 0 warm fiber core)
+  //         + unified refraction law -kappa(Theta) (I - u u^T) grad Theta (cold-side ramp restored!)
   const FS_REACT = `#version 300 es
   precision highp float;
   uniform sampler2D uP;
@@ -290,7 +306,10 @@
   uniform int uOpenBox;
   uniform float uDt;
   uniform float uKChill;
+  uniform float uKWarm;
   uniform float uInvThaw;
+  uniform float uInvTauWarm;
+  uniform float uDiffTh;
   uniform float uInvCf;
   uniform float uCoreSup;
   uniform float uKDefl;
@@ -312,9 +331,9 @@
 
     vec4 cur = texelFetch(uP, px, 0);
     vec3 p = cur.xyz;
-    float C0 = cur.w;
+    float Th0 = cur.w;
 
-    // 27-point exact 4th-order isotropic 3D gradient & Laplacian of C
+    // 27-point exact 4th-order isotropic 3D gradient & Laplacian of signed Theta
     float cmmm = fetchV(uP, v + ivec3(-1,-1,-1), uOpenBox).w;
     float c0mm = fetchV(uP, v + ivec3( 0,-1,-1), uOpenBox).w;
     float cpmm = fetchV(uP, v + ivec3( 1,-1,-1), uOpenBox).w;
@@ -347,43 +366,53 @@
     float s1 = cm00 + cp00 + c0m0 + c0p0 + c00m + c00p;
     float s2 = cmm0 + cpm0 + cmp0 + cpp0 + cm0m + cp0m + cm0p + cp0p + c0mm + c0pm + c0mp + c0pp;
     float s3 = cmmm + cpmm + cmpm + cppm + cmmp + cpmp + cmpp + cppp;
-    float lapC = (4.0/9.0)*s1 + (1.0/9.0)*s2 + (1.0/36.0)*s3 - (38.0/9.0)*C0;
+    float lapT = (4.0/9.0)*s1 + (1.0/9.0)*s2 + (1.0/36.0)*s3 - (38.0/9.0)*Th0;
 
-    // 1. Updated C_new from local precursor
-    float src = length(texelFetch(uPreSrc, px, 0).xyz);
-    if (uMode == 1 && uCoreSup > 1e-5) {
-      src /= (1.0 + dot(p, p) / (uCoreSup * uCoreSup));
-    }
-    float cNew = max(0.0, C0 + (uKChill * src - C0 * uInvThaw + 0.05 * lapC) * uDt);
-
-    // 2. Local momentum refraction + optional chiral twist + absorption + Allee hold
+    // 1. Unified Signed-Theta update: cold front barrier (+Theta) minus warm optical-fiber core (-Theta)
     float m2 = dot(p, p);
+    float coldSrc = 0.0;
+    if (uKChill > 1e-5) {
+      float src = length(texelFetch(uPreSrc, px, 0).xyz);
+      if (uMode == 1 && uCoreSup > 1e-5) {
+        src /= (1.0 + m2 / (uCoreSup * uCoreSup));
+      }
+      coldSrc = uKChill * src;
+    }
+    float warmSrc = (uKWarm > 1e-5 && m2 > 1e-10) ? (uKWarm * (m2 / (0.25 + m2))) : 0.0;
+    float relax = (Th0 >= 0.0) ? (Th0 * uInvThaw) : (Th0 * uInvTauWarm);
+    float thNew = Th0 + (coldSrc - warmSrc - relax + uDiffTh * lapT) * uDt;
+    if (uKWarm <= 1e-5) thNew = max(0.0, thNew);
+
+    // 2. Local momentum refraction (-grad Theta) + optional chiral twist + absorption + Allee hold
     if (m2 < 1e-10) {
-      fragColor = vec4(0.0, 0.0, 0.0, cNew);
+      fragColor = vec4(0.0, 0.0, 0.0, thNew);
       return;
     }
     float m = sqrt(m2);
     vec3 u = p / m;
 
     const float wf = 2.0/9.0, we = 1.0/18.0, wc = 1.0/72.0;
-    vec3 gC = vec3(
+    vec3 gT = vec3(
       wf*(cp00-cm00) + we*((cpm0-cmm0)+(cpp0-cmp0)+(cp0m-cm0m)+(cp0p-cm0p)) + wc*((cpmm-cmmm)+(cppm-cmpm)+(cpmp-cmmp)+(cppp-cmpp)),
       wf*(c0p0-c0m0) + we*((cmp0-cmm0)+(cpp0-cpm0)+(c0pm-c0mm)+(c0pp-c0mp)) + wc*((cmpm-cmmm)+(cppm-cpmm)+(cmpp-cmmp)+(cppp-cpmp)),
       wf*(c00p-c00m) + we*((cm0p-cm0m)+(cp0p-cp0m)+(c0mp-c0mm)+(c0pp-c0pm)) + wc*((cmmp-cmmm)+(cpmp-cpmm)+(cmpp-cmpm)+(cppp-cppm))
     );
-    float gMag = length(gC);
-    float uG = dot(u, gC);
+    float gMag = length(gT);
+    float uG = dot(u, gT);
 
-    float rC = cNew * uInvCf;
-    float rC2 = rC * rC;
-    float rC4 = rC2 * rC2;
-    float fl = rC4 / (1.0 + rC4);
-    float cg = rC2 / (0.25 + rC2);
+    // Freezing lock acts ONLY on positive (cold) Theta > 0; warm fiber core (Theta <= 0) glides at full speed!
+    float thPos = max(0.0, thNew);
+    float rP = thPos * uInvCf;
+    float rP2 = rP * rP;
+    float rP4 = rP2 * rP2;
+    float fl = rP4 / (1.0 + rP4);
+    // Cold-side ramp restored on Theta > 0; full TIR focusing on warm core Theta <= 0!
+    float cg = (thNew <= 0.0 && uKWarm > 1e-5) ? 1.0 : (rP2 / (0.25 + rP2));
     float steer = uKDefl * cg * uDt;
 
-    vec3 un = u - (gC - uG * u) * steer;
+    vec3 un = u - (gT - uG * u) * steer;
     if (abs(uChiral) > 1e-5) {
-      un += cross(u, gC) * (uChiral * steer);
+      un += cross(u, gT) * (uChiral * steer);
     }
     float uLen = length(un);
     if (uLen > 1e-7) un /= uLen;
@@ -396,7 +425,7 @@
       float dm = uHoldGain * (mn * (mn - uMThresh) * (uMCap - mn) - uFreezeKill * fl * mn) * uDt;
       mn = max(0.0, mn + dm);
     }
-    fragColor = vec4(un * mn, cNew);
+    fragColor = vec4(un * mn, thNew);
   }`;
 
   // Pass 4: Exact transpose-gather 3x3x3 isotropic conservative transport of momentum + open-box sponge
@@ -425,7 +454,7 @@
           vec3 pm = qt.xyz;
           float m2 = dot(pm, pm);
           if (m2 < 1e-10) continue;
-          float rC = qt.w * uInvCf;
+          float rC = max(0.0, qt.w) * uInvCf;
           float rC4 = (rC * rC) * (rC * rC);
           float fl = rC4 / (1.0 + rC4);
           vec3 disp = (pm * inversesqrt(m2)) * (uV0Dt * (1.0 - 0.88 * fl));
@@ -593,14 +622,15 @@
         vec3 vp = (wp * 0.5 + 0.5) * 63.0;
         vec4 s = sampleTrilinear(uP, vp);
         float pMag = length(s.xyz);
-        float cNorm = s.w * uInvCf;
+        float cNorm = max(0.0, s.w) * uInvCf;
+        float wNorm = max(0.0, -s.w) * 2.2;
 
         vec3 srcCol = vec3(0.0);
         float srcA = 0.0;
 
-        // 1. Chill dome C (or Precursor wave a)
+        // 1. Signed Theta field: Cold icy-blue pyramid (+Theta) & Warm rose-coral optical-fiber channel (-Theta)
         if (uViewMode == 0 || uViewMode == 2) {
-          float hazeGain = (uViewMode == 2) ? 1.8 : uHaze;
+          float hazeGain = (uViewMode == 2) ? 1.85 : uHaze;
           if (cNorm > 0.12 && hazeGain > 0.01) {
             float tc = smoothstep(0.12, 1.6, cNorm);
             float core = smoothstep(0.80, 2.0, cNorm);
@@ -608,6 +638,14 @@
             float aC = tc * 0.064 * hazeGain * (dt * 42.0);
             srcCol += cCol * aC;
             srcA += aC;
+          }
+          if (wNorm > 0.10 && hazeGain > 0.01) {
+            float tw = smoothstep(0.10, 1.2, wNorm);
+            vec3 wCol = mix(vec3(0.85, 0.18, 0.48), vec3(1.0, 0.52, 0.28), tw);
+            float wGain = (uViewMode == 2) ? 0.16 : 0.065;
+            float aW = tw * wGain * hazeGain * (dt * 42.0);
+            srcCol += wCol * aW;
+            srcA += aW;
           }
         } else if (uViewMode == 3) {
           float aMag = length(sampleTrilinear(uPre, vp).xyz);
@@ -734,17 +772,19 @@
 
   let curP = 0, curA1 = 0, curA2 = 0;
 
-  // Simulation state & C-verified 3D parameters
+  // Simulation state & C-verified Unified Signed-Theta 3D parameters
   const P = {
     mode: 2,          // 2 = L2 Pure 3x3x3, 1 = L1 Fluid 3x3x3
     v0: 1.20,
     cFreeze: 1.10,
-    kChill: 3.00,
+    kChill: 0.00,
+    kWarm: 0.25,
     tauThaw: 9.5,
+    tauWarm: 2.5,
     kAbsorb: 0.14,
     kDefl: 2.40,
     chiral: 0.00,
-    holdGain: 4.20,
+    holdGain: 2.40,
     mThresh: 0.14,
     mCap: 0.95,
     freezeKill: 0.38,
@@ -754,10 +794,10 @@
     coreSup: 0.25
   };
 
-  let preset = 'torus';
-  let openBox = 1;
+  let preset = 'bullet';
+  let openBox = 0;
   let viewMode = 0;
-  const VIEW_NAMES = ['View: Momentum + Chill', 'View: Momentum Tubes', 'View: Chill Dome C', 'View: Local Precursor a'];
+  const VIEW_NAMES = ['View: Fiber + Signed Θ', 'View: Momentum Tubes', 'View: Signed Θ (Ice/Warm)', 'View: Local Precursor a'];
   let playing = true;
   let autoOrbit = true;
   let stepsPerFrame = 2;
@@ -780,7 +820,7 @@
     curP = 0; curA1 = 0; curA2 = 0;
   }
 
-  function injectPush3D(ox, oy, oz, ux, uy, uz, amp, sigma) {
+  function injectPush3D(ox, oy, oz, ux, uy, uz, amp, sigPerp, sigPar = sigPerp, noiseAmp = 0.0) {
     const len = Math.hypot(ux, uy, uz) || 1;
     const dst = 1 - curP;
     gl.viewport(0, 0, ATLAS, ATLAS);
@@ -791,7 +831,9 @@
     gl.uniform3f(gl.getUniformLocation(progInject, 'uOrigin'), ox, oy, oz);
     gl.uniform3f(gl.getUniformLocation(progInject, 'uDir'), ux / len, uy / len, uz / len);
     gl.uniform1f(gl.getUniformLocation(progInject, 'uAmp'), amp);
-    gl.uniform1f(gl.getUniformLocation(progInject, 'uSigma'), sigma);
+    gl.uniform1f(gl.getUniformLocation(progInject, 'uSigPerp'), sigPerp);
+    gl.uniform1f(gl.getUniformLocation(progInject, 'uSigPar'), sigPar);
+    gl.uniform1f(gl.getUniformLocation(progInject, 'uNoiseAmp'), noiseAmp);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     curP = dst;
   }
@@ -799,42 +841,42 @@
   function step3D() {
     gl.viewport(0, 0, ATLAS, ATLAS);
 
-    // 1. Fast local 3x3x3 precursor substeps
-    const dts = DT / P.substeps;
-    const dec = Math.exp(-dts / P.tauA);
-    const invTauDt = dts / P.tauA;
-    const vAdt = P.vA * dts;
+    // 1. Fast local 3x3x3 precursor substeps (skipped when kChill == 0 for pure 1D fiber speed)
+    if (P.kChill > 1e-5) {
+      const dts = DT / P.substeps;
+      const dec = Math.exp(-dts / P.tauA);
+      const invTauDt = dts / P.tauA;
+      const vAdt = P.vA * dts;
 
-    gl.useProgram(progPrecursor);
-    gl.uniform1i(gl.getUniformLocation(progPrecursor, 'uPrevA'), 0);
-    gl.uniform1i(gl.getUniformLocation(progPrecursor, 'uEmit'), 1);
-    gl.uniform1f(gl.getUniformLocation(progPrecursor, 'uDec'), dec);
-    gl.uniform1f(gl.getUniformLocation(progPrecursor, 'uInvTauDt'), invTauDt);
-    gl.uniform1f(gl.getUniformLocation(progPrecursor, 'uVAdt'), vAdt);
-    gl.uniform1f(gl.getUniformLocation(progPrecursor, 'uCvarA'), CVAR_A);
-    gl.uniform1i(gl.getUniformLocation(progPrecursor, 'uOpenBox'), openBox);
+      gl.useProgram(progPrecursor);
+      gl.uniform1i(gl.getUniformLocation(progPrecursor, 'uPrevA'), 0);
+      gl.uniform1i(gl.getUniformLocation(progPrecursor, 'uEmit'), 1);
+      gl.uniform1f(gl.getUniformLocation(progPrecursor, 'uDec'), dec);
+      gl.uniform1f(gl.getUniformLocation(progPrecursor, 'uInvTauDt'), invTauDt);
+      gl.uniform1f(gl.getUniformLocation(progPrecursor, 'uVAdt'), vAdt);
+      gl.uniform1f(gl.getUniformLocation(progPrecursor, 'uCvarA'), CVAR_A);
+      gl.uniform1i(gl.getUniformLocation(progPrecursor, 'uOpenBox'), openBox);
 
-    for (let s = 0; s < P.substeps; s++) {
-      // Stage 1: psi -> a1
-      const nextA1 = 1 - curA1;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, texA1[nextA1].fbo);
-      bindTex(0, texA1[curA1].tex);
-      bindTex(1, texP[curP].tex);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      curA1 = nextA1;
-
-      // Stage 2 (L2): a1 -> a2
-      if (P.mode === 2) {
-        const nextA2 = 1 - curA2;
-        gl.bindFramebuffer(gl.FRAMEBUFFER, texA2[nextA2].fbo);
-        bindTex(0, texA2[curA2].tex);
-        bindTex(1, texA1[curA1].tex);
+      for (let s = 0; s < P.substeps; s++) {
+        const nextA1 = 1 - curA1;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, texA1[nextA1].fbo);
+        bindTex(0, texA1[curA1].tex);
+        bindTex(1, texP[curP].tex);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
-        curA2 = nextA2;
+        curA1 = nextA1;
+
+        if (P.mode === 2) {
+          const nextA2 = 1 - curA2;
+          gl.bindFramebuffer(gl.FRAMEBUFFER, texA2[nextA2].fbo);
+          bindTex(0, texA2[curA2].tex);
+          bindTex(1, texA1[curA1].tex);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          curA2 = nextA2;
+        }
       }
     }
 
-    // 2. React + Update C -> texTmp
+    // 2. React + Unified Signed-Theta Update -> texTmp
     gl.bindFramebuffer(gl.FRAMEBUFFER, texTmp.fbo);
     gl.useProgram(progReact);
     bindTex(0, texP[curP].tex);
@@ -845,7 +887,10 @@
     gl.uniform1i(gl.getUniformLocation(progReact, 'uOpenBox'), openBox);
     gl.uniform1f(gl.getUniformLocation(progReact, 'uDt'), DT);
     gl.uniform1f(gl.getUniformLocation(progReact, 'uKChill'), P.kChill);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uKWarm'), P.kWarm);
     gl.uniform1f(gl.getUniformLocation(progReact, 'uInvThaw'), 1.0 / P.tauThaw);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uInvTauWarm'), 1.0 / P.tauWarm);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uDiffTh'), P.kWarm > 1e-5 ? 0.06 : 0.05);
     gl.uniform1f(gl.getUniformLocation(progReact, 'uInvCf'), 1.0 / P.cFreeze);
     gl.uniform1f(gl.getUniformLocation(progReact, 'uCoreSup'), P.coreSup);
     gl.uniform1f(gl.getUniformLocation(progReact, 'uKDefl'), P.kDefl);
@@ -922,20 +967,24 @@
     gl.uniform1i(gl.getUniformLocation(progRender, 'uLightTheme'), document.documentElement.classList.contains('light') ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    const engTag = P.mode === 2 ? '3D L2 (3×3×3 Pure)' : '3D L1 (3×3×3 Fluid)';
-    hudText.textContent = `${engTag} · 64³ GPU · t=${stepCount} · χ=${P.chiral >= 0 ? '+' : ''}${P.chiral.toFixed(2)}`;
+    const engTag = P.mode === 2 ? '3D L2 (Θ-Fiber)' : '3D L1 (Fluid)';
+    hudText.textContent = `${engTag} · 64³ GPU · t=${stepCount} · kW=${P.kWarm.toFixed(2)} · H=${P.holdGain.toFixed(1)} · χ=${P.chiral >= 0 ? '+' : ''}${P.chiral.toFixed(2)}`;
   }
 
   function applyPreset(name) {
     preset = name;
-    if (name === 'torus' || name === 'diag' || name === 'head' || name === 'graze') {
-      P.mode = 2; P.tauA = 1.15; P.kChill = 3.00; P.holdGain = 4.20; P.mThresh = 0.14; P.chiral = 0.00;
+    if (name === 'bullet') {
+      P.mode = 2; P.tauA = 1.15; P.kChill = 0.00; P.kWarm = 0.25; P.holdGain = 2.40; P.chiral = 0.00; openBox = 0;
+    } else if (name === 'split2') {
+      P.mode = 2; P.tauA = 1.15; P.kChill = 3.60; P.kWarm = 0.45; P.holdGain = 3.80; P.chiral = 0.00; openBox = 1;
+    } else if (name === 'skewf' || name === 'thring' || name === 'head') {
+      P.mode = 2; P.tauA = 1.15; P.kChill = 3.00; P.kWarm = 0.25; P.holdGain = 2.60; P.chiral = 0.00; openBox = 1;
+    } else if (name === 'torus') {
+      P.mode = 2; P.tauA = 1.15; P.kChill = 3.00; P.kWarm = 0.00; P.holdGain = 4.20; P.chiral = 0.00; openBox = 1;
     } else if (name === 'l2chi') {
-      P.mode = 2; P.tauA = 1.15; P.kChill = 3.00; P.holdGain = 4.20; P.mThresh = 0.14; P.chiral = 0.06;
-    } else if (name === 'l1ring' || name === 'skew' || name === 'oblique') {
-      P.mode = 1; P.tauA = 1.80; P.kChill = 1.80; P.holdGain = 3.00; P.mThresh = 0.14; P.chiral = 0.00;
-    } else if (name === 'chiral') {
-      P.mode = 1; P.tauA = 1.80; P.kChill = 1.72; P.holdGain = 3.05; P.mThresh = 0.14; P.chiral = 0.15;
+      P.mode = 2; P.tauA = 1.15; P.kChill = 3.00; P.kWarm = 0.00; P.holdGain = 4.20; P.chiral = 0.06; openBox = 1;
+    } else if (name === 'l1ring' || name === 'skew') {
+      P.mode = 1; P.tauA = 1.80; P.kChill = 1.80; P.kWarm = 0.00; P.holdGain = 3.00; P.chiral = 0.00; openBox = 1;
     }
     syncUI();
     reset3D();
@@ -944,47 +993,50 @@
   function reset3D() {
     clearAllBuffers();
     stepCount = 0;
-    const c = (N - 1) * 0.5; // Exact symmetric grid center (31.5 on 0..63)
-    if (preset === 'torus' || preset === 'l1ring' || preset === 'l2chi' || preset === 'chiral') {
-      injectPush3D(c, c, c, 0, 0, 1, 1.85, 2.8);
-    } else if (preset === 'diag') {
-      const d = 1 / Math.sqrt(3);
-      injectPush3D(c, c, c, d, d, d, 1.85, 2.8);
-    } else if (preset === 'head') {
-      injectPush3D(c, c, c - 12.0, 0, 0, +1, 1.85, 2.8);
-      injectPush3D(c, c, c + 12.0, 0, 0, -1, 1.85, 2.8);
-    } else if (preset === 'graze') {
-      injectPush3D(c - 5.0, c, c - 11.0, 0, 0, +1, 1.85, 2.8);
-      injectPush3D(c + 5.0, c, c + 11.0, 0, 0, -1, 1.85, 2.8);
-    } else if (preset === 'oblique') {
-      injectPush3D(c - 9.5, c, c - 9.5, +1, 0, +1, 1.85, 2.8);
-      injectPush3D(c + 9.5, c, c - 9.5, -1, 0, +1, 1.85, 2.8);
+    const c = (N - 1) * 0.5;
+    if (preset === 'bullet') {
+      // Slender self-guided 1D optical fiber gliding along +Z (loops continuously in 3D Torus Box)
+      injectPush3D(c, c, 16.0, 0, 0, 1, 1.35, 2.2, 4.5, 0.0);
+    } else if (preset === 'split2') {
+      // Single narrow push with 5% deterministic 3D noise -> free-space fiber split
+      injectPush3D(c, c, c, 0, 0, 1, 1.85, 2.8, 2.8, 0.05);
+    } else if (preset === 'thring') {
+      // Non-swelling Theta-guided toroidal fiber ring (5% noise)
+      injectPush3D(c, c, c, 0, 0, 1, 1.85, 2.8, 2.8, 0.05);
+    } else if (preset === 'skewf') {
+      // Two non-coplanar 90deg Theta-guided 1D fibers grazing in 3D (chi = 0)
+      injectPush3D(c - 4.5, c - 9.5, c, 0, +1, 0, 1.85, 2.4, 3.2, 0.0);
+      injectPush3D(c + 4.5, c, c - 9.5, 0, 0, +1, 1.85, 2.4, 3.2, 0.0);
+    } else if (preset === 'torus' || preset === 'l1ring' || preset === 'l2chi') {
+      injectPush3D(c, c, c, 0, 0, 1, 1.85, 2.8, 2.8, 0.0);
     } else if (preset === 'skew') {
-      // Non-coplanar 90deg skew grazing (chi = 0): breaks axisymmetry & mirror symmetry purely by geometry
-      injectPush3D(c - 4.5, c - 9.5, c, 0, +1, 0, 1.85, 2.8);
-      injectPush3D(c + 4.5, c, c - 9.5, 0, 0, +1, 1.85, 2.8);
+      injectPush3D(c - 4.5, c - 9.5, c, 0, +1, 0, 1.85, 2.8, 2.8, 0.0);
+      injectPush3D(c + 4.5, c, c - 9.5, 0, 0, +1, 1.85, 2.8, 2.8, 0.0);
+    } else if (preset === 'head') {
+      injectPush3D(c, c, c - 11.5, 0, 0, +1, 1.85, 2.6, 3.0, 0.0);
+      injectPush3D(c, c, c + 11.5, 0, 0, -1, 1.85, 2.6, 3.0, 0.0);
     }
     renderVolume();
   }
 
   function fire3DStrike() {
-    // Launch a fresh narrow push from the camera's right flank straight through center
     const c = (N - 1) * 0.5;
     const sx = c + Math.cos(yaw + 0.8) * 18.0;
     const sy = c + Math.sin(yaw + 0.8) * 18.0;
     const sz = c - 4.0;
-    injectPush3D(sx, sy, sz, c - sx, c - sy, c - sz, 1.85, 2.8);
+    injectPush3D(sx, sy, sz, c - sx, c - sy, c - sz, 1.65, 2.4, 3.2, 0.0);
     renderVolume();
   }
 
   // UI wiring
   const el = (id) => document.getElementById(id);
   const btnL2 = el('btnL2'), btnL1 = el('btnL1');
-  const btnTorus = el('btnTorus'), btnL1Ring = el('btnL1Ring'), btnSkew = el('btnSkew'), btnOblique = el('btnOblique');
-  const btnGraze = el('btnGraze'), btnHead = el('btnHead'), btnL2Chi = el('btnL2Chi'), btnChiral = el('btnChiral'), btnDiag = el('btnDiag');
+  const btnBullet = el('btnBullet'), btnSplit2 = el('btnSplit2'), btnSkewF = el('btnSkewF'), btnThRing = el('btnThRing');
+  const btnTorus = el('btnTorus'), btnL1Ring = el('btnL1Ring'), btnSkew = el('btnSkew'), btnL2Chi = el('btnL2Chi'), btnHead = el('btnHead');
   const btnStrike = el('btnStrike'), btnPlay = el('btnPlay'), btnStep = el('btnStep'), btnReset = el('btnReset');
   const btnView = el('btnView'), btnOrbit = el('btnOrbit'), btnBox = el('btnBox'), btnSpeed = el('btnSpeed');
   const slChill = el('slChill'), valChill = el('valChill');
+  const slWarm = el('slWarm'), valWarm = el('valWarm');
   const slHold = el('slHold'), valHold = el('valHold');
   const slChi = el('slChi'), valChi = el('valChi');
   const slCut = el('slCut'), valCut = el('valCut');
@@ -993,15 +1045,15 @@
   function syncUI() {
     btnL2.classList.toggle('active', P.mode === 2);
     btnL1.classList.toggle('active', P.mode === 1);
+    btnBullet.classList.toggle('active', preset === 'bullet');
+    btnSplit2.classList.toggle('active', preset === 'split2');
+    btnSkewF.classList.toggle('active', preset === 'skewf');
+    btnThRing.classList.toggle('active', preset === 'thring');
     btnTorus.classList.toggle('active', preset === 'torus');
     btnL1Ring.classList.toggle('active', preset === 'l1ring');
     btnSkew.classList.toggle('active', preset === 'skew');
-    btnOblique.classList.toggle('active', preset === 'oblique');
-    btnGraze.classList.toggle('active', preset === 'graze');
-    btnHead.classList.toggle('active', preset === 'head');
     btnL2Chi.classList.toggle('active', preset === 'l2chi');
-    btnChiral.classList.toggle('active', preset === 'chiral');
-    btnDiag.classList.toggle('active', preset === 'diag');
+    btnHead.classList.toggle('active', preset === 'head');
     btnPlay.textContent = playing ? '⏸ Pause' : '▶ Play';
     btnPlay.classList.toggle('active', playing);
     btnView.textContent = VIEW_NAMES[viewMode];
@@ -1012,6 +1064,7 @@
     btnSpeed.textContent = `Speed: ${stepsPerFrame}×`;
 
     slChill.value = P.kChill; valChill.textContent = P.kChill.toFixed(2);
+    slWarm.value = P.kWarm; valWarm.textContent = P.kWarm.toFixed(2);
     slHold.value = P.holdGain; valHold.textContent = P.holdGain.toFixed(2);
     slChi.value = P.chiral; valChi.textContent = `${P.chiral >= 0 ? '+' : ''}${P.chiral.toFixed(2)}`;
     slCut.value = cutaway; valCut.textContent = cutaway.toFixed(2);
@@ -1025,22 +1078,23 @@
     renderVolume();
   };
   btnL2.onclick = () => {
-    P.mode = 2; P.tauA = 1.15; P.kChill = 3.00; P.holdGain = 4.20;
+    P.mode = 2; P.tauA = 1.15;
+    if (P.kWarm > 0.01) { P.kChill = 3.00; P.holdGain = 2.60; } else { P.kChill = 3.00; P.holdGain = 4.20; }
     syncUI(); reset3D();
   };
   btnL1.onclick = () => {
-    P.mode = 1; P.tauA = 1.80; P.kChill = 1.80; P.holdGain = 3.00;
+    P.mode = 1; P.tauA = 1.80; P.kChill = 1.80; P.kWarm = 0.00; P.holdGain = 3.00;
     syncUI(); reset3D();
   };
-  btnTorus.onclick   = () => applyPreset('torus');
-  btnL1Ring.onclick  = () => applyPreset('l1ring');
-  btnSkew.onclick    = () => applyPreset('skew');
-  btnOblique.onclick = () => applyPreset('oblique');
-  btnGraze.onclick   = () => applyPreset('graze');
-  btnHead.onclick    = () => applyPreset('head');
-  btnL2Chi.onclick   = () => applyPreset('l2chi');
-  btnChiral.onclick  = () => applyPreset('chiral');
-  btnDiag.onclick    = () => applyPreset('diag');
+  btnBullet.onclick = () => applyPreset('bullet');
+  btnSplit2.onclick = () => applyPreset('split2');
+  btnSkewF.onclick  = () => applyPreset('skewf');
+  btnThRing.onclick = () => applyPreset('thring');
+  btnTorus.onclick  = () => applyPreset('torus');
+  btnL1Ring.onclick = () => applyPreset('l1ring');
+  btnSkew.onclick   = () => applyPreset('skew');
+  btnL2Chi.onclick  = () => applyPreset('l2chi');
+  btnHead.onclick   = () => applyPreset('head');
   btnStrike.onclick = () => fire3DStrike();
   btnPlay.onclick   = () => { playing = !playing; syncUI(); };
   btnStep.onclick   = () => { playing = false; syncUI(); step3D(); renderVolume(); };
@@ -1051,6 +1105,7 @@
   btnSpeed.onclick  = () => { stepsPerFrame = stepsPerFrame === 1 ? 2 : (stepsPerFrame === 2 ? 4 : 1); syncUI(); };
 
   slChill.oninput = () => { P.kChill = parseFloat(slChill.value); valChill.textContent = P.kChill.toFixed(2); };
+  slWarm.oninput  = () => { P.kWarm = parseFloat(slWarm.value); valWarm.textContent = P.kWarm.toFixed(2); };
   slHold.oninput  = () => { P.holdGain = parseFloat(slHold.value); valHold.textContent = P.holdGain.toFixed(2); };
   slChi.oninput   = () => { P.chiral = parseFloat(slChi.value); valChi.textContent = `${P.chiral >= 0 ? '+' : ''}${P.chiral.toFixed(2)}`; };
   slCut.oninput   = () => { cutaway = parseFloat(slCut.value); valCut.textContent = cutaway.toFixed(2); renderVolume(); };
@@ -1099,9 +1154,9 @@
     requestAnimationFrame(frame);
   }
 
-  const validPresets = new Set(['torus', 'l1ring', 'skew', 'oblique', 'graze', 'head', 'l2chi', 'chiral', 'diag']);
+  const validPresets = new Set(['bullet', 'split2', 'skewf', 'thring', 'torus', 'l1ring', 'skew', 'l2chi', 'head']);
   const qp = new URLSearchParams(window.location.search);
-  const startPreset = validPresets.has(qp.get('preset')) ? qp.get('preset') : 'torus';
+  const startPreset = validPresets.has(qp.get('preset')) ? qp.get('preset') : 'bullet';
   applyPreset(startPreset);
   const fastSteps = Math.min(800, Math.max(0, parseInt(qp.get('t') || '0', 10) || 0));
   if (fastSteps > 0) {
