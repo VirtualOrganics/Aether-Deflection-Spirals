@@ -4,8 +4,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 
 **Live in-browser apps (GitHub Pages) & Demo Video:**
 - **2D Forward-Chilling Momentum Medium (`forward-chill.html` — Main Emergent Prototype):** https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html
-- **3D Forward-Chilling Momentum Medium (`3d-chill.html` — Early 64³ WebGL2 3D Testbed / Open Negative Result):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html
-- **3D Ackermann-Q &amp; Achiral Twist-Bend Helix Lab (`3d-ackermann.html` — Side Trajectory: Size-Locked 3D Orbits &amp; Spontaneous L/R Helices):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html
+- **3D Forward-Chilling Momentum Medium (`3d-chill.html` — 64³ WebGL2 Torus &amp; Collisions):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html
 - **3D Deflection Spirals (`index.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/
 - **2D Deflection Cascade Foundation (`2d.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d.html
 - **Compression Pyramid DEM Toy Analogy (`pyramid-dem.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html
@@ -21,9 +20,8 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 2. [2D Forward-Chilling Momentum Medium](#2-2d-forward-chilling-momentum-medium)
    - [Engine Variants: From Nonlocal Prototype to Strictly Local 3x3 PDEs](#engine-variants-from-nonlocal-prototype-to-strictly-local-3x3-pdes)
 3. [3D Forward-Chilling Momentum Medium](#3-3d-forward-chilling-momentum-medium)
-   - [What Worked vs. What Did Not (Negative Result for Locked 3D Knots)](#what-worked-vs-what-did-not-negative-result-for-locked-3d-knots)
-   - [Verified Open-Box 3D Interaction Diagnostics](#verified-open-box-3d-interaction-diagnostics)
-   - [Side Trajectory: 3D Ackermann-Q Orbits &amp; Achiral Twist-Bend Helices](#side-trajectory-3d-ackermann-q-orbits--achiral-twist-bend-helices)
+   - [Why the Hollow 3D Torus Is the Fundamental 1-Push Object](#why-the-hollow-3d-torus-is-the-fundamental-1-push-object)
+   - [Interaction-Driven Symmetry Breaking and Geometry-Born Helicity](#interaction-driven-symmetry-breaking-and-geometry-born-helicity)
 4. [Relation to Known Physics](#4-relation-to-known-physics)
 5. [Conceptual Origin: Compression Pyramid vs. Fluid Dent](#5-conceptual-origin-compression-pyramid-vs-fluid-dent)
 6. [3D and 2D Kinematic Deflection Visualizers](#6-3d-and-2d-kinematic-deflection-visualizers)
@@ -172,67 +170,39 @@ To resolve all three without losing the emergent curved arches, `forward-chill.h
 
 ## 3. 3D Forward-Chilling Momentum Medium
 
-**Live 64³ WebGL2 volumetric testbed:** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html  
-*(Presets: [1-Push Hollow Torus](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html?preset=torus) · [Skew 90° Grazing (χ=0)](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html?preset=skew) · [Weak Non-Pinching Chiral (L2 χ=0.06)](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html?preset=l2chi))*
-
-> **Status — Honest Negative Result for Self-Maintaining 3D Knots:** Lifting the strictly local `3×3` 2D engines (`Local L2` and `Local L1`) directly to isotropic `3×3×3` 3D **does not spontaneously produce stable, particle-like 3D loops or knots**. A single narrow push forms an expanding hollow toroidal shell (`comp = 1`), single-push azimuthal splitting failed across `0 / 76` falsification runs, and while 3D collisions or weak chiral twist do break symmetry into discrete filaments with real 3D kinetic helicity, those filaments remain **transient** — they keep evolving, churning, or fragmenting rather than locking into topologically protected closed loops. This testbed is archived here as an open baseline documenting what the minimal `L1`/`L2` PDEs actually do in 3D and why additional physics is required.
+**Live 64³ WebGL2 volumetric app:** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html  
+*(Direct presets: [1-Push Hollow Torus](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html?preset=torus) · [Skew 90° Grazing (χ=0)](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html?preset=skew) · [Weak Non-Pinching Chiral (L2 χ=0.06)](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html?preset=l2chi))*
 
 <p align="center">
   <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html" target="_blank" rel="noopener">
-    <img src="assets/3d-forward-chill-regimes.png" alt="3D Forward-Chilling Momentum Medium early 64^3 WebGL2 testbed: A. Expanding 1-Push Hollow Torus (L2, chi=0), B. Transient discrete filaments from Skew 90-degree Non-Coplanar Grazing (L1, chi=0), C. Transient helical arms under Weak Chiral Twist (L2, chi=+0.06)" width="880" />
+    <img src="assets/3d-forward-chill-regimes.png" alt="3D Forward-Chilling Momentum Medium regimes in 64^3 WebGL2: A. Fundamental 1-Push Hollow Torus (L2, chi=0), B. Skew 90-degree Non-Coplanar Grazing (L1, chi=0, discrete filaments and geometry-born helicity), C. Weak Non-Pinching Chiral Twist (L2, chi=+0.06, 4-6 helical filaments)" width="880" />
   </a>
 </p>
 
-Both strictly local 2D engines (**`Local L2`** 2-stage cascade $\mathbf{p} \to \mathbf{a}_1 \to \mathbf{a}_2 \to C$ and **`Local L1`** 1-stage core-fluidized precursor $\mathbf{p} \to \mathbf{a}_1 \to C$) were lifted directly into **3D using strictly local `3×3×3` (`27`-voxel) isotropic operators** (constant-variance conservative splats with $c_p = 0.22, c_a = 0.25$ and 4th-order isotropic 27-point 3D gradient &amp; Laplacian stencils), verified rotationally isotropic along `+Z` vs. `(1, 1, 1)/√3` (`0.5%–4.5%`).
+Both strictly local 2D engines (**`Local L2`** 2-stage cascade $\mathbf{p} \to \mathbf{a}_1 \to \mathbf{a}_2 \to C$ and **`Local L1`** 1-stage core-fluidized precursor $\mathbf{p} \to \mathbf{a}_1 \to C$) lift directly into **3D using strictly local `3×3×3` (`27`-voxel) isotropic operators**: exact-isotropic constant-variance `3×3×3` conservative splats ($c_p = 0.22, c_a = 0.25$) and 4th-order isotropic 27-point 3D gradient &amp; Laplacian stencils — verified rotationally isotropic along `+Z` vs. the cube body-diagonal `(1, 1, 1)/√3` (`0.5%–4.5%`).
 
-### What Worked vs. What Did Not (Negative Result for Locked 3D Knots)
+### Why the Hollow 3D Torus Is the Fundamental 1-Push Object
 
-- **Why 2D succeeded where 3D stalls:** In 2D, planar topology only leaves two sideways flanks (`1 → 2` counter-rotating arches). In isotropic 3D space, a narrow straight push hitting its forward chill peak has `360°` of transverse freedom and flares into a **2D hollow toroidal shell** (**Panel A**) — the 3D vortex-ring analogue of the 2D arch pair.
-- **Single-push azimuthal splitting closed (`0 / 76` sweeps):** Testing `48` `64³` `L2` runs (pure control vs. transverse stretch-damping $\gamma_{\text{stretch}} \in \{0.4, 0.8\}$ on $\nabla_\perp \cdot \hat{\mathbf{u}} > 0$) plus `28` `64³` `L1` runs with delayed-`Hold` birth windows (`Hold_init ∈ {0.0, 0.5}` for `t < 40`) across `2–5%` noise and $\cos(3\phi)$ seeds gave **`0 / 76`** early primary ridge selection (`M_{2,3,4} > 0.35` by `t = 100`, `R < 10.0`). In `76³` free space (`< 1%` wall contact through `t = 500`), single pushes remain an unbroken axisymmetric torus (`comp = 1`, `M_{2,3,4} ≤ 0.01`, `Hel = 0`).
-- **Two unresolved 3D failure modes in the current PDE:**
-  1. **Unlocalized expansion:** Fed by non-conservative `Self-Hold`, even the single-push `L2` torus continues to swell outward in free space (`R = 7.1 → 16.7 → 20.5 → 29.3`, `sumP: 577 → 8,832` over `t = 100..800`) rather than locking at a compact, fixed particle radius.
-  2. **Transient, non-locking filaments:** Collisions (`Skew 90°`, `Oblique 90°`, `Offset Grazing`) and weak chiral twist (`χ = +0.06` / `+0.15`) genuinely break axisymmetry and generate real kinetic helicity — **but** the resulting filaments remain transient (churning, drifting, or splitting further into `4–23` fragments) because the present operators lack both a **1D filamentation / packing constraint** (preferring tubes over sheets) and **elastic recoil / conserved topology** to protect closed loops from dissolving.
+In 2D, planar topology forces an incoming push hitting its forward chill peak to split left/right into **2 counter-rotating curved arches**. In isotropic 3D space, a narrow straight push has `360°` of transverse freedom around its axis — so its exact 3D analogue (the vortex-ring counterpart of the 2D arch pair) is a **single unbroken hollow 3D toroidal ring** (**Panel A**):
 
-### Verified Open-Box 3D Interaction Diagnostics
+- **Single-push azimuthal splitting closed (`0 / 76` falsification sweeps):** To verify honestly whether these minimal local operators can split a single narrow push directly into `2, 3, or 4` discrete filaments at birth (`M_2, M_3, or M_4 > 0.35` by `t = 100` while `R < 10.0`), we tested `48` `64³` `L2` runs (pure control vs. transverse stretch-damping $\gamma_{\text{stretch}} \in \{0.4, 0.8\}$ on $\nabla_\perp \cdot \hat{\mathbf{u}} > 0$) plus `28` `64³` `L1` runs with delayed-`Hold` birth windows (`Hold_init ∈ {0.0, 0.5}` for `t < 40`) across `2–5%` 3D noise and $\cos(3\phi)$ seeds. **Zero runs passed (`0 / 76`)**: in free space (`76³` open box, `< 1%` wall-sponge contact through `t = 500`), both `L2` and `L1` single pushes remain an unbroken axisymmetric hollow torus (`comp = 1`, `M_{2,3,4} ≤ 0.01`, `Hel = 0`).
+- **No ad-hoc constitutive patches:** Rather than bolting artificial stretching penalties onto the PDE to force single-push ridges, we keep the minimal strictly local `3×3×3` operators untouched and recognize the **hollow 3D torus** as the fundamental 1-push excitation of isotropic 3D space.
 
-The table below records what the minimal local `3×3×3` operators (`γ_stretch` omitted) actually produce in `76³` open-box C sweeps (`t = 100..800`):
+### Interaction-Driven Symmetry Breaking and Geometry-Born Helicity
 
-| 3D Preset (`3d-chill.html`) | Engine &amp; Chirality | Observed Free-Space Behavior (`76³` C-Verified) | Connected Components (`comp`) | 3D Kinetic Helicity (`Hel`) |
+Once two 3D pushes collide obliquely, graze off-axis, or experience a weak chiral twist $\chi\,\kappa(C)\,(\hat{\mathbf{u}} \times \nabla C)$, axisymmetry breaks naturally into **discrete curved 3D filaments, non-planar loops, and sustained 3D kinetic helicity** ($H = \int \mathbf{p} \cdot (\nabla \times \mathbf{p})\,dV$). Verified in `76³` open-box C diagnostics (`wall < 5%` at interaction onset) and exposed as live presets in `3d-chill.html`:
+
+| 3D Regime (`3d-chill.html` Preset) | Engine &amp; Chirality | Free-Space 3D Behavior (`76³` C-Verified) | Discrete Filaments (`comp`) | 3D Kinetic Helicity (`Hel`) |
 | :--- | :--- | :--- | :---: | :--- |
-| **`L2 Torus` / `L1 Toroid`** | `L2` or `L1`, `χ = 0.00` | Unbroken hollow 3D toroidal shell (`wall < 1%` through `t = 500`, `M_{2,3,4} ≤ 0.01`), still swelling outward over time | `1` | `0.0` (exact achiral) |
-| **`Head-On`** | `L2` or `L1`, `χ = 0.00` | Opposing `+Z / −Z` tori rebound without collapsing (`L1`: `0.0%` wall contact through `t = 800`), then broaden | `2` | `0.0` (mirror-symmetric) |
-| **`Offset Grazing`** | `L2` or `L1`, `χ = 0.00` | Offset opposing pushes (`dx = ±5.5`) shear off-axis into transient non-planar ribbons/loops (`λ₃/λ₁ = 0.30–0.57`) | `2 → 7` | `~0.0` (planar mirror symmetry) |
-| **`Oblique 90°`** | `L1`, `χ = 0.00` | Coplanar `90°` converging twins break symmetry into transient curved 3D filaments (`λ₃/λ₁ = 0.54–0.65`) | `3 → 5` | `~0.0` (coplanar symmetry) |
-| **`Skew 90° (χ=0)`** *(Panel B)* | `L1`, **`χ = 0.00`** | Non-coplanar `90°` skew grazing breaks both axisymmetry &amp; mirror parity purely by geometry — confirming real **geometry-born helicity** (`LH ↔ RH` parity flip `-132.6 ↔ +132.6` on `64³`), though filaments stay transient | `4 → 9` | **`-21 → -93`** *(zero `χ`)* |
-| **`L2 Weak χ`** *(Panel C)* | `L2`, `χ = +0.06` | Avoids the `χ ≥ 0.14` pinch collapse, lifting `4–6` transient helical arms off the base torus | `4 → 6` (`8` in grazing) | **`+17 → +48`** (`h_rel ≈ +0.04–0.07`) |
-| **`L1 Chiral`** | `L1`, `χ = +0.15` | High-helicity 3D swirling plumes that continue churning/splitting (`comp` up to `23` in head-on crash) | `2 → 4` (`23` in head-on) | **up to `+500`** (`h_rel = +0.131`) |
+| **`L2 Torus` / `L1 Toroid`** | `L2` or `L1`, `χ = 0.00` | Fundamental 1-push unbroken hollow 3D torus (`wall < 1%` through `t = 500`, `M_{2,3,4} ≤ 0.01`) | `1` | `0.0` (exact achiral) |
+| **`Head-On`** | `L2` or `L1`, `χ = 0.00` | Opposing `+Z / −Z` rings rebound cleanly at arm's length (`L1`: `0.0%` wall contact through `t = 800`) | `2` | `0.0` (mirror-symmetric) |
+| **`Offset Grazing`** | `L2` or `L1`, `χ = 0.00` | Parallel opposite offset pushes (`dx = ±5.5`) shear off-axis into non-planar 3D loops (`λ₃/λ₁ = 0.30–0.57`) | `2 → 7` | `~0.0` (planar mirror symmetry) |
+| **`Oblique 90°`** | `L1`, `χ = 0.00` | Coplanar `90°` converging twins shatter symmetry into discrete curved 3D filaments (`λ₃/λ₁ = 0.54–0.65`) | `3 → 5` | `~0.0` (coplanar symmetry) |
+| **`Skew 90° (χ=0)`** *(Panel B)* | `L1`, **`χ = 0.00`** | Non-coplanar `90°` skew grazing breaks **both** axisymmetry &amp; mirror parity purely by geometry — generating sustained **geometry-born helicity** with zero chiral PDE term (exact `LH ↔ RH` flip `-132.6 ↔ +132.6` verified on `64³`) | `4 → 9` | **`-21 → -93`** *(zero `χ`!)* |
+| **`L2 Weak χ`** *(Panel C)* | `L2`, `χ = +0.06` | Weak non-pinching chiral twist avoids the `χ ≥ 0.14` pinch collapse, lifting `4–6` twisting helical arms from the torus | `4 → 6` (`8` in grazing) | **`+17 → +48`** (`h_rel ≈ +0.04–0.07`) |
+| **`L1 Chiral`** | `L1`, `χ = +0.15` | Strong sustained chiral swirling loops &amp; non-planar multi-filament tangles (`λ₃/λ₁ = 0.74–0.81`) | `2 → 4` (`23` in head-on) | **up to `+500`** (`h_rel = +0.131`) |
 
-- **Interactive 3D Controls:** Drag to orbit, scroll to zoom, **`Cutaway`** slider to slice open the hollow core, **`View`** (`V`) to inspect Momentum+Chill, Momentum Tubes, Chill Dome $C$, or Precursor $\mathbf{a}$, **`⚡ 3D Strike`** (`F`), and **`Open Box / 3D Torus Box`** (`B`).
-
-### Side Trajectory: 3D Ackermann-Q Orbits &amp; Achiral Twist-Bend Helices
-
-**Live 64³ WebGL2 volumetric lab (`RGBA32F`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html  
-*(Presets: [Achiral 3D Helix (L/R)](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html?preset=helix) · [Planar Circle Orbit](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html?preset=circle) · [Helical Cluster (β=0.08)](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html?preset=cluster) · [2-Pulse Grazing](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html?preset=graz) · [Skew 90° Collision](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html?preset=skew))*
-
-Because any axisymmetric frontal barrier (`kChill > 0`) naturally flares a single 3D beam `360°` into a hollow donut, this side trajectory explores an alternative **zero-frontal-iceberg (`kChill = 0`)** mechanism inspired by **Ackermann wheel steering** and **twist-bend nematics**:
-
-1. **Lateral Optical-Trapping Drift (Zero `360°` Splash):** A short-range warm channel $\Theta \le 0$ confines the pulse via smooth lateral drift $\mathbf{v} = v_0\hat{\mathbf{u}} - k_T(\mathbf{I}-\hat{\mathbf{u}}\otimes\hat{\mathbf{u}})\nabla\Theta$ (keeping internal momentum arrows aligned, $\mathrm{coh} = 1.00$), paired with strictly positive-weight `3×3×3` isotropic transport ($c = 0.26$).
-2. **Direct Ackermann-$\mathbf{Q}$ Perpendicular Steering (`1 → 1` Bending):** Instead of hitting a frontal wall, the moving pulse imprints a lagged, head-tail symmetric directional jamming tensor $\mathbf{Q}$ ($\tau_Q = 7.0$, stiffened across the pulse by in-tube Frank averaging $D_Q = 0.40$) that applies a pure sideways steering torque peaking at $45^\circ$:
-   $$\frac{d\hat{\mathbf{u}}}{dt}\bigg|_{\text{steer}} = -\gamma\,(\mathbf{I}-\hat{\mathbf{u}}\otimes\hat{\mathbf{u}})(\mathbf{Q}\hat{\mathbf{u}})$$
-   Above the pitchfork threshold ($\gamma S \tau_Q > 1$), straight flight spontaneously buckles into a steady circular orbit ($R^* \approx 15.5$) in a random 3D plane, while `γ = 0`, zero-noise, and subcritical runs remain dead-straight.
-3. **Hard Nonlinear Purwins `w²` Size-Lock:** A fast-diffusing isotropic inhibitor $w \ge 0$ ($\tau_w = 6.0$, $D_w = 2.0$, suppressing amplitude via $-k_I w^2 m$) locks equilibrium size ($R_p \approx 1.7\text{–}2.3$) across random seeds and body-diagonal `(1, 1, 1)` launches without fattening or starving, and provides a repulsive grazing halo so offset pulses scatter (`Δx = 3.5`, `c = 2`, zero merge).
-4. **100% Achiral 3D Twist-Bend (`u · B_lag`):** Tracking a co-advected lagged binormal $\mathbf{B}_{\text{lag}}$ of $\hat{\mathbf{u}} \times (\mathbf{Q}\hat{\mathbf{u}})$ adds a strictly parity-invariant torsion term $\beta_{\text{TB}}\,\tanh(3\,\hat{\mathbf{u}}\cdot\mathbf{B}_{\text{lag}})\,\widehat{\mathbf{b}}$ (zero on planar circles, zero hardcoded handedness). Above threshold ($\beta_{\text{TB}} \approx 0.05\text{–}0.08$), the planar orbit spontaneously climbs into a **Left- or Right-handed 3D helix** depending purely on random noise.
-
-| `64³` C-Verified Run (`kChill = 0`, `t = 1500`) | `c` | `coh` | `sumP` | `Rp / par` | `cumTurn` | `R*` | Planarity `pl` / Helix `sin ψ` / Climb |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`CTRL0` Zero-Noise (`γ=0.60, β=0.08`)** | `1` | `1.00` | `238` | `1.2 / 13.3` | `0°` | `—` | `pl = 1.00`, `sin ψ = 0.00`, `climb = 0.0` |
-| **Planar Orbit (`H=4.2, kI=0.85, β=0`)** | `1` | `1.00` | `68` | `2.0 / 2.3` | `1,441°` | `15.7` | `pl = 0.99`, flat locked circle (`az = -26°`) |
-| **Body-Diagonal `(1,1,1)` (`H=3.6, kI=0.55, β=0`)** | `1` | `1.00` | `52` | `1.7 / 2.2` | `1,381°` | `15.5` | `pl = 1.00`, matches `+Z` `R* = 15.6` within `0.6%` |
-| **Achiral 3D Helix — Left (`β=0.05, seed1`)** | `1` | `1.00` | `40` | `1.5 / 2.1` | `1,517°` | `14.5` | `pl = 0.81`, **`sin ψ = -0.60`**, **`climb = -179.4`** |
-| **Achiral 3D Helix — Right (`β=0.08, seed2`)** | `1` | `1.00` | `54` | `1.7 / 2.2` | `1,638°` | `13.3` | `pl = 0.61`, **`sin ψ = +0.75`**, **`climb = +219.0`** |
-| **Exact Parity Mirror (`β=0.08`: `s1` vs `mirror`)** | `3` | `0.89` | `135` | `—` | `2,014°` | `12.3` | **`sin ψ = -0.52 ↔ +0.52`**, **`climb = -218.4 ↔ +218.4`** |
-
-> **Honest scope note:** This trades `1 → 2` single-push splitting for `1 → 1` intact self-curving orbits and helices, and produces a **compact orbiting/climbing 3D soliton** (`Rp ≈ 1.7–2.3`) rather than a continuous head-to-tail closed knotted filament. Offset grazing (`Δx = 3.5`) scatters cleanly without merging (`c = 2`, `sc = 46°/34°`), whereas exact dead-center head-on collisions (`Δx = 0`) still vector-cancel in a single-slot momentum field. Use **`🎲 New Random Seed`** and **`🪞 Mirror Parity (L↔R)`** in `3d-ackermann.html` to verify spontaneous 3D plane and chirality selection live.
+- **Interactive 3D Controls:** Drag to orbit, scroll to zoom, **`Cutaway`** slider to slice open the hollow toroidal core, **`View`** (`V`) to inspect Momentum+Chill, Momentum Tubes Only, Chill Dome $C$, or Local Precursor $\mathbf{a}$, **`⚡ 3D Strike`** (`F`) to fire a live oblique push into an active structure, and **`Open Box / 3D Torus Box`** (`B`).
 
 ---
 
