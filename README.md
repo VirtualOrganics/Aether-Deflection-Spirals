@@ -5,6 +5,9 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 **Live in-browser apps (GitHub Pages) & Demo Video:**
 - **Core Continuum Foundation — 2D Forward-Chilling Momentum Medium (`forward-chill.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html
 - **Core Continuum Baseline — 3D Forward-Chilling Momentum Medium (`3d-chill.html` — 64³ WebGL2 Freezing-the-Medium Testbed / Open Negative Result):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html
+- **Exploratory 3D Mockup Sidesteps *(not the core freezing-the-medium model — archived live for comparison)*:**
+  - **3D Ackermann-Q Carried-Memory Swimmer (`3d-ackermann.html` — `kChill = 0` Mockup):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html
+  - **3D Signed-Θ Optical-Fiber Lab (`3d-fiber-mockup.html` — Warm-Core Mockup):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-fiber-mockup.html
 - **Kinematic Visualizers &amp; Toy Mockups *(target geometry / conceptual analogies only — not continuum PDEs)*:**
   - **3D Deflection Spirals (`index.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/
   - **2D Deflection Cascade Foundation (`2d.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d.html
@@ -23,7 +26,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 3. [3D Forward-Chilling Momentum Medium](#3-3d-forward-chilling-momentum-medium)
    - [What Worked vs. What Did Not (Negative Result for Locked 3D Knots)](#what-worked-vs-what-did-not-negative-result-for-locked-3d-knots)
    - [Verified Open-Box 3D Interaction Diagnostics](#verified-open-box-3d-interaction-diagnostics)
-   - [Note on Reverted Exploratory Mockup Detours](#note-on-reverted-exploratory-mockup-detours)
+   - [Exploratory 3D Mockup Sidesteps (Not the Core Model)](#exploratory-3d-mockup-sidesteps-not-the-core-model)
 4. [Relation to Known Physics](#4-relation-to-known-physics)
 5. [Conceptual Origin: Compression Pyramid vs. Fluid Dent](#5-conceptual-origin-compression-pyramid-vs-fluid-dent)
 6. [3D and 2D Kinematic Deflection Visualizers](#6-3d-and-2d-kinematic-deflection-visualizers)
@@ -209,9 +212,14 @@ The table below records what the minimal local `3×3×3` operators (`γ_stretch`
 
 - **Interactive 3D Controls:** Drag to orbit, scroll to zoom, **`Cutaway`** slider to slice open the hollow core, **`View`** (`V`) to inspect Momentum+Chill, Momentum Tubes, Chill Dome $C$, or Precursor $\mathbf{a}$, **`⚡ 3D Strike`** (`F`), and **`Open Box / 3D Torus Box`** (`B`).
 
-### Note on Reverted Exploratory Mockup Detours
+### Exploratory 3D Mockup Sidesteps (Not the Core Model)
 
-Two intermediate 3D experiments (`145bc33` Signed-$\Theta$ optical-fiber presets and `c03e3e0` `3d-ackermann.html`) were **reverted from `main` in `cd5ec29`** because they were **exploratory mockups / sidesteps away from the core model** — either relying on preset/fixed crystal domains or disabling medium freezing (`kChill = 0`) and co-advecting internal steering tensors ($\mathbf{Q}$, $\mathbf{B}_{\text{lag}}$) inside a self-propelled bullet like an artificial rudder. Active development stays anchored strictly on **freezing the stationary medium (`Forward-Chill`, `kChill > 0`)** coupled with genuine **dynamical nematic-like action inside the medium itself** (no preset domains, no carried steering chips).
+> **Scope Warning — Mockup Sidesteps Only:** The two live 3D testbeds below are **exploratory mockups that step away from our core freezing-the-medium foundation** (`forward-chill.html` / `3d-chill.html`). They are kept live strictly as comparison mockups — **not** as our target physical medium model. Our actual research track remains anchored on **freezing the stationary medium (`Forward-Chill`, `kChill > 0`)** combined with genuine **dynamical nematic-like action inside the medium itself** (no preset domains, no carried steering chips).
+
+- **3D Ackermann-Q Carried-Memory Swimmer (`3d-ackermann.html` — `kChill = 0` Mockup):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html  
+  Turns **off** medium freezing (`kChill = 0`) and instead co-advects internal steering memory tensors ($\mathbf{Q}$ and $\mathbf{B}_{\text{lag}}$) inside a self-trapped bullet (`-k_I w² m` size-lock). Demonstrates clean size-locked planar circles (`R* ≈ 15.6`, `1,441°`), grazing scattering (`Δx = 3.5`), and spontaneous achiral L/R 3D helices (`sin ψ = -0.52 ↔ +0.52` mirror parity), **but** acts as an artificial Ohta–Ohkuma self-steering swimmer carrying an internal rudder rather than cumulative deflection off a frozen stationary medium.
+- **3D Signed-Θ Optical-Fiber Lab (`3d-fiber-mockup.html` — Warm-Core Mockup):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-fiber-mockup.html  
+  Collapses cold front barrier and warm core into one signed field $\Theta = C - M$, producing tight self-guided `1D Fiber Bullets` (`Rp ≈ 1.4`) and free-space splits (`Free-Space 2-Split`, `Skew 90° Fiber`), kept separate from `3d-chill.html` so the core freezing-the-medium baseline stays clean.
 
 ---
 
