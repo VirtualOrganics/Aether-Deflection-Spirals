@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aether-Deflection-Spirals — 3D Ackermann-Q &amp; Twist-Bend Helix Lab (64³ WebGL2)</title>
+<style>
+  :root {
+    --background: #070b14;
+    --foreground: #e6edf7;
+    --card: #0e1626;
+    --card-foreground: #e6edf7;
+    --muted: #182338;
+    --muted-foreground: #8fa3bf;
+    --border: #1e2d47;
+    --primary: #3b82f6;
+    --primary-foreground: #ffffff;
+    --accent: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    height: 100%;
+    width: 100%;
+  }
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+  }
+  .site-header {
+    background: #0a101d;
+    border-bottom: 1px solid var(--border);
+    padding: 6px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .site-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+    margin: 0;
+  }
+  .site-sub {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted-foreground);
+    margin-left: 6px;
+  }
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-link {
+    text-decoration: none;
+    color: #cbd5e1;
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .nav-link:hover { background: #223252; color: #fff; }
+  .toolbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 7px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn {
+    background: var(--muted);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+    user-select: none;
+  }
+  .btn:hover { background: #223252; border-color: #355080; }
+  .btn.active {
+    background: var(--primary);
+    border-color: #60a5fa;
+    color: #fff;
+  }
+  .btn.active-amber {
+    background: #d97706;
+    border-color: #fbbf24;
+    color: #fff;
+  }
+  .btn.active-teal {
+    background: #0d9488;
+    border-color: #2dd4bf;
+    color: #fff;
+  }
+  .sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    margin: 0 2px;
+  }
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 260px;
+    width: 100%;
+    background: #050810;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+  canvas:active { cursor: grabbing; }
+  .hud-pill {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    background: rgba(9, 14, 26, 0.78);
+    border: 1px solid rgba(56, 85, 130, 0.45);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: #c8daf0;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+    max-width: calc(100% - 24px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .legend-pill {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    background: rgba(9, 14, 26, 0.76);
+    border: 1px solid rgba(56, 85, 130, 0.4);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 11px;
+    color: #9bb1cc;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+  }
+  .sliders-bar {
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 7px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+  }
+  .sl-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sl-item input[type="range"] {
+    width: 72px;
+    accent-color: #3b82f6;
+  }
+  .sl-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--foreground);
+    width: 34px;
+    text-align: right;
+  }
+  .hidden { display: none !important; }
+  #errBox {
+    position: absolute;
+    inset: 16px;
+    background: rgba(120, 20, 20, 0.92);
+    border: 1px solid #f87171;
+    border-radius: 8px;
+    padding: 14px;
+    color: #fee2e2;
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow: auto;
+    z-index: 30;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Repo Navigation Header -->
+  <header class="site-header">
+    <h1 class="site-title">
+      Aether-Deflection-Spirals
+      <span class="site-sub">· 3D Ackermann-Q &amp; Achiral Twist-Bend Helix Lab (64³ WebGL2, kChill = 0)</span>
+    </h1>
+    <nav class="site-nav">
+      <a href="./forward-chill.html" class="nav-link">2D Forward-Chill</a>
+      <a href="./3d-chill.html" class="nav-link">3D Forward-Chill</a>
+      <a href="./index.html" class="nav-link">3D Spirals</a>
+      <a href="./2d.html" class="nav-link">2D Cascade</a>
+      <a href="./pyramid-dem.html" class="nav-link">DEM Toy</a>
+      <a href="https://github.com/VirtualOrganics/Aether-Deflection-Spirals#side-trajectory-3d-ackermann-q-orbits--achiral-twist-bend-helices" target="_blank" rel="noopener" class="nav-link">README ↗</a>
+    </nav>
+  </header>
+
+  <!-- Top Controls -->
+  <div class="toolbar">
+    <div class="row">
+      <button id="btnHelix"   class="btn active-amber" title="Single push with gentle achiral 3D twist-bend (beta=0.055): spontaneously climbs a Left or Right 3D helix!">Achiral 3D Helix (L/R)</button>
+      <button id="btnCircle"  class="btn" title="Pure Ackermann-Q steering (beta=0): closes into a rock-flat planar 3D circular orbit (R* ≈ 15.6)">Planar Circle Orbit</button>
+      <button id="btnCluster" class="btn" title="Stronger achiral twist-bend (beta=0.08): multi-bullet 3D helical cluster">Helical Cluster (β=.08)</button>
+      <button id="btnGraz"    class="btn" title="Two size-locked bullets grazing at Δx = 3.5: w-halo repulsion prevents merging and scatters both">2-Pulse Grazing</button>
+      <button id="btnSkew"    class="btn" title="Two non-coplanar 90° pulses grazing in 3D">Skew 90° Collision</button>
+      <button id="btnCtrl"    class="btn" title="Zero Ackermann steering (γ=0): straight self-trapped 1D fiber control">Straight Control (γ=0)</button>
+    </div>
+    <div class="row">
+      <button id="btnPlay"    class="btn active">⏸ Pause</button>
+      <button id="btnStep"    class="btn">+Step</button>
+      <button id="btnReset"   class="btn">Reset</button>
+      <div class="sep"></div>
+      <button id="btnSeed"    class="btn active-teal" title="Re-roll independent 3D random noise seed (random 3D orbit plane & random L/R helix chirality)">🎲 New Random Seed</button>
+      <button id="btnMirror"  class="btn" title="Exact spatial x -> -x mirror of the current seed: flips Left ↔ Right helix handedness identically!">🪞 Mirror Parity (L↔R)</button>
+      <button id="btnStrike"  class="btn" title="Fire an extra grazing pulse into the box">⚡ 3D Strike</button>
+      <div class="sep"></div>
+      <button id="btnView"    class="btn">View: Bullet + Trail + Halos</button>
+      <button id="btnTrail"   class="btn active">Trail: ON</button>
+      <button id="btnOrbit"   class="btn active">Auto-Orbit: ON</button>
+      <button id="btnSpeed"   class="btn">Speed: 4×</button>
+    </div>
+  </div>
+
+  <!-- 3D WebGL2 Canvas -->
+  <div class="stage-wrap">
+    <canvas id="glcv"></canvas>
+    <div id="hudText" class="hud-pill">Initializing 64³ 3D Ackermann-Q Engine...</div>
+    <div id="legendText" class="legend-pill">
+      <span style="color:#fbbf24;font-weight:600">Gold:</span> 3D Momentum Pulse |p| &nbsp;·&nbsp;
+      <span style="color:#38bdf8;font-weight:600">Cyan Ribbon:</span> 3D Orbit / Helix Trail &nbsp;·&nbsp;
+      <span style="color:#c084fc;font-weight:600">Violet Halo:</span> Nonlinear w² Inhibitor &nbsp;·&nbsp;
+      Drag to rotate · Scroll to zoom
+    </div>
+    <div id="errBox" class="hidden"></div>
+  </div>
+
+  <!-- Bottom Physics Sliders -->
+  <div class="sliders-bar">
+    <label class="sl-item" title="Direct Ackermann-Q perpendicular steering strength γ (kChill = 0)">
+      <span style="color:#fbbf24;font-weight:600">Ackermann γ</span>
+      <input id="slGamma" type="range" min="0.00" max="1.00" step="0.02" value="0.60">
+      <span id="valGamma" class="sl-val">0.60</span>
+    </label>
+    <label class="sl-item" title="100% Achiral 3D Twist-Bend lagged binormal torsion β_TB (0 = planar circle, 0.05-0.08 = spontaneous L/R 3D helix)">
+      <span style="color:#2dd4bf;font-weight:600">Twist-Bend β</span>
+      <input id="slBeta" type="range" min="0.00" max="0.14" step="0.005" value="0.055">
+      <span id="valBeta" class="sl-val">0.055</span>
+    </label>
+    <label class="sl-item" title="Cubic Allee Self-Hold gain H">
+      <span>Self-Hold H</span>
+      <input id="slHold" type="range" min="2.80" max="4.60" step="0.05" value="3.60">
+      <span id="valHold" class="sl-val">3.60</span>
+    </label>
+    <label class="sl-item" title="Nonlinear Purwins w² size-locking inhibitor strength (-k_I w² m)">
+      <span style="color:#c084fc;font-weight:600">w² Inhib k_I</span>
+      <input id="slKI" type="range" min="0.20" max="1.10" step="0.05" value="0.55">
+      <span id="valKI" class="sl-val">0.55</span>
+    </label>
+    <label class="sl-item" title="Lateral optical-trapping drift strength (-k_T ∇_⊥ Θ)">
+      <span>Trap k_T</span>
+      <input id="slTrap" type="range" min="1.60" max="4.20" step="0.10" value="3.00">
+      <span id="valTrap" class="sl-val">3.00</span>
+    </label>
+    <label class="sl-item" title="3D trail persistence (visual only — zero effect on PDE physics)">
+      <span>Trail Fade</span>
+      <input id="slTrail" type="range" min="0.980" max="0.999" step="0.001" value="0.996">
+      <span id="valTrail" class="sl-val">.996</span>
+    </label>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const N = 64;
+  const ATLAS = 512; // 8x8 tiles of 64x64 = 64^3 voxels
+  const DT = 0.25;
+  const CVAR = 0.26; // Strictly positive weights for all |s| <= 0.72!
+
+  const canvas = document.getElementById('glcv');
+  const errBox = document.getElementById('errBox');
+  const hudText = document.getElementById('hudText');
+
+  function showErr(msg) {
+    errBox.textContent = msg;
+    errBox.classList.remove('hidden');
+  }
+
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: false });
+  if (!gl) { showErr('WebGL2 is required for the 64³ 3D simulator.'); return; }
+  const extFloat = gl.getExtension('EXT_color_buffer_float');
+  if (!extFloat) { showErr('WebGL2 EXT_color_buffer_float is not available on this device.'); return; }
+
+  // Prefer true 32-bit float textures (matches headless C to 1e-7!) with graceful 16F fallback
+  let use32F = true;
+  let internalFmt = gl.RGBA32F;
+  let texType = gl.FLOAT;
+  {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, 4, 0, gl.RGBA, gl.FLOAT, null);
+    const f = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      use32F = false;
+      internalFmt = gl.RGBA16F;
+      texType = gl.HALF_FLOAT;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(f);
+    gl.deleteTexture(t);
+  }
+
+  // =========================================================================
+  //  GLSL ES 3.00 SHADERS (Exact match to test3d_path1_v3.c on 512x512 atlas)
+  // =========================================================================
+  const VS_QUAD = `#version 300 es
+  precision highp float;
+  out vec2 vUv;
+  void main() {
+    vec2 p = vec2((gl_VertexID & 1) * 2, (gl_VertexID >> 1) * 2);
+    vUv = p;
+    gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+  }`;
+
+  const ATLAS_COMMON = `
+  const int N = 64;
+  ivec3 atlasToVoxel(ivec2 px) {
+    int tx = px.x >> 6;
+    int ty = px.y >> 6;
+    return ivec3(px.x & 63, px.y & 63, ty * 8 + tx);
+  }
+  ivec2 voxelToAtlas(ivec3 v) {
+    int tx = v.z & 7;
+    int ty = v.z >> 3;
+    return ivec2(tx * 64 + v.x, ty * 64 + v.y);
+  }
+  vec4 fetchV(sampler2D tex, ivec3 v) {
+    ivec3 w = (v + 64) & 63;
+    return texelFetch(tex, voxelToAtlas(w), 0);
+  }
+  float w1d(int k, float s, float cvar) {
+    if (k == -1) return 0.5 * (cvar - s + s * s);
+    if (k ==  1) return 0.5 * (cvar + s + s * s);
+    return 1.0 - cvar - s * s;
+  }
+  void gradLap27(sampler2D tex, ivec3 v, int ch, out vec3 grad, out float lap) {
+    float cmmm = fetchV(tex, v + ivec3(-1,-1,-1))[ch];
+    float c0mm = fetchV(tex, v + ivec3( 0,-1,-1))[ch];
+    float cpmm = fetchV(tex, v + ivec3( 1,-1,-1))[ch];
+    float cm0m = fetchV(tex, v + ivec3(-1, 0,-1))[ch];
+    float c00m = fetchV(tex, v + ivec3( 0, 0,-1))[ch];
+    float cp0m = fetchV(tex, v + ivec3( 1, 0,-1))[ch];
+    float cmpm = fetchV(tex, v + ivec3(-1, 1,-1))[ch];
+    float c0pm = fetchV(tex, v + ivec3( 0, 1,-1))[ch];
+    float cppm = fetchV(tex, v + ivec3( 1, 1,-1))[ch];
+
+    float cmm0 = fetchV(tex, v + ivec3(-1,-1, 0))[ch];
+    float c0m0 = fetchV(tex, v + ivec3( 0,-1, 0))[ch];
+    float cpm0 = fetchV(tex, v + ivec3( 1,-1, 0))[ch];
+    float cm00 = fetchV(tex, v + ivec3(-1, 0, 0))[ch];
+    float c000 = fetchV(tex, v)[ch];
+    float cp00 = fetchV(tex, v + ivec3( 1, 0, 0))[ch];
+    float cmp0 = fetchV(tex, v + ivec3(-1, 1, 0))[ch];
+    float c0p0 = fetchV(tex, v + ivec3( 0, 1, 0))[ch];
+    float cpp0 = fetchV(tex, v + ivec3( 1, 1, 0))[ch];
+
+    float cmmp = fetchV(tex, v + ivec3(-1,-1, 1))[ch];
+    float c0mp = fetchV(tex, v + ivec3( 0,-1, 1))[ch];
+    float cpmp = fetchV(tex, v + ivec3( 1,-1, 1))[ch];
+    float cm0p = fetchV(tex, v + ivec3(-1, 0, 1))[ch];
+    float c00p = fetchV(tex, v + ivec3( 0, 0, 1))[ch];
+    float cp0p = fetchV(tex, v + ivec3( 1, 0, 1))[ch];
+    float cmpp = fetchV(tex, v + ivec3(-1, 1, 1))[ch];
+    float c0pp = fetchV(tex, v + ivec3( 0, 1, 1))[ch];
+    float cppp = fetchV(tex, v + ivec3( 1, 1, 1))[ch];
+
+    const float wf = 2.0/9.0, we = 1.0/18.0, wc = 1.0/72.0;
+    grad = vec3(
+      wf*(cp00-cm00) + we*((cpm0-cmm0)+(cpp0-cmp0)+(cp0m-cm0m)+(cp0p-cm0p)) + wc*((cpmm-cmmm)+(cppm-cmpm)+(cpmp-cmmp)+(cppp-cmpp)),
+      wf*(c0p0-c0m0) + we*((cmp0-cmm0)+(cpp0-cpm0)+(c0pm-c0mm)+(c0pp-c0mp)) + wc*((cmpm-cmmm)+(cppm-cpmm)+(cmpp-cmmp)+(cppp-cpmp)),
+      wf*(c00p-c00m) + we*((cm0p-cm0m)+(cp0p-cp0m)+(c0mp-c0mm)+(c0pp-c0pm)) + wc*((cmmp-cmmm)+(cpmp-cpmm)+(cmpp-cmpm)+(cppp-cppm))
+    );
+    float s1 = cm00 + cp00 + c0m0 + c0p0 + c00m + c00p;
+    float s2 = cmm0 + cpm0 + cmp0 + cpp0 + cm0m + cp0m + cm0p + cp0p + c0mm + c0pm + c0mp + c0pp;
+    float s3 = cmmm + cpmm + cmpm + cppm + cmmp + cpmp + cmpp + cppp;
+    lap = (4.0/9.0)*s1 + (1.0/9.0)*s2 + (1.0/36.0)*s3 - (38.0/9.0)*c000;
+  }
+  `;
+
+  const FS_INJECT = `#version 300 es
+  precision highp float;
+  uniform sampler2D uP;
+  uniform vec3 uOrigin;
+  uniform vec3 uDir;
+  uniform float uAmp;
+  uniform float uSigPerp;
+  uniform float uSigPar;
+  uniform float uNoiseAmp;
+  uniform float uSeed;
+  uniform int uMirror;
+  out vec4 fragColor;
+  ${ATLAS_COMMON}
+  float hash31(vec3 p) {
+    p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+    p += dot(p, p.yxz + 33.33);
+    return fract((p.x + p.y) * p.z) * 2.0 - 1.0;
+  }
+  void main() {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    ivec3 v = atlasToVoxel(px);
+    vec4 cur = texelFetch(uP, px, 0);
+    vec3 d = vec3(v) - uOrigin;
+    d -= 64.0 * round(d / 64.0);
+    float par = dot(d, uDir);
+    vec3 perp = d - par * uDir;
+    float q = dot(perp, perp) / (2.0 * uSigPerp * uSigPerp) + (par * par) / (2.0 * uSigPar * uSigPar);
+    if (q < 5.0) {
+      vec3 e1 = abs(uDir.z) < 0.9 ? normalize(vec3(-uDir.y, uDir.x, 0.0)) : vec3(1.0, 0.0, 0.0);
+      vec3 e2 = cross(uDir, e1);
+      vec3 dm = (uMirror == 1) ? vec3(-d.x, d.y, d.z) : d;
+      vec3 np = dm + vec3(uSeed * 1.31, uSeed * 2.17, uSeed * 0.73);
+      float rA = hash31(np + vec3(11.3, 4.7, 19.1));
+      float r1 = hash31(np + vec3(37.9, 23.1, 7.3));
+      float r2 = hash31(np + vec3(5.1, 61.7, 43.9));
+      if (uMirror == 1) r1 = -r1;
+      float w = uAmp * exp(-q) * (1.0 + uNoiseAmp * rA);
+      vec3 dir = normalize(uDir + uNoiseAmp * (r1 * e1 + r2 * e2));
+      cur.xyz += w * dir;
+      cur.w = length(cur.xyz);
+    }
+    fragColor = cur;
+  }`;
+
+  const FS_SCALAR_TH = `#version 300 es
+  precision highp float;
+  uniform sampler2D uP;
+  uniform sampler2D uS;
+  uniform float uKWarm;
+  uniform float uInvTauWarm;
+  uniform float uTrailFade;
+  uniform float uDt;
+  out vec4 fragColor;
+  ${ATLAS_COMMON}
+  void main() {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    ivec3 v = atlasToVoxel(px);
+    vec4 sc = texelFetch(uS, px, 0);
+    vec3 p = texelFetch(uP, px, 0).xyz;
+    float pm2 = dot(p, p);
+    float pm = sqrt(pm2);
+
+    float th = sc.x;
+    vec3 gUnused; float lapT;
+    gradLap27(uS, v, 0, gUnused, lapT);
+    float warm = pm2 > 1e-10 ? uKWarm * (pm2 / (0.25 + pm2)) : 0.0;
+    float thNew = th + (-warm - th * uInvTauWarm + 0.06 * lapT) * uDt;
+
+    float tr = max(sc.z * uTrailFade, smoothstep(0.22, 0.75, pm));
+    float trTint = (pm > 0.25) ? mix(sc.w, p.z / (pm + 1e-5), 0.35) : sc.w;
+    fragColor = vec4(thNew, sc.y, tr, trTint);
+  }`;
+
+  const FS_SCALAR_W = `#version 300 es
+  precision highp float;
+  uniform sampler2D uP;
+  uniform sampler2D uS;
+  uniform float uInvTauW;
+  uniform float uDiffW;
+  uniform float uDtSub;
+  out vec4 fragColor;
+  ${ATLAS_COMMON}
+  void main() {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    ivec3 v = atlasToVoxel(px);
+    vec4 sc = texelFetch(uS, px, 0);
+    vec3 p = texelFetch(uP, px, 0).xyz;
+    float pm2 = dot(p, p);
+
+    vec3 gUnused; float lapW;
+    gradLap27(uS, v, 1, gUnused, lapW);
+    float src = pm2 > 1e-10 ? (pm2 / (0.25 + pm2)) : 0.0;
+    float wn = max(0.0, sc.y + (src - sc.y * uInvTauW + uDiffW * lapW) * uDtSub);
+    fragColor = vec4(sc.x, wn, sc.z, sc.w);
+  }`;
+
+  const FS_REACT = `#version 300 es
+  precision highp float;
+  uniform sampler2D uP;
+  uniform sampler2D uS;
+  uniform sampler2D uQ1;
+  uniform sampler2D uQ2;
+  uniform float uDt;
+  uniform float uV0;
+  uniform float uGamma;
+  uniform float uInvTauQ;
+  uniform float uDiffQ;
+  uniform float uBetaTB;
+  uniform float uInvTauB;
+  uniform float uHoldGain;
+  uniform float uMThresh;
+  uniform float uKInhib;
+  uniform float uKTrap;
+  uniform float uKRepDrift;
+
+  layout(location = 0) out vec4 outP;
+  layout(location = 1) out vec4 outQ1;
+  layout(location = 2) out vec4 outQ2;
+  layout(location = 3) out vec4 outDisp;
+  ${ATLAS_COMMON}
+
+  void main() {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    ivec3 v = atlasToVoxel(px);
+    vec3 p = texelFetch(uP, px, 0).xyz;
+    float m2 = dot(p, p);
+    if (m2 < 1e-12) {
+      outP = vec4(0.0); outQ1 = vec4(0.0); outQ2 = vec4(0.0); outDisp = vec4(0.0);
+      return;
+    }
+    float m = sqrt(m2);
+    float invM = 1.0 / m;
+    vec3 u = p * invM;
+
+    vec4 q1 = texelFetch(uQ1, px, 0) * invM;
+    vec4 q2 = texelFetch(uQ2, px, 0) * invM;
+    float qxx = q1.x, qyy = q1.y, qzz = -(qxx + qyy);
+    float qxy = q1.z, qxz = q1.w, qyz = q2.x;
+    vec3 bl = q2.yzw;
+
+    vec3 Qu = vec3(
+      qxx*u.x + qxy*u.y + qxz*u.z,
+      qxy*u.x + qyy*u.y + qyz*u.z,
+      qxz*u.x + qyz*u.y + qzz*u.z
+    );
+    float uQu = dot(u, Qu);
+    vec3 un = u - uGamma * (Qu - uQu * u) * uDt;
+
+    vec3 binst = cross(u, Qu);
+    float bm = length(binst);
+    if (uBetaTB > 1e-6 && bm > 1e-5) {
+      float uDotB = dot(u, bl);
+      float tb = uBetaTB * tanh(uDotB * 3.0) * (bm / (0.04 + bm)) * uDt;
+      un += tb * (binst / bm);
+    }
+    float uLen = length(un);
+    if (uLen > 1e-7) un /= uLen;
+
+    float wi = texelFetch(uS, px, 0).y;
+    float mn = m * exp(-0.14 * 0.04 * uDt);
+    mn += (uHoldGain * (mn * (mn - uMThresh) * (0.95 - mn)) - uKInhib * (wi * wi) * mn) * uDt;
+    if (mn < 1e-6) {
+      outP = vec4(0.0); outQ1 = vec4(0.0); outQ2 = vec4(0.0); outDisp = vec4(0.0);
+      return;
+    }
+
+    vec4 avgQ1 = q1;
+    vec4 avgQ2 = q2;
+    if (uDiffQ > 1e-5) {
+      float sw = 0.0;
+      vec4 acc1 = vec4(0.0);
+      vec4 acc2 = vec4(0.0);
+      for (int dz = -1; dz <= 1; dz++) {
+        for (int dy = -1; dy <= 1; dy++) {
+          for (int dx = -1; dx <= 1; dx++) {
+            int md = abs(dx) + abs(dy) + abs(dz);
+            if (md == 0) continue;
+            ivec3 nb = (v + ivec3(dx, dy, dz) + 64) & 63;
+            ivec2 nba = voxelToAtlas(nb);
+            float pj = length(texelFetch(uP, nba, 0).xyz);
+            if (pj < 1e-6) continue;
+            float w = (md == 1) ? (4.0/9.0) : ((md == 2) ? (1.0/9.0) : (1.0/36.0));
+            sw += w * pj;
+            acc1 += w * texelFetch(uQ1, nba, 0);
+            acc2 += w * texelFetch(uQ2, nba, 0);
+          }
+        }
+      }
+      if (sw > 1e-7) {
+        avgQ1 = acc1 / sw;
+        avgQ2 = acc2 / sw;
+      }
+    }
+
+    float S = (mn * mn) / (0.25 + mn * mn);
+    vec4 srcQ1 = vec4(S*(un.x*un.x - 1.0/3.0), S*(un.y*un.y - 1.0/3.0), S*un.x*un.y, S*un.x*un.z);
+    float srcQyz = S * un.y * un.z;
+    vec4 nQ1 = q1 + (uInvTauQ * (srcQ1 - q1) + uDiffQ * (avgQ1 - q1)) * uDt;
+    float nQyz = qyz + (uInvTauQ * (srcQyz - qyz) + uDiffQ * (avgQ2.x - qyz)) * uDt;
+
+    vec3 nB = vec3(0.0);
+    if (uBetaTB > 1e-6) {
+      float bsc = bm / (0.04 + bm);
+      vec3 tb = bm > 1e-6 ? (binst / bm) * bsc : vec3(0.0);
+      nB = bl + (uInvTauB * (tb - bl) + uDiffQ * (avgQ2.yzw - bl)) * uDt;
+    }
+
+    vec3 gT, gW; float lapUnused;
+    gradLap27(uS, v, 0, gT, lapUnused);
+    if (uKRepDrift > 1e-5) gradLap27(uS, v, 1, gW, lapUnused); else gW = vec3(0.0);
+    vec3 gTp = gT - dot(un, gT) * un;
+    vec3 gWp = gW - dot(un, gW) * un;
+    vec3 lat = -uKTrap * gTp - uKRepDrift * gWp;
+    float lm = length(lat);
+    if (lm > 1e-6) lat *= (1.40 * tanh(lm / 1.40)) / lm;
+    vec3 disp = (uV0 * un + lat) * uDt;
+
+    outP = vec4(un * mn, mn);
+    outQ1 = nQ1 * mn;
+    outQ2 = vec4(nQyz, nB) * mn;
+    outDisp = vec4(disp, 0.0);
+  }`;
+
+  const FS_TRANSPORT = `#version 300 es
+  precision highp float;
+  uniform sampler2D uTmpP;
+  uniform sampler2D uTmpQ1;
+  uniform sampler2D uTmpQ2;
+  uniform sampler2D uTmpDisp;
+  uniform float uCvar;
+
+  layout(location = 0) out vec4 outP;
+  layout(location = 1) out vec4 outQ1;
+  layout(location = 2) out vec4 outQ2;
+  ${ATLAS_COMMON}
+
+  void main() {
+    ivec3 v = atlasToVoxel(ivec2(gl_FragCoord.xy));
+    vec3 accP = vec3(0.0);
+    vec4 accQ1 = vec4(0.0);
+    vec4 accQ2 = vec4(0.0);
+
+    for (int dz = -1; dz <= 1; dz++) {
+      for (int dy = -1; dy <= 1; dy++) {
+        for (int dx = -1; dx <= 1; dx++) {
+          ivec3 q = (v + ivec3(dx, dy, dz) + 64) & 63;
+          ivec2 qa = voxelToAtlas(q);
+          vec4 tp = texelFetch(uTmpP, qa, 0);
+          if (tp.w < 1e-6) continue;
+          vec3 disp = texelFetch(uTmpDisp, qa, 0).xyz;
+          float w = w1d(-dx, disp.x, uCvar) * w1d(-dy, disp.y, uCvar) * w1d(-dz, disp.z, uCvar);
+          accP  += tp.xyz * w;
+          accQ1 += texelFetch(uTmpQ1, qa, 0) * w;
+          accQ2 += texelFetch(uTmpQ2, qa, 0) * w;
+        }
+      }
+    }
+    outP = vec4(accP, length(accP));
+    outQ1 = accQ1;
+    outQ2 = accQ2;
+  }`;
+
+  const FS_RENDER = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform sampler2D uP;
+  uniform sampler2D uS;
+  uniform sampler2D uQ1;
+  uniform vec2 uRes;
+  uniform float uYaw;
+  uniform float uPitch;
+  uniform float uDist;
+  uniform int uViewMode;
+  uniform int uShowTrail;
+  out vec4 fragColor;
+  ${ATLAS_COMMON}
+
+  vec4 sampleTrilinear(sampler2D tex, vec3 p) {
+    vec3 q = clamp(p, vec3(0.0), vec3(62.999));
+    ivec3 i0 = ivec3(floor(q));
+    vec3 f = q - vec3(i0);
+    ivec3 i1 = min(i0 + 1, ivec3(63));
+    vec4 c000 = texelFetch(tex, voxelToAtlas(ivec3(i0.x, i0.y, i0.z)), 0);
+    vec4 c100 = texelFetch(tex, voxelToAtlas(ivec3(i1.x, i0.y, i0.z)), 0);
+    vec4 c010 = texelFetch(tex, voxelToAtlas(ivec3(i0.x, i1.y, i0.z)), 0);
+    vec4 c110 = texelFetch(tex, voxelToAtlas(ivec3(i1.x, i1.y, i0.z)), 0);
+    vec4 c001 = texelFetch(tex, voxelToAtlas(ivec3(i0.x, i0.y, i1.z)), 0);
+    vec4 c101 = texelFetch(tex, voxelToAtlas(ivec3(i1.x, i0.y, i1.z)), 0);
+    vec4 c011 = texelFetch(tex, voxelToAtlas(ivec3(i0.x, i1.y, i1.z)), 0);
+    vec4 c111 = texelFetch(tex, voxelToAtlas(ivec3(i1.x, i1.y, i1.z)), 0);
+    vec4 c00 = mix(c000, c100, f.x);
+    vec4 c10 = mix(c010, c110, f.x);
+    vec4 c01 = mix(c001, c101, f.x);
+    vec4 c11 = mix(c011, c111, f.x);
+    return mix(mix(c00, c10, f.y), mix(c01, c11, f.y), f.z);
+  }
+
+  vec2 intersectBox(vec3 ro, vec3 rd, vec3 bmin, vec3 bmax) {
+    vec3 invD = 1.0 / rd;
+    vec3 t0 = (bmin - ro) * invD;
+    vec3 t1 = (bmax - ro) * invD;
+    vec3 tsm = min(t0, t1);
+    vec3 tbg = max(t0, t1);
+    return vec2(max(max(tsm.x, tsm.y), tsm.z), min(min(tbg.x, tbg.y), tbg.z));
+  }
+
+  void main() {
+    vec2 ndc = vUv * 2.0 - 1.0;
+    ndc.x *= uRes.x / max(1.0, uRes.y);
+
+    float cy = cos(uYaw), sy = sin(uYaw), cp = cos(uPitch), sp = sin(uPitch);
+    vec3 ro = vec3(uDist * cp * sy, uDist * sp, uDist * cp * cy);
+    vec3 fwd = normalize(-ro);
+    vec3 right = normalize(cross(fwd, vec3(0.0, 1.0, 0.0)));
+    vec3 up = cross(right, fwd);
+    vec3 rd = normalize(fwd * 1.75 + right * ndc.x + up * ndc.y);
+
+    vec3 bg = mix(vec3(0.025, 0.038, 0.072), vec3(0.008, 0.012, 0.024), clamp(length(ndc) * 0.65, 0.0, 1.0));
+    vec2 hit = intersectBox(ro, rd, vec3(-1.0), vec3(1.0));
+    vec3 col = vec3(0.0);
+    float alpha = 0.0;
+    float wire = 0.0;
+
+    if (hit.y > max(hit.x, 0.0)) {
+      float t0 = max(hit.x, 0.0);
+      float t1 = hit.y;
+      for (int k = 0; k < 2; k++) {
+        vec3 wp = ro + rd * (k == 0 ? t0 : t1);
+        vec3 d = abs(abs(wp) - 1.0);
+        float m1 = min(d.x, min(d.y, d.z));
+        float m2 = max(min(d.x, d.y), min(max(d.x, d.y), d.z));
+        if (m1 < 0.012 && m2 < 0.012) wire = max(wire, k == 0 ? 0.55 : 0.22);
+      }
+
+      const int STEPS = 112;
+      float dt = (t1 - t0) / float(STEPS);
+      float t = t0 + dt * 0.5;
+      vec3 lightDir = normalize(vec3(0.55, 0.80, 0.45));
+
+      for (int i = 0; i < STEPS; i++) {
+        if (alpha > 0.96) break;
+        vec3 wp = ro + rd * t;
+        vec3 vp = (wp * 0.5 + 0.5) * 63.0;
+        vec4 ps = sampleTrilinear(uP, vp);
+        vec4 sc = sampleTrilinear(uS, vp);
+        float pMag = length(ps.xyz);
+        float thWarm = max(0.0, -sc.x);
+        float wInhib = max(0.0, sc.y);
+        float trail = sc.z;
+
+        vec3 srcCol = vec3(0.0);
+        float srcA = 0.0;
+
+        if (uShowTrail == 1 && (uViewMode == 0 || uViewMode == 1) && trail > 0.06) {
+          float tt = smoothstep(0.06, 0.95, trail);
+          vec3 trCol = mix(vec3(0.05, 0.55, 0.88), vec3(0.28, 0.96, 0.84), 0.5 + 0.5 * clamp(sc.w, -1.0, 1.0));
+          float aTr = tt * tt * 0.085 * (dt * 42.0);
+          srcCol += trCol * aTr;
+          srcA += aTr;
+        }
+
+        if (uViewMode == 0 || uViewMode == 2) {
+          float hGain = (uViewMode == 2) ? 2.2 : 0.55;
+          if (wInhib > 0.10) {
+            float tw = smoothstep(0.10, 1.15, wInhib);
+            vec3 wCol = mix(vec3(0.45, 0.18, 0.85), vec3(0.78, 0.50, 1.0), tw);
+            float aW = tw * 0.055 * hGain * (dt * 42.0);
+            srcCol += wCol * aW;
+            srcA += aW;
+          }
+          if (uViewMode == 2 && thWarm > 0.08) {
+            float tht = smoothstep(0.08, 0.90, thWarm);
+            vec3 thCol = mix(vec3(0.95, 0.25, 0.42), vec3(1.0, 0.72, 0.25), tht);
+            float aTh = tht * 0.16 * (dt * 42.0);
+            srcCol += thCol * aTh;
+            srcA += aTh;
+          }
+        } else if (uViewMode == 3) {
+          vec4 q1 = sampleTrilinear(uQ1, vp);
+          float qMag = length(q1);
+          if (qMag > 0.05) {
+            float tq = smoothstep(0.05, 0.65, qMag);
+            vec3 qCol = mix(vec3(0.12, 0.75, 0.65), vec3(0.98, 0.92, 0.35), tq);
+            float aQ = tq * 0.22 * (dt * 42.0);
+            srcCol += qCol * aQ;
+            srcA += aQ;
+          }
+        }
+
+        if (uViewMode != 2 && pMag > 0.14) {
+          float u = smoothstep(0.14, 0.90, pMag);
+          float px1 = length(sampleTrilinear(uP, vp + vec3(1.1, 0.0, 0.0)).xyz);
+          float py1 = length(sampleTrilinear(uP, vp + vec3(0.0, 1.1, 0.0)).xyz);
+          float pz1 = length(sampleTrilinear(uP, vp + vec3(0.0, 0.0, 1.1)).xyz);
+          vec3 nrm = normalize(vec3(pMag - px1, pMag - py1, pMag - pz1) + 1e-4);
+          float diff = 0.52 + 0.48 * max(0.0, dot(nrm, lightDir));
+          float rim = pow(1.0 - abs(dot(nrm, -rd)), 2.0) * 0.48;
+          float zPol = ps.z / (pMag + 1e-5);
+          vec3 baseP = mix(vec3(0.98, 0.42, 0.08), vec3(1.0, 0.80, 0.20), 0.5 + 0.5 * zPol);
+          vec3 pCol = mix(baseP, vec3(1.0, 0.98, 0.86), u * u) * diff + vec3(1.0, 0.88, 0.45) * rim;
+          float aP = pow(u, 1.1) * 0.52 * (dt * 42.0);
+          srcCol += pCol * aP;
+          srcA += aP;
+        }
+
+        if (srcA > 0.0005) {
+          float sa = clamp(srcA, 0.0, 0.95);
+          col += (1.0 - alpha) * srcCol;
+          alpha += (1.0 - alpha) * sa;
+        }
+        t += dt;
+      }
+    }
+
+    vec3 outCol = col + (1.0 - alpha) * bg + wire * vec3(0.32, 0.48, 0.72);
+    outCol = outCol / (1.0 + outCol * 0.20);
+    fragColor = vec4(pow(clamp(outCol, 0.0, 1.0), vec3(1.0 / 1.05)), 1.0);
+  }`;
+
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(sh) || 'Shader compile error');
+    }
+    return sh;
+  }
+  function makeProg(fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, VS_QUAD));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(p) || 'Program link error');
+    }
+    return p;
+  }
+
+  let progInject, progScTh, progScW, progReact, progTrans, progRender;
+  try {
+    progInject = makeProg(FS_INJECT);
+    progScTh   = makeProg(FS_SCALAR_TH);
+    progScW    = makeProg(FS_SCALAR_W);
+    progReact  = makeProg(FS_REACT);
+    progTrans  = makeProg(FS_TRANSPORT);
+    progRender = makeProg(FS_RENDER);
+  } catch (err) {
+    showErr('WebGL2 Shader Error: ' + err.message);
+    return;
+  }
+
+  function makeTex() {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internalFmt, ATLAS, ATLAS, 0, gl.RGBA, texType, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return tex;
+  }
+  function makeSingleFBO(tex) {
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      throw new Error('Incomplete single-target FBO');
+    }
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    return fbo;
+  }
+  function makeMRTFBO(texList) {
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    const bufs = [];
+    for (let i = 0; i < texList.length; i++) {
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, texList[i], 0);
+      bufs.push(gl.COLOR_ATTACHMENT0 + i);
+    }
+    gl.drawBuffers(bufs);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      throw new Error('Incomplete MRT FBO (' + texList.length + ' attachments)');
+    }
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    return fbo;
+  }
+
+  let texP, texQ1, texQ2, texS, fboP, fboS, fboStateMRT;
+  let tmpP, tmpQ1, tmpQ2, tmpDisp, fboReactMRT;
+  try {
+    texP  = [makeTex(), makeTex()];
+    texQ1 = [makeTex(), makeTex()];
+    texQ2 = [makeTex(), makeTex()];
+    texS  = [makeTex(), makeTex()];
+    fboP  = [makeSingleFBO(texP[0]), makeSingleFBO(texP[1])];
+    fboS  = [makeSingleFBO(texS[0]), makeSingleFBO(texS[1])];
+    fboStateMRT = [
+      makeMRTFBO([texP[0], texQ1[0], texQ2[0]]),
+      makeMRTFBO([texP[1], texQ1[1], texQ2[1]])
+    ];
+    tmpP = makeTex(); tmpQ1 = makeTex(); tmpQ2 = makeTex(); tmpDisp = makeTex();
+    fboReactMRT = makeMRTFBO([tmpP, tmpQ1, tmpQ2, tmpDisp]);
+  } catch (err) {
+    showErr('WebGL2 FBO Setup Error: ' + err.message);
+    return;
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+
+  let cur = 0, curS = 0;
+  let stepCount = 0;
+  let preset = 'helix';
+  let playing = true;
+  let autoOrbit = true;
+  let showTrail = 1;
+  let viewMode = 0;
+  const VIEW_NAMES = [
+    'View: Bullet + Trail + Halos',
+    'View: Bullet + Trail',
+    'View: Warm Θ + Inhibitor w',
+    'View: Nematic Q Field'
+  ];
+  let stepsPerFrame = 4;
+  let seedVal = 61001;
+  let mirrorMode = 0;
+
+  const P = {
+    v0: 1.20,
+    kWarm: 1.25,
+    tauWarm: 0.90,
+    kTrap: 3.00,
+    holdGain: 3.60,
+    mThresh: 0.18,
+    kInhib: 0.55,
+    tauW: 6.0,
+    diffW: 2.00,
+    kRepDrift: 0.20,
+    gamma: 0.60,
+    tauQ: 7.0,
+    diffQ: 0.40,
+    betaTB: 0.055,
+    tauB: 7.0,
+    trailFade: 0.996
+  };
+
+  let yaw = 0.72, pitch = 0.36, camDist = 2.65;
+
+  function bindTex(unit, tex) {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+  }
+
+  function clearAll() {
+    gl.viewport(0, 0, ATLAS, ATLAS);
+    gl.clearColor(0, 0, 0, 0);
+    for (const f of [fboStateMRT[0], fboStateMRT[1], fboS[0], fboS[1], fboReactMRT]) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    cur = 0; curS = 0; stepCount = 0;
+  }
+
+  function injectPulse(ox, oy, oz, dx, dy, dz, amp = 1.45, sigPerp = 2.0, sigPar = 4.5, noiseAmp = 0.03) {
+    const len = Math.hypot(dx, dy, dz) || 1;
+    const dst = 1 - cur;
+    gl.viewport(0, 0, ATLAS, ATLAS);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboP[dst]);
+    gl.useProgram(progInject);
+    bindTex(0, texP[cur]);
+    gl.uniform1i(gl.getUniformLocation(progInject, 'uP'), 0);
+    gl.uniform3f(gl.getUniformLocation(progInject, 'uOrigin'), ox, oy, oz);
+    gl.uniform3f(gl.getUniformLocation(progInject, 'uDir'), dx / len, dy / len, dz / len);
+    gl.uniform1f(gl.getUniformLocation(progInject, 'uAmp'), amp);
+    gl.uniform1f(gl.getUniformLocation(progInject, 'uSigPerp'), sigPerp);
+    gl.uniform1f(gl.getUniformLocation(progInject, 'uSigPar'), sigPar);
+    gl.uniform1f(gl.getUniformLocation(progInject, 'uNoiseAmp'), noiseAmp);
+    gl.uniform1f(gl.getUniformLocation(progInject, 'uSeed'), seedVal);
+    gl.uniform1i(gl.getUniformLocation(progInject, 'uMirror'), mirrorMode);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fboP[dst]);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fboP[cur]);
+    gl.blitFramebuffer(0, 0, ATLAS, ATLAS, 0, 0, ATLAS, ATLAS, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  function stepSim() {
+    gl.viewport(0, 0, ATLAS, ATLAS);
+
+    {
+      const nextS = 1 - curS;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboS[nextS]);
+      gl.useProgram(progScTh);
+      bindTex(0, texP[cur]);
+      bindTex(1, texS[curS]);
+      gl.uniform1i(gl.getUniformLocation(progScTh, 'uP'), 0);
+      gl.uniform1i(gl.getUniformLocation(progScTh, 'uS'), 1);
+      gl.uniform1f(gl.getUniformLocation(progScTh, 'uKWarm'), P.kWarm);
+      gl.uniform1f(gl.getUniformLocation(progScTh, 'uInvTauWarm'), 1.0 / P.tauWarm);
+      gl.uniform1f(gl.getUniformLocation(progScTh, 'uTrailFade'), P.trailFade);
+      gl.uniform1f(gl.getUniformLocation(progScTh, 'uDt'), DT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      curS = nextS;
+    }
+
+    {
+      gl.useProgram(progScW);
+      gl.uniform1i(gl.getUniformLocation(progScW, 'uP'), 0);
+      gl.uniform1i(gl.getUniformLocation(progScW, 'uS'), 1);
+      gl.uniform1f(gl.getUniformLocation(progScW, 'uInvTauW'), 1.0 / P.tauW);
+      gl.uniform1f(gl.getUniformLocation(progScW, 'uDiffW'), P.diffW);
+      gl.uniform1f(gl.getUniformLocation(progScW, 'uDtSub'), DT * 0.25);
+      bindTex(0, texP[cur]);
+      for (let sub = 0; sub < 4; sub++) {
+        const nextS = 1 - curS;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fboS[nextS]);
+        bindTex(1, texS[curS]);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        curS = nextS;
+      }
+    }
+
+    {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboReactMRT);
+      gl.useProgram(progReact);
+      bindTex(0, texP[cur]);
+      bindTex(1, texS[curS]);
+      bindTex(2, texQ1[cur]);
+      bindTex(3, texQ2[cur]);
+      gl.uniform1i(gl.getUniformLocation(progReact, 'uP'), 0);
+      gl.uniform1i(gl.getUniformLocation(progReact, 'uS'), 1);
+      gl.uniform1i(gl.getUniformLocation(progReact, 'uQ1'), 2);
+      gl.uniform1i(gl.getUniformLocation(progReact, 'uQ2'), 3);
+      gl.uniform1f(gl.getUniformLocation(progReact, 'uDt'), DT);
+      gl.uniform1f(gl.getUniformLocation(progReact, 'uV0'), P.v0);
+      gl.uniform1f(gl.getUniformLocation(progReact, 'uGamma'), P.gamma);
+      gl.uniform1f(gl.getUniformLocation(progReact, 'uInvTauQ'), 1.0 / P.tauQ);
+      gl.uniform1f(gl.getUniformLocation(progReact, 'uDiffQ'), P.diffQ);
+      gl.uniform1f(gl.getUniformLocation(progReact, 'uBetaTB'), P.betaTB);
+      gl.uniform1f(gl.getUniformLocation(progReact, 'uInvTauB'), 1.0 / P.tauB);
+      gl.uniform1f(gl.getUniformLocation(progReact, 'uHoldGain'), P.holdGain);
+      gl.uniform1f(gl.getUniformLocation(progReact, 'uMThresh'), P.mThresh);
+      gl.uniform1f(gl.getUniformLocation(progReact, 'uKInhib'), P.kInhib);
+      gl.uniform1f(gl.getUniformLocation(progReact, 'uKTrap'), P.kTrap);
+      gl.uniform1f(gl.getUniformLocation(progReact, 'uKRepDrift'), P.kRepDrift);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    {
+      const next = 1 - cur;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboStateMRT[next]);
+      gl.useProgram(progTrans);
+      bindTex(0, tmpP);
+      bindTex(1, tmpQ1);
+      bindTex(2, tmpQ2);
+      bindTex(3, tmpDisp);
+      gl.uniform1i(gl.getUniformLocation(progTrans, 'uTmpP'), 0);
+      gl.uniform1i(gl.getUniformLocation(progTrans, 'uTmpQ1'), 1);
+      gl.uniform1i(gl.getUniformLocation(progTrans, 'uTmpQ2'), 2);
+      gl.uniform1i(gl.getUniformLocation(progTrans, 'uTmpDisp'), 3);
+      gl.uniform1f(gl.getUniformLocation(progTrans, 'uCvar'), CVAR);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      cur = next;
+    }
+
+    stepCount++;
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = canvas.getBoundingClientRect();
+    const w = Math.max(320, Math.round((r.width || 900) * dpr));
+    const h = Math.max(260, Math.round((r.height || 540) * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+    }
+  }
+
+  function render() {
+    resize();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.useProgram(progRender);
+    bindTex(0, texP[cur]);
+    bindTex(1, texS[curS]);
+    bindTex(2, texQ1[cur]);
+    gl.uniform1i(gl.getUniformLocation(progRender, 'uP'), 0);
+    gl.uniform1i(gl.getUniformLocation(progRender, 'uS'), 1);
+    gl.uniform1i(gl.getUniformLocation(progRender, 'uQ1'), 2);
+    gl.uniform2f(gl.getUniformLocation(progRender, 'uRes'), canvas.width, canvas.height);
+    gl.uniform1f(gl.getUniformLocation(progRender, 'uYaw'), yaw);
+    gl.uniform1f(gl.getUniformLocation(progRender, 'uPitch'), pitch);
+    gl.uniform1f(gl.getUniformLocation(progRender, 'uDist'), camDist);
+    gl.uniform1i(gl.getUniformLocation(progRender, 'uViewMode'), viewMode);
+    gl.uniform1i(gl.getUniformLocation(progRender, 'uShowTrail'), showTrail);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    const prec = use32F ? 'RGBA32F' : 'RGBA16F';
+    const mTag = mirrorMode ? ' · MIRROR(L↔R)' : '';
+    hudText.textContent = `64³ ${prec} · kChill=0 · t=${stepCount} · γ=${P.gamma.toFixed(2)} · β_TB=${P.betaTB.toFixed(3)} · H=${P.holdGain.toFixed(2)} · kI(w²)=${P.kInhib.toFixed(2)} · seed=${seedVal}${mTag}`;
+  }
+
+  function resetSim() {
+    clearAll();
+    if (preset === 'graz') {
+      injectPulse(30.25, 32, 22, 0, 0, +1, 1.45, 2.0, 4.5, 0.03);
+      injectPulse(33.75, 32, 42, 0, 0, -1, 1.45, 2.0, 4.5, 0.03);
+    } else if (preset === 'skew') {
+      injectPulse(30, 22, 32, 0, +1, 0, 1.45, 2.0, 4.5, 0.03);
+      injectPulse(34, 32, 22, 0, 0, +1, 1.45, 2.0, 4.5, 0.03);
+    } else {
+      injectPulse(32, 32, 32, 0, 0, +1, 1.45, 2.0, 4.5, 0.03);
+    }
+    render();
+  }
+
+  const el = (id) => document.getElementById(id);
+  const presetBtns = {
+    helix: el('btnHelix'),
+    circle: el('btnCircle'),
+    cluster: el('btnCluster'),
+    graz: el('btnGraz'),
+    skew: el('btnSkew'),
+    ctrl: el('btnCtrl')
+  };
+
+  function syncUI() {
+    for (const [k, b] of Object.entries(presetBtns)) {
+      b.classList.remove('active', 'active-amber');
+      if (k === preset) b.classList.add(k === 'helix' || k === 'cluster' ? 'active-amber' : 'active');
+    }
+    el('slGamma').value = P.gamma; el('valGamma').textContent = P.gamma.toFixed(2);
+    el('slBeta').value = P.betaTB; el('valBeta').textContent = P.betaTB.toFixed(3);
+    el('slHold').value = P.holdGain; el('valHold').textContent = P.holdGain.toFixed(2);
+    el('slKI').value = P.kInhib; el('valKI').textContent = P.kInhib.toFixed(2);
+    el('slTrap').value = P.kTrap; el('valTrap').textContent = P.kTrap.toFixed(2);
+    el('slTrail').value = P.trailFade; el('valTrail').textContent = P.trailFade.toFixed(3).slice(1);
+    el('btnMirror').classList.toggle('active-teal', mirrorMode === 1);
+  }
+
+  function applyPreset(name) {
+    preset = name;
+    P.kWarm = 1.25; P.tauWarm = 0.90; P.kTrap = 3.00; P.mThresh = 0.18;
+    P.tauW = 6.0; P.diffW = 2.00; P.tauQ = 7.0; P.diffQ = 0.40; P.tauB = 7.0;
+    if (name === 'helix') {
+      P.gamma = 0.60; P.betaTB = 0.055; P.holdGain = 3.60; P.kInhib = 0.55; P.kRepDrift = 0.20;
+    } else if (name === 'circle') {
+      P.gamma = 0.60; P.betaTB = 0.000; P.holdGain = 4.10; P.kInhib = 0.85; P.kRepDrift = 0.20;
+    } else if (name === 'cluster') {
+      P.gamma = 0.60; P.betaTB = 0.080; P.holdGain = 3.60; P.kInhib = 0.55; P.kRepDrift = 0.20;
+    } else if (name === 'graz' || name === 'skew') {
+      P.gamma = 0.60; P.betaTB = 0.045; P.holdGain = 3.60; P.kInhib = 0.55; P.kRepDrift = 0.60;
+    } else if (name === 'ctrl') {
+      P.gamma = 0.00; P.betaTB = 0.000; P.holdGain = 3.60; P.kInhib = 0.55; P.kRepDrift = 0.20;
+    }
+    syncUI();
+    resetSim();
+  }
+
+  for (const [k, b] of Object.entries(presetBtns)) b.onclick = () => applyPreset(k);
+
+  el('btnPlay').onclick = () => {
+    playing = !playing;
+    el('btnPlay').textContent = playing ? '⏸ Pause' : '▶ Play';
+    el('btnPlay').classList.toggle('active', playing);
+  };
+  el('btnStep').onclick = () => { playing = false; el('btnPlay').textContent = '▶ Play'; el('btnPlay').classList.remove('active'); stepSim(); render(); };
+  el('btnReset').onclick = () => resetSim();
+  el('btnSeed').onclick = () => {
+    seedVal = Math.floor(10000 + Math.random() * 89999);
+    mirrorMode = 0;
+    syncUI();
+    resetSim();
+  };
+  el('btnMirror').onclick = () => {
+    mirrorMode = 1 - mirrorMode;
+    syncUI();
+    resetSim();
+  };
+  el('btnStrike').onclick = () => {
+    const sx = 32 + Math.cos(yaw + 0.9) * 16;
+    const sy = 32 + Math.sin(pitch) * 10;
+    const sz = 32 + Math.sin(yaw + 0.9) * 16;
+    injectPulse(sx, sy, sz, 32 - sx + 3.5, 32 - sy, 32 - sz, 1.45, 2.0, 4.5, 0.03);
+    render();
+  };
+  el('btnView').onclick = () => {
+    viewMode = (viewMode + 1) % VIEW_NAMES.length;
+    el('btnView').textContent = VIEW_NAMES[viewMode];
+    render();
+  };
+  el('btnTrail').onclick = () => {
+    showTrail = 1 - showTrail;
+    el('btnTrail').textContent = showTrail ? 'Trail: ON' : 'Trail: OFF';
+    el('btnTrail').classList.toggle('active', showTrail === 1);
+    render();
+  };
+  el('btnOrbit').onclick = () => {
+    autoOrbit = !autoOrbit;
+    el('btnOrbit').textContent = autoOrbit ? 'Auto-Orbit: ON' : 'Auto-Orbit: OFF';
+    el('btnOrbit').classList.toggle('active', autoOrbit);
+  };
+  const SPEEDS = [1, 2, 4, 6];
+  let spIdx = 2;
+  el('btnSpeed').onclick = () => {
+    spIdx = (spIdx + 1) % SPEEDS.length;
+    stepsPerFrame = SPEEDS[spIdx];
+    el('btnSpeed').textContent = `Speed: ${stepsPerFrame}×`;
+  };
+
+  el('slGamma').oninput = (e) => { P.gamma = parseFloat(e.target.value); el('valGamma').textContent = P.gamma.toFixed(2); };
+  el('slBeta').oninput  = (e) => { P.betaTB = parseFloat(e.target.value); el('valBeta').textContent = P.betaTB.toFixed(3); };
+  el('slHold').oninput  = (e) => { P.holdGain = parseFloat(e.target.value); el('valHold').textContent = P.holdGain.toFixed(2); };
+  el('slKI').oninput    = (e) => { P.kInhib = parseFloat(e.target.value); el('valKI').textContent = P.kInhib.toFixed(2); };
+  el('slTrap').oninput  = (e) => { P.kTrap = parseFloat(e.target.value); el('valTrap').textContent = P.kTrap.toFixed(2); };
+  el('slTrail').oninput = (e) => { P.trailFade = parseFloat(e.target.value); el('valTrail').textContent = P.trailFade.toFixed(3).slice(1); };
+
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    yaw -= (e.clientX - lx) * 0.007;
+    pitch = Math.max(-1.42, Math.min(1.42, pitch + (e.clientY - ly) * 0.007));
+    lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    camDist = Math.max(1.5, Math.min(5.0, camDist + e.deltaY * 0.0018));
+  }, { passive: false });
+
+  function frame() {
+    if (playing) {
+      for (let i = 0; i < stepsPerFrame; i++) stepSim();
+    }
+    if (autoOrbit && !dragging) yaw += 0.0038;
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  const urlPreset = new URLSearchParams(window.location.search).get('preset');
+  applyPreset(urlPreset && presetBtns[urlPreset] ? urlPreset : 'helix');
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

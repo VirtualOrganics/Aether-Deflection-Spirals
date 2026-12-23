@@ -5,6 +5,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 **Live in-browser apps (GitHub Pages) & Demo Video:**
 - **2D Forward-Chilling Momentum Medium (`forward-chill.html` — Main Emergent Prototype):** https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html
 - **3D Forward-Chilling Momentum Medium (`3d-chill.html` — Early 64³ WebGL2 3D Testbed / Open Negative Result):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html
+- **3D Ackermann-Q &amp; Achiral Twist-Bend Helix Lab (`3d-ackermann.html` — Side Trajectory: Size-Locked 3D Orbits &amp; Spontaneous L/R Helices):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html
 - **3D Deflection Spirals (`index.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/
 - **2D Deflection Cascade Foundation (`2d.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d.html
 - **Compression Pyramid DEM Toy Analogy (`pyramid-dem.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/pyramid-dem.html
@@ -22,6 +23,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 3. [3D Forward-Chilling Momentum Medium](#3-3d-forward-chilling-momentum-medium)
    - [What Worked vs. What Did Not (Negative Result for Locked 3D Knots)](#what-worked-vs-what-did-not-negative-result-for-locked-3d-knots)
    - [Verified Open-Box 3D Interaction Diagnostics](#verified-open-box-3d-interaction-diagnostics)
+   - [Side Trajectory: 3D Ackermann-Q Orbits &amp; Achiral Twist-Bend Helices](#side-trajectory-3d-ackermann-q-orbits--achiral-twist-bend-helices)
 4. [Relation to Known Physics](#4-relation-to-known-physics)
 5. [Conceptual Origin: Compression Pyramid vs. Fluid Dent](#5-conceptual-origin-compression-pyramid-vs-fluid-dent)
 6. [3D and 2D Kinematic Deflection Visualizers](#6-3d-and-2d-kinematic-deflection-visualizers)
@@ -206,6 +208,31 @@ The table below records what the minimal local `3×3×3` operators (`γ_stretch`
 | **`L1 Chiral`** | `L1`, `χ = +0.15` | High-helicity 3D swirling plumes that continue churning/splitting (`comp` up to `23` in head-on crash) | `2 → 4` (`23` in head-on) | **up to `+500`** (`h_rel = +0.131`) |
 
 - **Interactive 3D Controls:** Drag to orbit, scroll to zoom, **`Cutaway`** slider to slice open the hollow core, **`View`** (`V`) to inspect Momentum+Chill, Momentum Tubes, Chill Dome $C$, or Precursor $\mathbf{a}$, **`⚡ 3D Strike`** (`F`), and **`Open Box / 3D Torus Box`** (`B`).
+
+### Side Trajectory: 3D Ackermann-Q Orbits &amp; Achiral Twist-Bend Helices
+
+**Live 64³ WebGL2 volumetric lab (`RGBA32F`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html  
+*(Presets: [Achiral 3D Helix (L/R)](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html?preset=helix) · [Planar Circle Orbit](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html?preset=circle) · [Helical Cluster (β=0.08)](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html?preset=cluster) · [2-Pulse Grazing](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html?preset=graz) · [Skew 90° Collision](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-ackermann.html?preset=skew))*
+
+Because any axisymmetric frontal barrier (`kChill > 0`) naturally flares a single 3D beam `360°` into a hollow donut, this side trajectory explores an alternative **zero-frontal-iceberg (`kChill = 0`)** mechanism inspired by **Ackermann wheel steering** and **twist-bend nematics**:
+
+1. **Lateral Optical-Trapping Drift (Zero `360°` Splash):** A short-range warm channel $\Theta \le 0$ confines the pulse via smooth lateral drift $\mathbf{v} = v_0\hat{\mathbf{u}} - k_T(\mathbf{I}-\hat{\mathbf{u}}\otimes\hat{\mathbf{u}})\nabla\Theta$ (keeping internal momentum arrows aligned, $\mathrm{coh} = 1.00$), paired with strictly positive-weight `3×3×3` isotropic transport ($c = 0.26$).
+2. **Direct Ackermann-$\mathbf{Q}$ Perpendicular Steering (`1 → 1` Bending):** Instead of hitting a frontal wall, the moving pulse imprints a lagged, head-tail symmetric directional jamming tensor $\mathbf{Q}$ ($\tau_Q = 7.0$, stiffened across the pulse by in-tube Frank averaging $D_Q = 0.40$) that applies a pure sideways steering torque peaking at $45^\circ$:
+   $$\frac{d\hat{\mathbf{u}}}{dt}\bigg|_{\text{steer}} = -\gamma\,(\mathbf{I}-\hat{\mathbf{u}}\otimes\hat{\mathbf{u}})(\mathbf{Q}\hat{\mathbf{u}})$$
+   Above the pitchfork threshold ($\gamma S \tau_Q > 1$), straight flight spontaneously buckles into a steady circular orbit ($R^* \approx 15.5$) in a random 3D plane, while `γ = 0`, zero-noise, and subcritical runs remain dead-straight.
+3. **Hard Nonlinear Purwins `w²` Size-Lock:** A fast-diffusing isotropic inhibitor $w \ge 0$ ($\tau_w = 6.0$, $D_w = 2.0$, suppressing amplitude via $-k_I w^2 m$) locks equilibrium size ($R_p \approx 1.7\text{–}2.3$) across random seeds and body-diagonal `(1, 1, 1)` launches without fattening or starving, and provides a repulsive grazing halo so offset pulses scatter (`Δx = 3.5`, `c = 2`, zero merge).
+4. **100% Achiral 3D Twist-Bend (`u · B_lag`):** Tracking a co-advected lagged binormal $\mathbf{B}_{\text{lag}}$ of $\hat{\mathbf{u}} \times (\mathbf{Q}\hat{\mathbf{u}})$ adds a strictly parity-invariant torsion term $\beta_{\text{TB}}\,\tanh(3\,\hat{\mathbf{u}}\cdot\mathbf{B}_{\text{lag}})\,\widehat{\mathbf{b}}$ (zero on planar circles, zero hardcoded handedness). Above threshold ($\beta_{\text{TB}} \approx 0.05\text{–}0.08$), the planar orbit spontaneously climbs into a **Left- or Right-handed 3D helix** depending purely on random noise.
+
+| `64³` C-Verified Run (`kChill = 0`, `t = 1500`) | `c` | `coh` | `sumP` | `Rp / par` | `cumTurn` | `R*` | Planarity `pl` / Helix `sin ψ` / Climb |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`CTRL0` Zero-Noise (`γ=0.60, β=0.08`)** | `1` | `1.00` | `238` | `1.2 / 13.3` | `0°` | `—` | `pl = 1.00`, `sin ψ = 0.00`, `climb = 0.0` |
+| **Planar Orbit (`H=4.2, kI=0.85, β=0`)** | `1` | `1.00` | `68` | `2.0 / 2.3` | `1,441°` | `15.7` | `pl = 0.99`, flat locked circle (`az = -26°`) |
+| **Body-Diagonal `(1,1,1)` (`H=3.6, kI=0.55, β=0`)** | `1` | `1.00` | `52` | `1.7 / 2.2` | `1,381°` | `15.5` | `pl = 1.00`, matches `+Z` `R* = 15.6` within `0.6%` |
+| **Achiral 3D Helix — Left (`β=0.05, seed1`)** | `1` | `1.00` | `40` | `1.5 / 2.1` | `1,517°` | `14.5` | `pl = 0.81`, **`sin ψ = -0.60`**, **`climb = -179.4`** |
+| **Achiral 3D Helix — Right (`β=0.08, seed2`)** | `1` | `1.00` | `54` | `1.7 / 2.2` | `1,638°` | `13.3` | `pl = 0.61`, **`sin ψ = +0.75`**, **`climb = +219.0`** |
+| **Exact Parity Mirror (`β=0.08`: `s1` vs `mirror`)** | `3` | `0.89` | `135` | `—` | `2,014°` | `12.3` | **`sin ψ = -0.52 ↔ +0.52`**, **`climb = -218.4 ↔ +218.4`** |
+
+> **Honest scope note:** This trades `1 → 2` single-push splitting for `1 → 1` intact self-curving orbits and helices, and produces a **compact orbiting/climbing 3D soliton** (`Rp ≈ 1.7–2.3`) rather than a continuous head-to-tail closed knotted filament. Offset grazing (`Δx = 3.5`) scatters cleanly without merging (`c = 2`, `sc = 46°/34°`), whereas exact dead-center head-on collisions (`Δx = 0`) still vector-cancel in a single-slot momentum field. Use **`🎲 New Random Seed`** and **`🪞 Mirror Parity (L↔R)`** in `3d-ackermann.html` to verify spontaneous 3D plane and chirality selection live.
 
 ---
 
