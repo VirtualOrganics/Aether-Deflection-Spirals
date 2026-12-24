@@ -253,6 +253,7 @@
       <button data-preset="fusion">CoRot &middot; 2&rarr;1 Fusion</button>
       <button data-preset="annihil">Counter &middot; Annihilate</button>
       <button data-preset="g1">G1 &middot; Convex + Walls</button>
+      <button data-preset="sparks" style="grid-column:span 2;text-align:center;border-color:rgba(251,191,36,0.45);color:#fde68a;">&#10024; L1 &middot; Spreading Sparks (v<sub>0</sub>=1.15, 3&times;)</button>
     </div>
   </div>
 
@@ -392,14 +393,15 @@
   let drag = null;
 
   const PRESETS = {
-    p3g:     { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38 },
-    p3f:     { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38 },
-    l1:      { srcMode:1, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.00, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.40, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38 },
-    wave:    { srcMode:2, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:3.00, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.40, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38 },
-    corot:   { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.00, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38 },
-    fusion:  { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38 },
-    annihil: { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.00, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38 },
-    g1:      { srcMode:0, workReg:0, v0:0.75, vA:4.2, cWave:2.2, kComp:1.60, tauC:14.0, chiPack:1.20, diffRho:0.60, rhoCap:2.40, recoil:0.00, kRho:10.0, dRhoF:0.25, cWork:1.10, holdGain:1.35, mThresh:0.16, freezeKill:0.30 }
+    p3g:     { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
+    p3f:     { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
+    l1:      { srcMode:1, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.00, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.40, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
+    sparks:  { srcMode:1, workReg:1, v0:1.15, vA:5.2, cWave:2.2, kComp:1.00, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:3 },
+    wave:    { srcMode:2, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:3.00, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.40, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
+    corot:   { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.00, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
+    fusion:  { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
+    annihil: { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.00, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
+    g1:      { srcMode:0, workReg:0, v0:0.75, vA:4.2, cWave:2.2, kComp:1.60, tauC:14.0, chiPack:1.20, diffRho:0.60, rhoCap:2.40, recoil:0.00, kRho:10.0, dRhoF:0.25, cWork:1.10, holdGain:1.35, mThresh:0.16, freezeKill:0.30, stepsPerFrame:2 }
   };
 
   // Cache settled single-wheel templates for instant pair stamping (keyed by recoil)
@@ -507,7 +509,7 @@
   function seedCurrentPreset() {
     const name = P.preset;
     clearFields();
-    if (name === 'p3g' || name === 'l1' || name === 'wave') {
+    if (name === 'p3g' || name === 'l1' || name === 'sparks' || name === 'wave') {
       injectPush(64, 56, 0, 1, 1.45, 2.6, -0.14);
       injectCompSpot(60, 64, 1.05, 3.0);
     } else if (name === 'p3f' || name === 'g1') {
