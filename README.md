@@ -226,6 +226,23 @@ $$
   - **`Wave · Sound Glider`:** Eliminates directed vector precursors (`a₁, a₂`) completely — driving compaction purely with an **isotropic 2nd-order scalar elastic sound wave** ($\partial_{tt}\sigma + 1.4\partial_t\sigma = c_s^2\nabla^2\sigma + k(-\nabla\cdot\mathbf{p})_+$). Locks a rock-solid self-propelled 2D glider soliton (`Σ|p| = 23` flat past `t = 2,600`) pushing a dense cyan shock nose with twin violet contraction-drop wings.
   - **`CoRot · Binary Pair`, `CoRot · 2→1 Fusion` &amp; `Counter · Annihilate`:** Side-by-side 2-vortex collision tests showing spin-selective particle-like interactions — co-rotating (`CCW + CCW`) pairs dance as a stable binary pair (`d = 24`) or **fuse cleanly `2 → 1`** into a single immortal wheel (`d = 20`, recoil ON), while opposite-spin (`CCW + CW`) pairs at `d = 24` **mutually annihilate to `0`**.
   - **`G1 · Convex + Walls`:** Shows the early `t = 0 → 120` regime where flow hugs the **convex outside** of the central compacted core inside its violet drop collar while automatically building flanking outer cyan slide walls.
+
+#### Simple Guide to the Controls (`2d-compaction-drop.html`)
+
+| Control | Plain-English Meaning |
+| :--- | :--- |
+| **`Newton-3 Recoil β`** | How hard a turning wave shoves medium outward behind its turn (action = reaction, helping build outer cyan slide walls and deepen purple drops). |
+| **`Close-Packing Cap ρ_max`** | Hard density limit of the medium — stops dense cores from piling up endlessly and choking a spiral in large open space. |
+| **`Compaction Pull χ`** | How strongly a compressed spot pulls surrounding medium inward (higher = denser cyan core + deeper purple drop). |
+| **`Drop Diffusion D_ρ`** | How fast density highs and lows smooth back out toward flat resting medium (`ρ = 1`). |
+| **`Refraction Steer k_ρ`** | How sharply flow turns away from dense cyan spots and slips toward thin purple drops. |
+| **`Flow Speed v₀`** | Cruising speed of the wave in normal/thin medium (cranking it up around `1.15` on `1-Stage L1` makes lively tight crescents around vivid purple drop eyes). |
+| **`Thaw Time τ_C`** | How long a compacted spot holds its squeeze before relaxing back to rest. |
+| **`Active Support Hold`** | Background sustain keeping the wave alive (`0` = purely passive push that fades out; higher = self-sustaining spirals). |
+| **`Braking Threshold Δρ_f`** | How dense a cyan barrier needs to get before it slows and blocks the flow. |
+| **`C-Work Reg: ON / OFF`** | **ON/OFF toggle:** when **ON**, doing compaction work costs the flow energy even inside purple drops — keeping spirals clean and separate instead of filling the whole screen with soup. |
+| **`Src` *(4-way cycle)*** | Cycles how a push sends stress ahead: **`2-Stage a₂`** (classic spinning wheels &amp; 2-splits), **`1-Stage L1`** (tighter crescents, deep purple eyes, almost no trailing tail), **`Sound Wave σ`** (ordinary isotropic sound wave making straight gliders), or **`Pure Ram`** (direct local pile-up only). |
+
 - **Recent 2D Stress-Test Findings (Free-Space Longevity, 2-Vortex Interactions &amp; First-Principles Audit):**
   - **Infinite-space choking bug caught &amp; solved (`256 × 256`):** On `4×` larger `256 × 256` domains, the original loose packing cap ($\rho_{\max} = 2.40$) allowed ambient mass to keep trickling into the core until `max(ρ)` crept past `1.40` and choked the wheel around `t ≈ 3,000`. Tightening solid close-packing saturation to $\rho_{\max} = 1.60$ (or raising $\Delta\rho_f = 0.70$) locks single wheels **eternally** (`48.6` continuous orbits through `t = 6,000`) with a crisp free-space Mexican-hat profile (dense bumper $r < 24$, minimum contraction-drop moat at $r \approx 34\text{–}36$ with $\rho = 0.960$, relaxing smoothly to $1.000$).
   - **2-vortex forces &amp; zero Navier–Stokes dipole propulsion:** In `256 × 256` open space, co-rotating pairs at `d = 26` enter a **`+256°` CCW binary inspiral**, while counter-rotating pairs pull straight together with `< 0.8` cells of center-of-mass drift over `5,000` steps — confirming they do *not* rocket forward like Navier–Stokes fluid dipoles. Beyond the `r = 36` drop minimum (`d = 48`), bound spinning vortices slowly drift apart (drifting up $+\nabla\rho$ like plasma grad-B drift).
