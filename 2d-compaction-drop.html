@@ -267,7 +267,7 @@
       <button id="btnView" class="active">View: Composite</button>
       <button id="btnArrows" class="active">Arrows: ON (A)</button>
       <button id="btnZoom">Zoom 4&times;: OFF (Z)</button>
-      <button id="btnContours" class="active">&rho; Contours: ON</button>
+      <button id="btnContours">&rho; Contours: OFF</button>
     </div>
     <div class="legend">
       <span class="swatch"><span class="dot" style="background:#fbbf24"></span>Flow |p|</span>
@@ -371,7 +371,7 @@
   let simT = 0, running = true;
   let viewMode = 0; // 0=Composite, 1=Density rho, 2=Compaction C, 3=-grad(rho) Force
   const viewNames = ['Composite', 'Density \u03C1', 'Compaction C', 'Force -\u2207\u03C1'];
-  let showArrows = true, zoomOn = false, showContours = true;
+  let showArrows = true, zoomOn = false, showContours = false;
   let hoverX = 64, hoverY = 64;
   let drag = null;
 
