@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D Compaction-Drop Lab — Mass-Conserving Freezing Medium</title>
+<style>
+  :root {
+    --bg: #070a10;
+    --panel: #0d131e;
+    --border: #1d2a3d;
+    --text: #dce7f5;
+    --muted: #7f95b2;
+    --cyan: #22d3ee;
+    --gold: #fbbf24;
+    --violet: #a855f7;
+    --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+  #sidebar {
+    width: 318px;
+    min-width: 318px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 14px 14px 12px;
+    gap: 11px;
+    overflow-y: auto;
+  }
+  h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(34, 211, 238, 0.14);
+    color: var(--cyan);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+  }
+  .sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .eq-box {
+    background: #080c14;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    color: #93c5fd;
+    line-height: 1.45;
+  }
+  .section-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  button {
+    background: #131c2c;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+    text-align: left;
+  }
+  button:hover { background: #1a273d; border-color: #334e73; }
+  button.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent);
+    color: #e0f2fe;
+  }
+  .btn-row {
+    display: flex;
+    gap: 6px;
+  }
+  .btn-row button { flex: 1; text-align: center; font-weight: 600; }
+  .btn-primary {
+    background: rgba(251, 191, 36, 0.16);
+    border-color: rgba(251, 191, 36, 0.5);
+    color: #fde68a;
+  }
+  .btn-primary:hover { background: rgba(251, 191, 36, 0.25); }
+  .sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #cbd5e1;
+  }
+  .slider-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--cyan);
+    font-size: 11px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+    height: 4px;
+    cursor: pointer;
+  }
+  .toggles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .toggles button { text-align: center; font-size: 11px; padding: 5px 6px; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 10.5px;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  #stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #0b111d 0%, #05070c 100%);
+    overflow: hidden;
+  }
+  canvas {
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+    cursor: crosshair;
+    image-rendering: pixelated;
+  }
+  #hud {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: #cbd5e1;
+  }
+  .hud-pill {
+    background: rgba(10, 15, 24, 0.84);
+    border: 1px solid rgba(51, 78, 115, 0.55);
+    backdrop-filter: blur(6px);
+    padding: 5px 10px;
+    border-radius: 999px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .hud-pill span b { color: #f8fafc; }
+  #hint {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10, 15, 24, 0.82);
+    border: 1px solid rgba(51, 78, 115, 0.45);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    color: var(--muted);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #hint kbd {
+    background: #172235;
+    color: #e2e8f0;
+    border: 1px solid #2d3f5e;
+    border-radius: 3px;
+    padding: 0 4px;
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div>
+    <h1>Compaction-Drop 2D <span class="badge">MASS-CONSERVED 2D</span></h1>
+    <p class="sub">Zero-cheat mass-conserving compaction: freezing contracts density (&rho; &gt; 1) and automatically pulls a contraction drop (&rho; &lt; 1) around it.</p>
+  </div>
+
+  <div class="eq-box">
+    &part;&rho;/&part;t = &nabla;&middot;(D<sub>&rho;</sub>&nabla;&rho; &minus; &chi;&rho;&nabla;C) &nbsp; [exact FV]<br>
+    Steer: &Delta;&ucirc; &prop; &minus;k<sub>&rho;</sub>(I&minus;&ucirc;&otimes;&ucirc;)&nabla;&rho;
+  </div>
+
+  <div>
+    <div class="section-title">Verified Presets</div>
+    <div class="presets" id="presetGrid">
+      <button data-preset="p3g" class="active">P3g &middot; 1-Wheel (18.7&times;)</button>
+      <button data-preset="p3f">P3f &middot; Straight 2-Split</button>
+      <button data-preset="g1">G1 &middot; Convex + Slide Walls</button>
+      <button data-preset="b6">B6 &middot; Grazing Phase I&rarr;II</button>
+      <button data-preset="flyby">Comet vs. Planet Flyby</button>
+      <button data-preset="ram">Pure Local Ram (&minus;&nabla;&middot;p)</button>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button id="btnPlay" class="btn-primary">&#9208; Pause</button>
+    <button id="btnStep">+Step</button>
+    <button id="btnReset">Reset</button>
+    <button id="btnClear">Clear</button>
+  </div>
+
+  <div>
+    <div class="section-title">Visualization</div>
+    <div class="toggles">
+      <button id="btnView" class="active">View: Composite</button>
+      <button id="btnArrows" class="active">Arrows: ON (A)</button>
+      <button id="btnZoom">Zoom 4&times;: OFF (Z)</button>
+      <button id="btnContours" class="active">&rho; Contours: ON</button>
+    </div>
+    <div class="legend">
+      <span class="swatch"><span class="dot" style="background:#fbbf24"></span>Flow |p|</span>
+      <span class="swatch"><span class="dot" style="background:#22d3ee"></span>Compacted &rho;&gt;1</span>
+      <span class="swatch"><span class="dot" style="background:#9333ea"></span>Drop &rho;&lt;1</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-title">Physics Parameters</div>
+    <div class="sliders">
+      <div class="slider-row">
+        <div class="slider-head"><span>Compaction Pull &chi;</span><span class="slider-val" id="valChi">0.85</span></div>
+        <input type="range" id="slChi" min="0.10" max="1.80" step="0.05" value="0.85">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Drop Diffusion D<sub>&rho;</sub></span><span class="slider-val" id="valDr">0.35</span></div>
+        <input type="range" id="slDr" min="0.10" max="1.00" step="0.05" value="0.35">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Refraction Steer k<sub>&rho;</sub></span><span class="slider-val" id="valKr">5.5</span></div>
+        <input type="range" id="slKr" min="1.0" max="14.0" step="0.5" value="5.5">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Flow Speed v<sub>0</sub></span><span class="slider-val" id="valV0">0.85</span></div>
+        <input type="range" id="slV0" min="0.45" max="1.35" step="0.05" value="0.85">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Thaw Time &tau;<sub>C</sub></span><span class="slider-val" id="valTau">9.5</span></div>
+        <input type="range" id="slTau" min="3.0" max="22.0" step="0.5" value="9.5">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Active Support Hold</span><span class="slider-val" id="valHold">1.85</span></div>
+        <input type="range" id="slHold" min="0.00" max="2.60" step="0.05" value="1.85">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Braking Threshold &Delta;&rho;<sub>f</sub></span><span class="slider-val" id="valDrf">0.55</span></div>
+        <input type="range" id="slDrf" min="0.15" max="0.90" step="0.05" value="0.55">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Sim Speed (steps/frame)</span><span class="slider-val" id="valSpf">2</span></div>
+        <input type="range" id="slSpf" min="1" max="8" step="1" value="2">
+      </div>
+    </div>
+  </div>
+
+  <div class="toggles">
+    <button id="btnWorkReg" class="active">C-Work Reg: ON</button>
+    <button id="btnSrcMode">Src: 2-Stage a&#8322;</button>
+  </div>
+</div>
+
+<div id="stage">
+  <div id="hud">
+    <div class="hud-pill">
+      <span>t = <b id="hudT">0</b></span>
+      <span>mean(&rho;) = <b id="hudMass" style="color:#34d399">1.00000</b></span>
+      <span>&rho; &isin; [<b id="hudMinR" style="color:#c084fc">1.00</b>, <b id="hudMaxR" style="color:#22d3ee">1.00</b>]</span>
+      <span>&Sigma;|p| = <b id="hudSp" style="color:#fbbf24">0</b></span>
+    </div>
+    <div class="hud-pill" id="hudProbe">
+      <span>Hover cell: &rho;=1.00 &middot; C=0.00 &middot; |p|=0.00</span>
+    </div>
+  </div>
+
+  <canvas id="cv" width="768" height="768"></canvas>
+
+  <div id="hint">
+    <b>Left-drag</b>: launch narrow push &nbsp;&middot;&nbsp; <b>Right-click</b>: compact seed spot t<sub>0</sub> &nbsp;&middot;&nbsp;
+    <kbd>Space</kbd> Pause &nbsp; <kbd>Z</kbd> 4&times; Zoom &nbsp; <kbd>A</kbd> Arrows &nbsp; <kbd>R</kbd> Reset
+  </div>
+</div>
+
+<script>
+(() => {
+  const N = 128, N2 = N * N, DT = 0.25;
+  const idx = (x, y) => (((y & 127) << 7) | (x & 127));
+
+  let px = new Float32Array(N2), py = new Float32Array(N2);
+  let px2 = new Float32Array(N2), py2 = new Float32Array(N2);
+  let a1x = new Float32Array(N2), a1y = new Float32Array(N2);
+  let a1x2 = new Float32Array(N2), a1y2 = new Float32Array(N2);
+  let a2x = new Float32Array(N2), a2y = new Float32Array(N2);
+  let a2x2 = new Float32Array(N2), a2y2 = new Float32Array(N2);
+  let C = new Float32Array(N2), C2 = new Float32Array(N2);
+  let rho = new Float32Array(N2), rho2 = new Float32Array(N2);
+  let Jx = new Float32Array(N2), Jy = new Float32Array(N2);
+
+  const P = {
+    preset: 'p3g',
+    srcMode: 0,       // 0 = 2-stage a2, 1 = pure local (-div p)_+
+    workReg: 1,       // 1 = P3 C-work self-regulation, 0 = pure rho only
+    v0: 0.85, vA: 5.2,
+    kComp: 1.15, tauC: 9.5,
+    chiPack: 0.85, diffRho: 0.35,
+    kRho: 5.5, dRhoF: 0.55, cWork: 1.10,
+    holdGain: 1.85, mThresh: 0.15, freezeKill: 0.38,
+    stepsPerFrame: 2
+  };
+
+  let simT = 0, running = true;
+  let viewMode = 0; // 0=Composite, 1=Density rho, 2=Compaction C, 3=-grad(rho) Force
+  const viewNames = ['Composite', 'Density \u03C1', 'Compaction C', 'Force -\u2207\u03C1'];
+  let showArrows = true, zoomOn = false, showContours = true;
+  let hoverX = 64, hoverY = 64;
+  let drag = null;
+
+  const PRESETS = {
+    p3g:   { srcMode:0, workReg:1, v0:0.85, vA:5.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38 },
+    p3f:   { srcMode:0, workReg:1, v0:0.85, vA:5.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.92, mThresh:0.15, freezeKill:0.38 },
+    g1:    { srcMode:0, workReg:0, v0:0.75, vA:4.2, kComp:1.60, tauC:14.0, chiPack:1.20, diffRho:0.60, kRho:10.0, dRhoF:0.25, cWork:1.10, holdGain:1.35, mThresh:0.16, freezeKill:0.30 },
+    b6:    { srcMode:0, workReg:0, v0:1.05, vA:5.0, kComp:1.60, tauC:8.0,  chiPack:1.00, diffRho:0.50, kRho:6.0,  dRhoF:0.35, cWork:1.10, holdGain:1.50, mThresh:0.16, freezeKill:0.45 },
+    flyby: { srcMode:0, workReg:1, v0:0.85, vA:5.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38 },
+    ram:   { srcMode:1, workReg:1, v0:0.85, vA:5.2, kComp:1.15, tauC:9.5,  chiPack:1.00, diffRho:0.35, kRho:6.5,  dRhoF:0.55, cWork:1.10, holdGain:1.60, mThresh:0.14, freezeKill:0.38 }
+  };
+
+  function clearFields() {
+    px.fill(0); py.fill(0); a1x.fill(0); a1y.fill(0); a2x.fill(0); a2y.fill(0);
+    C.fill(0); rho.fill(1.0); simT = 0;
+  }
+
+  function injectPush(ox, oy, dx, dy, amp = 1.50, sig = 2.6, curve = 0.0) {
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    const baseAng = Math.atan2(uy, ux);
+    const r2s = 2.0 * sig * sig;
+    const rad = Math.ceil(sig * 3.5);
+    for (let j = -rad; j <= rad; j++) {
+      for (let i = -rad; i <= rad; i++) {
+        const q = (i * i + j * j) / r2s;
+        if (q >= 6.0) continue;
+        const w = amp * Math.exp(-q);
+        // signed lateral coord relative to push direction
+        const lat = -i * uy + j * ux;
+        const ang = baseAng + curve * lat;
+        const k = idx(Math.round(ox) + i, Math.round(oy) + j);
+        px[k] += w * Math.cos(ang);
+        py[k] += w * Math.sin(ang);
+      }
+    }
+  }
+
+  function injectCompSpot(ox, oy, amp = 1.1, sig = 3.0) {
+    const r2s = 2.0 * sig * sig, rad = Math.ceil(sig * 3.5);
+    for (let j = -rad; j <= rad; j++) {
+      for (let i = -rad; i <= rad; i++) {
+        const q = (i * i + j * j) / r2s;
+        if (q >= 6.0) continue;
+        const k = idx(Math.round(ox) + i, Math.round(oy) + j);
+        C[k] += amp * Math.exp(-q);
+      }
+    }
+  }
+
+  function loadPreset(name) {
+    P.preset = name;
+    Object.assign(P, PRESETS[name]);
+    syncUI();
+    clearFields();
+    if (name === 'p3g' || name === 'b6') {
+      injectPush(64, 56, 0, 1, 1.45, 2.6, -0.14);
+      injectCompSpot(60, 64, 1.05, 3.0);
+    } else if (name === 'p3f' || name === 'g1' || name === 'ram') {
+      injectPush(64, 48, 0, 1, 1.50, 2.6, 0.0);
+    } else if (name === 'flyby') {
+      // Pre-spin a settled P3g wheel for 420 steps, then launch a grazing comet push past its outer drop halo!
+      injectPush(62, 58, 0, 1, 1.45, 2.6, -0.14);
+      injectCompSpot(58, 66, 1.05, 3.0);
+      for (let k = 0; k < 420; k++) stepSim();
+      injectPush(26, 76, 1.0, -0.12, 1.55, 2.5, 0.0);
+    }
+    document.querySelectorAll('#presetGrid button').forEach(b => {
+      b.classList.toggle('active', b.dataset.preset === name);
+    });
+  }
+
+  function splatIso9(ax, ay, x, y, dx, dy, vx, vy, cvar) {
+    const wx0 = 0.5 * (cvar - dx + dx * dx), wx1 = 1.0 - cvar - dx * dx, wx2 = 0.5 * (cvar + dx + dx * dx);
+    const wy0 = 0.5 * (cvar - dy + dy * dy), wy1 = 1.0 - cvar - dy * dy, wy2 = 0.5 * (cvar + dy + dy * dy);
+    const xm = (x - 1) & 127, xp = (x + 1) & 127;
+    const ym = ((y - 1) & 127) << 7, y0 = (y & 127) << 7, yp = ((y + 1) & 127) << 7;
+    let w, i;
+    w = wy0 * wx0; i = ym | xm; ax[i] += vx * w; ay[i] += vy * w;
+    w = wy0 * wx1; i = ym | x;  ax[i] += vx * w; ay[i] += vy * w;
+    w = wy0 * wx2; i = ym | xp; ax[i] += vx * w; ay[i] += vy * w;
+    w = wy1 * wx0; i = y0 | xm; ax[i] += vx * w; ay[i] += vy * w;
+    w = wy1 * wx1; i = y0 | x;  ax[i] += vx * w; ay[i] += vy * w;
+    w = wy1 * wx2; i = y0 | xp; ax[i] += vx * w; ay[i] += vy * w;
+    w = wy2 * wx0; i = yp | xm; ax[i] += vx * w; ay[i] += vy * w;
+    w = wy2 * wx1; i = yp | x;  ax[i] += vx * w; ay[i] += vy * w;
+    w = wy2 * wx2; i = yp | xp; ax[i] += vx * w; ay[i] += vy * w;
+  }
+
+  function stepSim() {
+    const kAbs = 0.14, tauA = 1.10, dts = DT / 5.0;
+    const dec = Math.exp(-dts / tauA), invTauDt = dts / tauA, vAdt = P.vA * dts;
+
+    // 1. Local 3x3 2-stage forward precursor a1 -> a2
+    if (P.srcMode === 0) {
+      for (let sub = 0; sub < 5; sub++) {
+        a1x2.fill(0); a1y2.fill(0);
+        for (let y = 0; y < N; y++) {
+          const y0 = y << 7;
+          for (let x = 0; x < N; x++) {
+            const i = y0 | x;
+            const ax = a1x[i] * dec + px[i] * invTauDt;
+            const ay = a1y[i] * dec + py[i] * invTauDt;
+            const am2 = ax * ax + ay * ay;
+            if (am2 < 1e-10) continue;
+            const inv = 1.0 / Math.sqrt(am2);
+            splatIso9(a1x2, a1y2, x, y, ax * inv * vAdt, ay * inv * vAdt, ax, ay, 0.25);
+          }
+        }
+        let tp = a1x; a1x = a1x2; a1x2 = tp; tp = a1y; a1y = a1y2; a1y2 = tp;
+
+        a2x2.fill(0); a2y2.fill(0);
+        for (let y = 0; y < N; y++) {
+          const y0 = y << 7;
+          for (let x = 0; x < N; x++) {
+            const i = y0 | x;
+            const ax = a2x[i] * dec + a1x[i] * invTauDt;
+            const ay = a2y[i] * dec + a1y[i] * invTauDt;
+            const am2 = ax * ax + ay * ay;
+            if (am2 < 1e-10) continue;
+            const inv = 1.0 / Math.sqrt(am2);
+            splatIso9(a2x2, a2y2, x, y, ax * inv * vAdt, ay * inv * vAdt, ax, ay, 0.25);
+          }
+        }
+        tp = a2x; a2x = a2x2; a2x2 = tp; tp = a2y; a2y = a2y2; a2y2 = tp;
+      }
+    }
+
+    // 2. Compaction trigger C
+    const invTauC = 1.0 / P.tauC;
+    for (let y = 0; y < N; y++) {
+      const y0 = y << 7, ym = ((y - 1) & 127) << 7, yp = ((y + 1) & 127) << 7;
+      for (let x = 0; x < N; x++) {
+        const xm = (x - 1) & 127, xp = (x + 1) & 127, i = y0 | x;
+        let src = 0.0;
+        if (P.srcMode === 0) {
+          src = Math.hypot(a2x[i], a2y[i]);
+        } else {
+          const dpx = (1/3)*(px[y0|xp] - px[y0|xm]) + (1/12)*((px[ym|xp] - px[ym|xm]) + (px[yp|xp] - px[yp|xm]));
+          const dpy = (1/3)*(py[yp|x]  - py[ym|x])  + (1/12)*((py[yp|xm] - py[ym|xm]) + (py[yp|xp] - py[ym|xp]));
+          const comp = -(dpx + dpy);
+          src = comp > 0 ? 2.6 * comp : 0.0;
+        }
+        const lapC = (2/3)*(C[y0|xm] + C[y0|xp] + C[ym|x] + C[yp|x])
+                   + (1/6)*(C[ym|xm] + C[ym|xp] + C[yp|xm] + C[yp|xp])
+                   - (10/3)*C[i];
+        const cn = C[i] + (P.kComp * src - C[i] * invTauC + 0.08 * lapC) * DT;
+        C2[i] = cn > 0 ? cn : 0;
+      }
+    }
+    let tp = C; C = C2; C2 = tp;
+
+    // 3. Exact positivity-preserving upwind finite-volume mass conservation for rho!
+    const subR = 8, dtR = DT / subR;
+    const chi = P.chiPack, diffR = P.diffRho;
+    for (let sub = 0; sub < subR; sub++) {
+      for (let y = 0; y < N; y++) {
+        const y0 = y << 7, yp = ((y + 1) & 127) << 7;
+        for (let x = 0; x < N; x++) {
+          const i = y0 | x, ix = y0 | ((x + 1) & 127), iy = yp | x;
+          const r0 = rho[i], rx = rho[ix], ry = rho[iy];
+          const dCx = C[ix] - C[i], dCy = C[iy] - C[i];
+          const vx = chi * dCx / (1.0 + 0.5 * Math.abs(dCx));
+          const vy = chi * dCy / (1.0 + 0.5 * Math.abs(dCy));
+          const rUx = vx >= 0 ? r0 : rx, rUy = vy >= 0 ? r0 : ry;
+          const capX = vx >= 0 ? Math.max(0, 1.0 - rx / 2.4) : Math.max(0, 1.0 - r0 / 2.4);
+          const capY = vy >= 0 ? Math.max(0, 1.0 - ry / 2.4) : Math.max(0, 1.0 - r0 / 2.4);
+          Jx[i] = -diffR * (rx - r0) + vx * rUx * capX;
+          Jy[i] = -diffR * (ry - r0) + vy * rUy * capY;
+        }
+      }
+      for (let y = 0; y < N; y++) {
+        const y0 = y << 7, ym = ((y - 1) & 127) << 7;
+        for (let x = 0; x < N; x++) {
+          const i = y0 | x, imx = y0 | ((x - 1) & 127), imy = ym | x;
+          rho2[i] = rho[i] - dtR * ((Jx[i] - Jx[imx]) + (Jy[i] - Jy[imy]));
+        }
+      }
+      tp = rho; rho = rho2; rho2 = tp;
+    }
+
+    // 4. Momentum evolution: PURE -grad(rho) refraction + dense-core braking + optional C-work reg
+    px2.fill(0); py2.fill(0);
+    const invDf = 1.0 / P.dRhoF, invCw = 1.0 / P.cWork;
+    for (let y = 0; y < N; y++) {
+      const y0 = y << 7, ym = ((y - 1) & 127) << 7, yp = ((y + 1) & 127) << 7;
+      for (let x = 0; x < N; x++) {
+        const i = y0 | x;
+        const pxi = px[i], pyi = py[i], m2 = pxi * pxi + pyi * pyi;
+        if (m2 < 1e-10) continue;
+        const m = Math.sqrt(m2), invM = 1.0 / m;
+        const ux = pxi * invM, uy = pyi * invM;
+
+        const r = rho[i], drho = r - 1.0;
+        const rpos = drho > 0 ? drho * invDf : 0.0;
+        const r4 = rpos * rpos * rpos * rpos, flRho = r4 / (1.0 + r4);
+        const spd = P.v0 * (1.0 - 0.88 * flRho);
+
+        const xm = (x - 1) & 127, xp = (x + 1) & 127;
+        const gRx = (1/3)*(rho[y0|xp] - rho[y0|xm]) + (1/12)*((rho[ym|xp] - rho[ym|xm]) + (rho[yp|xp] - rho[yp|xm]));
+        const gRy = (1/3)*(rho[yp|x]  - rho[ym|x])  + (1/12)*((rho[yp|xm] - rho[ym|xm]) + (rho[yp|xp] - rho[ym|xp]));
+        const gx = P.kRho * gRx, gy = P.kRho * gRy;
+        const uG = ux * gx + uy * gy;
+        let uxn = ux - (gx - uG * ux) * DT;
+        let uyn = uy - (gy - uG * uy) * DT;
+        const un = Math.hypot(uxn, uyn);
+        if (un > 1e-7) { uxn /= un; uyn /= un; }
+
+        const gMag = Math.hypot(gx, gy);
+        const headOn = (gMag > 1e-6 && uG > 0) ? (uG / gMag) : 0.0;
+        const damp = kAbs * (0.04 + 0.96 * flRho * (0.35 + 0.65 * headOn));
+        let mn = m * Math.exp(-damp * DT);
+
+        let killTerm = flRho;
+        if (P.workReg) {
+          const rc = C[i] * invCw, rc2 = rc * rc, flC = (rc2 * rc2) / (1.0 + rc2 * rc2);
+          killTerm = flC > flRho ? flC : flRho;
+        }
+        if (P.holdGain > 1e-5) {
+          mn += P.holdGain * (mn * (mn - P.mThresh) * (0.92 - mn) - P.freezeKill * killTerm * mn) * DT;
+        }
+        if (mn < 1e-6) continue;
+        const sDt = spd * DT;
+        splatIso9(px2, py2, x, y, uxn * sDt, uyn * sDt, mn * uxn, mn * uyn, 0.22);
+      }
+    }
+    tp = px; px = px2; px2 = tp; tp = py; py = py2; py2 = tp;
+    simT++;
+  }
+
+  // Rendering
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const off = document.createElement('canvas');
+  off.width = N; off.height = N;
+  const octx = off.getContext('2d');
+  const imgData = octx.createImageData(N, N);
+  const pix = imgData.data;
+
+  function resizeCanvas() {
+    const stage = document.getElementById('stage');
+    const size = Math.max(360, Math.min(stage.clientWidth - 36, stage.clientHeight - 76));
+    cv.width = size; cv.height = size;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function render() {
+    let sumR = 0, minR = 99, maxR = 0, sp = 0;
+    for (let y = 0; y < N; y++) {
+      const sy = N - 1 - y; // display +Y upward!
+      const y0 = y << 7;
+      for (let x = 0; x < N; x++) {
+        const i = y0 | x;
+        const r = rho[i], c = C[i];
+        const m = Math.hypot(px[i], py[i]);
+        sumR += r;
+        if (r < minR) minR = r;
+        if (r > maxR) maxR = r;
+        if (m > 0.02) sp += m;
+
+        const dr = r - 1.0;
+        let R = 8, G = 12, B = 20;
+
+        if (viewMode === 0 || viewMode === 1) {
+          // Dense compacted rho > 1 -> crisp cyan/ice; Contraction drop rho < 1 -> deep violet/magenta!
+          if (dr >= 0) {
+            const t = Math.min(1, dr / 0.45);
+            R += t * 28;
+            G += t * 175 + t * t * 50;
+            B += t * 215 + t * t * 25;
+          } else {
+            const t = Math.min(1, (-dr) / 0.25);
+            R += t * 135 + t * t * 40;
+            G += t * 22;
+            B += t * 185 + t * t * 35;
+          }
+          if (showContours) {
+            const band = Math.abs(((r - 1.0) * 16.0) - Math.round((r - 1.0) * 16.0));
+            if (band < 0.06 && Math.abs(dr) > 0.03) { R += 22; G += 24; B += 28; }
+            if (Math.abs(dr) < 0.008) { R += 10; G += 14; B += 18; } // rho = 1.0 neutral line
+          }
+          if (viewMode === 0 && m > 0.04) {
+            const fm = Math.min(1, Math.pow(m / 0.85, 0.72));
+            // Molten gold / white flow overlay
+            const fR = 255, fG = 195 + 60 * fm, fB = 45 + 170 * fm * fm;
+            R = R * (1 - fm * 0.92) + fR * fm * 0.92;
+            G = G * (1 - fm * 0.92) + fG * fm * 0.92;
+            B = B * (1 - fm * 0.92) + fB * fm * 0.92;
+          }
+        } else if (viewMode === 2) {
+          const t = Math.min(1, c / 1.1);
+          R = 8 + t * 40; G = 12 + t * 210; B = 22 + t * 230;
+          if (m > 0.05) { const fm = Math.min(1, m); R += fm * 230; G += fm * 120; }
+        } else {
+          // Force -grad(rho) magnitude + direction tint
+          const xm = (x - 1) & 127, xp = (x + 1) & 127;
+          const ym = ((y - 1) & 127) << 7, yp = ((y + 1) & 127) << 7;
+          const gx = -(rho[y0|xp] - rho[y0|xm]) * 4.5;
+          const gy = -(rho[yp|x]  - rho[ym|x])  * 4.5;
+          const gm = Math.min(1, Math.hypot(gx, gy));
+          R = 10 + Math.max(0, gx) * 210 + gm * 35;
+          G = 14 + Math.max(0, gy) * 210 + gm * 40;
+          B = 24 + Math.max(0, -gx) * 200 + Math.max(0, -gy) * 140;
+        }
+
+        const pIdx = ((sy << 7) | x) << 2;
+        pix[pIdx]     = R > 255 ? 255 : R;
+        pix[pIdx + 1] = G > 255 ? 255 : G;
+        pix[pIdx + 2] = B > 255 ? 255 : B;
+        pix[pIdx + 3] = 255;
+      }
+    }
+    octx.putImageData(imgData, 0, 0);
+
+    const W = cv.width, H = cv.height;
+    ctx.imageSmoothingEnabled = !zoomOn;
+
+    // Zoom viewport (4x cell-level window centered on cursor when Zoom ON!)
+    const zScale = zoomOn ? 4 : 1;
+    const viewCells = N / zScale;
+    let x0 = zoomOn ? Math.max(0, Math.min(N - viewCells, Math.round(hoverX - viewCells / 2))) : 0;
+    let y0Sim = zoomOn ? Math.max(0, Math.min(N - viewCells, Math.round(hoverY - viewCells / 2))) : 0;
+    const sy0 = N - y0Sim - viewCells;
+
+    ctx.drawImage(off, x0, sy0, viewCells, viewCells, 0, 0, W, H);
+
+    // Subtle grid lines in 4x Zoom mode
+    const cellPx = W / viewCells;
+    if (zoomOn) {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let k = 1; k < viewCells; k++) {
+        const p = Math.round(k * cellPx) + 0.5;
+        ctx.moveTo(p, 0); ctx.lineTo(p, H);
+        ctx.moveTo(0, p); ctx.lineTo(W, p);
+      }
+      ctx.stroke();
+    }
+
+    // Flow or Force arrows
+    if (showArrows) {
+      const stride = zoomOn ? 1 : 4;
+      ctx.lineWidth = zoomOn ? 1.5 : 1.1;
+      for (let gy = y0Sim; gy < y0Sim + viewCells; gy += stride) {
+        for (let gx = x0; gx < x0 + viewCells; gx += stride) {
+          const cx = (gx - x0 + 0.5) * cellPx;
+          const cy = H - (gy - y0Sim + 0.5) * cellPx;
+          const k = idx(gx, gy);
+          if (viewMode === 3) {
+            const xm = (gx - 1) & 127, xp = (gx + 1) & 127;
+            const ym = ((gy - 1) & 127) << 7, yp = ((gy + 1) & 127) << 7, yRow = (gy & 127) << 7;
+            const fx = -(rho[yRow|xp] - rho[yRow|xm]);
+            const fy = -(rho[yp|gx]   - rho[ym|gx]);
+            const fm = Math.hypot(fx, fy);
+            if (fm < 0.015) continue;
+            const len = Math.min(cellPx * stride * 0.48, fm * cellPx * stride * 5.0);
+            const ux = fx / fm, uy = -fy / fm;
+            ctx.strokeStyle = 'rgba(224, 242, 254, 0.8)';
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + ux * len, cy + uy * len); ctx.stroke();
+          } else {
+            const vx = px[k], vy = py[k], m = Math.hypot(vx, vy);
+            if (m < 0.08) continue;
+            const len = Math.min(cellPx * stride * 0.46, Math.sqrt(m) * cellPx * stride * 0.48);
+            const ux = vx / m, uy = -vy / m;
+            ctx.strokeStyle = m > 0.35 ? 'rgba(255, 255, 255, 0.9)' : 'rgba(253, 224, 71, 0.55)';
+            ctx.beginPath();
+            ctx.moveTo(cx - ux * len * 0.3, cy - uy * len * 0.3);
+            ctx.lineTo(cx + ux * len * 0.7, cy + uy * len * 0.7);
+            ctx.stroke();
+            // tiny arrowhead in zoom mode
+            if (zoomOn && m > 0.14) {
+              const ex = cx + ux * len * 0.7, ey = cy + uy * len * 0.7;
+              ctx.beginPath();
+              ctx.moveTo(ex, ey);
+              ctx.lineTo(ex - (ux * 3.5 - uy * 2.2), ey - (uy * 3.5 + ux * 2.2));
+              ctx.moveTo(ex, ey);
+              ctx.lineTo(ex - (ux * 3.5 + uy * 2.2), ey - (uy * 3.5 - ux * 2.2));
+              ctx.stroke();
+            }
+          }
+        }
+      }
+    }
+
+    // Drag aiming vector preview
+    if (drag) {
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(drag.sx, drag.sy);
+      ctx.lineTo(drag.cx, drag.cy);
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(drag.sx, drag.sy, 4, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // HUD updates
+    document.getElementById('hudT').textContent = simT;
+    document.getElementById('hudMass').textContent = (sumR / N2).toFixed(5);
+    document.getElementById('hudMinR').textContent = minR.toFixed(2);
+    document.getElementById('hudMaxR').textContent = maxR.toFixed(2);
+    document.getElementById('hudSp').textContent = Math.round(sp);
+    const hk = idx(hoverX, hoverY);
+    document.getElementById('hudProbe').innerHTML =
+      `<span>(${hoverX},${hoverY}) &nbsp;&rho;=<b>${rho[hk].toFixed(3)}</b> &middot; C=<b>${C[hk].toFixed(2)}</b> &middot; |p|=<b>${Math.hypot(px[hk], py[hk]).toFixed(2)}</b></span>`;
+  }
+
+  function canvasToGrid(clientX, clientY) {
+    const rect = cv.getBoundingClientRect();
+    const u = (clientX - rect.left) / rect.width;
+    const v = 1.0 - (clientY - rect.top) / rect.height;
+    const zScale = zoomOn ? 4 : 1, viewCells = N / zScale;
+    const x0 = zoomOn ? Math.max(0, Math.min(N - viewCells, Math.round(hoverX - viewCells / 2))) : 0;
+    const y0 = zoomOn ? Math.max(0, Math.min(N - viewCells, Math.round(hoverY - viewCells / 2))) : 0;
+    return {
+      gx: Math.max(0, Math.min(N - 1, Math.floor(x0 + u * viewCells))),
+      gy: Math.max(0, Math.min(N - 1, Math.floor(y0 + v * viewCells))),
+      px: (clientX - rect.left) * (cv.width / rect.width),
+      py: (clientY - rect.top) * (cv.height / rect.height)
+    };
+  }
+
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('mousedown', e => {
+    const pt = canvasToGrid(e.clientX, e.clientY);
+    if (e.button === 2 || e.shiftKey) {
+      injectCompSpot(pt.gx, pt.gy, 1.35, 3.0);
+      return;
+    }
+    drag = { gx: pt.gx, gy: pt.gy, sx: pt.px, sy: pt.py, cx: pt.px, cy: pt.py };
+  });
+  window.addEventListener('mousemove', e => {
+    const rect = cv.getBoundingClientRect();
+    if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+      const pt = canvasToGrid(e.clientX, e.clientY);
+      if (!zoomOn) { hoverX = pt.gx; hoverY = pt.gy; }
+      if (drag) { drag.cx = pt.px; drag.cy = pt.py; }
+    }
+  });
+  window.addEventListener('mouseup', e => {
+    if (!drag) return;
+    const dx = drag.cx - drag.sx, dy = -(drag.cy - drag.sy);
+    const len = Math.hypot(dx, dy);
+    const amp = Math.min(2.1, Math.max(1.25, 1.1 + len / 90));
+    injectPush(drag.gx, drag.gy, len > 4 ? dx : 0, len > 4 ? dy : 1, amp, 2.6, 0.0);
+    drag = null;
+  });
+
+  // UI binding
+  const sliders = [
+    ['slChi', 'valChi', 'chiPack', 2],
+    ['slDr',  'valDr',  'diffRho', 2],
+    ['slKr',  'valKr',  'kRho',    1],
+    ['slV0',  'valV0',  'v0',      2],
+    ['slTau', 'valTau', 'tauC',    1],
+    ['slHold','valHold','holdGain',2],
+    ['slDrf', 'valDrf', 'dRhoF',   2],
+    ['slSpf', 'valSpf', 'stepsPerFrame', 0]
+  ];
+  function syncUI() {
+    sliders.forEach(([sid, vid, key, dec]) => {
+      document.getElementById(sid).value = P[key];
+      document.getElementById(vid).textContent = Number(P[key]).toFixed(dec);
+    });
+    const bw = document.getElementById('btnWorkReg');
+    bw.textContent = P.workReg ? 'C-Work Reg: ON' : 'C-Work Reg: OFF';
+    bw.classList.toggle('active', !!P.workReg);
+    const bs = document.getElementById('btnSrcMode');
+    bs.textContent = P.srcMode === 0 ? 'Src: 2-Stage a\u2082' : 'Src: Ram (-\u2207\u00B7p)';
+    bs.classList.toggle('active', P.srcMode === 1);
+  }
+  sliders.forEach(([sid, vid, key, dec]) => {
+    document.getElementById(sid).addEventListener('input', e => {
+      P[key] = parseFloat(e.target.value);
+      document.getElementById(vid).textContent = P[key].toFixed(dec);
+    });
+  });
+
+  document.querySelectorAll('#presetGrid button').forEach(b => {
+    b.addEventListener('click', () => loadPreset(b.dataset.preset));
+  });
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    running = !running;
+    document.getElementById('btnPlay').innerHTML = running ? '&#9208; Pause' : '&#9654; Play';
+  });
+  document.getElementById('btnStep').addEventListener('click', () => { running = false; document.getElementById('btnPlay').innerHTML = '&#9654; Play'; stepSim(); render(); });
+  document.getElementById('btnReset').addEventListener('click', () => loadPreset(P.preset));
+  document.getElementById('btnClear').addEventListener('click', () => { clearFields(); render(); });
+  document.getElementById('btnView').addEventListener('click', () => {
+    viewMode = (viewMode + 1) % 4;
+    document.getElementById('btnView').textContent = 'View: ' + viewNames[viewMode];
+  });
+  document.getElementById('btnArrows').addEventListener('click', () => {
+    showArrows = !showArrows;
+    const b = document.getElementById('btnArrows');
+    b.textContent = `Arrows: ${showArrows ? 'ON' : 'OFF'} (A)`;
+    b.classList.toggle('active', showArrows);
+  });
+  document.getElementById('btnZoom').addEventListener('click', () => {
+    zoomOn = !zoomOn;
+    const b = document.getElementById('btnZoom');
+    b.textContent = `Zoom 4\u00D7: ${zoomOn ? 'ON' : 'OFF'} (Z)`;
+    b.classList.toggle('active', zoomOn);
+  });
+  document.getElementById('btnContours').addEventListener('click', () => {
+    showContours = !showContours;
+    const b = document.getElementById('btnContours');
+    b.textContent = `\u03C1 Contours: ${showContours ? 'ON' : 'OFF'}`;
+    b.classList.toggle('active', showContours);
+  });
+  document.getElementById('btnWorkReg').addEventListener('click', () => { P.workReg = P.workReg ? 0 : 1; syncUI(); });
+  document.getElementById('btnSrcMode').addEventListener('click', () => { P.srcMode = P.srcMode ? 0 : 1; syncUI(); });
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); document.getElementById('btnPlay').click(); }
+    else if (e.key === 'z' || e.key === 'Z') document.getElementById('btnZoom').click();
+    else if (e.key === 'a' || e.key === 'A') document.getElementById('btnArrows').click();
+    else if (e.key === 'r' || e.key === 'R') document.getElementById('btnReset').click();
+    else if (e.key === '.') document.getElementById('btnStep').click();
+  });
+
+  function loop() {
+    if (running) {
+      for (let s = 0; s < P.stepsPerFrame; s++) stepSim();
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  loadPreset('p3g');
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

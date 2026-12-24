@@ -3,6 +3,7 @@
 Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers exploring **self-compressing deflection cascades** — how a narrow straight push into a dense, stiff medium builds a forward compression barrier ahead of itself, splits `1 → 2` off its own compressed core, and curls into self-sustaining counter-rotating arcs, 3D helices, toroidal rings, `(2, 3)` trefoil knots, dual hard-core rings, and 4-bend sinusoidal ring waves.
 
 **Live in-browser apps (GitHub Pages) & Demo Video:**
+- **New Research Direction — 2D Mass-Conserving Compaction-Drop Lab (`2d-compaction-drop.html` — Exact Mass-Conserved Compaction + Contraction Drop Spirals):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-compaction-drop.html
 - **Core Continuum Foundation — 2D Forward-Chilling Momentum Medium (`forward-chill.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html
 - **Core Continuum Baseline — 3D Forward-Chilling Momentum Medium (`3d-chill.html` — 64³ WebGL2 Freezing-the-Medium Testbed / Open Negative Result):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html
 - **Exploratory 3D Mockup Sidesteps *(not the core freezing-the-medium model — archived live for comparison)*:**
@@ -23,17 +24,21 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
    - [Equivalent Vector Form](#equivalent-vector-form)
 2. [2D Forward-Chilling Momentum Medium](#2-2d-forward-chilling-momentum-medium)
    - [Engine Variants: From Nonlocal Prototype to Strictly Local 3x3 PDEs](#engine-variants-from-nonlocal-prototype-to-strictly-local-3x3-pdes)
-3. [3D Forward-Chilling Momentum Medium](#3-3d-forward-chilling-momentum-medium)
+3. [New Direction: 2D Mass-Conserving Compaction-Drop (`2d-compaction-drop.html`)](#3-new-direction-2d-mass-conserving-compaction-drop-2d-compaction-drophtml)
+   - [Why the Shift in Direction Happened](#why-the-shift-in-direction-happened)
+   - [What This Version Does (Exact Mass Conservation, Zero Cheats)](#what-this-version-does-exact-mass-conservation-zero-cheats)
+   - [Live Presets, Verified Behavior &amp; Honest Geometric Findings](#live-presets-verified-behavior--honest-geometric-findings)
+4. [3D Forward-Chilling Momentum Medium](#4-3d-forward-chilling-momentum-medium)
    - [What Worked vs. What Did Not (Negative Result for Locked 3D Knots)](#what-worked-vs-what-did-not-negative-result-for-locked-3d-knots)
    - [Verified Open-Box 3D Interaction Diagnostics](#verified-open-box-3d-interaction-diagnostics)
    - [Exploratory 3D Mockup Sidesteps (Not the Core Model)](#exploratory-3d-mockup-sidesteps-not-the-core-model)
-4. [Relation to Known Physics](#4-relation-to-known-physics)
-5. [Conceptual Origin: Compression Pyramid vs. Fluid Dent](#5-conceptual-origin-compression-pyramid-vs-fluid-dent)
-6. [3D and 2D Kinematic Deflection Visualizers](#6-3d-and-2d-kinematic-deflection-visualizers)
+5. [Relation to Known Physics](#5-relation-to-known-physics)
+6. [Conceptual Origin: Compression Pyramid vs. Fluid Dent](#6-conceptual-origin-compression-pyramid-vs-fluid-dent)
+7. [3D and 2D Kinematic Deflection Visualizers](#7-3d-and-2d-kinematic-deflection-visualizers)
    - [3D Deflection Spirals](#3d-deflection-spirals)
    - [2D Deflection Cascade Foundation](#2d-deflection-cascade-foundation)
-7. [Next Phase: Open Physics Questions](#7-next-phase-open-physics-questions)
-8. [Addendum: Development Process and Attribution](#8-addendum-development-process-and-attribution)
+8. [Next Phase: Open Physics Questions](#8-next-phase-open-physics-questions)
+9. [Addendum: Development Process and Attribution](#9-addendum-development-process-and-attribution)
 
 ---
 
@@ -173,7 +178,50 @@ To resolve all three without losing the emergent curved arches, `forward-chill.h
 
 ---
 
-## 3. 3D Forward-Chilling Momentum Medium
+## 3. New Direction: 2D Mass-Conserving Compaction-Drop (`2d-compaction-drop.html`)
+
+**Live interactive app:** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-compaction-drop.html
+
+<p align="center">
+  <img src="assets/compaction-drop-phases.png" alt="Compaction-Drop Phase I Starting Cascade + Drop, Phase II Slide Wall Reached, and Phase III Sliding Full Circle" width="840" />
+</p>
+
+### Why the Shift in Direction Happened
+
+Across systematic 3D falsification sweeps of the original scalar `Forward-Chill` model (`forward-chill.html` / `3d-chill.html`), one fundamental geometric wall surfaced:
+
+1. **Old freezing behaved like water expanding into ice:** Storing a purely positive, non-conserved scalar barrier $C \ge 0$ pushed flow **outward in every direction (`−∇C`)**. In 2D, flow could only close a circle by curving *inside* a concave outer frozen bowl; in 3D, every non-scaffolded attempt to hold a localized 1D curving arch/monorail failed (`0 / 120` runs across pure `L1`/`L2`, slow ambient supply, and fast implicit ADI replenishment `D_R = 8–35`), confirming a general Sturm–Liouville width-instability limit where scalar freezing turns 3D pushes into expanding 2D shells/tori rather than 1D filaments.
+2. **Rejecting mockups &amp; textbook detours:** Adding warm-core optical-fiber dents (`3d-fiber-mockup.html`) or carried steering rudders (`3d-ackermann.html`) stepped outside the stationary freezing-medium hypothesis, while testing a textbook 3D Skyrme–Faddeev topological knot medium confirmed that although pre-seeded `Q = 1` and `Q = 3` rings lock at exact continuum energies (within `2.3%`), topological walls also block birth from a single push (`Q_H → 0`).
+3. **The physical flip — real solids *contract* when compacted:** Rather than abandoning freezing-the-medium or copying an existing textbook model, Michel reframed what freezing actually does to a dense substrate: **almost every real material (unlike water ice) *contracts* into a smaller volume when it compacts/freezes.** Compacting a spot (`t₀`) does two things at once:
+   - The compacted core itself becomes **ultra-dense and hard** ($\rho > 1$), blocking and slipping the hitting tip sideways;
+   - Pulling medium inward into the compacted core **automatically leaves a local low-density contraction drop ($\rho < 1$) right around its edge** — giving grazing flow an inward orbital / Coandă grip ("planet orbiting vs. comet flying by") so it can round the convex corner instead of flying off tangentially, while sideways push builds **outer compacted "slide walls"** (like F1 downforce spoilers) that bank the stream back inward.
+
+### What This Version Does (Exact Mass Conservation, Zero Cheats)
+
+`2d-compaction-drop.html` tests this exact physical flip in 2D (`128 × 128` periodic grid, zero hardcoded turning angles, zero warm-core dents, zero carried steering tensors):
+
+$$
+\frac{\partial C}{\partial t} = k_{\text{comp}}\,|\mathbf{a}_2| - \frac{C}{\tau_C} + D_C \nabla^2 C, \qquad \frac{\partial \rho}{\partial t} = \nabla \cdot \Big( D_\rho \nabla \rho - \chi_{\text{pack}}\,\rho\,\nabla C \Big)
+$$
+
+- **Exact finite-volume mass conservation:** Medium density $\rho$ (resting uniform $\rho \equiv 1$ everywhere) is stepped with an upwind positivity-preserving finite-volume flux, conserving total medium mass $\mathrm{mean}(\rho) = 1.00000$ to `< 1e-5` live in the top HUD.
+- **One unified steering law (`−∇ρ`):** Flow steers purely down $-k_\rho (\mathbf{I} - \hat{\mathbf{u}}\otimes\hat{\mathbf{u}})\nabla \rho$ and brakes only where compacted dense ($\rho > 1$). With zero extra rules, $-\nabla\rho$ simultaneously **repels** outward off the hard compacted core ($\rho > 1$), **pulls inward** from the outer rim of the contraction drop ($\rho < 1 \to 1$), and **banks inward** off automatic outer slide walls ($\rho > 1$).
+- **Compaction-work energy regulation (`C-Work Reg`):** Smoothly couples active support damping to compaction work $C$ so flow inside the braking-free $\rho < 1$ drop settles into clean isolated spirals/wheels rather than breeding into full-box turbulence.
+
+### Live Presets, Verified Behavior &amp; Honest Geometric Findings
+
+- **Visual encoding:** **Cyan** = compacted dense medium ($\rho > 1$), **Violet/Magenta** = mass-conserving contraction drop ($\rho < 1$), **Gold/White** = directed momentum flow ($|\mathbf{p}|$) with direction arrows, optional $\rho$ contour lines, `4×` cell-level zoom (`Z`), click-and-drag push launching, and right-click compaction seeding.
+- **Included verified presets:**
+  - **`P3g · 1-Wheel (18.7×)`:** Locks an isolated single spinning wheel (`c = 1`, steady `Σ|p| = 57 → 47`) continuously past `t = 2,400` (`+6,734°`, `18.7` full rotations), surrounded by a wide long-range violet contraction-drop halo ($\rho \approx 0.94$).
+  - **`P3f · Straight 2-Split`:** Zero-bias straight push splitting symmetrically and locking into clean spinning spirals (`-4,510°`, verified isotropic at `45°`).
+  - **`G1 · Convex + Slide Walls` &amp; `B6 · Grazing Phase I→II`:** Clearly show the early `t = 0 → 120` regime where flow hugs the **convex outside** of the central compacted core inside its violet drop collar while automatically building flanking outer cyan slide walls (`++++++`).
+  - **`Comet vs. Planet Flyby`:** Spawns a settled spinning `P3g` wheel and fires a second grazing push past its outer contraction-drop halo to explore long-range comet deflection vs. orbital capture interactively.
+  - **`Pure Local Ram (−∇·p)`:** Replaces the 2-stage forward precursor with purely local physical compression `max(0, −∇·p)`.
+- **Honest geometric finding (`probe_p3g` radial check):** Probing the exact radial density profile of the settled `18.7`-orbit `P3g` wheel revealed an instructive distinction: while early impact (`t = 0 → 120`, `G1`/`B6`) genuinely hugs the **convex outside** of the initial compacted core, by steady state (`t = 2,400`) straight-ahead tangent projection ($\sqrt{R^2 + L^2} > R$) shifts peak density onto the outer ring ($\rho(8) = 1.36$ outside vs. $\rho(0) = 1.15$ at the center) while keeping a wide mass-conserved $\rho < 1$ contraction-drop halo outside the entire vortex. Resolving how a steady orbit keeps its compacted ring strictly on the inside — and whether mass-conserving compaction can beat the 3D shell limit — is the active next step.
+
+---
+
+## 4. 3D Forward-Chilling Momentum Medium
 
 **Live 64³ WebGL2 volumetric testbed:** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html  
 *(Presets: [1-Push Hollow Torus](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html?preset=torus) · [Skew 90° Grazing (χ=0)](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html?preset=skew) · [Weak Non-Pinching Chiral (L2 χ=0.06)](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html?preset=l2chi))*
@@ -223,7 +271,7 @@ The table below records what the minimal local `3×3×3` operators (`γ_stretch`
 
 ---
 
-## 4. Relation to Known Physics
+## 5. Relation to Known Physics
 
 The Forward-Chilling Momentum equations — especially in their **strictly local, rotationally isotropic `3×3` forms (`Local L2` and `Local L1`)** — sit inside the broader family of **driven-dissipative active field theories**, sharing clear mathematical structure with four established areas while differing in one decisive way from quantum/superfluid wave equations:
 
@@ -237,7 +285,7 @@ The Forward-Chilling Momentum equations — especially in their **strictly local
 
 ---
 
-## 5. Conceptual Origin: Compression Pyramid vs. Fluid Dent
+## 6. Conceptual Origin: Compression Pyramid vs. Fluid Dent
 
 A common misconception is picturing a wide, blunt push into a soft fluid — which carves a **concave bowl/dent (`∪`)** that traps incoming flow at the bottom instead of deflecting it sideways. Both the continuum model above and the kinematic visualizers below grew from the opposite geometry:
 
@@ -263,7 +311,7 @@ As a **rough visual analogy only** (not a committed medium model or method to fo
 
 ---
 
-## 6. 3D and 2D Kinematic Deflection Visualizers
+## 7. 3D and 2D Kinematic Deflection Visualizers
 
 <p>
   <a href="https://youtu.be/h6geC_I2i14" target="_blank" rel="noopener">
@@ -349,7 +397,7 @@ Before lifting the cascade into 3D spirals and torus knots, the 2D foundation es
 
 ---
 
-## 7. Next Phase: Open Physics Questions
+## 8. Next Phase: Open Physics Questions
 
 Moving from the current 2D and 3D Forward-Chilling continuum prototypes to a **purely local, momentum-conserving, 3D emergent continuum simulation that locks self-sustaining knotted loops** remains an **open research question**. Standard isotropic fluids fail because scalar pressure (`−∇P`) pushes equally in all directions and washes out into radial waves or concave dents. Three leading directions are under investigation:
 
@@ -368,7 +416,7 @@ Moving from the current 2D and 3D Forward-Chilling continuum prototypes to a **p
 
 ---
 
-## 8. Addendum: Development Process and Attribution
+## 9. Addendum: Development Process and Attribution
 
 Because the interactive web apps, C test harnesses, and Shadertoy ports in this repository were built with AI coding assistance, this note records how the underlying model actually took shape:
 
@@ -377,7 +425,8 @@ Because the interactive web apps, C test harnesses, and Shadertoy ports in this 
   2. **Galton board / bell-curve core:** Identifying that the hollow golden `V` in the `Hex Rack` DEM toy was a 1D billiard-rail artifact, and grounding Panel II as a **filled central bell-curve compression peak** sloping down to the flanks.
   3. **Non-fluid discipline &amp; single-push symmetry breaking:** Iteratively falsifying and rejecting disguised Navier–Stokes (`−∇P`) plumes, Gross–Pitaevskii vortex dipoles, hardcoded `45°` split rules, and two-nozzle `Dual` cheats so twin counter-rotating arcs emerge from **one straight push**.
   4. **Purwins-inspired forward chilling + cumulative absorption:** Proposing the 2-field combination of **directed forward momentum (`Field A`)** and a **forward-projected chilling/freezing kernel (`Field B`)** that requires **cumulative absorption** before locking (so the push advances first before freezing and splitting).
-  5. **Empirical debugging, sweet-spot discovery &amp; 3D falsification discipline:** Catching by eye that v1 running flows were outrunning their cooling cone (prompting the `C_ahead` vs. `C_behind` fix), discovering the **`1.15 / 1.10 / 9.5 / 1.25`** sub-critical closed-loop curved-arch regime holding past `t = 3,145`, rejecting ad-hoc constitutive patches (`γ_stretch`) when 3D single-push splitting falsified (`0 / 76`), and directing the 2D/3D visual grammar and grid-cell microscope zoom (`Z`/`X`/`G`).
+  5. **Empirical debugging, sweet-spot discovery &amp; 3D falsification discipline:** Catching by eye that v1 running flows were outrunning their cooling cone (prompting the `C_ahead` vs. `C_behind` fix), discovering the **`1.15 / 1.10 / 9.5 / 1.25`** sub-critical closed-loop curved-arch regime holding past `t = 3,145`, rejecting ad-hoc constitutive patches (`γ_stretch`) and carried-memory 3D mockups (`3d-ackermann.html`) when they strayed from stationary medium physics, and directing the 2D/3D visual grammar and grid-cell microscope zoom (`Z`/`X`/`G`).
+  6. **Mass-conserving compaction-drop shift ("opposite of water expanding into ice"):** Recognizing that purely repulsive freezing behaves like expanding water ice (forcing concave bowls in 2D and expanding shells in 3D), proposing volume-contracting solid compaction (`t₀ → t₁` drop collar + F1-spoiler outer slide wall + comet-vs.-planet orbital balance), and directing the mass-conserving `2d-compaction-drop.html` spiral model.
 - **Implementation &amp; verification — AI assistance:** Translating the physical mechanisms into explicit PDE/GLSL equations, isotropic 9-point stencils, GPU gather / `3×3` transpose-bilinear transport, headless C falsification tests, SVG diagrams, and browser/Shadertoy packaging.
 
 ---
