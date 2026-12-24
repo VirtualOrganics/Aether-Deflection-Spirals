@@ -500,10 +500,12 @@
     for (let i = 0; i < N2; i++) rho[i] = Math.max(0.2, rho[i] + corr);
   }
 
-  function loadPreset(name) {
-    P.preset = name;
-    Object.assign(P, PRESETS[name]);
-    syncUI();
+  function currentTplKey() {
+    return `${P.srcMode}_${P.workReg}_${P.kComp.toFixed(2)}_${P.tauC.toFixed(1)}_${P.chiPack.toFixed(2)}_${P.diffRho.toFixed(2)}_${P.rhoCap.toFixed(2)}_${P.recoil.toFixed(2)}_${P.kRho.toFixed(1)}_${P.v0.toFixed(2)}_${P.holdGain.toFixed(2)}_${P.dRhoF.toFixed(2)}`;
+  }
+
+  function seedCurrentPreset() {
+    const name = P.preset;
     clearFields();
     if (name === 'p3g' || name === 'l1' || name === 'wave') {
       injectPush(64, 56, 0, 1, 1.45, 2.6, -0.14);
@@ -511,12 +513,19 @@
     } else if (name === 'p3f' || name === 'g1') {
       injectPush(64, 48, 0, 1, 1.50, 2.6, 0.0);
     } else if (name === 'corot') {
-      stampPair('cap160_rec000', 24, false);
+      stampPair(currentTplKey(), 24, false);
     } else if (name === 'fusion') {
-      stampPair('cap160_rec045', 20, false);
+      stampPair(currentTplKey(), 20, false);
     } else if (name === 'annihil') {
-      stampPair('cap160_rec000', 24, true);
+      stampPair(currentTplKey(), 24, true);
     }
+  }
+
+  function loadPreset(name) {
+    P.preset = name;
+    Object.assign(P, PRESETS[name]);
+    syncUI();
+    seedCurrentPreset();
     document.querySelectorAll('#presetGrid button').forEach(b => {
       b.classList.toggle('active', b.dataset.preset === name);
     });
@@ -971,7 +980,7 @@
     document.getElementById('btnPlay').innerHTML = running ? '&#9208; Pause' : '&#9654; Play';
   });
   document.getElementById('btnStep').addEventListener('click', () => { running = false; document.getElementById('btnPlay').innerHTML = '&#9654; Play'; stepSim(); render(); });
-  document.getElementById('btnReset').addEventListener('click', () => loadPreset(P.preset));
+  document.getElementById('btnReset').addEventListener('click', () => { seedCurrentPreset(); render(); });
   document.getElementById('btnClear').addEventListener('click', () => { clearFields(); render(); });
   document.getElementById('btnView').addEventListener('click', () => {
     viewMode = (viewMode + 1) % 4;
