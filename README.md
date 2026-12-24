@@ -196,6 +196,10 @@ Across systematic 3D falsification sweeps of the original scalar `Forward-Chill`
    - The compacted core itself becomes **ultra-dense and hard** ($\rho > 1$), blocking and slipping the hitting tip sideways;
    - Pulling medium inward into the compacted core **automatically leaves a local low-density contraction drop ($\rho < 1$) right around its edge** — giving grazing flow an inward orbital / Coandă grip ("planet orbiting vs. comet flying by") so it can round the convex corner instead of flying off tangentially, while sideways push builds **outer compacted "slide walls"** (like F1 downforce spoilers) that bank the stream back inward.
 
+<p align="center">
+  <img src="assets/compaction-drop-mechanism.png" alt="Mass-Conserving Compaction-Drop Mechanism: Panel I Physical Flip from expanding chill to mass-conserved Mexican-hat density profile, Panel II Early Cascade convex corner-hugging and outer slide walls (G1/B6), Panel III Steady 18.7-orbit spiral and long-range contraction-drop halo with comet flyby (P3g)" width="880" />
+</p>
+
 ### What This Version Does (Exact Mass Conservation, Zero Cheats)
 
 `2d-compaction-drop.html` tests this exact physical flip in 2D (`128 × 128` periodic grid, zero hardcoded turning angles, zero warm-core dents, zero carried steering tensors):
@@ -207,6 +211,10 @@ $$
 - **Exact finite-volume mass conservation:** Medium density $\rho$ (resting uniform $\rho \equiv 1$ everywhere) is stepped with an upwind positivity-preserving finite-volume flux, conserving total medium mass $\mathrm{mean}(\rho) = 1.00000$ to `< 1e-5` live in the top HUD.
 - **One unified steering law (`−∇ρ`):** Flow steers purely down $-k_\rho (\mathbf{I} - \hat{\mathbf{u}}\otimes\hat{\mathbf{u}})\nabla \rho$ and brakes only where compacted dense ($\rho > 1$). With zero extra rules, $-\nabla\rho$ simultaneously **repels** outward off the hard compacted core ($\rho > 1$), **pulls inward** from the outer rim of the contraction drop ($\rho < 1 \to 1$), and **banks inward** off automatic outer slide walls ($\rho > 1$).
 - **Compaction-work energy regulation (`C-Work Reg`):** Smoothly couples active support damping to compaction work $C$ so flow inside the braking-free $\rho < 1$ drop settles into clean isolated spirals/wheels rather than breeding into full-box turbulence.
+
+<p align="center">
+  <img src="assets/compaction-drop-pipeline.png" alt="Implemented 4-Stage Per-Step PDE Pipeline in 2d-compaction-drop.html: Stage 1 Forward Trigger C, Stage 2 Exact Mass-Conserving Upwind Finite-Volume Density rho, Stage 3 Braking and -grad rho Refraction Steer, Stage 4 C-Work Regulation and Isotropic 3x3 Constant-Variance Splat" width="880" />
+</p>
 
 ### Live Presets, Verified Behavior &amp; Honest Geometric Findings
 

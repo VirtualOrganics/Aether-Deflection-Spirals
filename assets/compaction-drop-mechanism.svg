@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2700 1170" role="img" aria-label="Mass-Conserving Compaction-Drop Mechanism Diagram" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif">
+  <defs>
+    <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowViolet" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowGold" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- Dense compacted core radial gradient (rho > 1) -->
+    <radialGradient id="denseCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ecfeff" stop-opacity="0.96"/>
+      <stop offset="38%" stop-color="#22d3ee" stop-opacity="0.85"/>
+      <stop offset="75%" stop-color="#0891b2" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#083344" stop-opacity="0.0"/>
+    </radialGradient>
+
+    <!-- Contraction drop halo (rho < 1) -->
+    <radialGradient id="dropHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.0"/>
+      <stop offset="32%" stop-color="#9333ea" stop-opacity="0.46"/>
+      <stop offset="68%" stop-color="#7e22ce" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#581c87" stop-opacity="0.0"/>
+    </radialGradient>
+
+    <!-- Wide outer halo for Panel 3 -->
+    <radialGradient id="outerVortexHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0891b2" stop-opacity="0.32"/>
+      <stop offset="28%" stop-color="#22d3ee" stop-opacity="0.72"/>
+      <stop offset="46%" stop-color="#06b6d4" stop-opacity="0.22"/>
+      <stop offset="64%" stop-color="#9333ea" stop-opacity="0.42"/>
+      <stop offset="86%" stop-color="#7e22ce" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#581c87" stop-opacity="0.0"/>
+    </radialGradient>
+
+    <!-- Arrowheads -->
+    <marker id="arrGold" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#c084fc"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#fb7185"/>
+    </marker>
+    <marker id="arrMint" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <g transform="scale(2.5)">
+    <!-- Outer frame -->
+    <rect width="1080" height="468" rx="14" fill="#070b12"/>
+    <rect x="0.75" y="0.75" width="1078.5" height="466.5" rx="13.5" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+    <!-- Header -->
+    <text x="24" y="30" fill="#f8fafc" font-size="16" font-weight="700" letter-spacing="0.2">Mass-Conserving Compaction-Drop Mechanism</text>
+    <text x="24" y="46" fill="#94a3b8" font-size="11.2">Real Solid Contraction (Not Water Ice) · Exact Finite-Volume Conservation (Σρ = const)</text>
+
+    <!-- Top-right legend pills -->
+    <g transform="translate(566, 16)" font-size="11.5">
+      <rect x="0" y="0" width="154" height="25" rx="6" fill="#0f172a" stroke="#334155"/>
+      <circle cx="13" cy="12.5" r="4.5" fill="#22d3ee"/>
+      <text x="24" y="16.5" fill="#cffafe" font-weight="600">Compacted ρ &gt; 1</text>
+
+      <rect x="164" y="0" width="160" height="25" rx="6" fill="#0f172a" stroke="#334155"/>
+      <circle cx="177" cy="12.5" r="4.5" fill="#a855f7"/>
+      <text x="188" y="16.5" fill="#e9d5ff" font-weight="600">Drop Moat ρ &lt; 1</text>
+
+      <rect x="334" y="0" width="166" height="25" rx="6" fill="#0f172a" stroke="#334155"/>
+      <circle cx="347" cy="12.5" r="4.5" fill="#fbbf24"/>
+      <text x="358" y="16.5" fill="#fef08a" font-weight="600">Flow p (Steer −∇ρ)</text>
+    </g>
+
+    <!-- =================================================================== -->
+    <!-- PANEL I: EXPANDING ICE vs. COMPACTING SOLID (1D RADIAL PROFILE)     -->
+    <!-- =================================================================== -->
+    <g transform="translate(22, 62)">
+      <rect width="332" height="384" rx="10" fill="#0d1422" stroke="#1e293b" stroke-width="1.2"/>
+      <text x="16" y="25" fill="#f8fafc" font-size="13.5" font-weight="700">I. The Physical Flip: Contraction Drop</text>
+      <text x="16" y="42" fill="#94a3b8" font-size="11.5">Compacting mass inward excavates a drop collar</text>
+
+      <!-- Old model box (top, muted) -->
+      <rect x="14" y="54" width="304" height="84" rx="8" fill="#090e18" stroke="#1e293b" stroke-dasharray="4,3"/>
+      <text x="24" y="71" fill="#94a3b8" font-size="11" font-weight="700">OLD: Forward-Chill C ≥ 0 (Like Expanding Ice)</text>
+      <!-- Simple repulsive mound curve -->
+      <line x1="34" y1="122" x2="298" y2="122" stroke="#334155" stroke-width="1"/>
+      <path d="M 40,122 C 95,122 126,76 166,76 C 206,76 237,122 292,122" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/>
+      <line x1="138" y1="98" x2="108" y2="98" stroke="#fb7185" stroke-width="1.8" marker-end="url(#arrRose)"/>
+      <line x1="194" y1="98" x2="224" y2="98" stroke="#fb7185" stroke-width="1.8" marker-end="url(#arrRose)"/>
+      <text x="24" y="94" fill="#fda4af" font-size="10.2">−∇C pushes</text>
+      <text x="24" y="107" fill="#fda4af" font-size="10.2">out everywhere</text>
+      <text x="240" y="94" fill="#fda4af" font-size="10.2">no inward</text>
+      <text x="240" y="107" fill="#fda4af" font-size="10.2">grip</text>
+
+      <!-- New model box (bottom, vivid) -->
+      <rect x="14" y="148" width="304" height="172" rx="8" fill="#09101d" stroke="#22d3ee" stroke-opacity="0.45"/>
+      <text x="24" y="166" fill="#22d3ee" font-size="11.5" font-weight="700">NEW: Mass-Conserving Compaction ρ(r)</text>
+
+      <!-- Baseline rho = 1.0 -->
+      <line x1="28" y1="258" x2="304" y2="258" stroke="#64748b" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="26" y="253" fill="#94a3b8" font-size="10" font-family="ui-monospace, Menlo, monospace">ρ=1.0</text>
+
+      <!-- Violet drop shaded troughs (rho < 1) -->
+      <path d="M 54,258 C 72,258 84,294 106,294 C 122,294 128,268 134,258 Z" fill="#9333ea" opacity="0.38"/>
+      <path d="M 198,258 C 204,268 210,294 226,294 C 248,294 260,258 278,258 Z" fill="#9333ea" opacity="0.38"/>
+      <!-- Cyan peak shaded core (rho > 1) -->
+      <path d="M 134,258 C 145,232 152,184 166,184 C 180,184 187,232 198,258 Z" fill="#22d3ee" opacity="0.34"/>
+
+      <!-- Mexican-hat curve rho(r) -->
+      <path d="M 34,258 L 54,258 C 72,258 84,294 106,294 C 122,294 130,266 136,252 C 146,226 153,184 166,184 C 179,184 186,226 196,252 C 202,266 210,294 226,294 C 248,294 260,258 278,258 L 298,258"
+            fill="none" stroke="#e2e8f0" stroke-width="2.4"/>
+
+      <!-- Mass pull arrows (inward flux into core) -->
+      <path d="M 110,248 Q 134,234 152,216" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#arrCyan)"/>
+      <path d="M 222,248 Q 198,234 180,216" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#arrCyan)"/>
+      <text x="166" y="179" fill="#cffafe" font-size="10.5" font-weight="700" text-anchor="middle">Hard Core (ρ&gt;1)</text>
+
+      <!-- Outward repulsion on inner wall of moat -->
+      <line x1="142" y1="274" x2="118" y2="274" stroke="#fb7185" stroke-width="2" marker-end="url(#arrRose)"/>
+      <line x1="190" y1="274" x2="214" y2="274" stroke="#fb7185" stroke-width="2" marker-end="url(#arrRose)"/>
+      <!-- Inward orbital pull on outer rim of moat! -->
+      <line x1="60" y1="278" x2="90" y2="278" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrMint)"/>
+      <line x1="272" y1="278" x2="242" y2="278" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrMint)"/>
+
+      <text x="106" y="309" fill="#d8b4fe" font-size="10.5" font-weight="600" text-anchor="middle">Drop (ρ&lt;1)</text>
+      <text x="226" y="309" fill="#d8b4fe" font-size="10.5" font-weight="600" text-anchor="middle">Drop (ρ&lt;1)</text>
+      <text x="48" y="294" fill="#6ee7b7" font-size="9.5" text-anchor="middle">inward</text>
+      <text x="48" y="305" fill="#6ee7b7" font-size="9.5" text-anchor="middle">pull</text>
+      <text x="284" y="294" fill="#6ee7b7" font-size="9.5" text-anchor="middle">inward</text>
+      <text x="284" y="305" fill="#6ee7b7" font-size="9.5" text-anchor="middle">pull</text>
+
+      <!-- Bottom takeaway box -->
+      <rect x="14" y="328" width="304" height="44" rx="7" fill="#080d16" stroke="#1e293b"/>
+      <text x="166" y="346" fill="#cbd5e1" font-size="11" text-anchor="middle"><tspan fill="#22d3ee" font-weight="700">Core (ρ&gt;1):</tspan> brakes &amp; deflects head-on tip</text>
+      <text x="166" y="362" fill="#cbd5e1" font-size="11" text-anchor="middle"><tspan fill="#c084fc" font-weight="700">Drop (ρ&lt;1):</tspan> fast glide + inward Coand&#259; grip</text>
+    </g>
+
+    <!-- =================================================================== -->
+    <!-- PANEL II: EARLY BIRTH (G1 / B6) — CONVEX HUG + OUTER SLIDE WALLS    -->
+    <!-- =================================================================== -->
+    <g transform="translate(374, 62)">
+      <rect width="332" height="384" rx="10" fill="#0d1422" stroke="#1e293b" stroke-width="1.2"/>
+      <text x="16" y="25" fill="#f8fafc" font-size="13.5" font-weight="700">II. Early Cascade: Convex Hug + Slide Walls</text>
+      <text x="16" y="42" fill="#94a3b8" font-size="11.5">Verified in G1 &amp; B6 presets (t = 0 → 120)</text>
+
+      <!-- Contraction drop moat around core -->
+      <ellipse cx="166" cy="182" rx="92" ry="86" fill="url(#dropHalo)"/>
+
+      <!-- Outer compacted slide walls (automatic flanking banks!) -->
+      <path d="M 46,144 C 24,186 30,248 64,274 C 82,256 76,204 72,162 Z" fill="#22d3ee" opacity="0.52" filter="url(#glowCyan)"/>
+      <path d="M 286,144 C 308,186 302,248 268,274 C 250,256 256,204 260,162 Z" fill="#22d3ee" opacity="0.52" filter="url(#glowCyan)"/>
+
+      <!-- Central compacted core t0 (dense cyan) -->
+      <ellipse cx="166" cy="150" rx="52" ry="44" fill="url(#denseCore)" filter="url(#glowCyan)"/>
+      <ellipse cx="166" cy="150" rx="22" ry="18" fill="#ecfeff" opacity="0.72"/>
+      <text x="166" y="148" fill="#082f49" font-size="11.5" font-weight="800" text-anchor="middle">Core t&#8320;</text>
+      <text x="166" y="161" fill="#0e7490" font-size="10" font-weight="700" text-anchor="middle">ρ ≈ 1.4–1.6</text>
+
+      <!-- Incoming narrow push from bottom -->
+      <line x1="166" y1="304" x2="166" y2="232" stroke="#fbbf24" stroke-width="3.2" stroke-dasharray="5,4" opacity="0.65" marker-end="url(#arrGold)"/>
+      <text x="166" y="317" fill="#fde68a" font-size="10.5" text-anchor="middle">Initial narrow push</text>
+
+      <!-- Split curved gold flow arcs hugging the convex outside inside the drop slot! -->
+      <path d="M 156,222 C 110,224 90,192 96,154 C 102,122 126,104 146,98"
+            fill="none" stroke="#fbbf24" stroke-width="4.2" stroke-linecap="round" filter="url(#glowGold)" marker-end="url(#arrGold)"/>
+      <path d="M 176,222 C 222,224 242,192 236,154 C 230,122 206,104 186,98"
+            fill="none" stroke="#fbbf24" stroke-width="4.2" stroke-linecap="round" filter="url(#glowGold)" marker-end="url(#arrGold)"/>
+
+      <!-- Inward banking arrows from outer slide walls ("F1 spoiler downforce") -->
+      <line x1="56" y1="196" x2="84" y2="188" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrMint)"/>
+      <line x1="62" y1="230" x2="90" y2="216" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrMint)"/>
+      <line x1="276" y1="196" x2="248" y2="188" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrMint)"/>
+      <line x1="270" y1="230" x2="242" y2="216" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrMint)"/>
+
+      <!-- Labels -->
+      <text x="58" y="132" fill="#67e8f9" font-size="10.5" font-weight="700" text-anchor="middle">Outer Slide</text>
+      <text x="58" y="144" fill="#67e8f9" font-size="10.5" font-weight="700" text-anchor="middle">Wall (ρ&gt;1)</text>
+      <text x="274" y="132" fill="#67e8f9" font-size="10.5" font-weight="700" text-anchor="middle">Outer Slide</text>
+      <text x="274" y="144" fill="#67e8f9" font-size="10.5" font-weight="700" text-anchor="middle">Wall (ρ&gt;1)</text>
+      <text x="166" y="76" fill="#fde68a" font-size="11" font-weight="600" text-anchor="middle">Flow rounds convex core (up to 340°–450°)</text>
+      <text x="166" y="254" fill="#d8b4fe" font-size="10.5" font-weight="600" text-anchor="middle">Contraction drop slot (ρ ≈ 0.80)</text>
+
+      <!-- Bottom takeaway box -->
+      <rect x="14" y="328" width="304" height="44" rx="7" fill="#080d16" stroke="#1e293b"/>
+      <text x="166" y="346" fill="#cbd5e1" font-size="11" text-anchor="middle">Turning flow builds flanking <tspan fill="#22d3ee" font-weight="700">outer slide walls</tspan></text>
+      <text x="166" y="362" fill="#cbd5e1" font-size="11" text-anchor="middle">that press arms inward like <tspan fill="#34d399" font-weight="700">F1 downforce</tspan></text>
+    </g>
+
+    <!-- =================================================================== -->
+    <!-- PANEL III: SETTLED SPIRAL WHEEL (P3g) + COMET vs. PLANET HALO       -->
+    <!-- =================================================================== -->
+    <g transform="translate(726, 62)">
+      <rect width="332" height="384" rx="10" fill="#0d1422" stroke="#1e293b" stroke-width="1.2"/>
+      <text x="16" y="25" fill="#f8fafc" font-size="13.5" font-weight="700">III. Steady Spiral &amp; Long-Range Drop Halo</text>
+      <text x="16" y="42" fill="#94a3b8" font-size="11.5">Verified P3g (18.7 orbits, +6,734°) &amp; Flyby preset</text>
+
+      <!-- Wide violet drop halo + dense cyan ring + lower inner eye -->
+      <circle cx="152" cy="196" r="118" fill="url(#outerVortexHalo)"/>
+      <!-- Contour circles -->
+      <circle cx="152" cy="196" r="96" fill="none" stroke="#c084fc" stroke-width="1" stroke-dasharray="4,4" opacity="0.55"/>
+      <circle cx="152" cy="196" r="56" fill="none" stroke="#22d3ee" stroke-width="1.4" opacity="0.65"/>
+      <!-- Lower-density inner eye -->
+      <circle cx="152" cy="196" r="22" fill="#0c263b" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.4"/>
+      <text x="152" y="193" fill="#bae6fd" font-size="9.5" font-weight="700" text-anchor="middle">Eye</text>
+      <text x="152" y="204" fill="#7dd3fc" font-size="9" text-anchor="middle">ρ≈1.15</text>
+
+      <!-- Orbiting gold crescent spiral inside r~4.9 -->
+      <path d="M 122,192 A 30,30 0 1,1 168,221" fill="none" stroke="#fbbf24" stroke-width="4.4" stroke-linecap="round" filter="url(#glowGold)" marker-end="url(#arrGold)"/>
+      <path d="M 164,224 A 30,30 0 0,1 124,203" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="4,3" opacity="0.7"/>
+
+      <!-- Tangent overshoot note (Pythagoras) -->
+      <line x1="152" y1="166" x2="206" y2="166" stroke="#67e8f9" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#arrCyan)"/>
+      <text x="212" y="162" fill="#67e8f9" font-size="9.5" font-weight="600">Dense ring</text>
+      <text x="212" y="173" fill="#67e8f9" font-size="9.5">r=8, ρ≈1.36</text>
+
+      <!-- Incoming Comet vs. Planet grazing trajectory through outer violet drop halo -->
+      <path d="M 18,90 Q 112,86 178,100 T 308,128" fill="none" stroke="#fde047" stroke-width="2.4" stroke-dasharray="6,3" marker-end="url(#arrGold)"/>
+      <text x="22" y="80" fill="#fef08a" font-size="10.5" font-weight="700">Grazing Push (Comet Flyby)</text>
+      <text x="246" y="93" fill="#e9d5ff" font-size="9.5" font-weight="600">bent by ρ&lt;1</text>
+      <text x="246" y="104" fill="#e9d5ff" font-size="9.5">drop halo</text>
+
+      <!-- Outer halo label -->
+      <text x="152" y="302" fill="#e9d5ff" font-size="10.5" font-weight="700" text-anchor="middle">Outer Contraction-Drop Halo (ρ ≈ 0.94 &lt; 1)</text>
+      <text x="152" y="315" fill="#94a3b8" font-size="9.8" text-anchor="middle">Required by exact mass conservation Σρ = const</text>
+
+      <!-- Bottom honest note box -->
+      <rect x="14" y="328" width="304" height="44" rx="7" fill="#080d16" stroke="#1e293b"/>
+      <text x="166" y="346" fill="#cbd5e1" font-size="10.8" text-anchor="middle">Steady state: tangent reach √(R²+L²)&gt;R places</text>
+      <text x="166" y="362" fill="#cbd5e1" font-size="10.8" text-anchor="middle">peak <tspan fill="#22d3ee" font-weight="700">ρ=1.36 outside</tspan> + <tspan fill="#c084fc" font-weight="700">long-range drop halo</tspan></text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2700 1120" role="img" aria-label="Implemented Equations and 4-Stage Per-Step Update Pipeline of 2D Compaction-Drop" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="55%" stop-color="#0d1424"/>
+      <stop offset="100%" stop-color="#080d18"/>
+    </linearGradient>
+    <linearGradient id="topBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="35%" stop-color="#22d3ee"/>
+      <stop offset="68%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <marker id="arrStep" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#c084fc"/>
+    </marker>
+    <marker id="arrGold" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <g transform="scale(2.5)">
+    <!-- Canvas background -->
+    <rect width="1080" height="448" rx="14" fill="url(#bgGrad)"/>
+    <rect x="0.75" y="0.75" width="1078.5" height="446.5" rx="13.5" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+    <rect x="18" y="10" width="1044" height="3" rx="1.5" fill="url(#topBar)"/>
+
+    <!-- Header -->
+    <text x="24" y="38" fill="#f8fafc" font-size="16" font-weight="700">Implemented Equations &amp; 4-Stage Per-Step Update Pipeline</text>
+    <text x="24" y="55" fill="#94a3b8" font-size="11.5">2d-compaction-drop.html (128×128 Periodic Grid · dt = 0.25 · 100% Local 3×3 Stencils · Zero Hardcoded Angles)</text>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 1: PRECURSOR RELAY & COMPACTION TRIGGER C                     -->
+    <!-- =================================================================== -->
+    <g transform="translate(22, 72)">
+      <rect width="240" height="354" rx="10" fill="#0e1626" stroke="#1e3a5f" stroke-width="1.3"/>
+      <rect x="12" y="12" width="66" height="20" rx="5" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-opacity="0.5"/>
+      <text x="45" y="26" fill="#7dd3fc" font-size="10.5" font-weight="700" text-anchor="middle">STAGE 1</text>
+      <text x="14" y="52" fill="#f8fafc" font-size="13" font-weight="700">Forward Trigger C</text>
+      <text x="14" y="68" fill="#94a3b8" font-size="10.8">Strict 3×3 neighbor handoff</text>
+
+      <!-- Relay diagram -->
+      <rect x="14" y="80" width="212" height="92" rx="7" fill="#080d17" stroke="#1e293b"/>
+      <circle cx="44" cy="126" r="16" fill="rgba(251,191,36,0.22)" stroke="#fbbf24" stroke-width="1.8"/>
+      <text x="44" y="130" fill="#fef08a" font-size="12" font-weight="700" text-anchor="middle">p</text>
+
+      <line x1="62" y1="126" x2="86" y2="126" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arrCyan)"/>
+      <circle cx="106" cy="126" r="15" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="106" y="130" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">a&#8321;</text>
+
+      <line x1="123" y1="126" x2="147" y2="126" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arrCyan)"/>
+      <circle cx="167" cy="126" r="15" fill="rgba(34,211,238,0.24)" stroke="#22d3ee" stroke-width="1.8"/>
+      <text x="167" y="130" fill="#cffafe" font-size="11" font-weight="700" text-anchor="middle">a&#8322;</text>
+
+      <line x1="184" y1="126" x2="198" y2="126" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arrCyan)"/>
+      <text x="210" y="130" fill="#22d3ee" font-size="13" font-weight="800" text-anchor="middle">C</text>
+      <text x="120" y="159" fill="#94a3b8" font-size="9.8" text-anchor="middle">5 substeps · v_a = 5.2 · τ_a = 1.1</text>
+      <text x="120" y="97" fill="#7dd3fc" font-size="10" font-weight="600" text-anchor="middle">2-Stage Relay (or Local Ram −∇·p)</text>
+
+      <!-- Equation card -->
+      <rect x="14" y="182" width="212" height="72" rx="7" fill="#080d17" stroke="#1e293b"/>
+      <text x="120" y="203" fill="#bae6fd" font-size="11.5" font-family="ui-monospace, Menlo, monospace" font-weight="700" text-anchor="middle">∂C/∂t = k_comp|a&#8322;|</text>
+      <text x="120" y="222" fill="#93c5fd" font-size="11.5" font-family="ui-monospace, Menlo, monospace" text-anchor="middle">− C/τ_C + D_C ∇²C</text>
+      <text x="120" y="242" fill="#64748b" font-size="9.8" text-anchor="middle">Alt mode: src = 2.6 max(0, −∇·p)</text>
+
+      <!-- Role bullet -->
+      <text x="16" y="276" fill="#cbd5e1" font-size="10.8" font-weight="600">What it does:</text>
+      <text x="16" y="294" fill="#94a3b8" font-size="10.4">• Carries impact stress causally</text>
+      <text x="23" y="309" fill="#94a3b8" font-size="10.4">ahead of flow without freezing</text>
+      <text x="23" y="324" fill="#94a3b8" font-size="10.4">the moving core on the spot.</text>
+      <text x="16" y="342" fill="#94a3b8" font-size="10.4">• Relaxes back to C = 0 at rest.</text>
+    </g>
+
+    <!-- Connector 1 -> 2 -->
+    <line x1="264" y1="248" x2="282" y2="248" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrStep)"/>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 2: EXACT MASS-CONSERVING FINITE-VOLUME DENSITY rho            -->
+    <!-- =================================================================== -->
+    <g transform="translate(286, 72)">
+      <rect width="248" height="354" rx="10" fill="#0e1626" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.4"/>
+      <rect x="12" y="12" width="134" height="20" rx="5" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-opacity="0.6"/>
+      <text x="79" y="26" fill="#22d3ee" font-size="10.5" font-weight="700" text-anchor="middle">STAGE 2 (CORE NEW)</text>
+      <text x="14" y="52" fill="#f8fafc" font-size="13" font-weight="700">Mass-Conserving ρ</text>
+      <text x="14" y="68" fill="#94a3b8" font-size="10.8">Upwind finite-volume face fluxes</text>
+
+      <!-- Two-cell face flux graphic -->
+      <rect x="14" y="80" width="220" height="92" rx="7" fill="#080d17" stroke="#1e293b"/>
+      <rect x="28" y="102" width="66" height="50" rx="5" fill="rgba(147,51,234,0.24)" stroke="#a855f7" stroke-width="1.4"/>
+      <text x="61" y="123" fill="#e9d5ff" font-size="10.5" font-weight="700" text-anchor="middle">Cell i</text>
+      <text x="61" y="138" fill="#c084fc" font-size="10" text-anchor="middle">ρ drops &lt; 1</text>
+
+      <rect x="154" y="102" width="66" height="50" rx="5" fill="rgba(34,211,238,0.24)" stroke="#22d3ee" stroke-width="1.6"/>
+      <text x="187" y="123" fill="#cffafe" font-size="10.5" font-weight="700" text-anchor="middle">Cell i+1</text>
+      <text x="187" y="138" fill="#67e8f9" font-size="10" text-anchor="middle">high C, ρ&gt;1</text>
+
+      <!-- Face flux arrows -->
+      <line x1="97" y1="118" x2="148" y2="118" stroke="#22d3ee" stroke-width="2.2" marker-end="url(#arrCyan)"/>
+      <text x="124" y="112" fill="#67e8f9" font-size="9.2" font-weight="700" text-anchor="middle">+χρΔC</text>
+      <line x1="151" y1="138" x2="100" y2="138" stroke="#c084fc" stroke-width="1.7" stroke-dasharray="3,2" marker-end="url(#arrViolet)"/>
+      <text x="124" y="150" fill="#d8b4fe" font-size="9.2" text-anchor="middle">−D_ρΔρ</text>
+      <text x="124" y="95" fill="#34d399" font-size="9.8" font-weight="700" text-anchor="middle">Flux leaving i = Flux entering i+1</text>
+
+      <!-- Equation card -->
+      <rect x="14" y="182" width="220" height="72" rx="7" fill="#080d17" stroke="#1e293b"/>
+      <text x="124" y="203" fill="#22d3ee" font-size="11.2" font-family="ui-monospace, Menlo, monospace" font-weight="700" text-anchor="middle">∂ρ/∂t = −∇·J</text>
+      <text x="124" y="222" fill="#cffafe" font-size="10.6" font-family="ui-monospace, Menlo, monospace" text-anchor="middle">J = −D_ρ∇ρ + χρ_up∇C(1−ρ/2.4)</text>
+      <text x="124" y="242" fill="#34d399" font-size="9.8" font-weight="600" text-anchor="middle">8 substeps · mean(ρ) = 1.00000 exact</text>
+
+      <!-- Role bullet -->
+      <text x="16" y="276" fill="#cbd5e1" font-size="10.8" font-weight="600">What it guarantees:</text>
+      <text x="16" y="294" fill="#94a3b8" font-size="10.4">• Strict positivity (ρ &gt; 0 always)</text>
+      <text x="23" y="309" fill="#94a3b8" font-size="10.4">&amp; hard packing cap (ρ_max = 2.4).</text>
+      <text x="16" y="326" fill="#94a3b8" font-size="10.4">• Automatically digs a ρ &lt; 1 drop</text>
+      <text x="23" y="341" fill="#94a3b8" font-size="10.4">collar around every ρ &gt; 1 peak.</text>
+    </g>
+
+    <!-- Connector 2 -> 3 -->
+    <line x1="536" y1="248" x2="554" y2="248" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrStep)"/>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 3: UNIFIED -grad(rho) REFRACTION & DENSE-CORE BRAKING         -->
+    <!-- =================================================================== -->
+    <g transform="translate(558, 72)">
+      <rect width="244" height="354" rx="10" fill="#0e1626" stroke="#a855f7" stroke-opacity="0.45" stroke-width="1.3"/>
+      <rect x="12" y="12" width="66" height="20" rx="5" fill="rgba(168,85,247,0.18)" stroke="#a855f7" stroke-opacity="0.55"/>
+      <text x="45" y="26" fill="#d8b4fe" font-size="10.5" font-weight="700" text-anchor="middle">STAGE 3</text>
+      <text x="14" y="52" fill="#f8fafc" font-size="13" font-weight="700">Braking &amp; −∇ρ Steer</text>
+      <text x="14" y="68" fill="#94a3b8" font-size="10.8">One law handles core + drop + wall</text>
+
+      <!-- Speed curve v(rho) graphic -->
+      <rect x="14" y="80" width="216" height="92" rx="7" fill="#080d17" stroke="#1e293b"/>
+      <line x1="34" y1="154" x2="216" y2="154" stroke="#334155" stroke-width="1"/>
+      <line x1="112" y1="94" x2="112" y2="154" stroke="#64748b" stroke-width="1" stroke-dasharray="3,2"/>
+      <!-- Violet zone rho < 1 -->
+      <rect x="34" y="96" width="78" height="58" fill="#9333ea" opacity="0.16"/>
+      <!-- Cyan zone rho > 1 -->
+      <rect x="112" y="96" width="104" height="58" fill="#22d3ee" opacity="0.12"/>
+      <!-- Braking curve -->
+      <path d="M 38,104 L 112,104 C 126,104 134,114 142,132 C 150,146 168,149 214,150"
+            fill="none" stroke="#fbbf24" stroke-width="2.6"/>
+      <text x="73" y="124" fill="#d8b4fe" font-size="9.6" font-weight="600" text-anchor="middle">Drop (ρ&lt;1)</text>
+      <text x="73" y="137" fill="#fef08a" font-size="9.6" text-anchor="middle">fast glide v&#8320;</text>
+      <text x="180" y="114" fill="#67e8f9" font-size="9.6" font-weight="600" text-anchor="middle">Dense (ρ&gt;1)</text>
+      <text x="180" y="127" fill="#fda4af" font-size="9.6" text-anchor="middle">brakes 88%</text>
+      <text x="112" y="166" fill="#94a3b8" font-size="9.5" text-anchor="middle">ρ = 1.0</text>
+
+      <!-- Equation card -->
+      <rect x="14" y="182" width="216" height="72" rx="7" fill="#080d17" stroke="#1e293b"/>
+      <text x="122" y="202" fill="#fef08a" font-size="11" font-family="ui-monospace, Menlo, monospace" font-weight="700" text-anchor="middle">v(ρ) = v&#8320;(1 − 0.88 fl_ρ)</text>
+      <text x="122" y="222" fill="#e9d5ff" font-size="10.4" font-family="ui-monospace, Menlo, monospace" text-anchor="middle">Δû = −k_ρ(I − û⊗û)∇ρ dt</text>
+      <text x="122" y="242" fill="#94a3b8" font-size="9.6" text-anchor="middle">fl_ρ = r_+&#8308;/(1+r_+&#8308;), r_+ = (ρ−1)_+/Δρ_f</text>
+
+      <!-- Role bullet -->
+      <text x="16" y="276" fill="#cbd5e1" font-size="10.8" font-weight="600">Norm-preserving turn:</text>
+      <text x="16" y="294" fill="#94a3b8" font-size="10.4">• 9-point isotropic Sobel ∇ρ.</text>
+      <text x="16" y="311" fill="#94a3b8" font-size="10.4">• Head-on core impact absorbs</text>
+      <text x="23" y="326" fill="#94a3b8" font-size="10.4">energy; grazing slip glides freely</text>
+      <text x="23" y="341" fill="#94a3b8" font-size="10.4">down the ρ &lt; 1 drop valley.</text>
+    </g>
+
+    <!-- Connector 3 -> 4 -->
+    <line x1="804" y1="248" x2="822" y2="248" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrStep)"/>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 4: C-WORK REGULATION & ISOTROPIC 3x3 CONSERVATIVE SPLAT       -->
+    <!-- =================================================================== -->
+    <g transform="translate(826, 72)">
+      <rect width="232" height="354" rx="10" fill="#0e1626" stroke="#fbbf24" stroke-opacity="0.45" stroke-width="1.3"/>
+      <rect x="12" y="12" width="66" height="20" rx="5" fill="rgba(251,191,36,0.16)" stroke="#fbbf24" stroke-opacity="0.55"/>
+      <text x="45" y="26" fill="#fde68a" font-size="10.5" font-weight="700" text-anchor="middle">STAGE 4</text>
+      <text x="14" y="52" fill="#f8fafc" font-size="13" font-weight="700">Work Reg &amp; 3×3 Splat</text>
+      <text x="14" y="68" fill="#94a3b8" font-size="10.8">Isotropic transport &amp; clean isolation</text>
+
+      <!-- 3x3 isotropic splat grid graphic -->
+      <rect x="14" y="80" width="204" height="92" rx="7" fill="#080d17" stroke="#1e293b"/>
+      <g transform="translate(34, 91)">
+        <rect x="0"  y="0"  width="22" height="22" rx="2" fill="#17253d" stroke="#334155"/>
+        <rect x="24" y="0"  width="22" height="22" rx="2" fill="#1e3a5f" stroke="#38bdf8"/>
+        <rect x="48" y="0"  width="22" height="22" rx="2" fill="#254873" stroke="#fbbf24"/>
+        <rect x="0"  y="24" width="22" height="22" rx="2" fill="#17253d" stroke="#334155"/>
+        <rect x="24" y="24" width="22" height="22" rx="2" fill="rgba(251,191,36,0.38)" stroke="#fbbf24" stroke-width="1.6"/>
+        <rect x="48" y="24" width="22" height="22" rx="2" fill="#1e3a5f" stroke="#38bdf8"/>
+        <rect x="0"  y="48" width="22" height="22" rx="2" fill="#111a2b" stroke="#334155"/>
+        <rect x="24" y="48" width="22" height="22" rx="2" fill="#17253d" stroke="#334155"/>
+        <rect x="48" y="48" width="22" height="22" rx="2" fill="#17253d" stroke="#334155"/>
+        <line x1="35" y1="35" x2="55" y2="15" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arrGold)"/>
+      </g>
+      <text x="120" y="114" fill="#fde68a" font-size="10" font-weight="700">c_var = 0.22</text>
+      <text x="120" y="129" fill="#94a3b8" font-size="9.6">exact 0° vs 45°</text>
+      <text x="120" y="142" fill="#94a3b8" font-size="9.6">isotropy</text>
+
+      <!-- Equation card -->
+      <rect x="14" y="182" width="204" height="72" rx="7" fill="#080d17" stroke="#1e293b"/>
+      <text x="116" y="201" fill="#fde68a" font-size="10.2" font-family="ui-monospace, Menlo, monospace" font-weight="700" text-anchor="middle">dm/dt = H[m(m−m_th)(.92−m)</text>
+      <text x="116" y="219" fill="#fca5a5" font-size="10.2" font-family="ui-monospace, Menlo, monospace" text-anchor="middle">− f_k · max(fl_ρ, fl_C) · m]</text>
+      <text x="116" y="241" fill="#94a3b8" font-size="9.5" text-anchor="middle">C-Work Reg stops drop soup!</text>
+
+      <!-- Role bullet -->
+      <text x="16" y="276" fill="#cbd5e1" font-size="10.8" font-weight="600">Why it locks clean spirals:</text>
+      <text x="16" y="294" fill="#94a3b8" font-size="10.4">• Inside ρ &lt; 1 drop, fl_ρ = 0;</text>
+      <text x="23" y="309" fill="#94a3b8" font-size="10.4">charging compaction work fl_C</text>
+      <text x="23" y="324" fill="#94a3b8" font-size="10.4">caps runaway breeding (c = 1–3)</text>
+      <text x="23" y="339" fill="#94a3b8" font-size="10.4">past 18+ orbits (t = 2,400+).</text>
+    </g>
+  </g>
+</svg>
