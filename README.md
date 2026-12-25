@@ -3,8 +3,9 @@
 Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers exploring **self-compressing deflection cascades** — how a narrow straight push into a dense, stiff medium builds a forward compression barrier ahead of itself, splits `1 → 2` off its own compressed core, and curls into self-sustaining counter-rotating arcs, 3D helices, toroidal rings, `(2, 3)` trefoil knots, dual hard-core rings, and 4-bend sinusoidal ring waves.
 
 **Live in-browser apps (GitHub Pages) & Demo Video:**
-- **New Research Direction — 2D Mass-Conserving Compaction-Drop Lab (`2d-compaction-drop.html` — Exact Mass-Conserved Compaction + Contraction Drop Spirals):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-compaction-drop.html
-  - *Early 3D First Draft / Backup (`3d-compaction-drop.html` — `96³` Thin-Flow WebGL2):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop.html
+- **NEW Breakthrough — 3D Clean Isotropic Compaction-Drop Spirals (`3d-compaction-drop.html` — `64³ Fast` / `80³` / `96³` WebGL2, Zero Iceblob, Zero Grid Cross):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop.html
+  - *Sidenote — Earlier `96³` First Draft (`3d-compaction-drop-draft1.html` — Raw `splat27` Backup):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop-draft1.html
+- **2D Mass-Conserving Compaction-Drop Lab (`2d-compaction-drop.html` — Exact Mass-Conserved Compaction + Contraction Drop Spirals):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-compaction-drop.html
 - **Core Continuum Foundation — 2D Forward-Chilling Momentum Medium (`forward-chill.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html
 - **Core Continuum Baseline — 3D Forward-Chilling Momentum Medium (`3d-chill.html` — 64³ WebGL2 Freezing-the-Medium Testbed / Open Negative Result):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html
 - **Exploratory 3D Mockup Sidesteps *(not the core freezing-the-medium model — archived live for comparison)*:**
@@ -29,6 +30,11 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
    - [Why the Shift in Direction Happened](#why-the-shift-in-direction-happened)
    - [What This Version Does (Exact Mass Conservation, Zero Cheats)](#what-this-version-does-exact-mass-conservation-zero-cheats)
    - [Live Presets, Verified Behavior &amp; Honest Geometric Findings](#live-presets-verified-behavior--honest-geometric-findings)
+3B. [Breakthrough: Clean Isotropic 3D Compaction-Drop Spirals (`3d-compaction-drop.html`)](#3b-breakthrough-clean-isotropic-3d-compaction-drop-spirals-3d-compaction-drophtml)
+   - [What It Does &amp; Why It Actually Spirals in 3D](#what-it-does--why-it-actually-spirals-in-3d)
+   - [How the Clean 4th-Order Isotropic Numerics Unlocked It](#how-the-clean-4th-order-isotropic-numerics-unlocked-it)
+   - [Localized 3D Corkscrew Packets vs. Scroll Sheets (Honest Scientific Audit)](#localized-3d-corkscrew-packets-vs-scroll-sheets-honest-scientific-audit)
+   - [Live Presets, Resolution Options &amp; Sidenote on Earlier Draft](#live-presets-resolution-options--sidenote-on-earlier-draft)
 4. [3D Forward-Chilling Momentum Medium](#4-3d-forward-chilling-momentum-medium)
    - [What Worked vs. What Did Not (Negative Result for Locked 3D Knots)](#what-worked-vs-what-did-not-negative-result-for-locked-3d-knots)
    - [Verified Open-Box 3D Interaction Diagnostics](#verified-open-box-3d-interaction-diagnostics)
@@ -251,7 +257,72 @@ $$
 - **Honest geometric finding (`probe_p3g` radial check):** Probing the exact radial density profile of the settled `P3g` wheel revealed an instructive distinction: while early impact (`t = 0 → 120`, `G1`) genuinely hugs the **convex outside** of the initial compacted core, by steady state straight-ahead tangent projection ($\sqrt{R^2 + L^2} > R$) shifts peak density onto the outer ring ($\rho(8) = 1.36$ outside vs. $\rho(0) = 1.15$ at the center, with a sharp local drop pocket $\rho = 0.99$ just inside the head) while keeping a wide mass-conserved $\rho < 1$ contraction-drop moat outside the entire vortex.
 - **How these spirals differ from standard vortices (and their closest known cousins):** These spinning wheels are **not Navier–Stokes fluid vortices** (no liquid/gas pressure solver or fluid vorticity conservation, and counter-rotating pairs do not self-propel as jet dipoles), **not quantum/superfluid vortices** (no Schrödinger phase gradient), and **not pure reaction–diffusion spirals** (which lack conserved medium mass and directed momentum steering). Their closest relatives in modern statistical physics are **self-phoretic orbiting swimmers** and **non-reciprocal mass-conserving active matter** (such as non-reciprocal Cahn–Hilliard / active polar density models). What makes this specific recipe unusual is combining a **forward-projected compaction stress** (`a₁ → a₂ → C` or 1-stage `L1`), **exact mass-conserving solid contraction with Newton-3 centrifugal recoil**, and a **single $-\nabla\rho$ braking/steering law** on strictly local `3×3` stencils.
 
-> **Footnote — Early 3D First Draft / Backup ([`3d-compaction-drop.html`](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop.html)):** A high-resolution `96³` (`884k`-voxel) WebGL2 (`RGBA32F`) lift of pure 1-vector Compaction-Drop onto strictly local `3×3×3` isotropic stencils (exact 6-face finite-volume conservation `mean(ρ) = 1.00000`, tight diffusion `cvar = 0.16`, `D_ρ = 0.20`, thin seeds `σ = 1.60`, close-packing cap `ρ_max = 1.60`, Newton-3 centrifugal recoil, toggleable 3D path ribbon, zero warm-core dents, zero rudders). Stripping away `64³` blob blur exposes the honest 3D behavior of a single-vector push: **`🌊 Thin Dart · Glider`** (`Sound Wave`) holds a razor-thin `86`-voxel teardrop soliton (`0.01%` of the box) flying straight, while **`✨ L2 · Thin Croissants`** and **`L1 · Thin Sparks`** curl into crisp thin curved 3D bowls and folded scroll sheets around deep purple drops (`ρ` down to `0.36–0.77`) rather than locking into a single 1D helical spiral — motivating the next step on multi-vector slip-angle drift.
+---
+
+## 3B. Breakthrough: Clean Isotropic 3D Compaction-Drop Spirals (`3d-compaction-drop.html`)
+
+**Live interactive WebGL2 app (`64³ Fast` @ `8×` default, switchable to `80³ Balanced` / `96³ Wide`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop.html
+
+<p align="center">
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop.html" target="_blank" rel="noopener">
+    <img src="assets/3d-compaction-drop-spiral.png" alt="3D Clean Isotropic Compaction-Drop B4 looping spiral at t=480 with exact mean(rho)=1.00000" width="430" />
+    <img src="assets/3d-compaction-drop-helix.png" alt="3D Clean Isotropic Compaction-Drop B4 Pitched 3D Climb showing sculpted golden hooks, cyan glass wakes, and purple drop caps" width="430" />
+  </a>
+</p>
+
+For the first time in 3D, a **single clean push into completely quiet, uniform resting space (`C ≡ 0, ρ ≡ 1` everywhere — zero pre-placed iceblob, zero fluid pressure, zero built-in chirality, zero carried rudders)** locks into a **compact, self-sustaining 3D looping/spiraling packet** (`~50–100` active voxels out of `262k–884k`) that completes **9+ continuous, monotonic, same-sign 360° orbits (`+3,246°`)** with exact mass conservation (`mean(ρ) = 1.00000`).
+
+### What It Does &amp; Why It Actually Spirals in 3D
+
+Every turn is driven strictly by the same local Mass-Conserving Compaction-Drop physics introduced in 2D — **zero hardcoded angles, zero spin term (`u × ∇ρ = 0`), zero obstacle seeded ahead**:
+
+1. **Spring-like forward compaction from empty space (`C ≡ 0, ρ ≡ 1`):** Rather than smacking into a pre-frozen obstacle, a single gentle curved flick (`~35°` initial asymmetry, like curving a finger in still water) advances into completely resting medium and emits a fast local `1-Stage L1` precursor (`p → a₁ → C`, fluidized inside the moving core).
+2. **Volume-contracting compaction + automatic purple drop cap (`ρ < 1`):** Pulling medium inward into the compacted zone (`ρ > 1`, close-packing cap `ρ_max = 1.60`) under exact mass conservation (`Σρ = const`) automatically excavates a **low-density violet contraction-drop cap (`ρ < 1`)** right along the leading edge of the bend.
+3. **Newton's 3rd Law centrifugal recoil ("slide-wall"):** As the flow bends inward toward the low-density drop, equal-and-opposite centrifugal recoil (`−β F_steer`, `β = 0.45`) pushes medium outward behind the turn — banking a **cyan compacted spiral wake (`ρ > 1`)** along the outside of the curve.
+4. **One unified steering law (`−∇ρ`) closes the loop:** The golden head continuously slips down `−k_ρ (I − û⊗û)∇ρ` into its own freshly excavated purple drop cap while banking off the cyan compacted wake behind/beside it — sustaining **9+ continuous 360° turns** autonomously (over `+3,200°` beyond the initial `35°` flick) while carving a winding cyan corkscrew wake underneath.
+
+### How the Clean 4th-Order Isotropic Numerics Unlocked It
+
+Earlier 3D attempts failed for **three concrete numerical reasons** that were hiding the real Compaction-Drop dynamics underneath artifacts:
+- **Heavy 27-tap `cvar` smear** forced inflated `Hold` values and turned compact filaments into huge blurry blobs;
+- **1D Strang-split TVD (`X → Y → Z`) + 6-face axis-only `ρ` fluxes** introduced nearly `2×` axial vs. diagonal survival bias, tearing a clean push into a blatant Cartesian `+`/`X` cross;
+- **A leftover pre-placed `C` spot** from early 2D corner tests acted like a floating billiard ball on frame 1, causing collision splatter instead of smooth spring-like compression.
+
+Replacing the entire 3D engine with a **clean, strictly 4th-order isotropic foundation** cleared all three defects at once:
+
+- **4th-order isotropic 26-link Zalesak FCT (`splat27` + conservative 26-link monotone anti-diffusion, `α = 0.80`):** Recovers **`5×–7.7×` higher sharpness** than raw `splat27` while maintaining `< 2.2%` directional variance across axial `(0,1,0)`, face-diagonal `(1,1,0)/√2`, and body-diagonal `(1,1,1)/√3` (exact momentum conservation, zero ringing).
+- **Single-pass exact pairwise 26-link isotropic `ρ` solver:** Moves density across all 13 symmetric 3D neighbor axes (`3` faces `W = 7/15`, `6` edges `W = 1/10`, `4` corners `W = 1/30`, exact `Σ W_k d_k ⊗ d_k = I`), cutting directional error **`4.7×`** over 6-face fluxes while holding **`mean(ρ) = 1.00000`** bit-for-bit in `RGBA32F`.
+- **Two strict isotropy proofs:**
+  1. **`Isotropy · Round Push`** (pure straight axisymmetric push into `C ≡ 0` space, below) expands into a **perfectly round golden chalice** around a circular violet drop collar and cyan core — **zero `+` or `X` Cartesian cross**.
+  2. **Off-axis 3D launch parity:** Launching `B4` (`H = 2.24`) along an arbitrary 3D oblique diagonal `(0.58, 0.72, 0.38)` turns **`1,928°`** by `t = 600` — matching the axial `XY` launch (**`1,928°`**) **to the exact single degree**.
+
+<p align="center">
+  <img src="assets/3d-compaction-drop-isotropy.png" alt="Zero-grid-bias isotropy proof: pure straight round push forms a smooth symmetric circular ring around a violet contraction drop and cyan core, with zero Cartesian +/X cross" width="460" />
+</p>
+
+### Localized 3D Corkscrew Packets vs. Scroll Sheets (Honest Scientific Audit)
+
+- **Why this differs from known 3D chemical/fluid spirals:**
+  - **Not a Belousov–Zhabotinsky / FitzHugh–Nagumo 3D scroll wave:** Classical excitable-medium 3D spirals are **space-filling 2D sheets** rolled like a carpet filling the entire volume. Here, the object is a **compact, self-confined localized 3D packet (`~50–100` active voxels)** carving a solo looping/corkscrew track through empty resting `ρ ≡ 1` space.
+  - **Not a Navier–Stokes vortex or chiral microswimmer:** Zero fluid pressure solver, zero incompressible vorticity conservation, zero rigid swimmer body, and zero built-in chirality (`u × ∇ρ = 0`) — turning arises purely from mass-conserving contraction-drop refraction (`−∇ρ`) + Newton-3 recoil.
+  - Closest known cousins for a localized 3D looping traveler are **3D Purwins reaction–diffusion dissipative solitons** (non-conserved scalar activator–inhibitor systems, which typically fly straight or orbit in pairs rather than self-looping solo via a conserved medium) and **chiral autophoretic microswimmers / droplets** (which rely on discrete bodies or fluid drag).
+- **Honest geometric caveats (verified by global coherent direction tracking `Σp / |Σp|`, not noisy `argmax` tracking):**
+  - **`B4 · 3D Loop (XY)`** executes **9+ clean, monotonic `360°` loops (`+3,246°`, `d/L = 0.20`, identical on `48³`, `64³`, and `80³`)** whose orbit plane stays mostly in `XY` (`z ≈ 0.0 to −0.4`) while drifting steadily along `+Y` — a **self-sustaining 3D-confined drifting cycloid/looping ribbon** (which reads visually like a climbing corkscrew from angled camera views).
+  - **`B4 · Pitched 3D Climb`** (`pitch = 0.35`, `H = 2.22`) and **`B4 · Oblique 3D Orbit`** (`(0.58, 0.72, 0.38)`, `H = 2.24`) genuinely **tilt out of plane and climb across all three `X, Y, Z` axes** (`u_z` swinging up to `±0.95`, `z` climbing from `−3 → +9` while turning `1,933°`) as an organic wandering 3D helical loop rather than a rigid straight-axis spring.
+  - **Driven-dissipative support &amp; narrow `Hold` window:** Like the 2D wheels, sustained looping remains a driven-dissipative soliton (`Hold ≈ 2.10–2.25`, `m_th = 0.14`) rather than a passive zero-loss wave, and starts from a single `~35°` curved flick in empty `C ≡ 0` space to break symmetry.
+
+### Live Presets, Resolution Options &amp; Sidenote on Earlier Draft
+
+- **Speed &amp; crispness upgrades:** Precursor decay+source is fused directly into `splat27` (cutting `3` full passes/step on `L1`, `6` on `L2` with bit-for-bit identical physics), empty quiet `ρ ≡ 1` space is ray-skipped at `2.2×` stride, **`Render: Crisp Rim (S)`** adds local gradient Fresnel glass-rim shading (toggleable to **`Soft Glow`**), and a live **Grid Resolution selector** switches instantly between **`64³ Fast`** *(default at `8` steps/frame for immediate, fast spiraling action)*, **`80³ Balanced`**, and **`96³ Wide`**.
+- **Included verified presets (all starting at `C ≡ 0, ρ ≡ 1`):**
+  - **`✨ B4 · 3D Loop (XY)` *(default)*:** Compact `~88`-voxel curving head completing `9+` continuous monotonic loops (`+3,246°`) with winding cyan wake, purple drop cap, and orange 3D orbit trail (`T`).
+  - **`🌀 B4 · Pitched 3D Climb`:** Out-of-plane pitched flick (`pitch = 0.35`) that organically tilts and climbs across `Z` while curving (`1,933°`).
+  - **`B4 · Oblique 3D Orbit`:** Arbitrary 3D diagonal `(0.58, 0.72, 0.38)` launch verifying angle-independent `1,928°` turning.
+  - **`B4 · Tight Drop Loop`:** Slightly stronger smoothing (`α = 0.75, H = 2.25`) deepening the purple contraction drop (`ρ` down to `0.81`).
+  - **`◯ Isotropy · Round Push`:** Pure straight axisymmetric push proving smooth circular symmetry and zero `+`/`X` grid cross.
+  - **`⚡ Twin · Counter Pair` &amp; `⚡ Flick (F)`:** Launches twin counter-curving pushes in empty space, or tosses fresh curved flicks live into the 3D volume.
+
+> **Sidenote — Earlier `96³` First Draft ([`3d-compaction-drop-draft1.html`](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop-draft1.html)):** Preserved live for reference. That earlier `96³` `splat27` + 6-face `ρ` prototype (without 26-link FCT sharpening or zero-iceblob flick seeds) produced straight `86`-voxel `Sound Wave` darts and broad `L2` curved bowls/croissants before the clean 4th-order isotropic FCT engine above unlocked compact self-sustaining 3D spirals.
 
 ---
 
@@ -464,6 +535,7 @@ Because the interactive web apps, C test harnesses, and Shadertoy ports in this 
   6. **Spotting the tube/dent contradiction &amp; flipping to Forward-Slip:** Recognizing that 3D pipe/tube confinement regressed back into a concave dent and that the original freezing barrier forced *backward* deflection inside a concave bowl — then reframing the cascade as **forward-slip around a convex corner (`Phase I → II → III`)** rather than bouncing back off a wall.
   7. **Mass-conserving compaction-drop ("opposite of water expanding into ice"):** Identifying why purely repulsive freezing lacked inward grip (it behaved like expanding water ice) and proposing **volume-contracting solid compaction** instead — where packing a hard core pulls medium inward and automatically creates a thinned-out contraction **drop** around its edge.
   8. **F1-spoiler "slide walls" &amp; comet-vs.-planet orbital balance:** Proposing the two stabilizing mechanisms that keep a forward-slipping stream from flying off tangentially — sideways compression building flanking outer **"slide walls"** (acting like F1 aerodynamic downforce pressing the flow back inward) paired with a narrow paving tip maintaining a **comet-flyby vs. planet-orbit** balance around the contraction drop.
+  9. **3D clean-plate discipline &amp; scroll-vs.-corkscrew distinction:** Catching the leftover pre-placed iceblob collision artifact ("should compress like a spring, not smack into an iceblob"), catching the Cartesian `+`/`X` grid cross introduced by dimensionally-split 1D TVD, demanding a clean isotropic 3D plate before adding drift mechanics — directly unlocking the first zero-iceblob, compact 3D looping/spiraling Compaction-Drop packets — and sharpening the geometric distinction between localized 3D corkscrew travelers and space-filling Belousov–Zhabotinsky scroll sheets.
 - **Mathematical formulation, implementation &amp; verification — AI assistance:** Translating those physical mechanisms into explicit PDE/GLSL equations — including exact upwind finite-volume mass conservation ($\partial_t\rho = \nabla\cdot(D_\rho\nabla\rho - \chi_{\text{pack}}\rho\nabla C)$), unifying core repulsion, drop pull, and outer slide-wall banking under a single $-\nabla\rho$ steering law, `C-Work Reg` energy regulation, isotropic `3×3` / `3×3×3` stencils, headless C falsification sweeps &amp; radial probes (`probe_p3g`), SVG technical diagrams, and browser/Shadertoy packaging.
 
 ---
