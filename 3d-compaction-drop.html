@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>3D Compaction-Drop Lab — 64³ Mass-Conserving WebGL2</title>
+<title>3D Thin-Flow Compaction-Drop — 96³ Pure WebGL2</title>
 <style>
   :root {
-    --bg: #06090f;
-    --panel: #0c121d;
-    --border: #1d2a3d;
+    --bg: #05080e;
+    --panel: #0b101b;
+    --border: #1b273a;
     --text: #dce7f5;
-    --muted: #7f95b2;
+    --muted: #7c93b0;
     --cyan: #22d3ee;
     --gold: #fbbf24;
     --violet: #a855f7;
@@ -33,12 +33,12 @@
     border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    padding: 13px 14px 12px;
-    gap: 10px;
+    padding: 12px 14px;
+    gap: 9px;
     overflow-y: auto;
   }
   h1 {
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 700;
     letter-spacing: 0.02em;
     color: #f1f5f9;
@@ -51,58 +51,54 @@
     font-weight: 600;
     padding: 2px 6px;
     border-radius: 999px;
-    background: rgba(168, 85, 247, 0.18);
-    color: #d8b4fe;
-    border: 1px solid rgba(168, 85, 247, 0.4);
+    background: rgba(34, 211, 238, 0.16);
+    color: #67e8f9;
+    border: 1px solid rgba(34, 211, 238, 0.4);
   }
   .sub {
-    font-size: 11px;
+    font-size: 10.8px;
     color: var(--muted);
     line-height: 1.38;
   }
   .eq-box {
-    background: #080c14;
+    background: #070b12;
     border: 1px solid var(--border);
     border-radius: 7px;
-    padding: 7px 9px;
+    padding: 6.5px 9px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10px;
+    font-size: 9.8px;
     color: #93c5fd;
-    line-height: 1.45;
+    line-height: 1.42;
   }
   .section-title {
-    font-size: 10px;
+    font-size: 9.8px;
     text-transform: uppercase;
     letter-spacing: 0.09em;
     color: var(--muted);
     font-weight: 700;
-    margin-bottom: 5px;
+    margin-bottom: 4.5px;
   }
-  .presets {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5px;
-  }
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
   button {
-    background: #131c2c;
+    background: #121b2b;
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 5.5px 7.5px;
-    font-size: 11px;
+    padding: 5.5px 7px;
+    font-size: 10.8px;
     font-weight: 500;
     cursor: pointer;
     transition: background 0.12s, border-color 0.12s;
     text-align: left;
   }
-  button:hover { background: #1a273d; border-color: #334e73; }
+  button:hover { background: #1a263c; border-color: #334e73; }
   button.active {
     background: rgba(56, 189, 248, 0.16);
     border-color: var(--accent);
     color: #e0f2fe;
   }
-  button.btn-sparks { color: #fde68a; }
-  button.btn-sparks.active {
+  button.btn-gold { color: #fde68a; }
+  button.btn-gold.active {
     background: rgba(251, 191, 36, 0.16);
     border-color: rgba(251, 191, 36, 0.65);
     color: #fef3c7;
@@ -115,44 +111,39 @@
     color: #fde68a;
   }
   .btn-primary:hover { background: rgba(251, 191, 36, 0.25); }
-  .sliders { display: flex; flex-direction: column; gap: 6px; }
-  .slider-row { display: flex; flex-direction: column; gap: 2px; }
+  .sliders { display: flex; flex-direction: column; gap: 5.5px; }
+  .slider-row { display: flex; flex-direction: column; gap: 1.5px; }
   .slider-head {
     display: flex;
     justify-content: space-between;
-    font-size: 10.8px;
+    font-size: 10.6px;
     color: #cbd5e1;
   }
   .slider-val {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     color: var(--cyan);
-    font-size: 10.8px;
+    font-size: 10.6px;
   }
   input[type="range"] { width: 100%; accent-color: var(--cyan); height: 4px; cursor: pointer; }
   .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-  .toggles button { text-align: center; font-size: 10.8px; padding: 5px 6px; }
+  .toggles button { text-align: center; font-size: 10.6px; padding: 5px 6px; }
   .legend {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    font-size: 10.5px;
+    font-size: 10.2px;
     color: var(--muted);
     padding-top: 3px;
   }
   .swatch { display: inline-flex; align-items: center; gap: 4px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .dot { width: 8.5px; height: 8.5px; border-radius: 50%; display: inline-block; }
   #stage {
     flex: 1;
     position: relative;
-    background: radial-gradient(circle at center, #0b111d 0%, #05070c 100%);
+    background: radial-gradient(circle at center, #0a101c 0%, #04060b 100%);
     overflow: hidden;
   }
-  canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    cursor: grab;
-  }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; }
   canvas:active { cursor: grabbing; }
   #hud {
     position: absolute;
@@ -164,17 +155,17 @@
     align-items: center;
     pointer-events: none;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11.5px;
+    font-size: 11.2px;
     color: #cbd5e1;
   }
   .hud-pill {
-    background: rgba(10, 15, 24, 0.82);
+    background: rgba(9, 14, 23, 0.84);
     border: 1px solid rgba(51, 78, 115, 0.55);
     backdrop-filter: blur(6px);
     padding: 5px 11px;
     border-radius: 999px;
     display: flex;
-    gap: 12px;
+    gap: 11px;
     align-items: center;
   }
   .hud-pill span b { color: #f8fafc; }
@@ -183,11 +174,11 @@
     bottom: 12px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(10, 15, 24, 0.82);
+    background: rgba(9, 14, 23, 0.84);
     border: 1px solid rgba(51, 78, 115, 0.45);
     padding: 5px 12px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 10.8px;
     color: var(--muted);
     pointer-events: none;
     white-space: nowrap;
@@ -199,13 +190,13 @@
     border-radius: 3px;
     padding: 0 4px;
     font-family: ui-monospace, monospace;
-    font-size: 10px;
+    font-size: 9.8px;
   }
   #errBox {
     display: none;
     position: absolute;
     inset: 0;
-    background: rgba(5, 7, 12, 0.92);
+    background: rgba(5, 7, 12, 0.94);
     color: #fda4af;
     font-family: ui-monospace, monospace;
     font-size: 13px;
@@ -221,24 +212,24 @@
 
 <div id="sidebar">
   <div>
-    <h1>Compaction-Drop 3D <span class="badge">64&sup3; WEBGL2</span></h1>
-    <p class="sub">Strictly local 3&times;3&times;3 isotropic mass-conserving 3D compaction-drop with Newton-3 centrifugal recoil (zero warm-core dents, zero rudders).</p>
+    <h1>Thin-Flow 3D Lab <span class="badge">96&sup3; PURE</span></h1>
+    <p class="sub">High-resolution 96&sup3; (884k voxels) pure mass-conserving Compaction-Drop with sharp walls, thin seeds (&sigma;=1.6), zero drift patches, and optional 3D path ribbon.</p>
   </div>
 
   <div class="eq-box">
     &part;&rho;/&part;t = &nabla;&middot;(D<sub>&rho;</sub>&nabla;&rho; &minus; &rho;(1&minus;&rho;/&rho;<sub>max</sub>)(&chi;&nabla;C &minus; &beta;F<sub>steer</sub>))<br>
-    6-Face Exact FV [RGBA32F] &middot; 27-pt Isotropic &nabla;&rho;
+    DT=0.20 &middot; cvar=0.16 &middot; D<sub>&rho;</sub>=0.20 &middot; 96&sup3; RGBA32F
   </div>
 
   <div>
-    <div class="section-title">Verified 3D Presets</div>
+    <div class="section-title">Verified Thin-Flow Presets</div>
     <div class="presets" id="presetGrid">
-      <button data-preset="sparks" class="btn-sparks active">&#10024; 3D L1 Sparks</button>
-      <button data-preset="wave">&#127754; 3D Sound Wave</button>
-      <button data-preset="calm">3D L1 &middot; Calm</button>
-      <button data-preset="twin_l1">3D L1 &middot; Twin Clash</button>
-      <button data-preset="twin_wav">3D Wave &middot; Twin</button>
-      <button data-preset="l2">3D L2 &middot; 2-Stage</button>
+      <button data-preset="l2_thin" class="btn-gold active">&#10024; L2 &middot; Thin Croissants</button>
+      <button data-preset="dart">&#127754; Thin Dart &middot; Glider</button>
+      <button data-preset="l1_thin">L1 &middot; Thin Sparks</button>
+      <button data-preset="skew">Skew 3D &middot; Grazing</button>
+      <button data-preset="pair">&#127754; Wave &middot; Bright Dart</button>
+      <button data-preset="ribbon">&#127754; Wave &middot; Thin Dart</button>
     </div>
   </div>
 
@@ -253,49 +244,62 @@
     <div class="section-title">3D Visualization</div>
     <div class="toggles">
       <button id="btnView" class="active">View: Composite</button>
+      <button id="btnTrail" class="active">3D Trail: ON (T)</button>
+    </div>
+    <div class="toggles" style="margin-top:5px;">
       <button id="btnOrbit" class="active">Orbit: ON (O)</button>
+      <button id="btnClearTrail">Clear Trail</button>
     </div>
     <div class="legend">
-      <span class="swatch"><span class="dot" style="background:#fbbf24"></span>Flow |p|</span>
-      <span class="swatch"><span class="dot" style="background:#22d3ee"></span>Compacted &rho;&gt;1</span>
+      <span class="swatch"><span class="dot" style="background:#fbbf24"></span>Thin Core |p|</span>
+      <span class="swatch"><span class="dot" style="background:#22d3ee"></span>Dense &rho;&gt;1</span>
       <span class="swatch"><span class="dot" style="background:#a855f7"></span>Drop &rho;&lt;1</span>
+      <span class="swatch"><span class="dot" style="background:#fb923c"></span>Path Ribbon</span>
     </div>
   </div>
 
   <div>
-    <div class="section-title">3D Physics &amp; Camera</div>
+    <div class="section-title">Thin-Flow Physics &amp; Camera</div>
     <div class="sliders">
       <div class="slider-row">
-        <div class="slider-head"><span>Newton-3 Recoil &beta;</span><span class="slider-val" id="valRec">0.45</span></div>
-        <input type="range" id="slRec" min="0.00" max="0.80" step="0.05" value="0.45">
+        <div class="slider-head"><span>Seed Push Size &sigma; (on Reset)</span><span class="slider-val" id="valSig">1.60</span></div>
+        <input type="range" id="slSig" min="1.20" max="2.80" step="0.05" value="1.60">
       </div>
       <div class="slider-row">
-        <div class="slider-head"><span>Close-Packing Cap &rho;<sub>max</sub></span><span class="slider-val" id="valCap">1.60</span></div>
-        <input type="range" id="slCap" min="1.35" max="2.40" step="0.05" value="1.60">
+        <div class="slider-head"><span>Transport Spread cvar</span><span class="slider-val" id="valCvar">0.16</span></div>
+        <input type="range" id="slCvar" min="0.14" max="0.24" step="0.01" value="0.16">
       </div>
       <div class="slider-row">
-        <div class="slider-head"><span>Compaction Drive k<sub>comp</sub></span><span class="slider-val" id="valKc">1.10</span></div>
-        <input type="range" id="slKc" min="0.50" max="4.50" step="0.05" value="1.10">
+        <div class="slider-head"><span>Drop Diffusion D<sub>&rho;</sub></span><span class="slider-val" id="valDr">0.20</span></div>
+        <input type="range" id="slDr" min="0.12" max="0.40" step="0.02" value="0.20">
       </div>
       <div class="slider-row">
-        <div class="slider-head"><span>Refraction Steer k<sub>&rho;</sub></span><span class="slider-val" id="valKr">6.0</span></div>
-        <input type="range" id="slKr" min="2.0" max="12.0" step="0.5" value="6.0">
+        <div class="slider-head"><span>Newton-3 Recoil &beta;</span><span class="slider-val" id="valRec">0.40</span></div>
+        <input type="range" id="slRec" min="0.00" max="0.80" step="0.05" value="0.40">
       </div>
       <div class="slider-row">
-        <div class="slider-head"><span>Flow Speed v<sub>0</sub></span><span class="slider-val" id="valV0">1.15</span></div>
-        <input type="range" id="slV0" min="0.55" max="1.40" step="0.05" value="1.15">
+        <div class="slider-head"><span>Compaction Drive k<sub>comp</sub></span><span class="slider-val" id="valKc">3.50</span></div>
+        <input type="range" id="slKc" min="0.50" max="4.50" step="0.05" value="3.50">
       </div>
       <div class="slider-row">
-        <div class="slider-head"><span>Active Support Hold</span><span class="slider-val" id="valHold">2.65</span></div>
-        <input type="range" id="slHold" min="0.00" max="4.20" step="0.05" value="2.65">
+        <div class="slider-head"><span>Refraction Steer k<sub>&rho;</sub></span><span class="slider-val" id="valKr">5.5</span></div>
+        <input type="range" id="slKr" min="2.0" max="12.0" step="0.5" value="5.5">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Flow Speed v<sub>0</sub></span><span class="slider-val" id="valV0">0.85</span></div>
+        <input type="range" id="slV0" min="0.55" max="1.30" step="0.05" value="0.85">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Active Support Hold</span><span class="slider-val" id="valHold">3.10</span></div>
+        <input type="range" id="slHold" min="0.00" max="4.20" step="0.05" value="3.10">
       </div>
       <div class="slider-row">
         <div class="slider-head"><span>Cutaway Slice Plane</span><span class="slider-val" id="valCut">1.00</span></div>
         <input type="range" id="slCut" min="0.15" max="1.00" step="0.02" value="1.00">
       </div>
       <div class="slider-row">
-        <div class="slider-head"><span>Density Cloud Opacity</span><span class="slider-val" id="valHaze">0.85</span></div>
-        <input type="range" id="slHaze" min="0.00" max="2.00" step="0.05" value="0.85">
+        <div class="slider-head"><span>Density Cloud Opacity</span><span class="slider-val" id="valHaze">0.95</span></div>
+        <input type="range" id="slHaze" min="0.00" max="2.20" step="0.05" value="0.95">
       </div>
       <div class="slider-row">
         <div class="slider-head"><span>Sim Speed (steps/frame)</span><span class="slider-val" id="valSpf">2</span></div>
@@ -306,7 +310,7 @@
 
   <div class="toggles">
     <button id="btnWorkReg" class="active">C-Work Reg: ON</button>
-    <button id="btnSrcMode" class="active">Src: 1-Stage L1</button>
+    <button id="btnSrcMode" class="active">Src: Sound Wave &sigma;</button>
   </div>
 </div>
 
@@ -317,9 +321,10 @@
       <span>mean(&rho;) = <b id="hudMass" style="color:#34d399">1.00000</b></span>
       <span>&rho; &isin; [<b id="hudMinR" style="color:#c084fc">1.00</b>, <b id="hudMaxR" style="color:#22d3ee">1.00</b>]</span>
       <span>&Sigma;|p| = <b id="hudSp" style="color:#fbbf24">0</b></span>
+      <span>vox = <b id="hudVox" style="color:#38bdf8">0</b></span>
     </div>
     <div class="hud-pill">
-      <span id="hudMode">64&sup3; GPU &middot; 1-Stage L1</span>
+      <span id="hudMode">96&sup3; GPU &middot; Sound Wave &sigma;</span>
     </div>
   </div>
 
@@ -328,7 +333,7 @@
 
   <div id="hint">
     <b>Drag</b>: Orbit 3D &nbsp;&middot;&nbsp; <b>Scroll</b>: Zoom &nbsp;&middot;&nbsp;
-    <kbd>V</kbd> View &nbsp; <kbd>F</kbd> 3D Strike &nbsp; <kbd>O</kbd> Orbit &nbsp; <kbd>Space</kbd> Pause &nbsp; <kbd>R</kbd> Reset (keeps sliders)
+    <kbd>T</kbd> Path Trail &nbsp; <kbd>V</kbd> View &nbsp; <kbd>F</kbd> Thin Strike &nbsp; <kbd>O</kbd> Orbit &nbsp; <kbd>Space</kbd> Pause &nbsp; <kbd>R</kbd> Reset (keeps sliders)
   </div>
 </div>
 
@@ -336,20 +341,17 @@
 (() => {
   'use strict';
 
-  const N = 64, TILES = 8, ATLAS = N * TILES; // 512 x 512 RGBA32F atlas for 64^3 voxels
-  const DT = 0.25;
+  // 96^3 = 884,736 voxels tiled as 12 x 8 slices -> 1152 x 768 RGBA32F atlas
+  const N = 96, TX = 12, TY = 8, AW = N * TX, AH = N * TY;
+  const DT = 0.20;
   const cv = document.getElementById('glcv');
   const errBox = document.getElementById('errBox');
-
-  function showErr(msg) {
-    errBox.textContent = msg;
-    errBox.style.display = 'flex';
-  }
+  function showErr(msg) { errBox.textContent = msg; errBox.style.display = 'flex'; }
 
   const gl = cv.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: true });
-  if (!gl) { showErr('WebGL2 is required for the 64³ 3D Compaction-Drop Lab.'); return; }
+  if (!gl) { showErr('WebGL2 is required for the 96³ Thin-Flow 3D Lab.'); return; }
   if (!gl.getExtension('EXT_color_buffer_float')) {
-    showErr('WebGL2 EXT_color_buffer_float extension is required for exact RGBA32F mass conservation.');
+    showErr('WebGL2 EXT_color_buffer_float is required for exact RGBA32F mass conservation.');
     return;
   }
 
@@ -363,13 +365,18 @@
   }`;
 
   const ATLAS_COMMON = `
-  const int N = 64;
+  const int N = 96;
+  const int TX = 12;
   ivec3 atlasToVoxel(ivec2 px) {
-    return ivec3(px.x & 63, px.y & 63, (px.y >> 6) * 8 + (px.x >> 6));
+    int tx = px.x / N;
+    int ty = px.y / N;
+    return ivec3(px.x - tx * N, px.y - ty * N, ty * TX + tx);
   }
   ivec2 voxelToAtlas(ivec3 v) {
-    ivec3 w = (v + 64) & 63;
-    return ivec2((w.z & 7) * 64 + w.x, (w.z >> 3) * 64 + w.y);
+    ivec3 w = ivec3((v.x + N) % N, (v.y + N) % N, (v.z + N) % N);
+    int tx = w.z % TX;
+    int ty = w.z / TX;
+    return ivec2(tx * N + w.x, ty * N + w.y);
   }
   vec4 fetchV(sampler2D tex, ivec3 v) {
     return texelFetch(tex, voxelToAtlas(v), 0);
@@ -379,7 +386,6 @@
     if (k ==  1) return 0.5 * (cvar + s + s * s);
     return 1.0 - cvar - s * s;
   }
-  // Exact 4th-order isotropic 27-point 3D gradient of channel c (0=x, 1=y, 2=z, 3=w)
   float fCh(vec4 v, int ch) {
     if (ch == 0) return v.x;
     if (ch == 1) return v.y;
@@ -434,7 +440,6 @@
   }
   `;
 
-  // Inject grazing push + optional compaction spot into P = (px, py, pz, C)
   const FS_INJECT = `#version 300 es
   precision highp float;
   uniform sampler2D uP;
@@ -447,7 +452,7 @@
     ivec3 v = atlasToVoxel(px);
     vec4 cur = texelFetch(uP, px, 0);
     vec3 d = vec3(v) - uOrigin;
-    d -= 64.0 * floor(d / 64.0 + 0.5);
+    d -= 96.0 * floor(d / 96.0 + 0.5);
     float q = dot(d, d) / (2.0 * uSigma * uSigma);
     if (q < 6.0 && uAmp > 0.0) {
       float w = uAmp * exp(-q);
@@ -458,14 +463,13 @@
     }
     if (uCAmp > 0.0) {
       vec3 dc = vec3(v) - uCOrigin;
-      dc -= 64.0 * floor(dc / 64.0 + 0.5);
+      dc -= 96.0 * floor(dc / 96.0 + 0.5);
       float qc = dot(dc, dc) / (2.0 * uCSigma * uCSigma);
       if (qc < 6.0) cur.w += uCAmp * exp(-qc);
     }
     fragColor = cur;
   }`;
 
-  // Pass 1A: Strictly local 3x3x3 precursor step (a1 or a2)
   const FS_PRECURSOR = `#version 300 es
   precision highp float;
   uniform sampler2D uPrevA, uEmit;
@@ -478,13 +482,12 @@
     for (int dz = -1; dz <= 1; dz++) {
       for (int dy = -1; dy <= 1; dy++) {
         for (int dx = -1; dx <= 1; dx++) {
-          ivec3 q = v + ivec3(dx, dy, dz);
-          ivec2 qa = voxelToAtlas(q);
+          ivec2 qa = voxelToAtlas(v + ivec3(dx, dy, dz));
           vec3 a = texelFetch(uPrevA, qa, 0).xyz * uDec + texelFetch(uEmit, qa, 0).xyz * uInvTauDt;
           float am2 = dot(a, a);
           if (am2 < 1e-10) continue;
           vec3 disp = (a * inversesqrt(am2)) * uVAdt;
-          float w = w1d(-dx, disp.x, 0.25) * w1d(-dy, disp.y, 0.25) * w1d(-dz, disp.z, 0.25);
+          float w = w1d(-dx, disp.x, 0.22) * w1d(-dy, disp.y, 0.22) * w1d(-dz, disp.z, 0.22);
           acc += a * w;
         }
       }
@@ -492,7 +495,6 @@
     fragColor = vec4(acc, 0.0);
   }`;
 
-  // Pass 1B: 3D Ram source max(0, -div p) for Isotropic Sound Wave mode
   const FS_RAM = `#version 300 es
   precision highp float;
   uniform sampler2D uP;
@@ -504,11 +506,9 @@
     float dpx = grad27(uP, v, 0).x;
     float dpy = grad27(uP, v, 1).y;
     float dpz = grad27(uP, v, 2).z;
-    float ram = max(0.0, -(dpx + dpy + dpz));
-    fragColor = vec4(0.0, 0.0, 0.0, uKComp * ram);
+    fragColor = vec4(0.0, 0.0, 0.0, uKComp * max(0.0, -(dpx + dpy + dpz)));
   }`;
 
-  // Pass 1C: 3D Isotropic 2nd-order scalar elastic sound wave (updates texR.yz = sig, sdot; preserves rho in .x!)
   const FS_WAVE = `#version 300 es
   precision highp float;
   uniform sampler2D uR, uRam;
@@ -526,12 +526,11 @@
     fragColor = vec4(rState.x, sig, sdot, 1.0);
   }`;
 
-  // Pass 1D: Update compaction trigger C in texP.w
   const FS_UPDATE_C = `#version 300 es
   precision highp float;
   uniform sampler2D uP, uSrcA, uR;
   uniform int uSrcMode;
-  uniform float uKComp, uTauC;
+  uniform float uKComp, uTauC, uDiffC, uDt;
   out vec4 fragColor;
   ${ATLAS_COMMON}
   void main() {
@@ -545,19 +544,18 @@
     } else if (uSrcMode == 1) {
       drive = uKComp * length(texelFetch(uSrcA, px, 0).xyz) / (1.0 + m2 / 0.0625);
     } else {
-      float sp = max(0.0, texelFetch(uR, px, 0).y);
-      drive = 1.2 * sp / (1.0 + m2 / 0.0625);
+      drive = 1.2 * max(0.0, texelFetch(uR, px, 0).y) / (1.0 + m2 / 0.0625);
     }
     float lapC = lap27(uP, v, 3);
-    float cNew = max(0.0, curP.w + (drive - curP.w / uTauC + 0.08 * lapC) * 0.25);
+    float cNew = max(0.0, curP.w + (drive - curP.w / uTauC + uDiffC * lapC) * uDt);
     fragColor = vec4(curP.xyz, cNew);
   }`;
 
-  // Pass 2 (MRT): Momentum steer (-grad rho), braking, C-Work Reg, Hold + Newton-3 Recoil
+  // Pure Compaction-Drop React (ZERO drift patches! Pure -grad_perp rho + exact Newton-3 recoil!)
   const FS_REACT = `#version 300 es
   precision highp float;
   uniform sampler2D uP, uR;
-  uniform float uV0, uKRho, uDRhoF, uHold;
+  uniform float uV0, uKRho, uDRhoF, uHold, uDt;
   uniform int uWorkReg;
   layout(location = 0) out vec4 outPost;
   layout(location = 1) out vec4 outRecoil;
@@ -584,17 +582,16 @@
     vec3 g = uKRho * grad27(uR, v, 0);
     float uG = dot(u, g);
     vec3 st = -(g - uG * u);
-    vec3 uNew = u + st * 0.25;
+    vec3 uNew = u + st * uDt;
     float un = length(uNew);
     uNew = (un > 1e-7) ? (uNew / un) : u;
 
-    // Equal & opposite Newton's 3rd Law centrifugal recoil pushed back into rho flux
     outRecoil = vec4(-m * st, 0.0);
 
     float gM = length(g);
     float hO = (gM > 1e-6 && uG > 0.0) ? (uG / gM) : 0.0;
     float damp = 0.14 * (0.04 + 0.96 * flR * (0.35 + 0.65 * hO));
-    float mn = m * exp(-damp * 0.25);
+    float mn = m * exp(-damp * uDt);
 
     float kt = flR;
     if (uWorkReg == 1) {
@@ -604,13 +601,12 @@
       kt = max(flR, flC);
     }
     if (uHold > 1e-5) {
-      mn += uHold * (mn * (mn - 0.15) * (0.92 - mn) - 0.38 * kt * mn) * 0.25;
+      mn += uHold * (mn * (mn - 0.15) * (0.92 - mn) - 0.38 * kt * mn) * uDt;
     }
     mn = max(0.0, mn);
-    outPost = vec4(mn * uNew, spd * 0.25);
+    outPost = vec4(mn * uNew, spd * uDt);
   }`;
 
-  // Pass 3: Exact 6-face positivity-preserving upwind finite-volume conservation for rho
   const FS_RHO_FV = `#version 300 es
   precision highp float;
   uniform sampler2D uR, uP, uF;
@@ -654,10 +650,10 @@
     fragColor = vec4(rhoNew, rState.y, rState.z, 1.0);
   }`;
 
-  // Pass 4: Exact 3x3x3 constant-variance transport gather of p (preserves updated C in .w)
   const FS_TRANSPORT = `#version 300 es
   precision highp float;
   uniform sampler2D uPost, uP;
+  uniform float uCvarP;
   out vec4 fragColor;
   ${ATLAS_COMMON}
   void main() {
@@ -671,7 +667,7 @@
           float m2 = dot(q.xyz, q.xyz);
           if (m2 < 1e-12) continue;
           vec3 disp = (q.xyz * inversesqrt(m2)) * q.w;
-          float w = w1d(-dx, disp.x, 0.22) * w1d(-dy, disp.y, 0.22) * w1d(-dz, disp.z, 0.22);
+          float w = w1d(-dx, disp.x, uCvarP) * w1d(-dy, disp.y, uCvarP) * w1d(-dz, disp.z, uCvarP);
           acc += q.xyz * w;
         }
       }
@@ -679,33 +675,46 @@
     fragColor = vec4(acc, texelFetch(uP, px, 0).w);
   }`;
 
-  // Pass 5: Volumetric 3D Raymarcher (Gold |p| + Cyan rho>1 + Glowing Purple rho<1 + Cutaway!)
+  // Visual-only 3D trajectory trail (ZERO feedback into physics!)
+  const FS_TRAIL = `#version 300 es
+  precision highp float;
+  uniform sampler2D uTrail, uP;
+  out vec4 fragColor;
+  void main() {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    float prev = texelFetch(uTrail, px, 0).x * 0.992;
+    float pMag = length(texelFetch(uP, px, 0).xyz);
+    float core = smoothstep(0.32, 0.72, pMag);
+    fragColor = vec4(max(prev, core), 0.0, 0.0, 1.0);
+  }`;
+
+  // Crisp 96^3 Volumetric Raymarcher (sharp core pMag > 0.24, zero puffy halo, translucent 3D trail!)
   const FS_RENDER = `#version 300 es
   precision highp float;
   in vec2 vUv;
-  uniform sampler2D uP, uR;
+  uniform sampler2D uP, uR, uTrail;
   uniform vec2 uRes;
   uniform float uYaw, uPitch, uDist, uCut, uHaze;
-  uniform int uView;
+  uniform int uView, uShowTrail;
   out vec4 fragColor;
 
   vec4 sampleSlice(sampler2D tex, vec2 xy, int z) {
-    int tz = z & 63;
-    vec2 base = vec2(float((tz & 7) * 64), float((tz >> 3) * 64));
-    vec2 f = clamp(xy, vec2(0.0), vec2(63.0));
+    int tz = clamp(z, 0, 95);
+    ivec2 base = ivec2((tz % 12) * 96, (tz / 12) * 96);
+    vec2 f = clamp(xy, vec2(0.0), vec2(95.0));
     ivec2 i0 = ivec2(floor(f));
-    ivec2 i1 = min(i0 + 1, ivec2(63));
+    ivec2 i1 = min(i0 + 1, ivec2(95));
     vec2 t = f - vec2(i0);
-    vec4 c00 = texelFetch(tex, ivec2(base) + i0, 0);
-    vec4 c10 = texelFetch(tex, ivec2(base) + ivec2(i1.x, i0.y), 0);
-    vec4 c01 = texelFetch(tex, ivec2(base) + ivec2(i0.x, i1.y), 0);
-    vec4 c11 = texelFetch(tex, ivec2(base) + i1, 0);
+    vec4 c00 = texelFetch(tex, base + i0, 0);
+    vec4 c10 = texelFetch(tex, base + ivec2(i1.x, i0.y), 0);
+    vec4 c01 = texelFetch(tex, base + ivec2(i0.x, i1.y), 0);
+    vec4 c11 = texelFetch(tex, base + i1, 0);
     return mix(mix(c00, c10, t.x), mix(c01, c11, t.x), t.y);
   }
   vec4 sampleTrilin(sampler2D tex, vec3 p) {
-    vec3 f = clamp(p, vec3(0.0), vec3(63.0));
+    vec3 f = clamp(p, vec3(0.0), vec3(95.0));
     int z0 = int(floor(f.z));
-    int z1 = min(z0 + 1, 63);
+    int z1 = min(z0 + 1, 95);
     float tz = f.z - float(z0);
     return mix(sampleSlice(tex, f.xy, z0), sampleSlice(tex, f.xy, z1), tz);
   }
@@ -724,13 +733,12 @@
     vec3 fwd = normalize(-ro);
     vec3 right = normalize(cross(fwd, vec3(0.0, 1.0, 0.0)));
     vec3 up = cross(right, fwd);
-    vec3 rd = normalize(fwd * 1.85 + right * ndc.x + up * ndc.y);
+    vec3 rd = normalize(fwd * 1.9 + right * ndc.x + up * ndc.y);
 
-    vec3 bg = mix(vec3(0.025, 0.036, 0.062), vec3(0.055, 0.078, 0.125), clamp(vUv.y * 0.8 + 0.15, 0.0, 1.0));
+    vec3 bg = mix(vec3(0.022, 0.032, 0.056), vec3(0.048, 0.070, 0.115), clamp(vUv.y * 0.8 + 0.15, 0.0, 1.0));
     vec3 bmin = vec3(-1.0);
     vec3 bmax = vec3(1.0, mix(-1.0, 1.0, uCut), 1.0);
 
-    // Subtle bounding cube wireframe
     float wire = 0.0;
     vec2 boxHit = intersectBox(ro, rd, vec3(-1.0), vec3(1.0));
     if (boxHit.y > max(boxHit.x, 0.0)) {
@@ -738,11 +746,10 @@
         float tt = (s == 0) ? boxHit.x : boxHit.y;
         if (tt > 0.0) {
           vec3 q = abs(ro + rd * tt);
-          float d1 = min(abs(q.x - 1.0), min(abs(q.y - 1.0), abs(q.z - 1.0)));
           vec3 r = vec3(abs(q.x - 1.0), abs(q.y - 1.0), abs(q.z - 1.0));
           float m1 = min(r.x, min(r.y, r.z));
           float m2 = r.x + r.y + r.z - m1 - max(r.x, max(r.y, r.z));
-          wire = max(wire, smoothstep(0.016, 0.004, m2) * (s == 0 ? 0.42 : 0.18));
+          wire = max(wire, smoothstep(0.013, 0.003, m2) * (s == 0 ? 0.42 : 0.16));
         }
       }
     }
@@ -750,19 +757,19 @@
     vec2 hit = intersectBox(ro, rd, bmin, bmax);
     vec3 col = vec3(0.0);
     float alpha = 0.0;
-    vec3 lightDir = normalize(vec3(0.55, 0.80, 0.45));
+    vec3 lightDir = normalize(vec3(0.55, 0.82, 0.45));
 
     if (hit.y > max(hit.x, 0.0)) {
       float t0 = max(hit.x, 0.0), t1 = hit.y;
-      int steps = 144;
+      int steps = 176;
       float dt = (t1 - t0) / float(steps);
       float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
       float t = t0 + dt * jitter;
 
-      for (int i = 0; i < 144; i++) {
-        if (alpha > 0.97) break;
+      for (int i = 0; i < 176; i++) {
+        if (alpha > 0.98) break;
         vec3 wp = ro + rd * t;
-        vec3 vp = (wp * 0.5 + 0.5) * 63.0;
+        vec3 vp = (wp * 0.5 + 0.5) * 95.0;
         vec4 sP = sampleTrilin(uP, vp);
         float rho = sampleTrilin(uR, vp).x;
         float pMag = length(sP.xyz);
@@ -771,62 +778,61 @@
         vec3 srcCol = vec3(0.0);
         float srcA = 0.0;
 
-        // 1. Conserved Density Field (Cyan rho > 1 compacted walls, Purple rho < 1 contraction drops!)
+        // 1. Crisp Conserved Density Field (Cyan dense wall rho > 1, Violet contraction drop rho < 1)
         if ((uView == 0 || uView == 2) && uHaze > 0.01) {
-          float hGain = (uView == 2) ? (uHaze * 2.0) : uHaze;
-          if (dr > 0.04) {
-            float tc = smoothstep(0.04, 0.42, dr);
-            vec3 cCol = mix(vec3(0.04, 0.62, 0.88), vec3(0.55, 0.96, 1.0), tc * tc);
-            float aC = tc * 0.055 * hGain * (dt * 42.0);
+          float hGain = (uView == 2) ? (uHaze * 2.2) : uHaze;
+          if (dr > 0.035) {
+            float tc = smoothstep(0.035, 0.36, dr);
+            vec3 cCol = mix(vec3(0.05, 0.65, 0.90), vec3(0.62, 0.98, 1.0), tc * tc);
+            float aC = tc * 0.070 * hGain * (dt * 48.0);
             srcCol += cCol * aC;
             srcA += aC;
-          } else if (dr < -0.04) {
-            float tv = smoothstep(0.04, 0.30, -dr);
-            vec3 vCol = mix(vec3(0.58, 0.14, 0.88), vec3(0.95, 0.32, 0.98), tv);
-            float aV = tv * 0.088 * hGain * (dt * 42.0);
+          } else if (dr < -0.03) {
+            float tv = smoothstep(0.03, 0.26, -dr);
+            vec3 vCol = mix(vec3(0.60, 0.16, 0.92), vec3(0.96, 0.36, 0.99), tv);
+            float aV = tv * 0.115 * hGain * (dt * 48.0);
             srcCol += vCol * aV;
             srcA += aV;
           }
-        } else if (uView == 3 && sP.w > 0.08) {
-          float tc = smoothstep(0.08, 1.1, sP.w);
-          vec3 cCol = mix(vec3(0.08, 0.68, 0.92), vec3(0.85, 0.98, 1.0), tc);
-          float aC = tc * 0.09 * (dt * 42.0);
+        } else if (uView == 3 && sP.w > 0.07) {
+          float tc = smoothstep(0.07, 1.0, sP.w);
+          vec3 cCol = mix(vec3(0.08, 0.70, 0.95), vec3(0.88, 0.99, 1.0), tc);
+          float aC = tc * 0.11 * (dt * 48.0);
           srcCol += cCol * aC;
           srcA += aC;
         }
 
-        // 2. Sculptural Lit 3D Golden Momentum Flow |p|
-        if (uView != 2 && pMag > 0.14) {
-          float u = smoothstep(0.14, 0.88, pMag);
-          float px1 = length(sampleTrilin(uP, vp + vec3(1.2, 0.0, 0.0)).xyz);
-          float py1 = length(sampleTrilin(uP, vp + vec3(0.0, 1.2, 0.0)).xyz);
-          float pz1 = length(sampleTrilin(uP, vp + vec3(0.0, 0.0, 1.2)).xyz);
+        // 2. Delicate Translucent 3D Path Ribbon (purely visual trace of where the thin dart carved!)
+        if (uShowTrail == 1 && uView != 2 && uView != 3) {
+          float tr = sampleTrilin(uTrail, vp).x;
+          if (tr > 0.05 && pMag < 0.26) {
+            float tu = smoothstep(0.05, 0.85, tr);
+            vec3 tCol = mix(vec3(0.90, 0.36, 0.12), vec3(1.0, 0.72, 0.25), tu);
+            float aT = tu * 0.068 * (dt * 48.0);
+            srcCol += tCol * aT;
+            srcA += aT;
+          }
+        }
+
+        // 3. Razor-Sharp Lit 3D Momentum Core (threshold 0.24 kills puffy halo!)
+        if (uView != 2 && pMag > 0.24) {
+          float u = smoothstep(0.24, 0.86, pMag);
+          float px1 = length(sampleTrilin(uP, vp + vec3(1.0, 0.0, 0.0)).xyz);
+          float py1 = length(sampleTrilin(uP, vp + vec3(0.0, 1.0, 0.0)).xyz);
+          float pz1 = length(sampleTrilin(uP, vp + vec3(0.0, 0.0, 1.0)).xyz);
           vec3 nrm = normalize(vec3(pMag - px1, pMag - py1, pMag - pz1) + 1e-4);
-          float diff = 0.54 + 0.46 * max(0.0, dot(nrm, lightDir));
-          float rim = pow(1.0 - abs(dot(nrm, -rd)), 2.0) * 0.48;
-          vec3 baseP = mix(vec3(0.98, 0.52, 0.08), vec3(1.0, 0.84, 0.22), 0.5 + 0.5 * (sP.z / (pMag + 1e-5)));
-          vec3 pCol = mix(baseP, vec3(1.0, 0.97, 0.84), u * u) * diff + vec3(1.0, 0.88, 0.45) * rim;
-          float aP = pow(u, 1.1) * 0.52 * (dt * 42.0);
+          float diff = 0.50 + 0.50 * max(0.0, dot(nrm, lightDir));
+          float spec = pow(max(0.0, dot(reflect(-lightDir, nrm), -rd)), 14.0) * 0.45;
+          float rim = pow(1.0 - abs(dot(nrm, -rd)), 2.2) * 0.45;
+          vec3 baseP = mix(vec3(1.0, 0.56, 0.08), vec3(1.0, 0.88, 0.28), 0.5 + 0.5 * (sP.z / (pMag + 1e-5)));
+          vec3 pCol = mix(baseP, vec3(1.0, 0.98, 0.88), u * u) * diff + vec3(1.0, 0.94, 0.65) * (rim + spec);
+          float aP = pow(u, 0.9) * 0.78 * (dt * 48.0);
           srcCol += pCol * aP;
           srcA += aP;
         }
 
-        // Crisp cutaway face highlight
-        if (uCut < 0.98 && i == 0 && hit.x > 0.0 && abs(wp.y - bmax.y) < 0.025) {
-          if (pMag > 0.16) {
-            float u = smoothstep(0.16, 0.85, pMag);
-            srcCol += vec3(1.0, 0.96, 0.68) * u * 0.8; srcA += 0.7 * u;
-          } else if (dr < -0.04) {
-            float tv = smoothstep(0.04, 0.30, -dr);
-            srcCol += vec3(0.90, 0.30, 0.98) * tv * 0.48; srcA += 0.36 * tv;
-          } else if (dr > 0.04) {
-            float tc = smoothstep(0.04, 0.40, dr);
-            srcCol += vec3(0.25, 0.88, 1.0) * tc * 0.36; srcA += 0.28 * tc;
-          }
-        }
-
-        if (srcA > 0.0004) {
-          float sa = clamp(srcA, 0.0, 0.95);
+        if (srcA > 0.0003) {
+          float sa = clamp(srcA, 0.0, 0.96);
           col += (1.0 - alpha) * srcCol;
           alpha += (1.0 - alpha) * sa;
         }
@@ -834,8 +840,8 @@
       }
     }
 
-    vec3 outCol = col + (1.0 - alpha) * bg + wire * vec3(0.32, 0.50, 0.72);
-    outCol = outCol / (1.0 + outCol * 0.20);
+    vec3 outCol = col + (1.0 - alpha) * bg + wire * vec3(0.30, 0.48, 0.70);
+    outCol = outCol / (1.0 + outCol * 0.18);
     fragColor = vec4(pow(clamp(outCol, 0.0, 1.0), vec3(1.0 / 1.05)), 1.0);
   }`;
 
@@ -855,7 +861,7 @@
     return p;
   }
 
-  let progInject, progPrecursor, progRam, progWave, progUpdC, progReact, progRhoFV, progTrans, progRender;
+  let progInject, progPrecursor, progRam, progWave, progUpdC, progReact, progRhoFV, progTrans, progTrail, progRender;
   try {
     progInject    = makeProg(FS_INJECT);
     progPrecursor = makeProg(FS_PRECURSOR);
@@ -865,13 +871,14 @@
     progReact     = makeProg(FS_REACT);
     progRhoFV     = makeProg(FS_RHO_FV);
     progTrans     = makeProg(FS_TRANSPORT);
+    progTrail     = makeProg(FS_TRAIL);
     progRender    = makeProg(FS_RENDER);
   } catch (e) { showErr('WebGL2 Shader Compile Error:\n' + e.message); return; }
 
   function mkTex(initVal) {
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, ATLAS, ATLAS, 0, gl.RGBA, gl.FLOAT, null);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, AW, AH, 0, gl.RGBA, gl.FLOAT, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -879,20 +886,21 @@
     const fbo = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Incomplete RGBA32F FBO');
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Incomplete 96³ RGBA32F FBO');
     gl.clearColor(initVal[0], initVal[1], initVal[2], initVal[3]);
     gl.clear(gl.COLOR_BUFFER_BIT);
     return { tex, fbo };
   }
 
-  let texP, texR, texA1, texA2, texPost, texF, mrtReact;
+  let texP, texR, texA1, texA2, texTrail, texPost, texF, mrtReact;
   try {
-    texP    = [mkTex([0,0,0,0]), mkTex([0,0,0,0])];
-    texR    = [mkTex([1,0,0,1]), mkTex([1,0,0,1])];
-    texA1   = [mkTex([0,0,0,0]), mkTex([0,0,0,0])];
-    texA2   = [mkTex([0,0,0,0]), mkTex([0,0,0,0])];
-    texPost = mkTex([0,0,0,0]);
-    texF    = mkTex([0,0,0,0]);
+    texP     = [mkTex([0,0,0,0]), mkTex([0,0,0,0])];
+    texR     = [mkTex([1,0,0,1]), mkTex([1,0,0,1])];
+    texA1    = [mkTex([0,0,0,0]), mkTex([0,0,0,0])];
+    texA2    = [mkTex([0,0,0,0]), mkTex([0,0,0,0])];
+    texTrail = [mkTex([0,0,0,1]), mkTex([0,0,0,1])];
+    texPost  = mkTex([0,0,0,0]);
+    texF     = mkTex([0,0,0,0]);
     mrtReact = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, mrtReact);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texPost.tex, 0);
@@ -903,48 +911,61 @@
 
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
-  let iP = 0, iR = 0, iA1 = 0, iA2 = 0;
+  let iP = 0, iR = 0, iA1 = 0, iA2 = 0, iTr = 0;
 
-  const srcNames = ['Src: 2-Stage L2', 'Src: 1-Stage L1', 'Src: Sound Wave \u03C3'];
-  const srcShort = ['2-Stage L2', '1-Stage L1', 'Sound Wave \u03C3'];
-  const viewNames = ['View: Composite', 'View: Flow |p|', 'View: Density \u03C1', 'View: Compact C'];
+  const srcNames  = ['Src: 2-Stage L2', 'Src: 1-Stage L1', 'Src: Sound Wave \u03C3'];
+  const srcShort  = ['2-Stage L2', '1-Stage L1', 'Sound Wave \u03C3'];
+  const viewNames = ['View: Composite', 'View: Core |p|', 'View: Density \u03C1', 'View: Compact C'];
 
   const P = {
-    preset: 'sparks',
-    srcMode: 1, // 0=L2, 1=L1, 2=Sound Wave
+    preset: 'dart',
+    srcMode: 2, // 0=L2, 1=L1, 2=Sound Wave
     workReg: 1,
-    recoil: 0.45,
+    seedSigma: 1.60,
+    cvarP: 0.16,
+    diffRho: 0.20,
+    diffC: 0.03,
+    recoil: 0.40,
     rhoCap: 1.60,
-    kComp: 1.10,
-    kRho: 6.0,
-    v0: 1.15,
-    holdGain: 2.65,
+    kComp: 3.50,
+    kRho: 5.5,
+    v0: 0.85,
+    holdGain: 3.10,
     chiPack: 0.85,
-    diffRho: 0.35,
     tauC: 9.5,
     dRhoF: 0.55,
     cutaway: 1.00,
-    haze: 0.85,
+    haze: 0.95,
     stepsPerFrame: 2
   };
 
   const PRESETS = {
-    sparks:   { srcMode:1, workReg:1, recoil:0.45, rhoCap:1.60, kComp:1.10, kRho:6.0, v0:1.15, holdGain:2.65, stepsPerFrame:2 },
-    wave:     { srcMode:2, workReg:1, recoil:0.40, rhoCap:1.60, kComp:3.50, kRho:6.0, v0:0.85, holdGain:3.35, stepsPerFrame:2 },
-    calm:     { srcMode:1, workReg:1, recoil:0.45, rhoCap:1.60, kComp:1.10, kRho:6.0, v0:1.15, holdGain:2.60, stepsPerFrame:2 },
-    twin_l1:  { srcMode:1, workReg:1, recoil:0.45, rhoCap:1.60, kComp:1.10, kRho:6.0, v0:1.15, holdGain:2.65, stepsPerFrame:2 },
-    twin_wav: { srcMode:2, workReg:1, recoil:0.40, rhoCap:1.60, kComp:3.50, kRho:6.0, v0:0.85, holdGain:3.35, stepsPerFrame:2 },
-    l2:       { srcMode:0, workReg:1, recoil:0.45, rhoCap:1.60, kComp:1.45, kRho:6.0, v0:0.85, holdGain:2.75, stepsPerFrame:2 }
+    l2_thin: { srcMode:0, workReg:1, seedSigma:1.60, cvarP:0.16, diffRho:0.20, recoil:0.45, kComp:1.35, kRho:5.5, v0:0.85, holdGain:2.52, stepsPerFrame:2 },
+    dart:    { srcMode:2, workReg:1, seedSigma:1.60, cvarP:0.16, diffRho:0.20, recoil:0.40, kComp:3.50, kRho:5.5, v0:0.85, holdGain:3.10, stepsPerFrame:2 },
+    l1_thin: { srcMode:1, workReg:1, seedSigma:1.60, cvarP:0.16, diffRho:0.20, recoil:0.45, kComp:0.65, kRho:5.5, v0:0.95, holdGain:2.45, stepsPerFrame:2 },
+    skew:    { srcMode:0, workReg:1, seedSigma:1.60, cvarP:0.16, diffRho:0.20, recoil:0.45, kComp:1.35, kRho:5.5, v0:0.85, holdGain:2.50, stepsPerFrame:2 },
+    pair:    { srcMode:2, workReg:1, seedSigma:1.60, cvarP:0.16, diffRho:0.20, recoil:0.40, kComp:3.50, kRho:5.5, v0:0.85, holdGain:3.35, stepsPerFrame:2 },
+    ribbon:  { srcMode:2, workReg:1, seedSigma:1.60, cvarP:0.16, diffRho:0.20, recoil:0.40, kComp:3.00, kRho:5.5, v0:0.85, holdGain:2.80, stepsPerFrame:2 }
   };
 
-  let simT = 0, running = true, autoOrbit = true, viewMode = 0;
-  let yaw = 0.62, pitch = 0.36, dist = 3.30;
+  let simT = 0, running = true, autoOrbit = true, showTrail = true, viewMode = 0;
+  let yaw = 0.65, pitch = 0.34, dist = 3.25;
   let dragCam = null;
 
   function bind(u, tex) { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, tex); }
 
+  function clearTrail() {
+    gl.viewport(0, 0, AW, AH);
+    gl.clearColor(0, 0, 0, 1);
+    for (const b of [texTrail[0], texTrail[1]]) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, b.fbo);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    iTr = 0;
+  }
+
   function clearAll() {
-    gl.viewport(0, 0, ATLAS, ATLAS);
+    gl.viewport(0, 0, AW, AH);
     gl.clearColor(0, 0, 0, 0);
     for (const b of [texP[0], texP[1], texA1[0], texA1[1], texA2[0], texA2[1], texPost, texF]) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, b.fbo);
@@ -955,13 +976,14 @@
       gl.bindFramebuffer(gl.FRAMEBUFFER, b.fbo);
       gl.clear(gl.COLOR_BUFFER_BIT);
     }
+    clearTrail();
     iP = 0; iR = 0; iA1 = 0; iA2 = 0; simT = 0;
   }
 
-  function injectGrazing(ox, oy, oz, dx, dy, dz, sx, sy, sz, amp, curve, cx, cy, cz, cAmp) {
+  function injectThin(ox, oy, oz, dx, dy, dz, sx, sy, sz, amp, curve, cx, cy, cz, cAmp) {
     const dl = Math.hypot(dx, dy, dz) || 1, sl = Math.hypot(sx, sy, sz) || 1;
     const dst = 1 - iP;
-    gl.viewport(0, 0, ATLAS, ATLAS);
+    gl.viewport(0, 0, AW, AH);
     gl.bindFramebuffer(gl.FRAMEBUFFER, texP[dst].fbo);
     gl.useProgram(progInject);
     bind(0, texP[iP].tex);
@@ -970,25 +992,27 @@
     gl.uniform3f(gl.getUniformLocation(progInject, 'uDir'), dx/dl, dy/dl, dz/dl);
     gl.uniform3f(gl.getUniformLocation(progInject, 'uSide'), sx/sl, sy/sl, sz/sl);
     gl.uniform1f(gl.getUniformLocation(progInject, 'uAmp'), amp);
-    gl.uniform1f(gl.getUniformLocation(progInject, 'uSigma'), 2.5);
+    gl.uniform1f(gl.getUniformLocation(progInject, 'uSigma'), P.seedSigma);
     gl.uniform1f(gl.getUniformLocation(progInject, 'uCurve'), curve);
     gl.uniform3f(gl.getUniformLocation(progInject, 'uCOrigin'), cx, cy, cz);
     gl.uniform1f(gl.getUniformLocation(progInject, 'uCAmp'), cAmp);
-    gl.uniform1f(gl.getUniformLocation(progInject, 'uCSigma'), 2.8);
+    gl.uniform1f(gl.getUniformLocation(progInject, 'uCSigma'), P.seedSigma * 1.15);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     iP = dst;
   }
 
   function seedCurrentPreset() {
     clearAll();
-    const nm = P.preset;
-    if (nm === 'twin_l1' || nm === 'twin_wav') {
-      // Two skew non-coplanar grazing pushes hitting offset compaction spots!
-      injectGrazing(22, 22, 26,  0, 1, 0,  1, 0, 0, 1.55, 0.14,  18, 34, 26, 1.10);
-      injectGrazing(42, 42, 38,  0,-1, 0, -1, 0, 0, 1.55, 0.14,  46, 30, 38, 1.10);
+    const c = N / 2; // 48
+    const offX = Math.round(P.seedSigma * 1.6);
+    const offY = (P.preset === 'l2_thin') ? 10 : 9;
+    if (P.preset === 'skew') {
+      // Two thin L2 pushes grazing non-coplanarly at offset Z = +/-6
+      injectThin(c - 12, c - 12, c - 6,  0, 1, 0,  1, 0, 0, 1.65, 0.14,  c - 12 - offX, c - 12 + 10, c - 6, 1.15);
+      injectThin(c + 12, c + 12, c + 6,  0,-1, 0, -1, 0, 0, 1.65, 0.14,  c + 12 + offX, c + 12 - 10, c + 6, 1.15);
     } else {
-      // Single grazing 3D push hitting offset compaction spot t0 (100% verbatim C setup!)
-      injectGrazing(32, 26, 32,  0, 1, 0,  1, 0, 0, 1.55, 0.14,  28, 38, 32, 1.10);
+      // Single razor-thin push grazing offset compaction spot t0 (100% verbatim C thin setup!)
+      injectThin(c, c - 6, c,  0, 1, 0,  1, 0, 0, 1.65, 0.14,  c - offX, c - 6 + offY, c, 1.15);
     }
     updateStats();
   }
@@ -1006,18 +1030,20 @@
   let strikeToggle = 0;
   function fireStrike() {
     const a = strikeToggle++ * 2.1;
-    const ox = 32 + 16 * Math.cos(a), oy = 32 + 12 * Math.sin(a * 0.7), oz = 32 + 16 * Math.sin(a);
-    const dx = 32 - ox, dy = 32 - oy + 4, dz = 32 - oz;
+    const c = N / 2;
+    const ox = c + 24 * Math.cos(a), oy = c + 16 * Math.sin(a * 0.7), oz = c + 24 * Math.sin(a);
+    const dx = c - ox, dy = c - oy + 5, dz = c - oz;
     const dl = Math.hypot(dx, dy, dz) || 1;
     const ux = dx / dl, uy = dy / dl, uz = dz / dl;
     const sl = Math.hypot(-uz, ux) || 1;
     const sx = -uz / sl, sy = 0, sz = ux / sl;
-    injectGrazing(ox, oy, oz, ux, uy, uz, sx, sy, sz, 1.60, 0.14,
-                  ox + 11 * ux - 3.5 * sx, oy + 11 * uy - 3.5 * sy, oz + 11 * uz - 3.5 * sz, 1.05);
+    const offX = P.seedSigma * 1.6;
+    injectThin(ox, oy, oz, ux, uy, uz, sx, sy, sz, 1.65, 0.14,
+               ox + 9 * ux - offX * sx, oy + 9 * uy - offX * sy, oz + 9 * uz - offX * sz, 1.15);
   }
 
   function step3D() {
-    gl.viewport(0, 0, ATLAS, ATLAS);
+    gl.viewport(0, 0, AW, AH);
 
     // 1. Stress transport (L2, L1, or Isotropic Sound Wave)
     if (P.srcMode === 0 || P.srcMode === 1) {
@@ -1046,8 +1072,7 @@
         }
       }
     } else {
-      // Isotropic 3D scalar sound wave (ZERO directed precursors!)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, texF.fbo);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, texPost.fbo);
       gl.useProgram(progRam);
       bind(0, texP[iP].tex);
       gl.uniform1i(gl.getUniformLocation(progRam, 'uP'), 0);
@@ -1062,7 +1087,7 @@
       for (let s = 0; s < subW; s++) {
         const nr = 1 - iR;
         gl.bindFramebuffer(gl.FRAMEBUFFER, texR[nr].fbo);
-        bind(0, texR[iR].tex); bind(1, texF.tex);
+        bind(0, texR[iR].tex); bind(1, texPost.tex);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         iR = nr;
       }
@@ -1081,23 +1106,12 @@
     gl.uniform1i(gl.getUniformLocation(progUpdC, 'uSrcMode'), P.srcMode);
     gl.uniform1f(gl.getUniformLocation(progUpdC, 'uKComp'), P.kComp);
     gl.uniform1f(gl.getUniformLocation(progUpdC, 'uTauC'), P.tauC);
+    gl.uniform1f(gl.getUniformLocation(progUpdC, 'uDiffC'), P.diffC);
+    gl.uniform1f(gl.getUniformLocation(progUpdC, 'uDt'), DT);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     iP = npC;
 
-    // 2. React (MRT: texPost + texF Newton-3 Recoil)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, mrtReact);
-    gl.useProgram(progReact);
-    bind(0, texP[iP].tex); bind(1, texR[iR].tex);
-    gl.uniform1i(gl.getUniformLocation(progReact, 'uP'), 0);
-    gl.uniform1i(gl.getUniformLocation(progReact, 'uR'), 1);
-    gl.uniform1f(gl.getUniformLocation(progReact, 'uV0'), P.v0);
-    gl.uniform1f(gl.getUniformLocation(progReact, 'uKRho'), P.kRho);
-    gl.uniform1f(gl.getUniformLocation(progReact, 'uDRhoF'), P.dRhoF);
-    gl.uniform1f(gl.getUniformLocation(progReact, 'uHold'), P.holdGain);
-    gl.uniform1i(gl.getUniformLocation(progReact, 'uWorkReg'), P.workReg);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-    // 3. Exact 6-face Finite-Volume Mass Conservation for rho (4 substeps)
+    // 2. Exact 6-face Finite-Volume Mass Conservation for rho (4 substeps)
     const subR = 4, dtR = DT / subR;
     gl.useProgram(progRhoFV);
     gl.uniform1i(gl.getUniformLocation(progRhoFV, 'uR'), 0);
@@ -1116,6 +1130,20 @@
       iR = nr;
     }
 
+    // 3. Pure React (MRT: texPost + texF Newton-3 Recoil)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, mrtReact);
+    gl.useProgram(progReact);
+    bind(0, texP[iP].tex); bind(1, texR[iR].tex);
+    gl.uniform1i(gl.getUniformLocation(progReact, 'uP'), 0);
+    gl.uniform1i(gl.getUniformLocation(progReact, 'uR'), 1);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uV0'), P.v0);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uKRho'), P.kRho);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uDRhoF'), P.dRhoF);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uHold'), P.holdGain);
+    gl.uniform1f(gl.getUniformLocation(progReact, 'uDt'), DT);
+    gl.uniform1i(gl.getUniformLocation(progReact, 'uWorkReg'), P.workReg);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
     // 4. Exact 3x3x3 Constant-Variance Transport Gather for p
     const npT = 1 - iP;
     gl.bindFramebuffer(gl.FRAMEBUFFER, texP[npT].fbo);
@@ -1123,25 +1151,39 @@
     bind(0, texPost.tex); bind(1, texP[iP].tex);
     gl.uniform1i(gl.getUniformLocation(progTrans, 'uPost'), 0);
     gl.uniform1i(gl.getUniformLocation(progTrans, 'uP'), 1);
+    gl.uniform1f(gl.getUniformLocation(progTrans, 'uCvarP'), P.cvarP);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     iP = npT;
+
+    // 5. Visual-only fading 3D path ribbon
+    if (showTrail) {
+      const nTr = 1 - iTr;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, texTrail[nTr].fbo);
+      gl.useProgram(progTrail);
+      bind(0, texTrail[iTr].tex); bind(1, texP[iP].tex);
+      gl.uniform1i(gl.getUniformLocation(progTrail, 'uTrail'), 0);
+      gl.uniform1i(gl.getUniformLocation(progTrail, 'uP'), 1);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      iTr = nTr;
+    }
 
     simT++;
   }
 
-  const readBufP = new Float32Array(ATLAS * ATLAS * 4);
-  const readBufR = new Float32Array(ATLAS * ATLAS * 4);
+  const readBufP = new Float32Array(AW * AH * 4);
+  const readBufR = new Float32Array(AW * AH * 4);
   function updateStats() {
     gl.bindFramebuffer(gl.FRAMEBUFFER, texP[iP].fbo);
-    gl.readPixels(0, 0, ATLAS, ATLAS, gl.RGBA, gl.FLOAT, readBufP);
+    gl.readPixels(0, 0, AW, AH, gl.RGBA, gl.FLOAT, readBufP);
     gl.bindFramebuffer(gl.FRAMEBUFFER, texR[iR].fbo);
-    gl.readPixels(0, 0, ATLAS, ATLAS, gl.RGBA, gl.FLOAT, readBufR);
-    let sp = 0, sr = 0, mn = 99, mx = 0;
-    const total = ATLAS * ATLAS;
+    gl.readPixels(0, 0, AW, AH, gl.RGBA, gl.FLOAT, readBufR);
+    let sp = 0, sr = 0, mn = 99, mx = 0, vox = 0;
+    const total = AW * AH;
     for (let i = 0; i < total; i++) {
       const k = i * 4;
       const m = Math.hypot(readBufP[k], readBufP[k+1], readBufP[k+2]);
       if (m > 0.02) sp += m;
+      if (m > 0.25) vox++;
       const r = readBufR[k];
       sr += r;
       if (r < mn) mn = r;
@@ -1152,6 +1194,7 @@
     document.getElementById('hudMinR').textContent = mn.toFixed(2);
     document.getElementById('hudMaxR').textContent = mx.toFixed(2);
     document.getElementById('hudSp').textContent = Math.round(sp);
+    document.getElementById('hudVox').textContent = vox;
   }
 
   function resize() {
@@ -1167,9 +1210,10 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, cv.width, cv.height);
     gl.useProgram(progRender);
-    bind(0, texP[iP].tex); bind(1, texR[iR].tex);
+    bind(0, texP[iP].tex); bind(1, texR[iR].tex); bind(2, texTrail[iTr].tex);
     gl.uniform1i(gl.getUniformLocation(progRender, 'uP'), 0);
     gl.uniform1i(gl.getUniformLocation(progRender, 'uR'), 1);
+    gl.uniform1i(gl.getUniformLocation(progRender, 'uTrail'), 2);
     gl.uniform2f(gl.getUniformLocation(progRender, 'uRes'), cv.width, cv.height);
     gl.uniform1f(gl.getUniformLocation(progRender, 'uYaw'), yaw);
     gl.uniform1f(gl.getUniformLocation(progRender, 'uPitch'), pitch);
@@ -1177,11 +1221,11 @@
     gl.uniform1f(gl.getUniformLocation(progRender, 'uCut'), P.cutaway);
     gl.uniform1f(gl.getUniformLocation(progRender, 'uHaze'), P.haze);
     gl.uniform1i(gl.getUniformLocation(progRender, 'uView'), viewMode);
+    gl.uniform1i(gl.getUniformLocation(progRender, 'uShowTrail'), showTrail ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     document.getElementById('hudT').textContent = simT;
   }
 
-  // Orbit & Zoom controls
   cv.addEventListener('mousedown', e => { dragCam = { x: e.clientX, y: e.clientY }; });
   window.addEventListener('mousemove', e => {
     if (!dragCam) return;
@@ -1192,13 +1236,14 @@
   window.addEventListener('mouseup', () => { dragCam = null; });
   cv.addEventListener('wheel', e => {
     e.preventDefault();
-    dist = Math.max(1.5, Math.min(5.2, dist * (1 + e.deltaY * 0.001)));
+    dist = Math.max(1.3, Math.min(5.2, dist * (1 + e.deltaY * 0.001)));
   }, { passive: false });
 
-  // UI binding
   const sliders = [
+    ['slSig',  'valSig',  'seedSigma',     2],
+    ['slCvar', 'valCvar', 'cvarP',         2],
+    ['slDr',   'valDr',   'diffRho',       2],
     ['slRec',  'valRec',  'recoil',        2],
-    ['slCap',  'valCap',  'rhoCap',        2],
     ['slKc',   'valKc',   'kComp',         2],
     ['slKr',   'valKr',   'kRho',          1],
     ['slV0',   'valV0',   'v0',            2],
@@ -1218,7 +1263,7 @@
     const bs = document.getElementById('btnSrcMode');
     bs.textContent = srcNames[P.srcMode];
     bs.classList.toggle('active', P.srcMode !== 0);
-    document.getElementById('hudMode').textContent = `64\u00B3 GPU \u00B7 ${srcShort[P.srcMode]}`;
+    document.getElementById('hudMode').textContent = `96\u00B3 GPU \u00B7 ${srcShort[P.srcMode]}`;
   }
   sliders.forEach(([sid, vid, key, dec]) => {
     document.getElementById(sid).addEventListener('input', e => {
@@ -1244,6 +1289,13 @@
     viewMode = (viewMode + 1) % 4;
     document.getElementById('btnView').textContent = viewNames[viewMode];
   });
+  document.getElementById('btnTrail').addEventListener('click', () => {
+    showTrail = !showTrail;
+    const b = document.getElementById('btnTrail');
+    b.textContent = `3D Trail: ${showTrail ? 'ON' : 'OFF'} (T)`;
+    b.classList.toggle('active', showTrail);
+  });
+  document.getElementById('btnClearTrail').addEventListener('click', () => { clearTrail(); render3D(); });
   document.getElementById('btnOrbit').addEventListener('click', () => {
     autoOrbit = !autoOrbit;
     const b = document.getElementById('btnOrbit');
@@ -1253,15 +1305,16 @@
   document.getElementById('btnWorkReg').addEventListener('click', () => { P.workReg = P.workReg ? 0 : 1; syncUI(); });
   document.getElementById('btnSrcMode').addEventListener('click', () => {
     P.srcMode = (P.srcMode + 1) % 3;
-    if (P.srcMode === 0) { P.kComp = 1.45; P.v0 = 0.85; P.holdGain = 2.75; }
-    else if (P.srcMode === 1) { P.kComp = 1.10; P.v0 = 1.15; P.holdGain = 2.65; }
-    else { P.kComp = 3.50; P.v0 = 0.85; P.holdGain = 3.35; }
+    if (P.srcMode === 0) { P.kComp = 1.35; P.v0 = 0.85; P.holdGain = 2.52; }
+    else if (P.srcMode === 1) { P.kComp = 0.65; P.v0 = 0.95; P.holdGain = 2.35; }
+    else { P.kComp = 3.50; P.v0 = 0.85; P.holdGain = 3.10; }
     syncUI();
   });
 
   window.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return;
     if (e.code === 'Space') { e.preventDefault(); document.getElementById('btnPlay').click(); }
+    else if (e.key === 't' || e.key === 'T') document.getElementById('btnTrail').click();
     else if (e.key === 'v' || e.key === 'V') document.getElementById('btnView').click();
     else if (e.key === 'o' || e.key === 'O') document.getElementById('btnOrbit').click();
     else if (e.key === 'f' || e.key === 'F') fireStrike();
@@ -1272,7 +1325,7 @@
   function loop() {
     if (running) {
       for (let s = 0; s < P.stepsPerFrame; s++) step3D();
-      if (frameN % 25 === 0) updateStats();
+      if (frameN % 30 === 0) updateStats();
     }
     if (autoOrbit && !dragCam) yaw += 0.004;
     render3D();
@@ -1281,7 +1334,7 @@
   }
 
   const urlPreset = new URLSearchParams(location.search).get('preset');
-  loadPreset(PRESETS[urlPreset] ? urlPreset : 'sparks');
+  loadPreset(PRESETS[urlPreset] ? urlPreset : 'l2_thin');
   const urlSteps = parseInt(new URLSearchParams(location.search).get('steps') || '0', 10);
   if (urlSteps > 0 && urlSteps <= 2000) {
     for (let k = 0; k < urlSteps; k++) step3D();
