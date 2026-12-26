@@ -6,7 +6,8 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 - **NEW Breakthrough — 3D Clean Isotropic Compaction-Drop Spirals (`3d-compaction-drop.html` — `64³ Fast` / `80³` / `96³` WebGL2, Zero Iceblob, Zero Grid Cross):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop.html
   - *Sidenote — Earlier `96³` First Draft (`3d-compaction-drop-draft1.html` — Raw `splat27` Backup):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop-draft1.html
 - **2D Mass-Conserving Compaction-Drop Lab (`2d-compaction-drop.html` — Exact Mass-Conserved Compaction + Contraction Drop Spirals):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-compaction-drop.html
-- **NEW — 2D Compaction-Drop Kinematics &amp; Angle Lab (`2d-forward-slip.html` — Clean 4-Stage `Technical Run` Default + Real PDE Vector/Angle/Profile Overlay):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-forward-slip.html
+- **NEW — 3D Compaction-Drop Kinematics &amp; Angle Lab (`3d-forward-slip.html` — 4-Stage `Technical Run 3D` + Live `64³` PDE Frenet–Serret Vectors, Topspin `ω‖` Curl Ring &amp; Live `N̂×B̂` / `T̂×N̂` Slice Card):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html
+- **2D Compaction-Drop Kinematics &amp; Angle Lab (`2d-forward-slip.html` — Clean 4-Stage `Technical Run` Default + Real PDE Vector/Angle/Profile Overlay):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-forward-slip.html
 - **Core Continuum Foundation — 2D Forward-Chilling Momentum Medium (`forward-chill.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html
 - **Core Continuum Baseline — 3D Forward-Chilling Momentum Medium (`3d-chill.html` — 64³ WebGL2 Freezing-the-Medium Testbed / Open Negative Result):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html
 - **Exploratory 3D Mockup Sidesteps *(not the core freezing-the-medium model — archived live for comparison)*:**
@@ -44,6 +45,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 6. [Conceptual Origin: Compression Pyramid vs. Fluid Dent](#6-conceptual-origin-compression-pyramid-vs-fluid-dent)
 7. [3D and 2D Kinematic Deflection Visualizers](#7-3d-and-2d-kinematic-deflection-visualizers)
    - [3D Deflection Spirals](#3d-deflection-spirals)
+   - [3D Compaction-Drop Kinematics &amp; Angle Lab (`3d-forward-slip.html`)](#3d-compaction-drop-kinematics--angle-lab-3d-forward-sliphtml)
    - [2D Compaction-Drop Kinematics &amp; Angle Lab (`2d-forward-slip.html`)](#2d-compaction-drop-kinematics--angle-lab-2d-forward-sliphtml)
    - [2D Deflection Cascade Foundation (Legacy Backward-Deflection)](#2d-deflection-cascade-foundation-legacy-backward-deflection)
 8. [Next Phase: Open Physics Questions](#8-next-phase-open-physics-questions)
@@ -495,6 +497,35 @@ In every ring geometry, the `45°` specular deflections (`i = 2`) bounce symmetr
 | **`C`** | Toggle **`Hand: R / L`** exact 3D mirror chirality |
 | **`Space`** | Pause / resume cascade &amp; auto-orbit (manual drag-orbit still works while paused) |
 | **`H`** | Show / hide canvas HUD pills for clean viewing or capture |
+
+### 3D Compaction-Drop Kinematics &amp; Angle Lab (`3d-forward-slip.html`)
+
+**Live interactive 3D teaching &amp; angle lab:** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html
+
+<p align="center">
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html" target="_blank" rel="noopener">
+    <img src="assets/3d-technical-run-corkscrew.png" alt="3D Compaction-Drop Kinematics & Angle Lab default Technical Run 3D showing the climbing 3D corkscrew, topspin curl ring around p, rollover B flick, and live 2D Barrel Cross-Section N x B card" width="430" />
+    <img src="assets/3d-forward-slip-live-barrel.png" alt="3D Compaction-Drop Kinematics & Angle Lab Live 64^3 3D PDE mode with pixel-locked Frenet-Serret vectors, tilted osculating circle R=2.6v, turn angle 35 deg, torsion 7 deg, and live trilinear N x B tunnel cross-section" width="430" />
+  </a>
+</p>
+
+Extending the 2D angle lab directly into 3D, `3d-forward-slip.html` pairs an interactive drag-to-orbit **`Technical Run 3D`** *(default)* with the exact **`Live 64³ 3D PDE`** WebGL2 engine (`mean(ρ) = 1.00000`, zero pre-placed iceblob) under one pixel-locked 3D Frenet–Serret $(\hat{\mathbf{T}}, \hat{\mathbf{N}}, \hat{\mathbf{B}})$ overlay — explicitly visualizing **both the result and the physical cause of the 3D corkscrew "flick"**:
+
+- **Self-sustaining Topspin × Wall-Grip Feedback Loop (`ω‖ → rollover B̂`):**
+  1. An initial 3D symmetry break seeds axial twist/topspin ($\omega_\parallel = \hat{\mathbf{p}}\cdot(\nabla\times\mathbf{p})$) rotating around the flow's own forward axis $\hat{\mathbf{p}}$ — drawn as animated violet 3D curl arrows circling the head.
+  2. Pressing asymmetrically between the **dense cyan outer wall** ($-\hat{\mathbf{N}}$, $\rho > 1$) and the **thin purple drop cavity** ($+\hat{\mathbf{N}}$, $\rho < 1$), the spinning rim grips the dense cyan wall harder than the empty cavity (`k_mag · h · (p̂ × ∇ρ)`), **flicking the head sideways along $\hat{\mathbf{B}}$** (out-of-plane torsion $\Delta\varphi$).
+  3. Because the dense wall tugs harder on the outer rim of the stream than on the inner cavity edge, that uneven $\hat{\mathbf{B}}$ flick shears the tube and **continuously re-feeds $\omega_\parallel$ with the same handedness**, sustaining the climbing 3D corkscrew turn after turn.
+- **Floating Live 2D Slice Card (`N̂×B̂` Barrel Cut ↔ `T̂×N̂` Side Cut + 1D `ρ across N̂` Profile):**
+  - **`N̂×B̂` (Tunnel / Barrel Cut — default):** Looks straight down the tunnel (`⊗ p̂ into page`) with **Purple Drop (`+N̂`)** on the left and **Dense Cyan Wall (`−N̂`)** on the right, showing the spinning rim biting into the cyan wall (`grip`) and kicking **`B̂ flick`** vertically.
+  - **`T̂×N̂` (Side Cut):** Slices the live bending plane right through the moving 3D head — confirming in real `64³` WebGL2 runs that the 3D corkscrew runs on the exact same localized 3-part traveling packet (`freeze ahead → inner purple drop → outer cyan slide-wall`) as 2D.
+- **5 interactive presets &amp; live toggles:** Compare **`Topspin Corkscrew`** (real PDE at `t = 176`: $R = 2.6\text{v}$, $\Delta\theta = 35^\circ/10t$, **$\Delta\varphi = 7^\circ/10t$**), **`Flat Loop (k_mag=0)`** (real PDE cross-section stays top-bottom mirror-symmetric, **$\Delta\varphi = 1^\circ/10t$**), **`Drill Bit (Hi-Spin)`**, **`No Spoiler (β=0)`**, and **`Wide 3D Arch`**, with `Orbit`, `Volume`, `Forces`, `Angles & R`, `Slice`, and Dark/Light controls.
+
+<p align="center">
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html" target="_blank" rel="noopener">
+    <img src="assets/3d-technical-run-flat.png" alt="Technical Run 3D Flat Loop (k_mag=0) showing zero topspin curl ring and planar 3D loop (Delta phi = 0 deg)" width="430" />
+    <img src="assets/3d-forward-slip-live-side.png" alt="Live 64^3 3D PDE Side Cut (T x N) slicing straight through the moving 3D corkscrew head, revealing the same cyan freeze ahead, purple inner shoulder drop, and outer slide-wall anatomy as 2D" width="430" />
+  </a>
+</p>
 
 ### 2D Compaction-Drop Kinematics &amp; Angle Lab (`2d-forward-slip.html`)
 

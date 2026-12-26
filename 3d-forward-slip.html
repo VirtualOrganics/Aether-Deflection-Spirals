@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether-Deflection-Spirals — 3D Compaction-Drop Kinematics &amp; Angle Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #090e16;
+      --card: #0e1522;
+      --card-border: #1e293b;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #0284c7;
+      --primary-foreground: #f8fafc;
+    }
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+    }
+    html, body { background: var(--background); color: var(--foreground); }
+    canvas { display: block; touch-action: none; }
+    input[type="range"] { height: 4px; }
+    #glcv, #hudcv { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #hudcv { cursor: grab; }
+    #hudcv:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="min-h-screen antialiased m-0 p-3 sm:p-4">
+  <div class="max-w-6xl mx-auto space-y-2.5 min-w-0 select-none">
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)]">
+          Aether-Deflection-Spirals
+          <span class="text-xs font-mono font-normal text-[var(--muted-foreground)]">· 3D Compaction-Drop Kinematics &amp; Angle Lab</span>
+        </h1>
+      </div>
+      <nav class="flex items-center gap-1.5 text-xs">
+        <a href="./3d-compaction-drop.html" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">← 3D Lab</a>
+        <a href="./2d-forward-slip.html" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="2D Compaction-Drop Kinematics & Angle Lab">2D Kinematics</a>
+        <button id="btnTheme" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Toggle Dark / Light theme">☀ Light</button>
+        <a href="https://github.com/VirtualOrganics/Aether-Deflection-Spirals" target="_blank" rel="noopener" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">GitHub</a>
+      </nav>
+    </header>
+
+    <!-- Mode, Presets & Playback Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1" id="modeBar">
+        <button data-mode="tech" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium" title="Clean interactive 3D theoretical animation of the 4-stage Compaction-Drop corkscrew">Technical Run 3D</button>
+        <button data-mode="live" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Real 64³ isotropic WebGL2 3D PDE with live Frenet–Serret vectors, curvature R & torsion Δφ">Live 3D PDE</button>
+        <span class="mx-1 h-4 w-px bg-[var(--card-border)] hidden sm:inline-block"></span>
+        <div class="flex flex-wrap items-center gap-1" id="presetBar">
+          <button data-preset="topspin" class="pbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Balanced 3D climbing corkscrew (k_mag=0.50, β=0.45)">Topspin Corkscrew</button>
+          <button data-preset="flatLoop" class="pbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Zero topspin rollover (k_mag=0): flat planar 3D loop (Δφ ≈ 0°)">Flat Loop (k_mag=0)</button>
+          <button data-preset="drillBit" class="pbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="High topspin rollover (k_mag=1.40): steeper climbing corkscrew">Drill Bit (Hi-Spin)</button>
+          <button data-preset="noSpoiler" class="pbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Zero Newton-3 outer slide-wall recoil (β=0): wider loop radius R">No Spoiler (β=0)</button>
+          <button data-preset="wideArch" class="pbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Gentler refraction steering (k_ρ=4.4): wide sweeping 3D arch">Wide 3D Arch</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="btnPlay" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Pause</button>
+        <button id="btnStep" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Advance one stage / 8 PDE steps (Right Arrow)">+Step</button>
+        <button id="btnReplay" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Restart from t₀ (R)">Replay t₀</button>
+      </div>
+    </div>
+
+    <!-- Main 3D Viewport (WebGL2 Volume + Pixel-Locked 2D Vector/Angle Overlay) -->
+    <div class="relative w-full rounded overflow-hidden border border-[var(--card-border)] bg-[var(--card)]" style="height: clamp(460px, 69vh, 700px);">
+      <canvas id="glcv"></canvas>
+      <canvas id="hudcv"></canvas>
+      <div id="hudLeft" class="pointer-events-none absolute top-2 left-2.5 px-2.5 py-0.5 rounded text-xs font-mono tabular-nums bg-[var(--background)]/85 text-[var(--foreground)] border border-[var(--card-border)]">
+        Technical Run 3D · 1/4 · Forward Push &amp; Chill Ahead
+      </div>
+      <div id="hudRight" class="pointer-events-none absolute top-2 right-2.5 px-2.5 py-0.5 rounded text-xs font-mono tabular-nums bg-[var(--background)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
+        Ideal 3D · R=4.6v · Δθ=25°/10t · Δφ=11°/10t
+      </div>
+      <div class="pointer-events-none absolute top-9 right-2.5 px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--background)]/75 text-[var(--muted-foreground)] border border-[var(--card-border)] hidden md:block">
+        Drag: Orbit 3D · Scroll: Zoom
+      </div>
+      <!-- Floating Live 2D Tunnel Cross-Section (N̂×B̂) ↔ Side-Cut (T̂×N̂) Slice Card -->
+      <div id="sliceCard" class="absolute bottom-2.5 right-2.5 w-[238px] rounded-md border border-[var(--card-border)] bg-[var(--background)]/92 backdrop-blur-sm shadow-lg overflow-hidden">
+        <div class="flex items-center justify-between gap-1 px-2 py-1 border-b border-[var(--card-border)] text-[10.5px]">
+          <span id="sliceTitle" class="font-mono font-semibold text-[var(--foreground)] truncate">Tunnel Cut · N̂×B̂</span>
+          <div class="flex items-center gap-0.5 shrink-0">
+            <button id="btnSliceBarrel" class="px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium" title="Look straight down the flow barrel (N̂×B̂): shows topspin ω‖ gripping cyan wall → rollover B̂ flick">N̂×B̂</button>
+            <button id="btnSliceSide" class="px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Side bending-plane cut (T̂×N̂): matches 2D kinematics view">T̂×N̂</button>
+          </div>
+        </div>
+        <canvas id="slicecv" class="w-full block" style="height: 212px;"></canvas>
+      </div>
+      <div class="pointer-events-none absolute bottom-2 left-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 px-2.5 py-1 rounded text-[11px] bg-[var(--background)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:#facc15"></span>Flow p̂ (T̂)</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#22d3ee"></span>Freeze / Rim (ρ&gt;1)</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#a855f7"></span>Drop Cavity (ρ&lt;1)</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#34d399"></span>Steer −∇<sub>⊥</sub>ρ (N̂)</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#fb7185"></span>Recoil −βF</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#c084fc"></span>Topspin ω‖ → B̂</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#fbbf24"></span>Turn Δθ &amp; R</span>
+      </div>
+      <div id="errBox" class="hidden absolute inset-0 items-center justify-center bg-slate-950/95 text-rose-300 font-mono text-xs p-6 text-center whitespace-pre-wrap"></div>
+    </div>
+
+    <!-- Bottom Physics Levers & Teaching Layer Toggles -->
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-0.5 text-xs">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Forward flow speed v₀">
+          <span>Speed v₀</span>
+          <input id="slV0" type="range" min="0.65" max="0.95" step="0.01" value="0.80" class="w-16 sm:w-20 accent-[var(--primary)]" />
+          <span id="valV0" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.80</span>
+        </label>
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Newton-3 outer slide-wall recoil β">
+          <span>Spoiler β</span>
+          <input id="slBeta" type="range" min="0.00" max="0.80" step="0.05" value="0.45" class="w-16 sm:w-20 accent-[var(--primary)]" />
+          <span id="valBeta" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.45</span>
+        </label>
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Isotropic 3D topspin wall-rollover k_mag (drives 3D corkscrew torsion Δφ)">
+          <span>Topspin k<sub>mag</sub></span>
+          <input id="slKmag" type="range" min="-1.00" max="1.60" step="0.05" value="0.50" class="w-16 sm:w-20 accent-[var(--primary)]" />
+          <span id="valKmag" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.50</span>
+        </label>
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Refraction steering strength k_ρ">
+          <span>Steer k<sub>ρ</sub></span>
+          <input id="slKr" type="range" min="4.0" max="9.0" step="0.1" value="6.5" class="w-16 sm:w-20 accent-[var(--primary)]" />
+          <span id="valKr" class="font-mono tabular-nums text-[var(--foreground)] w-7">6.5</span>
+        </label>
+        <button id="btnSpeed" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono tabular-nums hover:opacity-85" title="Simulation speed multiplier">⚡4×</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="btnOrbit" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Auto-orbit 3D camera (O)">Orbit</button>
+        <button id="btnVolume" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide 3D density volume / shapes">Volume</button>
+        <button id="btnForces" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide 3D Frenet–Serret vectors (p̂, freeze ahead, −∇⊥ρ, slide-wall, topspin → rollover)">Forces</button>
+        <button id="btnAngles" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide 3D trail, tilted osculating circle R, turn arc Δθ & torsion Δφ">Angles &amp; R</button>
+        <button id="btnSlice" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide live 2D Tunnel Cross-Section (N̂×B̂) ↔ Side-Cut (T̂×N̂) card (S)">Slice</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const N = 64, TX = 8, TY = 8, AW = N * TX, AH = N * TY;
+  const DT = 0.22;
+
+  const glcv = document.getElementById('glcv');
+  const hudcv = document.getElementById('hudcv');
+  const ctx = hudcv.getContext('2d');
+  const sliceCard = document.getElementById('sliceCard');
+  const sliceTitle = document.getElementById('sliceTitle');
+  const slicecv = document.getElementById('slicecv');
+  const sctx = slicecv.getContext('2d');
+  const btnSliceBarrel = document.getElementById('btnSliceBarrel');
+  const btnSliceSide = document.getElementById('btnSliceSide');
+  const hudLeft = document.getElementById('hudLeft');
+  const hudRight = document.getElementById('hudRight');
+  const errBox = document.getElementById('errBox');
+  function showErr(msg) { errBox.textContent = msg; errBox.classList.remove('hidden'); errBox.classList.add('flex'); }
+
+  const modeBtns = document.querySelectorAll('.mbtn');
+  const presetBtns = document.querySelectorAll('.pbtn');
+  const btnPlay = document.getElementById('btnPlay');
+  const btnStep = document.getElementById('btnStep');
+  const btnReplay = document.getElementById('btnReplay');
+  const btnSpeed = document.getElementById('btnSpeed');
+  const btnOrbit = document.getElementById('btnOrbit');
+  const btnVolume = document.getElementById('btnVolume');
+  const btnForces = document.getElementById('btnForces');
+  const btnAngles = document.getElementById('btnAngles');
+  const btnSlice = document.getElementById('btnSlice');
+  const slV0 = document.getElementById('slV0'), valV0 = document.getElementById('valV0');
+  const slBeta = document.getElementById('slBeta'), valBeta = document.getElementById('valBeta');
+  const slKmag = document.getElementById('slKmag'), valKmag = document.getElementById('valKmag');
+  const slKr = document.getElementById('slKr'), valKr = document.getElementById('valKr');
+
+  // ---------- 3D Vector Math ----------
+  const v3 = (x, y, z) => [x, y, z];
+  const vAdd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const vScale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const vDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const vCross = (a, b) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0]
+  ];
+  const vLen = (a) => Math.hypot(a[0], a[1], a[2]);
+  const vNorm = (a) => { const l = vLen(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+  // ---------- Presets (verified solo 3D zero-iceblob regimes) ----------
+  const PRESETS = {
+    topspin:   { v0: 0.80, recoil: 0.45, kMag: 0.50, kRho: 6.5, hold: 2.16, kComp: 1.25, tauC: 14.0, kLamb: 0.00, pitchZ: 0.35, swirl0: 0.00 },
+    flatLoop:  { v0: 0.80, recoil: 0.45, kMag: 0.00, kRho: 6.5, hold: 2.10, kComp: 1.40, tauC: 9.5,  kLamb: 0.00, pitchZ: 0.00, swirl0: 0.00 },
+    drillBit:  { v0: 0.80, recoil: 0.45, kMag: 1.40, kRho: 6.5, hold: 2.16, kComp: 1.25, tauC: 14.0, kLamb: 0.00, pitchZ: 0.35, swirl0: 0.25 },
+    noSpoiler: { v0: 0.80, recoil: 0.00, kMag: 0.50, kRho: 6.5, hold: 2.16, kComp: 1.25, tauC: 14.0, kLamb: 0.00, pitchZ: 0.35, swirl0: 0.00 },
+    wideArch:  { v0: 0.80, recoil: 0.45, kMag: 0.85, kRho: 4.4, hold: 2.14, kComp: 1.12, tauC: 18.0, kLamb: 0.30, pitchZ: 0.30, swirl0: 0.20 }
+  };
+
+  const P = Object.assign({
+    vA: 4.2, tauA: 0.95, chi: 0.95, diffR: 0.24, rhoCap: 1.60, dRhoF: 0.55,
+    alphaP: 0.80, mTh: 0.140, cvarP: 0.16, cvarA: 0.20, workReg: 1, srcMode: 1
+  }, PRESETS.topspin);
+
+  const ui = {
+    mode: 'tech',       // 'tech' (default) | 'live'
+    playing: true,
+    spf: 4,             // GPU steps per frame (4 = smooth watchable real-time speed!)
+    autoOrbit: true,
+    showVolume: true,
+    showForces: true,
+    showAngles: true,
+    showSlice: true,
+    slicePlane: 'barrel', // 'barrel' (N̂×B̂) | 'side' (T̂×N̂)
+    spinPhase: 0.0,
+    techT: 0.0,
+    stagePills: []
+  };
+
+  // Shared 3D Orbit Camera (identical basis for BOTH WebGL2 volume & 2D vector overlay!)
+  const cam = {
+    yaw: 0.62,
+    pitch: 0.28,
+    dist: 0.96,
+    target: [0, 0, 0]
+  };
+
+  function getCameraBasis() {
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const pos = [
+      cam.target[0] + cam.dist * cp * sy,
+      cam.target[1] + cam.dist * sp,
+      cam.target[2] + cam.dist * cp * cy
+    ];
+    const fwd = [-cp * sy, -sp, -cp * cy];
+    const rLen = Math.hypot(cy, 0, -sy) || 1;
+    const right = [cy / rLen, 0, -sy / rLen];
+    const up = vCross(right, fwd);
+    return { pos, fwd, right, up };
+  }
+
+  // Exact pixel-locked 3D -> 2D projection matching FS_RENDER's `rd = normalize(fwd*1.85 + right*ndc.x + up*ndc.y)`!
+  function project3D(pt, basis, w, h) {
+    const rel = vSub(pt, basis.pos);
+    const z = vDot(rel, basis.fwd);
+    if (z <= 0.04) return null;
+    const x = vDot(rel, basis.right);
+    const y = vDot(rel, basis.up);
+    const ndcX = 1.85 * (x / z);
+    const ndcY = 1.85 * (y / z);
+    const aspect = w / h;
+    const sx = (ndcX / aspect + 1.0) * 0.5 * w;
+    const sy = (1.0 - (ndcY + 1.0) * 0.5) * h;
+    return { x: sx, y: sy, z, scale: (1.85 * 0.5 * h) / z };
+  }
+
+  // ---------- WebGL2 64³ Exact Isotropic 26-Link 3D Engine ----------
+  let gl = glcv.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+  let glReady = false;
+  if (!gl || !gl.getExtension('EXT_color_buffer_float')) {
+    showErr('WebGL2 + EXT_color_buffer_float is required for Live 3D PDE mode.\n(Technical Run 3D still works!)');
+    gl = null;
+  }
+
+  const VS_QUAD = `#version 300 es
+  precision highp float;
+  out vec2 vUv;
+  void main() {
+    vec2 p = vec2((gl_VertexID & 1) * 2, (gl_VertexID >> 1) * 2) - 1.0;
+    vUv = p * 0.5 + 0.5;
+    gl_Position = vec4(p, 0.0, 1.0);
+  }`;
+
+  const ATLAS_HDR = `#version 300 es
+  precision highp float;
+  precision highp int;
+  uniform int uN;
+  uniform int uTX;
+  const ivec3 D13[13] = ivec3[13](
+    ivec3(1,0,0), ivec3(0,1,0), ivec3(0,0,1),
+    ivec3(1,1,0), ivec3(1,-1,0), ivec3(1,0,1), ivec3(1,0,-1), ivec3(0,1,1), ivec3(0,1,-1),
+    ivec3(1,1,1), ivec3(1,1,-1), ivec3(1,-1,1), ivec3(1,-1,-1)
+  );
+  const float W13[13] = float[13](
+    0.46666667, 0.46666667, 0.46666667,
+    0.1, 0.1, 0.1, 0.1, 0.1, 0.1,
+    0.03333333, 0.03333333, 0.03333333, 0.03333333
+  );
+  ivec3 fragToV(ivec2 fc) { int tx = fc.x / uN, ty = fc.y / uN; return ivec3(fc.x - tx * uN, fc.y - ty * uN, ty * uTX + tx); }
+  ivec3 wrapV(ivec3 v) { return (v % uN + uN) % uN; }
+  ivec2 vToTex(ivec3 v) { v = wrapV(v); return ivec2((v.z % uTX) * uN + v.x, (v.z / uTX) * uN + v.y); }
+  vec4 fetchV(sampler2D t, ivec3 v) { return texelFetch(t, vToTex(v), 0); }
+  vec3 grad27R(sampler2D t, ivec3 v, int ch) {
+    float g[27]; int k = 0;
+    for (int dz = -1; dz <= 1; dz++) for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
+      vec4 s = fetchV(t, v + ivec3(dx, dy, dz));
+      g[k++] = (ch == 0) ? s.x : ((ch == 1) ? s.y : s.z);
+    }
+    const float wF = 2.0/9.0, wE = 1.0/18.0, wC = 1.0/72.0;
+    return vec3(
+      wF*(g[14]-g[12]) + wE*((g[17]-g[15])+(g[11]-g[9])+(g[23]-g[21])+(g[5]-g[3])) + wC*((g[26]-g[24])+(g[20]-g[18])+(g[8]-g[6])+(g[2]-g[0])),
+      wF*(g[16]-g[10]) + wE*((g[17]-g[11])+(g[15]-g[9])+(g[25]-g[19])+(g[7]-g[1])) + wC*((g[26]-g[20])+(g[24]-g[18])+(g[8]-g[2])+(g[6]-g[0])),
+      wF*(g[22]-g[4])  + wE*((g[23]-g[5])+(g[21]-g[3])+(g[25]-g[7])+(g[19]-g[1])) + wC*((g[26]-g[8])+(g[24]-g[6])+(g[20]-g[2])+(g[18]-g[0]))
+    );
+  }
+  vec4 lap27All(sampler2D t, ivec3 v) {
+    vec4 c0 = fetchV(t, v), acc = vec4(0.0);
+    for (int k = 0; k < 13; k++) acc += W13[k] * (fetchV(t, v + D13[k]) + fetchV(t, v - D13[k]) - 2.0 * c0);
+    return acc;
+  }
+  vec3 curl27P(sampler2D t, ivec3 v) {
+    vec3 p[27]; int k = 0;
+    for (int dz = -1; dz <= 1; dz++) for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
+      p[k++] = fetchV(t, v + ivec3(dx, dy, dz)).xyz;
+    const float wF = 2.0/9.0, wE = 1.0/18.0, wC = 1.0/72.0;
+    vec3 dpdx = wF*(p[14]-p[12]) + wE*((p[17]-p[15])+(p[11]-p[9])+(p[23]-p[21])+(p[5]-p[3])) + wC*((p[26]-p[24])+(p[20]-p[18])+(p[8]-p[6])+(p[2]-p[0]));
+    vec3 dpdy = wF*(p[16]-p[10]) + wE*((p[17]-p[11])+(p[15]-p[9])+(p[25]-p[19])+(p[7]-p[1])) + wC*((p[26]-p[20])+(p[24]-p[18])+(p[8]-p[2])+(p[6]-p[0]));
+    vec3 dpdz = wF*(p[22]-p[4])  + wE*((p[23]-p[5])+(p[21]-p[3])+(p[25]-p[7])+(p[19]-p[1])) + wC*((p[26]-p[8])+(p[24]-p[6])+(p[20]-p[2])+(p[18]-p[0]));
+    return vec3(dpdy.z - dpdz.y, dpdz.x - dpdx.z, dpdx.y - dpdy.x);
+  }`;
+
+  const FS_PREC_SPLAT = ATLAS_HDR + `
+  uniform sampler2D uA, uSrc;
+  uniform float uDec, uInvT, uDt, uCvar, uVA;
+  out vec4 oOut;
+  float axisW(int o, float d, float cv) { return (o == 0) ? (1.0 - cv - d * d) : (0.5 * (cv - float(o) * d + d * d)); }
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    vec3 acc = vec3(0.0); float sDt = uVA * uDt;
+    for (int oz = -1; oz <= 1; oz++) for (int oy = -1; oy <= 1; oy++) for (int ox = -1; ox <= 1; ox++) {
+      ivec3 u = v + ivec3(ox, oy, oz);
+      vec3 q = fetchV(uA, u).xyz * uDec + fetchV(uSrc, u).xyz * uInvT;
+      float m2 = dot(q, q); if (m2 < 1e-12) continue;
+      vec3 disp = q * (sDt * inversesqrt(m2));
+      acc += q * (axisW(ox, disp.x, uCvar) * axisW(oy, disp.y, uCvar) * axisW(oz, disp.z, uCvar));
+    }
+    oOut = vec4(acc, 0.0);
+  }`;
+
+  const FS_SPLAT_P = ATLAS_HDR + `
+  uniform sampler2D uQ, uM;
+  uniform float uDt, uCvar, uV0, uDRhoF;
+  out vec4 oOut;
+  float axisW(int o, float d, float cv) { return (o == 0) ? (1.0 - cv - d * d) : (0.5 * (cv - float(o) * d + d * d)); }
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    vec3 acc = vec3(0.0);
+    for (int oz = -1; oz <= 1; oz++) for (int oy = -1; oy <= 1; oy++) for (int ox = -1; ox <= 1; ox++) {
+      ivec3 u = v + ivec3(ox, oy, oz);
+      vec3 q = fetchV(uQ, u).xyz; float m2 = dot(q, q); if (m2 < 1e-12) continue;
+      float rp = max(0.0, fetchV(uM, u).y - 1.0) / uDRhoF; float rp2 = rp * rp;
+      float sp = uV0 * (1.0 - 0.88 * (rp2 * rp2) / (1.0 + rp2 * rp2));
+      vec3 disp = q * (sp * uDt * inversesqrt(m2));
+      acc += q * (axisW(ox, disp.x, uCvar) * axisW(oy, disp.y, uCvar) * axisW(oz, disp.z, uCvar));
+    }
+    oOut = vec4(acc, 0.0);
+  }`;
+
+  const FS_FCT_LIM = ATLAS_HDR + `
+  uniform sampler2D uQOld, uQL; uniform float uAC;
+  layout(location = 0) out vec4 oRp; layout(location = 1) out vec4 oRm;
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    vec3 q0 = fetchV(uQL, v).xyz, qo = fetchV(uQOld, v).xyz;
+    vec3 qMn = min(q0, qo), qMx = max(q0, qo), Pin = vec3(0.0), Pout = vec3(0.0);
+    for (int k = 0; k < 13; k++) {
+      ivec3 d = D13[k]; float w = uAC * W13[k];
+      vec3 qp = fetchV(uQL, v + d).xyz, qm = fetchV(uQL, v - d).xyz;
+      vec3 qop = fetchV(uQOld, v + d).xyz, qom = fetchV(uQOld, v - d).xyz;
+      qMn = min(qMn, min(min(qp, qop), min(qm, qom)));
+      qMx = max(qMx, max(max(qp, qop), max(qm, qom)));
+      vec3 fFwd = w * (qp - q0), fBwd = w * (q0 - qm);
+      Pout += max(fFwd, vec3(0.0)) + max(-fBwd, vec3(0.0));
+      Pin  += max(-fFwd, vec3(0.0)) + max(fBwd, vec3(0.0));
+    }
+    vec3 Qp = max(vec3(0.0), qMx - q0), Qm = max(vec3(0.0), q0 - qMn);
+    oRp = vec4(mix(vec3(0.0), min(vec3(1.0), Qp / max(Pin, vec3(1e-12))), step(vec3(1e-12), Pin)), 0.0);
+    oRm = vec4(mix(vec3(0.0), min(vec3(1.0), Qm / max(Pout, vec3(1e-12))), step(vec3(1e-12), Pout)), 0.0);
+  }`;
+
+  const FS_FCT_APPLY = ATLAS_HDR + `
+  uniform sampler2D uQL, uRp, uRm; uniform float uAC; out vec4 oOut;
+  vec3 pairFlux(ivec3 a, ivec3 b, float w) {
+    vec3 f = w * (fetchV(uQL, b).xyz - fetchV(uQL, a).xyz);
+    return mix(min(fetchV(uRp, a).xyz, fetchV(uRm, b).xyz), min(fetchV(uRm, a).xyz, fetchV(uRp, b).xyz), step(vec3(0.0), f)) * f;
+  }
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    vec3 q = fetchV(uQL, v).xyz, net = vec3(0.0);
+    for (int k = 0; k < 13; k++) { ivec3 d = D13[k]; float w = uAC * W13[k]; net += pairFlux(v, v + d, w) - pairFlux(v - d, v, w); }
+    oOut = vec4(q - net, 0.0);
+  }`;
+
+  const FS_C_UPD = ATLAS_HDR + `
+  uniform sampler2D uM, uP, uA1; uniform float uKComp, uInvTauC, uDt; out vec4 oOut;
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    vec4 m = fetchV(uM, v); vec3 p = fetchV(uP, v).xyz;
+    float drive = uKComp * length(fetchV(uA1, v).xyz) / (1.0 + dot(p, p) / 0.0625);
+    float cn = max(0.0, m.x + (drive - m.x * uInvTauC + 0.05 * lap27All(uM, v).x) * uDt);
+    oOut = vec4(cn, m.y, 0.0, 0.0);
+  }`;
+
+  const FS_RHO_ISO26 = ATLAS_HDR + `
+  uniform sampler2D uM, uF; uniform float uChi, uDiffR, uInvCap, uRecoil, uDtR; out vec4 oOut;
+  float linkFlux(ivec3 a, ivec3 b, ivec3 d, float w) {
+    vec4 ma = fetchV(uM, a), mb = fetchV(uM, b);
+    vec3 fa = fetchV(uF, a).xyz, fb = fetchV(uF, b).xyz;
+    float dC = mb.x - ma.x;
+    float vel = uChi * dC / (1.0 + 0.5 * abs(dC)) + uRecoil * 0.5 * dot(fa + fb, vec3(d));
+    float rU = (vel >= 0.0) ? ma.y : mb.y;
+    float cap = (vel >= 0.0) ? max(0.0, 1.0 - mb.y * uInvCap) : max(0.0, 1.0 - ma.y * uInvCap);
+    return w * (-uDiffR * (mb.y - ma.y) + vel * rU * cap);
+  }
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    vec4 m0 = fetchV(uM, v); float divJ = 0.0;
+    for (int k = 0; k < 13; k++) { ivec3 d = D13[k]; float w = W13[k]; divJ += linkFlux(v, v + d, d, w) - linkFlux(v - d, v, d, w); }
+    oOut = vec4(m0.x, m0.y - uDtR * divJ, 0.0, 0.0);
+  }`;
+
+  const FS_P_STEER = ATLAS_HDR + `
+  uniform sampler2D uP, uM;
+  uniform float uKRho, uDRhoF, uHold, uMTh, uKMag, uKLamb, uDt;
+  layout(location = 0) out vec4 oP; layout(location = 1) out vec4 oF;
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    vec3 p = fetchV(uP, v).xyz; float m2 = dot(p, p);
+    if (m2 < 1e-10) { oP = vec4(0.0); oF = vec4(0.0); return; }
+    float m = sqrt(m2); vec3 u = p / m; vec4 mr = fetchV(uM, v);
+    float rp = max(0.0, mr.y - 1.0) / uDRhoF; float rp2 = rp * rp;
+    float flR = (rp2 * rp2) / (1.0 + rp2 * rp2);
+    vec3 g = uKRho * grad27R(uM, v, 1);
+    float uG = dot(u, g);
+    vec3 st = -(g - uG * u);
+    if (abs(uKMag) > 1e-5 || abs(uKLamb) > 1e-5) {
+      vec3 om = curl27P(uP, v);
+      if (abs(uKMag) > 1e-5) { float h = dot(u, om); st += uKMag * (h / (1.0 + 0.5 * abs(h))) * cross(u, g); }
+      if (abs(uKLamb) > 1e-5) st += uKLamb * cross(om, u);
+    }
+    vec3 un = u + st * uDt; float ulen = length(un); if (ulen > 1e-7) un /= ulen;
+    float gm = length(g), hO = (gm > 1e-6 && uG > 0.0) ? (uG / gm) : 0.0;
+    float mn = m * exp(-0.14 * (0.04 + 0.96 * flR * (0.35 + 0.65 * hO)) * uDt);
+    float rc = mr.x / 1.10; float rc2 = rc * rc;
+    float kt = max(flR, (rc2 * rc2) / (1.0 + rc2 * rc2));
+    mn = max(0.0, mn + uHold * (mn * (mn - uMTh) * (0.92 - mn) - 0.38 * kt * mn) * uDt);
+    oP = vec4(mn * un, 0.0);
+    oF = vec4(-m * st, 0.0);
+  }`;
+
+  const FS_RENDER = `#version 300 es
+  precision highp float;
+  precision highp int;
+  uniform sampler2D uP, uM;
+  uniform int uN, uTX, uLight, uShowVol;
+  uniform vec2 uRes;
+  uniform vec3 uCamPos, uCamFwd, uCamRight, uCamUp;
+  out vec4 fragColor;
+
+  vec4 fetchV(sampler2D t, ivec3 v) {
+    v = clamp(v, ivec3(0), ivec3(uN - 1));
+    return texelFetch(t, ivec2((v.z % uTX) * uN + v.x, (v.z / uTX) * uN + v.y), 0);
+  }
+  vec4 sampleTrilin(sampler2D t, vec3 uvw) {
+    vec3 g = clamp(uvw, 0.001, 0.999) * float(uN - 1);
+    ivec3 i0 = ivec3(floor(g)), i1 = min(i0 + 1, ivec3(uN - 1));
+    vec3 f = fract(g);
+    vec4 c00 = mix(fetchV(t, ivec3(i0.x,i0.y,i0.z)), fetchV(t, ivec3(i1.x,i0.y,i0.z)), f.x);
+    vec4 c10 = mix(fetchV(t, ivec3(i0.x,i1.y,i0.z)), fetchV(t, ivec3(i1.x,i1.y,i0.z)), f.x);
+    vec4 c01 = mix(fetchV(t, ivec3(i0.x,i0.y,i1.z)), fetchV(t, ivec3(i1.x,i0.y,i1.z)), f.x);
+    vec4 c11 = mix(fetchV(t, ivec3(i0.x,i1.y,i1.z)), fetchV(t, ivec3(i1.x,i1.y,i1.z)), f.x);
+    return mix(mix(c00, c10, f.y), mix(c01, c11, f.y), f.z);
+  }
+  vec3 gradRho(vec3 uvw, float eps) {
+    return vec3(
+      sampleTrilin(uM, uvw + vec3(eps,0,0)).y - sampleTrilin(uM, uvw - vec3(eps,0,0)).y,
+      sampleTrilin(uM, uvw + vec3(0,eps,0)).y - sampleTrilin(uM, uvw - vec3(0,eps,0)).y,
+      sampleTrilin(uM, uvw + vec3(0,0,eps)).y - sampleTrilin(uM, uvw - vec3(0,0,eps)).y
+    );
+  }
+  vec3 gradPmag(vec3 uvw, float eps) {
+    return vec3(
+      length(sampleTrilin(uP, uvw + vec3(eps,0,0)).xyz) - length(sampleTrilin(uP, uvw - vec3(eps,0,0)).xyz),
+      length(sampleTrilin(uP, uvw + vec3(0,eps,0)).xyz) - length(sampleTrilin(uP, uvw - vec3(0,eps,0)).xyz),
+      length(sampleTrilin(uP, uvw + vec3(0,0,eps)).xyz) - length(sampleTrilin(uP, uvw - vec3(0,0,eps)).xyz)
+    );
+  }
+  vec2 intersectBox(vec3 ro, vec3 rd, vec3 bmin, vec3 bmax) {
+    vec3 invR = 1.0 / rd, t0 = (bmin - ro) * invR, t1 = (bmax - ro) * invR;
+    vec3 tmin = min(t0, t1), tmax = max(t0, t1);
+    return vec2(max(max(tmin.x, tmin.y), tmin.z), min(min(tmax.x, tmax.y), tmax.z));
+  }
+  float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+  vec3 tonemap(vec3 c) { c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14); return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.15)); }
+
+  void main() {
+    vec2 ndc = (gl_FragCoord.xy / uRes) * 2.0 - 1.0;
+    ndc.x *= uRes.x / uRes.y;
+    vec3 rd = normalize(uCamFwd * 1.85 + uCamRight * ndc.x + uCamUp * ndc.y);
+    vec3 ro = uCamPos;
+    vec3 bg = (uLight != 0) ? vec3(0.955, 0.970, 0.988)
+      : mix(vec3(0.005, 0.010, 0.022), vec3(0.002, 0.004, 0.010), clamp(length(ndc) * 0.72, 0.0, 1.0));
+    if (uShowVol == 0) { fragColor = vec4((uLight != 0) ? bg : tonemap(bg), 1.0); return; }
+
+    vec3 bmin = vec3(-0.5), bmax = vec3(0.5);
+    vec2 hit = intersectBox(ro, rd, bmin, bmax);
+    if (hit.y <= max(hit.x, 0.0)) { fragColor = vec4((uLight != 0) ? bg : tonemap(bg), 1.0); return; }
+
+    float tStart = max(hit.x, 0.0), tEnd = hit.y;
+    float baseDt = (tEnd - tStart) / 190.0;
+    float t = tStart + hash12(gl_FragCoord.xy) * baseDt;
+    float eps = 1.0 / float(uN);
+    vec3 lightDir = normalize(uCamRight * 0.55 + uCamUp * 0.75 - uCamFwd * 0.55);
+
+    vec3 col = vec3(0.0); float trans = 1.0;
+    for (int i = 0; i < 210; i++) {
+      if (t >= tEnd || trans < 0.02) break;
+      vec3 uvw = (ro + rd * t) + 0.5;
+      ivec3 iv = ivec3(clamp(uvw, 0.0, 0.999) * float(uN));
+      vec4 mNear = fetchV(uM, iv), pNear = fetchV(uP, iv);
+      if (dot(pNear.xyz, pNear.xyz) < 0.005 && abs(mNear.y - 1.0) < 0.024) { t += baseDt * 2.2; continue; }
+
+      vec4 p4 = sampleTrilin(uP, uvw), m4 = sampleTrilin(uM, uvw);
+      float m = length(p4.xyz), drPos = max(0.0, m4.y - 1.0), drNeg = max(0.0, 1.0 - m4.y);
+      float stepScale = baseDt * 48.0;
+      vec3 emit = vec3(0.0); float absorb = 0.0;
+
+      if (m > 0.18) {
+        float edge = smoothstep(0.20, 0.38, m), core = smoothstep(0.45, 0.82, m);
+        vec3 gp = gradPmag(uvw, eps); float gl2 = length(gp);
+        vec3 n = (gl2 > 1e-4) ? (-gp / gl2) : -rd;
+        float ndl = 0.44 + 0.56 * max(0.0, dot(n, lightDir));
+        float fres = pow(1.0 - abs(dot(n, rd)), 1.9);
+        vec3 fCol = (uLight != 0)
+          ? mix(vec3(0.88, 0.34, 0.02), vec3(0.98, 0.65, 0.08), clamp(core, 0.0, 1.0)) * ndl
+          : mix(vec3(0.98, 0.46, 0.04), vec3(1.0, 0.96, 0.65), clamp(core * 0.85 + 0.35 * fres, 0.0, 1.0)) * ndl;
+        float w = (0.95 * edge + 1.25 * core) * stepScale;
+        emit += fCol * w * 1.26; absorb += w * 1.14;
+      }
+      if (drPos > 0.068) {
+        float band = smoothstep(0.075, 0.16, drPos) * (1.0 - 0.55 * smoothstep(0.20, 0.36, drPos));
+        float body = smoothstep(0.15, 0.36, drPos);
+        vec3 gr = gradRho(uvw, eps); float gl2 = length(gr);
+        vec3 n = (gl2 > 1e-4) ? (-gr / gl2) : -rd;
+        float fres = pow(1.0 - abs(dot(n, rd)), 2.2), ndl = 0.50 + 0.50 * max(0.0, dot(n, lightDir));
+        vec3 dCol = mix(vec3(0.02, 0.54, 0.90), vec3(0.32, 0.95, 1.00), clamp(0.35 + 0.65 * fres + 0.35 * body, 0.0, 1.0)) * ndl;
+        float w = (0.46 * band * (0.45 + 1.3 * fres) + 0.30 * body) * 0.34 * stepScale;
+        emit += dCol * w; absorb += (0.20 * band + 0.26 * body) * 0.34 * stepScale;
+      }
+      if (drNeg > 0.036) {
+        float band = smoothstep(0.04, 0.12, drNeg);
+        vec3 gr = gradRho(uvw, eps); float gl2 = length(gr);
+        vec3 n = (gl2 > 1e-4) ? (gr / gl2) : -rd;
+        float fres = pow(1.0 - abs(dot(n, rd)), 2.0);
+        vec3 vCol = mix(vec3(0.64, 0.16, 0.98), vec3(0.94, 0.46, 1.0), 0.52 * fres);
+        emit += vCol * band * (0.36 + 0.88 * fres) * 0.92 * stepScale;
+        absorb += band * 0.24 * 0.92 * stepScale;
+      }
+      if (absorb > 0.0 || dot(emit, emit) > 0.0) { col += trans * emit; trans *= exp(-absorb); }
+      t += baseDt;
+    }
+
+    vec3 outCol = (uLight != 0) ? clamp(col + trans * bg, 0.0, 1.0) : tonemap(col + trans * bg);
+    fragColor = vec4(outCol, 1.0);
+  }`;
+
+  let prPrecSplat, prSplatP, prFctLim, prFctApply, prCUpd, prRhoIso, prPSteer, prRender;
+  let pairP, pairA1, pairM, texPL, fboPL, texRp, texRm, fboFctLim, texF, fboSteer0, fboSteer1, fboFRead;
+  const bufZero = new Float32Array(AW * AH * 4);
+  const bufP = new Float32Array(AW * AH * 4);
+  const bufM = new Float32Array(AW * AH * 4);
+  const diagM = new Float32Array(AW * AH * 4);
+  const diagP = new Float32Array(AW * AH * 4);
+  const diagF = new Float32Array(AW * AH * 4);
+  const diagA1 = new Float32Array(AW * AH * 4);
+
+  function atlasIdx(x, y, z) {
+    x = ((x % N) + N) % N; y = ((y % N) + N) % N; z = ((z % N) + N) % N;
+    return (((z / TX | 0) * N + y) * AW + (z % TX) * N + x) * 4;
+  }
+
+  if (gl) {
+    try {
+      const compile = (type, src) => {
+        const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+        return sh;
+      };
+      const makeProg = (fs) => {
+        const p = gl.createProgram(); gl.attachShader(p, compile(gl.VERTEX_SHADER, VS_QUAD));
+        gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+        return p;
+      };
+      prPrecSplat = makeProg(FS_PREC_SPLAT);
+      prSplatP    = makeProg(FS_SPLAT_P);
+      prFctLim    = makeProg(FS_FCT_LIM);
+      prFctApply  = makeProg(FS_FCT_APPLY);
+      prCUpd      = makeProg(FS_C_UPD);
+      prRhoIso    = makeProg(FS_RHO_ISO26);
+      prPSteer    = makeProg(FS_P_STEER);
+      prRender    = makeProg(FS_RENDER);
+
+      const makeTex = () => {
+        const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, AW, AH, 0, gl.RGBA, gl.FLOAT, null);
+        return t;
+      };
+      const makeFbo = (t0, t1 = null) => {
+        const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t0, 0);
+        if (t1) { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, t1, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); }
+        else gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+        return f;
+      };
+      const makePair = () => {
+        const t0 = makeTex(), t1 = makeTex();
+        return { t: [t0, t1], f: [makeFbo(t0), makeFbo(t1)], i: 0,
+          get cur() { return this.t[this.i]; }, get nxtF() { return this.f[1 - this.i]; },
+          swap() { this.i = 1 - this.i; }
+        };
+      };
+      pairP = makePair(); pairA1 = makePair(); pairM = makePair();
+      texPL = makeTex(); fboPL = makeFbo(texPL);
+      texRp = makeTex(); texRm = makeTex(); fboFctLim = makeFbo(texRp, texRm);
+      texF = makeTex(); fboFRead = makeFbo(texF);
+      fboSteer0 = makeFbo(pairP.t[0], texF); fboSteer1 = makeFbo(pairP.t[1], texF);
+      gl.bindVertexArray(gl.createVertexArray());
+      glReady = true;
+    } catch (e) {
+      showErr('WebGL2 compile error:\n' + e.message);
+    }
+  }
+
+  // ---------- Live 3D PDE State & Frenet–Serret Head Tracker ----------
+  const live = {
+    t: 0,
+    lastSampleT: 0,
+    hx: 32, hy: 30, hz: 32,          // voxel coords
+    T: [0, 1, 0], N: [-1, 0, 0], B: [0, 0, 1],
+    fSteer: [0, 0, 0], fRecoil: [0, 0, 0], aReach: [0, 0, 0],
+    dThetaPerStep: 0.04,             // radians/step
+    dPhiPerStep: 0.0,                // 3D torsion radians/step
+    helicity: 0.0,                   // measured axial topspin h = T̂ · (∇ × p)
+    spdPerStep: 0.18,                // voxels/step
+    R: 4.5,
+    peakP: 1.0,
+    meanRho: 1.0, minRho: 1.0, maxRho: 1.0, vox: 0,
+    trail: []                        // normalized box coords [-0.5, +0.5]³
+  };
+
+  function voxToBox(vx, vy, vz) {
+    return [(vx + 0.5) / N - 0.5, (vy + 0.5) / N - 0.5, (vz + 0.5) / N - 0.5];
+  }
+
+  function uploadTex(tex, data) {
+    if (!glReady) return;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, AW, AH, gl.RGBA, gl.FLOAT, data);
+  }
+
+  function seedLive3D() {
+    if (!glReady) return;
+    bufP.fill(0);
+    for (let i = 0; i < bufM.length; i += 4) { bufM[i] = 0; bufM[i + 1] = 1.0; bufM[i + 2] = 0; bufM[i + 3] = 0; }
+    const c = N >> 1;
+    const pitchZ = P.pitchZ || 0.0, swirl0 = P.swirl0 || 0.0;
+    for (let kz = -8; kz <= 8; kz++) for (let ky = -8; ky <= 8; ky++) for (let kx = -8; kx <= 8; kx++) {
+      let bestQ = 99, bestS = 0, bx = 0, by = 0, bz = 0;
+      for (let si = -16; si <= 16; si++) {
+        const st = si * 0.25, xc = -0.08 * st * st, yc = st, zc = pitchZ * st;
+        const d2 = (kx - xc) ** 2 + (ky - yc) ** 2 + (kz - zc) ** 2;
+        if (d2 < bestQ) { bestQ = d2; bestS = st; bx = xc; by = yc; bz = zc; }
+      }
+      const q = bestQ / (2.0 * 1.7 * 1.7);
+      if (q < 6.0) {
+        let tx = -0.16 * bestS, ty = 1.0, tz = pitchZ;
+        const tn = Math.hypot(tx, ty, tz); tx /= tn; ty /= tn; tz /= tn;
+        let vx = tx, vy = ty, vz = tz;
+        if (Math.abs(swirl0) > 1e-4) {
+          const rx = kx - bx, ry = ky - by, rz = kz - bz;
+          vx += swirl0 * (ty * rz - tz * ry);
+          vy += swirl0 * (tz * rx - tx * rz);
+          vz += swirl0 * (tx * ry - ty * rx);
+          const vn = Math.hypot(vx, vy, vz) || 1; vx /= vn; vy /= vn; vz /= vn;
+        }
+        const w = 1.40 * Math.exp(-q);
+        const k = atlasIdx(c + kx, c - 2 + ky, c + kz);
+        bufP[k] += w * vx; bufP[k + 1] += w * vy; bufP[k + 2] += w * vz;
+      }
+    }
+    uploadTex(pairP.t[0], bufP); uploadTex(pairP.t[1], bufP); pairP.i = 0;
+    uploadTex(pairM.t[0], bufM); uploadTex(pairM.t[1], bufM); pairM.i = 0;
+    uploadTex(pairA1.t[0], bufZero); uploadTex(pairA1.t[1], bufZero); pairA1.i = 0;
+    uploadTex(texF, bufZero);
+
+    live.t = 0; live.lastSampleT = 0;
+    live.hx = c; live.hy = c - 2; live.hz = c;
+    live.T = vNorm([0, 1, pitchZ]);
+    live.N = vNorm([-1, 0, 0]);
+    live.B = vNorm(vCross(live.T, live.N));
+    live.fSteer = [0, 0, 0]; live.fRecoil = [0, 0, 0]; live.aReach = [0, 0, 0];
+    live.dThetaPerStep = 0.04; live.dPhiPerStep = 0.0; live.helicity = 0.0; live.spdPerStep = P.v0 * DT;
+    live.R = 4.6; live.peakP = 1.4; live.meanRho = 1.0; live.minRho = 1.0; live.maxRho = 1.0; live.vox = 80;
+    live.trail = [voxToBox(live.hx, live.hy, live.hz)];
+    cam.target = [0, 0, 0];
+  }
+
+  function bindTex(u, t) { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); }
+  function runPass(prog, fbo) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, AW, AH); gl.useProgram(prog);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uN'), N);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uTX'), TX);
+  }
+  function drawQuad() { gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+
+  function stepLive3D() {
+    if (!glReady) return;
+    live.t++;
+    const subA = 3, dts = DT / subA, dec = Math.exp(-dts / P.tauA), invT = dts / P.tauA;
+    gl.useProgram(prPrecSplat);
+    gl.uniform1i(gl.getUniformLocation(prPrecSplat, 'uN'), N);
+    gl.uniform1i(gl.getUniformLocation(prPrecSplat, 'uTX'), TX);
+    gl.uniform1i(gl.getUniformLocation(prPrecSplat, 'uA'), 0);
+    gl.uniform1i(gl.getUniformLocation(prPrecSplat, 'uSrc'), 1);
+    gl.uniform1f(gl.getUniformLocation(prPrecSplat, 'uDec'), dec);
+    gl.uniform1f(gl.getUniformLocation(prPrecSplat, 'uInvT'), invT);
+    gl.uniform1f(gl.getUniformLocation(prPrecSplat, 'uDt'), dts);
+    gl.uniform1f(gl.getUniformLocation(prPrecSplat, 'uCvar'), P.cvarA);
+    gl.uniform1f(gl.getUniformLocation(prPrecSplat, 'uVA'), P.vA);
+    for (let s = 0; s < subA; s++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, pairA1.nxtF); gl.viewport(0, 0, AW, AH);
+      bindTex(0, pairA1.cur); bindTex(1, pairP.cur); drawQuad(); pairA1.swap();
+    }
+
+    runPass(prCUpd, pairM.nxtF);
+    bindTex(0, pairM.cur); bindTex(1, pairP.cur); bindTex(2, pairA1.cur);
+    gl.uniform1i(gl.getUniformLocation(prCUpd, 'uM'), 0);
+    gl.uniform1i(gl.getUniformLocation(prCUpd, 'uP'), 1);
+    gl.uniform1i(gl.getUniformLocation(prCUpd, 'uA1'), 2);
+    gl.uniform1f(gl.getUniformLocation(prCUpd, 'uKComp'), P.kComp);
+    gl.uniform1f(gl.getUniformLocation(prCUpd, 'uInvTauC'), 1.0 / P.tauC);
+    gl.uniform1f(gl.getUniformLocation(prCUpd, 'uDt'), DT);
+    drawQuad(); pairM.swap();
+
+    const subR = 5, dtR = DT / subR;
+    gl.useProgram(prRhoIso);
+    gl.uniform1i(gl.getUniformLocation(prRhoIso, 'uN'), N);
+    gl.uniform1i(gl.getUniformLocation(prRhoIso, 'uTX'), TX);
+    gl.uniform1i(gl.getUniformLocation(prRhoIso, 'uM'), 0);
+    gl.uniform1i(gl.getUniformLocation(prRhoIso, 'uF'), 1);
+    gl.uniform1f(gl.getUniformLocation(prRhoIso, 'uChi'), P.chi);
+    gl.uniform1f(gl.getUniformLocation(prRhoIso, 'uDiffR'), P.diffR);
+    gl.uniform1f(gl.getUniformLocation(prRhoIso, 'uInvCap'), 1.0 / P.rhoCap);
+    gl.uniform1f(gl.getUniformLocation(prRhoIso, 'uRecoil'), P.recoil);
+    gl.uniform1f(gl.getUniformLocation(prRhoIso, 'uDtR'), dtR);
+    bindTex(1, texF);
+    for (let s = 0; s < subR; s++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, pairM.nxtF); gl.viewport(0, 0, AW, AH);
+      bindTex(0, pairM.cur); drawQuad(); pairM.swap();
+    }
+
+    runPass(prPSteer, pairP.i === 0 ? fboSteer1 : fboSteer0);
+    bindTex(0, pairP.cur); bindTex(1, pairM.cur);
+    gl.uniform1i(gl.getUniformLocation(prPSteer, 'uP'), 0);
+    gl.uniform1i(gl.getUniformLocation(prPSteer, 'uM'), 1);
+    gl.uniform1f(gl.getUniformLocation(prPSteer, 'uKRho'), P.kRho);
+    gl.uniform1f(gl.getUniformLocation(prPSteer, 'uDRhoF'), P.dRhoF);
+    gl.uniform1f(gl.getUniformLocation(prPSteer, 'uHold'), P.hold);
+    gl.uniform1f(gl.getUniformLocation(prPSteer, 'uMTh'), P.mTh);
+    gl.uniform1f(gl.getUniformLocation(prPSteer, 'uKMag'), P.kMag);
+    gl.uniform1f(gl.getUniformLocation(prPSteer, 'uKLamb'), P.kLamb);
+    gl.uniform1f(gl.getUniformLocation(prPSteer, 'uDt'), DT);
+    drawQuad(); pairP.swap();
+
+    runPass(prSplatP, fboPL);
+    bindTex(0, pairP.cur); bindTex(1, pairM.cur);
+    gl.uniform1i(gl.getUniformLocation(prSplatP, 'uQ'), 0);
+    gl.uniform1i(gl.getUniformLocation(prSplatP, 'uM'), 1);
+    gl.uniform1f(gl.getUniformLocation(prSplatP, 'uDt'), DT);
+    gl.uniform1f(gl.getUniformLocation(prSplatP, 'uCvar'), P.cvarP);
+    gl.uniform1f(gl.getUniformLocation(prSplatP, 'uV0'), P.v0);
+    gl.uniform1f(gl.getUniformLocation(prSplatP, 'uDRhoF'), P.dRhoF);
+    drawQuad();
+
+    const ac = 0.5 * P.alphaP * P.cvarP;
+    runPass(prFctLim, fboFctLim);
+    bindTex(0, pairP.cur); bindTex(1, texPL);
+    gl.uniform1i(gl.getUniformLocation(prFctLim, 'uQOld'), 0);
+    gl.uniform1i(gl.getUniformLocation(prFctLim, 'uQL'), 1);
+    gl.uniform1f(gl.getUniformLocation(prFctLim, 'uAC'), ac);
+    drawQuad();
+
+    runPass(prFctApply, pairP.nxtF);
+    bindTex(0, texPL); bindTex(1, texRp); bindTex(2, texRm);
+    gl.uniform1i(gl.getUniformLocation(prFctApply, 'uQL'), 0);
+    gl.uniform1i(gl.getUniformLocation(prFctApply, 'uRp'), 1);
+    gl.uniform1i(gl.getUniformLocation(prFctApply, 'uRm'), 2);
+    gl.uniform1f(gl.getUniformLocation(prFctApply, 'uAC'), ac);
+    drawQuad(); pairP.swap();
+  }
+
+  function sampleLiveDiagnostics() {
+    if (!glReady) return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, pairM.f[pairM.i]); gl.readPixels(0, 0, AW, AH, gl.RGBA, gl.FLOAT, diagM);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, pairP.f[pairP.i]); gl.readPixels(0, 0, AW, AH, gl.RGBA, gl.FLOAT, diagP);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboFRead);         gl.readPixels(0, 0, AW, AH, gl.RGBA, gl.FLOAT, diagF);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, pairA1.f[pairA1.i]); gl.readPixels(0, 0, AW, AH, gl.RGBA, gl.FLOAT, diagA1);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    // 1. Mass conservation & global peak check
+    let sr = 0, rmn = 99, rmx = 0, vox = 0;
+    const total = AW * AH;
+    for (let i = 0; i < total; i++) {
+      const k = i * 4, r = diagM[k + 1];
+      sr += r; if (r < rmn) rmn = r; if (r > rmx) rmx = r;
+      const m2 = diagP[k] ** 2 + diagP[k + 1] ** 2 + diagP[k + 2] ** 2;
+      if (m2 > 0.0625) vox++;
+    }
+    live.meanRho = sr / total; live.minRho = rmn; live.maxRho = rmx; live.vox = vox;
+
+    // 2. Track primary head locally within radius 9 around previous head (prevents jumping!)
+    let bestM = 0, bx = Math.round(live.hx), by = Math.round(live.hy), bz = Math.round(live.hz);
+    for (let dz = -9; dz <= 9; dz++) for (let dy = -9; dy <= 9; dy++) for (let dx = -9; dx <= 9; dx++) {
+      const x = (Math.round(live.hx) + dx + N) % N;
+      const y = (Math.round(live.hy) + dy + N) % N;
+      const z = (Math.round(live.hz) + dz + N) % N;
+      const k = atlasIdx(x, y, z);
+      const m = Math.hypot(diagP[k], diagP[k + 1], diagP[k + 2]);
+      if (m > bestM) { bestM = m; bx = x; by = y; bz = z; }
+    }
+    if (bestM < 0.08) {
+      for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const k = atlasIdx(x, y, z), m = Math.hypot(diagP[k], diagP[k + 1], diagP[k + 2]);
+        if (m > bestM) { bestM = m; bx = x; by = y; bz = z; }
+      }
+    }
+    live.peakP = bestM;
+    if (bestM < 0.05) return;
+
+    // Sub-voxel |p|³-weighted head centroid, momentum p, and steering force (-F)
+    let wx = 0, wy = 0, wz = 0, wpx = 0, wpy = 0, wpz = 0, wfx = 0, wfy = 0, wfz = 0, ws = 0;
+    for (let dz = -4; dz <= 4; dz++) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const k = atlasIdx(bx + dx, by + dy, bz + dz);
+      const px = diagP[k], py = diagP[k + 1], pz = diagP[k + 2];
+      const m = Math.hypot(px, py, pz), w = m * m * m;
+      wx += dx * w; wy += dy * w; wz += dz * w;
+      wpx += px * w; wpy += py * w; wpz += pz * w;
+      wfx += (-diagF[k]) * w; wfy += (-diagF[k + 1]) * w; wfz += (-diagF[k + 2]) * w;
+      ws += w;
+    }
+    if (ws < 1e-8) return;
+
+    const nhx = bx + wx / ws, nhy = by + wy / ws, nhz = bz + wz / ws;
+    let ddx = nhx - live.hx, ddy = nhy - live.hy, ddz = nhz - live.hz;
+    if (ddx > N / 2) ddx -= N; if (ddx < -N / 2) ddx += N;
+    if (ddy > N / 2) ddy -= N; if (ddy < -N / 2) ddy += N;
+    if (ddz > N / 2) ddz -= N; if (ddz < -N / 2) ddz += N;
+    const ds = Math.hypot(ddx, ddy, ddz);
+    const dtSteps = Math.max(1, live.t - live.lastSampleT);
+    live.lastSampleT = live.t;
+
+    const prevT = live.T, prevN = live.N;
+    const newT = vNorm([wpx, wpy, wpz]);
+
+    // Extract transverse steering force perpendicular to T̂ -> Principal Normal N̂!
+    const rawF = [wfx / ws, wfy / ws, wfz / ws];
+    const fPar = vDot(rawF, newT);
+    const fPerp = vSub(rawF, vScale(newT, fPar));
+    live.fSteer = vAdd(vScale(live.fSteer, 0.55), vScale(fPerp, 0.45));
+    live.fRecoil = vScale(live.fSteer, -P.recoil / 0.45);
+
+    const fPerpLen = vLen(live.fSteer);
+    let newN = prevN;
+    if (fPerpLen > 0.005) {
+      newN = vNorm(live.fSteer);
+    } else {
+      const dT = vSub(newT, prevT);
+      const dTPerp = vSub(dT, vScale(newT, vDot(dT, newT)));
+      if (vLen(dTPerp) > 0.005) newN = vNorm(dTPerp);
+    }
+    // Enforce exact orthogonality of Frenet–Serret frame (T̂, N̂, B̂)
+    newN = vNorm(vSub(newN, vScale(newT, vDot(newN, newT))));
+    const newB = vNorm(vCross(newT, newN));
+
+    // Real 3D bend angle dTheta & torsion angle dPhi per step!
+    const cosA = Math.max(-1, Math.min(1, vDot(prevT, newT)));
+    const dTheta = Math.acos(cosA) / dtSteps;
+    const dPhi = vDot(vSub(newN, prevN), newB) / dtSteps;
+
+    // Real measured axial topspin / helicity h = T̂ · (∇ × p) around the head!
+    let hNum = 0, hDen = 0;
+    for (let dz = -3; dz <= 3; dz++) for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+      const vx = bx + dx, vy = by + dy, vz = bz + dz;
+      const kc = atlasIdx(vx, vy, vz);
+      const pm = Math.hypot(diagP[kc], diagP[kc + 1], diagP[kc + 2]);
+      if (pm < 0.08) continue;
+      const kxp = atlasIdx(vx + 1, vy, vz), kxm = atlasIdx(vx - 1, vy, vz);
+      const kyp = atlasIdx(vx, vy + 1, vz), kym = atlasIdx(vx, vy - 1, vz);
+      const kzp = atlasIdx(vx, vy, vz + 1), kzm = atlasIdx(vx, vy, vz - 1);
+      const ox = 0.5 * ((diagP[kyp + 2] - diagP[kym + 2]) - (diagP[kzp + 1] - diagP[kzm + 1]));
+      const oy = 0.5 * ((diagP[kzp]     - diagP[kzm])     - (diagP[kxp + 2] - diagP[kxm + 2]));
+      const oz = 0.5 * ((diagP[kxp + 1] - diagP[kxm + 1]) - (diagP[kyp]     - diagP[kym]));
+      const h = newT[0] * ox + newT[1] * oy + newT[2] * oz;
+      const w = pm * pm;
+      hNum += h * w; hDen += w;
+    }
+    if (hDen > 1e-6) live.helicity = live.helicity * 0.72 + (hNum / hDen) * 0.28;
+
+    live.hx = (nhx + N) % N; live.hy = (nhy + N) % N; live.hz = (nhz + N) % N;
+    live.T = newT; live.N = newN; live.B = newB;
+
+    if (ds > 0.04 && ds < 10.0) {
+      live.spdPerStep = live.spdPerStep * 0.78 + (ds / dtSteps) * 0.22;
+      live.dThetaPerStep = live.dThetaPerStep * 0.78 + dTheta * 0.22;
+      live.dPhiPerStep = live.dPhiPerStep * 0.82 + dPhi * 0.18;
+      live.R = (live.dThetaPerStep > 0.004) ? Math.min(20, live.spdPerStep / live.dThetaPerStep) : 20;
+    }
+
+    // Forward compaction precursor reach centroid (ahead of head in a1 field!)
+    let ax = 0, ay = 0, az = 0, aw = 0;
+    for (let dz = -8; dz <= 8; dz++) for (let dy = -8; dy <= 8; dy++) for (let dx = -8; dx <= 8; dx++) {
+      const proj = dx * newT[0] + dy * newT[1] + dz * newT[2];
+      if (proj <= 0.6) continue;
+      const k = atlasIdx(Math.round(live.hx) + dx, Math.round(live.hy) + dy, Math.round(live.hz) + dz);
+      const am = Math.hypot(diagA1[k], diagA1[k + 1], diagA1[k + 2]);
+      if (am < 0.04) continue;
+      const w = am * am * proj;
+      ax += dx * w; ay += dy * w; az += dz * w; aw += w;
+    }
+    if (aw > 1e-6) {
+      live.aReach = [
+        live.aReach[0] * 0.65 + (ax / aw) * 0.35,
+        live.aReach[1] * 0.65 + (ay / aw) * 0.35,
+        live.aReach[2] * 0.65 + (az / aw) * 0.35
+      ];
+    }
+
+    const headBox = voxToBox(live.hx, live.hy, live.hz);
+    live.trail.push(headBox);
+    if (live.trail.length > 220) live.trail.shift();
+
+    // Smoothly center camera on the recent live corkscrew centroid so the entire 3D spiral fills the viewport cleanly
+    let cx = 0, cy = 0, cz = 0;
+    const nAvg = Math.min(live.trail.length, 48);
+    for (let i = live.trail.length - nAvg; i < live.trail.length; i++) {
+      cx += live.trail[i][0]; cy += live.trail[i][1]; cz += live.trail[i][2];
+    }
+    cx = (cx / nAvg) * 0.65 + headBox[0] * 0.35;
+    cy = (cy / nAvg) * 0.65 + headBox[1] * 0.35;
+    cz = (cz / nAvg) * 0.65 + headBox[2] * 0.35;
+    const blend = live.trail.length < 6 ? 0.55 : 0.16;
+    cam.target[0] = cam.target[0] * (1 - blend) + cx * blend;
+    cam.target[1] = cam.target[1] * (1 - blend) + cy * blend;
+    cam.target[2] = cam.target[2] * (1 - blend) + cz * blend;
+  }
+
+  function renderWebGLVolume(isLight) {
+    if (!glReady) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    const rw = Math.max(1, Math.floor(glcv.clientWidth * dpr));
+    const rh = Math.max(1, Math.floor(glcv.clientHeight * dpr));
+    if (glcv.width !== rw || glcv.height !== rh) { glcv.width = rw; glcv.height = rh; }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, rw, rh);
+    gl.useProgram(prRender);
+    const b = getCameraBasis();
+    bindTex(0, pairP.cur); bindTex(1, pairM.cur);
+    gl.uniform1i(gl.getUniformLocation(prRender, 'uP'), 0);
+    gl.uniform1i(gl.getUniformLocation(prRender, 'uM'), 1);
+    gl.uniform1i(gl.getUniformLocation(prRender, 'uN'), N);
+    gl.uniform1i(gl.getUniformLocation(prRender, 'uTX'), TX);
+    gl.uniform1i(gl.getUniformLocation(prRender, 'uLight'), isLight ? 1 : 0);
+    gl.uniform1i(gl.getUniformLocation(prRender, 'uShowVol'), ui.showVolume ? 1 : 0);
+    gl.uniform2f(gl.getUniformLocation(prRender, 'uRes'), rw, rh);
+    gl.uniform3fv(gl.getUniformLocation(prRender, 'uCamPos'), b.pos);
+    gl.uniform3fv(gl.getUniformLocation(prRender, 'uCamFwd'), b.fwd);
+    gl.uniform3fv(gl.getUniformLocation(prRender, 'uCamRight'), b.right);
+    gl.uniform3fv(gl.getUniformLocation(prRender, 'uCamUp'), b.up);
+    drawQuad();
+  }
+
+  // ---------- 2D Canvas Primitives & Palette ----------
+  function getPalette() {
+    const isLight = document.documentElement.classList.contains('light');
+    return isLight ? {
+      isLight: true,
+      bg: '#f4f7fb',
+      wire: 'rgba(15, 23, 42, 0.14)',
+      floorGrid: 'rgba(15, 23, 42, 0.065)',
+      heading: '#0f172a',
+      precursor: '#0891b2',
+      steer: '#059669',
+      recoil: '#e11d48',
+      rollover: '#9333ea',
+      turnArc: '#d97706',
+      radius: '#0284c7',
+      trail: 'rgba(217, 119, 6, 0.78)',
+      refDash: 'rgba(15, 23, 42, 0.34)',
+      cardBg: 'rgba(255, 255, 255, 0.90)',
+      cardBorder: 'rgba(15, 23, 42, 0.18)',
+      text: '#0f172a',
+      muted: '#475569'
+    } : {
+      isLight: false,
+      bg: '#080d16',
+      wire: 'rgba(148, 163, 184, 0.16)',
+      floorGrid: 'rgba(148, 163, 184, 0.075)',
+      heading: '#ffffff',
+      precursor: '#22d3ee',
+      steer: '#34d399',
+      recoil: '#fb7185',
+      rollover: '#c084fc',
+      turnArc: '#fbbf24',
+      radius: '#38bdf8',
+      trail: 'rgba(251, 191, 36, 0.72)',
+      refDash: 'rgba(226, 232, 240, 0.36)',
+      cardBg: 'rgba(9, 14, 22, 0.88)',
+      cardBorder: 'rgba(51, 65, 85, 0.70)',
+      text: '#f1f5f9',
+      muted: '#94a3b8'
+    };
+  }
+
+  function drawArrow2D(x0, y0, x1, y1, color, lw, headLen, dash = []) {
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+    if (len < 3) return;
+    const ux = dx / len, uy = dy / len;
+    const hl = Math.min(len * 0.42, headLen), hw = hl * 0.46;
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * hl * 0.65, y1 - uy * hl * 0.65); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - ux * hl - uy * hw, y1 - uy * hl + ux * hw);
+    ctx.lineTo(x1 - ux * hl + uy * hw, y1 - uy * hl - ux * hw);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // Guaranteed zero-overlap radial CAD callout placer with subtle leader lines
+  function placeAndDrawBadges(items, pHead, w, h, pal, keepOutR = 44) {
+    if (!items.length) return;
+    const placed = [];
+    const padX = 14, padTop = 74, padBot = 46;
+    // Reserve bottom-right region when the floating 2D Slice Card is visible
+    const cardLeft = ui.showSlice ? (w - 256) : w + 99;
+    const cardTop  = ui.showSlice ? (h - 252) : h + 99;
+
+    const fits = (bx, by, bw, bh) => {
+      if (bx - bw * 0.5 < padX || bx + bw * 0.5 > w - padX) return false;
+      if (by - bh * 0.5 < padTop || by + bh * 0.5 > h - padBot) return false;
+      if (bx + bw * 0.5 > cardLeft && by + bh * 0.5 > cardTop) return false;
+      // Keep clear of the golden head & vector origin so labels never mask the core
+      const clx = Math.max(bx - bw * 0.5, Math.min(pHead.x, bx + bw * 0.5));
+      const cly = Math.max(by - bh * 0.5, Math.min(pHead.y, by + bh * 0.5));
+      if (Math.hypot(clx - pHead.x, cly - pHead.y) < keepOutR) return false;
+      for (const b of placed) {
+        if (Math.abs(bx - b.x) < (bw + b.w) * 0.5 + 7 && Math.abs(by - b.y) < (bh + b.h) * 0.5 + 6) return false;
+      }
+      return true;
+    };
+
+    for (const item of items) {
+      const sz = item.sz || 10.5;
+      ctx.font = `600 ${sz}px ui-monospace, monospace`;
+      const bw = ctx.measureText(item.text).width + 10, bh = sz + 6;
+      const ax = item.ax, ay = item.ay;
+      let rdx = item.x - pHead.x, rdy = item.y - pHead.y;
+      let rl = Math.hypot(rdx, rdy);
+      if (rl < 4) { rdx = item.fallbackDx ?? 0; rdy = item.fallbackDy ?? -1; rl = Math.hypot(rdx, rdy) || 1; }
+      const ux = rdx / rl, uy = rdy / rl;
+      const baseAng = Math.atan2(uy, ux);
+      const baseDist = Math.max(rl + 20, keepOutR + Math.max(bw, bh) * 0.38 + 18);
+      const desX = pHead.x + Math.cos(baseAng) * baseDist;
+      const desY = pHead.y + Math.sin(baseAng) * baseDist;
+
+      let best = null, bestScore = 1e9;
+      const rSteps = [0, 14, 28, 46, 68, 94, 124];
+      const aSteps = [0, 0.22, -0.22, 0.46, -0.46, 0.75, -0.75, 1.1, -1.1, 1.5, -1.5, 2.0, -2.0, 2.6, -2.6, Math.PI];
+      for (const dr of rSteps) {
+        for (const da of aSteps) {
+          const ang = baseAng + da;
+          const dist = baseDist + dr;
+          const cx = pHead.x + Math.cos(ang) * dist;
+          const cy = pHead.y + Math.sin(ang) * dist;
+          if (!fits(cx, cy, bw, bh)) continue;
+          const score = Math.hypot(cx - desX, cy - desY) + Math.abs(da) * 42 + dr * 0.45;
+          if (score < bestScore) { bestScore = score; best = { x: cx, y: cy }; }
+        }
+        if (best && dr >= 28) break;
+      }
+      if (!best) best = { x: Math.max(bw * 0.5 + padX, Math.min(w - bw * 0.5 - padX, desX)), y: Math.max(bh * 0.5 + padTop, Math.min(h - bh * 0.5 - padBot, desY)) };
+      placed.push({ x: best.x, y: best.y, w: bw, h: bh, ax, ay, text: item.text, color: item.color, sz });
+    }
+
+    // Draw subtle leader lines first so pills always sit cleanly on top
+    ctx.save();
+    for (const b of placed) {
+      const dist = Math.hypot(b.x - b.ax, b.y - b.ay);
+      if (dist > 14) {
+        // Clip endpoint to pill border so leader never crosses text
+        const dx = b.x - b.ax, dy = b.y - b.ay;
+        const tX = Math.abs(dx) > 1e-4 ? (b.w * 0.5) / Math.abs(dx) : 99;
+        const tY = Math.abs(dy) > 1e-4 ? (b.h * 0.5) / Math.abs(dy) : 99;
+        const tEdge = Math.max(0, 1 - Math.min(tX, tY));
+        const ex = b.ax + dx * tEdge, ey = b.ay + dy * tEdge;
+        ctx.strokeStyle = b.color; ctx.globalAlpha = 0.48; ctx.lineWidth = 1.05; ctx.setLineDash([2.5, 2.5]);
+        ctx.beginPath(); ctx.moveTo(b.ax, b.ay); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = b.color; ctx.globalAlpha = 0.78;
+        ctx.beginPath(); ctx.arc(b.ax, b.ay, 2.1, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    // Draw crisp badge pills
+    for (const b of placed) {
+      ctx.save();
+      ctx.font = `600 ${b.sz}px ui-monospace, monospace`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = pal.cardBg;
+      ctx.strokeStyle = pal.cardBorder; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.roundRect(b.x - b.w * 0.5, b.y - b.h * 0.5, b.w, b.h, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = b.color; ctx.fillText(b.text, b.x, b.y + 0.5);
+      ctx.restore();
+    }
+  }
+
+  function drawBoxWireframe(basis, w, h, pal, half = 0.5, showFloor = false) {
+    ctx.save();
+    if (showFloor) {
+      ctx.strokeStyle = pal.floorGrid; ctx.lineWidth = 1;
+      for (let i = -4; i <= 4; i++) {
+        const u = (i / 4) * half;
+        const a1 = project3D([u, -half, -half], basis, w, h), b1 = project3D([u, -half, half], basis, w, h);
+        const a2 = project3D([-half, -half, u], basis, w, h), b2 = project3D([half, -half, u], basis, w, h);
+        if (a1 && b1) { ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(b1.x, b1.y); ctx.stroke(); }
+        if (a2 && b2) { ctx.beginPath(); ctx.moveTo(a2.x, a2.y); ctx.lineTo(b2.x, b2.y); ctx.stroke(); }
+      }
+    }
+    const corners = [
+      [-half,-half,-half],[half,-half,-half],[half,half,-half],[-half,half,-half],
+      [-half,-half, half],[half,-half, half],[half,half, half],[-half,half, half]
+    ];
+    const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    ctx.strokeStyle = pal.wire; ctx.lineWidth = 1;
+    for (const [i, j] of edges) {
+      const a = project3D(corners[i], basis, w, h), b = project3D(corners[j], basis, w, h);
+      if (a && b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+
+  // Shared 3D Frenet–Serret Force, Turn Arc, Tilted Osculating Circle R & Torsion Overlay!
+  function draw3DFrenetOverlay(data, basis, w, h, pal) {
+    const { headPos, T, Nvec, Bvec, reachVec, steerLen, recoilLen, rollLen, Rbox, Rvox, dTheta10Deg, dPhi10Deg, trail, showSteer, showRecoil, showRoll, showCircle, keepOutR } = data;
+    const pHead = project3D(headPos, basis, w, h);
+    if (!pHead) return;
+
+    const deferred = [];
+    const qBadge = (ax, ay, x, y, text, color, sz = 10.5) => deferred.push({ ax, ay, x, y, text, color, sz });
+
+    // 1. ANGLES & R LAYER — 3D trajectory ribbon + tilted 3D osculating circle + Δθ arc + R spoke
+    if (ui.showAngles) {
+      if (trail.length > 1) {
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (let i = 1; i < trail.length; i++) {
+          const a = trail[i - 1], b = trail[i];
+          if (vLen(vSub(b, a)) > 0.35) continue;
+          const pa = project3D(a, basis, w, h), pb = project3D(b, basis, w, h);
+          if (!pa || !pb) continue;
+          const frac = i / trail.length;
+          ctx.strokeStyle = pal.trail;
+          ctx.globalAlpha = 0.16 + 0.80 * frac * frac;
+          ctx.lineWidth = 1.8 + 1.8 * frac;
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      if (showCircle && Rbox > 0.015 && Rbox < 0.42) {
+        const O = vAdd(headPos, vScale(Nvec, Rbox));
+        const pO = project3D(O, basis, w, h);
+
+        // Tilted 3D osculating circle lying strictly in the live (T̂, N̂) bending plane!
+        ctx.save();
+        ctx.strokeStyle = pal.radius; ctx.globalAlpha = 0.42; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= 56; i++) {
+          const a = (i / 56) * Math.PI * 2;
+          const pt = vAdd(O, vAdd(vScale(Nvec, -Math.cos(a) * Rbox), vScale(T, Math.sin(a) * Rbox)));
+          const pr = project3D(pt, basis, w, h);
+          if (!pr) { started = false; continue; }
+          if (!started) { ctx.moveTo(pr.x, pr.y); started = true; } else ctx.lineTo(pr.x, pr.y);
+        }
+        ctx.stroke();
+
+        // Radial spoke from head to 3D osculating center O
+        if (pO) {
+          ctx.globalAlpha = 0.78; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(pHead.x, pHead.y); ctx.lineTo(pO.x, pO.y); ctx.stroke();
+          ctx.setLineDash([]); ctx.globalAlpha = 0.94; ctx.fillStyle = pal.radius;
+          ctx.beginPath(); ctx.arc(pO.x, pO.y, 3.4, 0, Math.PI * 2); ctx.fill();
+          const mx = pO.x + (pHead.x - pO.x) * 0.36, my = pO.y + (pHead.y - pO.y) * 0.36;
+          qBadge(pO.x, pO.y, mx, my, `R ${Rvox.toFixed(1)}v`, pal.radius, 10.5);
+        }
+        ctx.restore();
+
+        // 3D Turn sector Δθ in the (T̂, N̂) plane (dashed straight inertia vs bent chord)
+        const dTRad = Math.min(1.15, Math.max(0.08, dTheta10Deg * Math.PI / 180));
+        const arcLen = Math.max(0.085, Math.min(0.18, Rbox * 0.95));
+        const pInert = project3D(vAdd(headPos, vScale(T, arcLen * 1.28)), basis, w, h);
+        const bentDir = vAdd(vScale(T, Math.cos(dTRad)), vScale(Nvec, Math.sin(dTRad)));
+        const pBent = project3D(vAdd(headPos, vScale(bentDir, arcLen * 1.15)), basis, w, h);
+
+        if (pInert && pBent) {
+          ctx.save();
+          ctx.strokeStyle = pal.refDash; ctx.lineWidth = 1.25; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(pHead.x, pHead.y); ctx.lineTo(pInert.x, pInert.y); ctx.stroke();
+
+          ctx.strokeStyle = pal.turnArc; ctx.globalAlpha = 0.65; ctx.setLineDash([2, 2]);
+          ctx.beginPath(); ctx.moveTo(pHead.x, pHead.y); ctx.lineTo(pBent.x, pBent.y); ctx.stroke();
+
+          ctx.setLineDash([]);
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.24)';
+          ctx.beginPath(); ctx.moveTo(pHead.x, pHead.y);
+          for (let i = 0; i <= 14; i++) {
+            const a = (i / 14) * dTRad;
+            const d = vAdd(vScale(T, Math.cos(a)), vScale(Nvec, Math.sin(a)));
+            const pr = project3D(vAdd(headPos, vScale(d, arcLen * 0.88)), basis, w, h);
+            if (pr) ctx.lineTo(pr.x, pr.y);
+          }
+          ctx.closePath(); ctx.fill();
+
+          ctx.globalAlpha = 0.96; ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          for (let i = 0; i <= 14; i++) {
+            const a = (i / 14) * dTRad;
+            const d = vAdd(vScale(T, Math.cos(a)), vScale(Nvec, Math.sin(a)));
+            const pr = project3D(vAdd(headPos, vScale(d, arcLen * 0.88)), basis, w, h);
+            if (pr) { if (i === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y); }
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          const midD = vAdd(vScale(T, Math.cos(dTRad * 0.5)), vScale(Nvec, Math.sin(dTRad * 0.5)));
+          const pMid = project3D(vAdd(headPos, vScale(midD, arcLen * 0.95)), basis, w, h);
+          const pMidOut = project3D(vAdd(headPos, vScale(midD, arcLen * 1.28)), basis, w, h);
+          if (pMid && pMidOut && dTheta10Deg >= 2.0) qBadge(pMid.x, pMid.y, pMidOut.x, pMidOut.y, `Δθ ${dTheta10Deg.toFixed(0)}°`, pal.turnArc, 10.5);
+        }
+      }
+    }
+
+    // 1b. SUBTLE 3D SLICE-PLANE FRAME linking the floating 2D Slice Card directly to the moving 3D head!
+    if (ui.showSlice && (ui.showForces || ui.showAngles)) {
+      const spHalf = data.sliceHalf || 0.095;
+      const axU = (ui.slicePlane === 'barrel') ? vScale(Nvec, -1) : T;
+      const axV = (ui.slicePlane === 'barrel') ? Bvec : Nvec;
+      const sCorners = [
+        vAdd(headPos, vAdd(vScale(axU, -spHalf), vScale(axV, -spHalf * 0.78))),
+        vAdd(headPos, vAdd(vScale(axU,  spHalf), vScale(axV, -spHalf * 0.78))),
+        vAdd(headPos, vAdd(vScale(axU,  spHalf), vScale(axV,  spHalf * 0.78))),
+        vAdd(headPos, vAdd(vScale(axU, -spHalf), vScale(axV,  spHalf * 0.78)))
+      ].map(pt => project3D(pt, basis, w, h));
+      if (sCorners.every(Boolean)) {
+        ctx.save();
+        ctx.fillStyle = (ui.slicePlane === 'barrel') ? 'rgba(192, 132, 252, 0.065)' : 'rgba(56, 189, 248, 0.065)';
+        ctx.strokeStyle = (ui.slicePlane === 'barrel') ? 'rgba(192, 132, 252, 0.36)' : 'rgba(56, 189, 248, 0.36)';
+        ctx.lineWidth = 1.0; ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(sCorners[0].x, sCorners[0].y);
+        for (let i = 1; i < 4; i++) ctx.lineTo(sCorners[i].x, sCorners[i].y);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 2. FORCES LAYER — 3D Frenet–Serret vectors: heading T̂, freeze ahead a₁, −∇⊥ρ N̂, slide-wall −βF, topspin ω‖ → rollover B̂!
+    if (ui.showForces) {
+      // Forward freeze-ahead precursor vector (dashed cyan)
+      if (reachVec && vLen(reachVec) > 0.015) {
+        const pReach = project3D(vAdd(headPos, reachVec), basis, w, h);
+        if (pReach) {
+          drawArrow2D(pHead.x, pHead.y, pReach.x, pReach.y, pal.precursor, 2.2, 10, [4, 3]);
+          ctx.save(); ctx.strokeStyle = pal.precursor; ctx.globalAlpha = 0.72; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(pReach.x, pReach.y, 8, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          qBadge(pReach.x, pReach.y, pReach.x + (pReach.x - pHead.x) * 0.28, pReach.y + (pReach.y - pHead.y) * 0.28, 'freeze ahead (a₁)', pal.precursor, 10.5);
+        }
+      }
+
+      // Inward steering vector −∇⊥ρ along N̂ (emerald)
+      if (showSteer && steerLen > 0.015) {
+        const pSteer = project3D(vAdd(headPos, vScale(Nvec, steerLen)), basis, w, h);
+        if (pSteer) {
+          drawArrow2D(pHead.x, pHead.y, pSteer.x, pSteer.y, pal.steer, 2.5, 10);
+          qBadge(pSteer.x, pSteer.y, pSteer.x + (pSteer.x - pHead.x) * 0.28, pSteer.y + (pSteer.y - pHead.y) * 0.28, '−∇⊥ρ (N̂)', pal.steer, 10.5);
+        }
+      }
+
+      // Outer slide-wall Newton-3 recoil −βF along −N̂ (rose-red)
+      if (showRecoil && recoilLen > 0.012) {
+        const pRec = project3D(vAdd(headPos, vScale(Nvec, -recoilLen)), basis, w, h);
+        if (pRec) {
+          drawArrow2D(pHead.x, pHead.y, pRec.x, pRec.y, pal.recoil, 2.3, 9.5);
+          qBadge(pRec.x, pRec.y, pRec.x + (pRec.x - pHead.x) * 0.30, pRec.y + (pRec.y - pHead.y) * 0.30, 'slide-wall (−βF)', pal.recoil, 10.5);
+        }
+      }
+
+      // Out-of-plane 3D topspin curl ring (ω‖ around T̂ gripping cyan wall) → rollover along Binormal B̂ (violet)!
+      if (showRoll && Math.abs(rollLen) > 0.012) {
+        const rollDir = Math.sign(rollLen);
+        const spinR = data.spinR || 0.056;
+        // Draw 2 curved 3D topspin swirl arcs orbiting around T̂ in the (N̂, B̂) cross-section plane!
+        // Orientation: at the outer cyan wall (-N̂, a=0), tangent pushes OPPOSITE rollDir -> wall grip flicks head along +rollDir*B̂!
+        ctx.save();
+        ctx.strokeStyle = pal.rollover; ctx.fillStyle = pal.rollover; ctx.lineWidth = 2.0; ctx.lineCap = 'round';
+        const arcSpan = 2.15;
+        for (let k = 0; k < 2; k++) {
+          const aStart = ui.spinPhase * rollDir + k * Math.PI;
+          const pts = [];
+          for (let s = 0; s <= 14; s++) {
+            // As angle increases in -rollDir, at a=0 (-N̂, cyan wall) the curve moves toward -rollDir*B̂!
+            const a = aStart - rollDir * (s / 14) * arcSpan;
+            const pt = vAdd(headPos, vAdd(vScale(Nvec, -Math.cos(a) * spinR), vScale(Bvec, Math.sin(a) * spinR)));
+            const pr = project3D(pt, basis, w, h);
+            if (pr) pts.push(pr);
+          }
+          if (pts.length >= 3) {
+            ctx.globalAlpha = 0.86;
+            ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+            for (let s = 1; s < pts.length; s++) ctx.lineTo(pts[s].x, pts[s].y);
+            ctx.stroke();
+            const p1 = pts[pts.length - 1], p0 = pts[pts.length - 2];
+            const dx = p1.x - p0.x, dy = p1.y - p0.y, dl = Math.hypot(dx, dy);
+            if (dl > 1.0) {
+              const ux = dx / dl, uy = dy / dl, hl = 7.2, hw = 3.6;
+              ctx.beginPath();
+              ctx.moveTo(p1.x + ux * 2, p1.y + uy * 2);
+              ctx.lineTo(p1.x - ux * hl - uy * hw, p1.y - uy * hl + ux * hw);
+              ctx.lineTo(p1.x - ux * hl + uy * hw, p1.y - uy * hl - ux * hw);
+              ctx.closePath(); ctx.fill();
+            }
+          }
+        }
+        // Bright wall-grip contact point on the dense cyan outer wall (-N̂ side of spin ring)
+        const pGrip = project3D(vAdd(headPos, vScale(Nvec, -spinR)), basis, w, h);
+        if (pGrip) {
+          ctx.globalAlpha = 0.92; ctx.fillStyle = '#22d3ee'; ctx.strokeStyle = pal.rollover; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(pGrip.x, pGrip.y, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+
+        const pRoll = project3D(vAdd(headPos, vScale(Bvec, rollLen)), basis, w, h);
+        if (pRoll) {
+          drawArrow2D(pHead.x, pHead.y, pRoll.x, pRoll.y, pal.rollover, 2.4, 9.5);
+          const absPhi = Math.abs(dPhi10Deg);
+          const phiTxt = absPhi >= 1.0 ? `ω‖ → rollover B̂ (Δφ ${absPhi.toFixed(0)}°)` : 'ω‖ → rollover B̂';
+          qBadge(pRoll.x, pRoll.y, pRoll.x + (pRoll.x - pHead.x) * 0.28, pRoll.y + (pRoll.y - pHead.y) * 0.28 - 10, phiTxt, pal.rollover, 10.5);
+        }
+      }
+
+      // Forward heading p̂ along T̂ (white/dark)
+      const fwdLen = data.fwdLen || (0.135 * (P.v0 / 0.80));
+      const pFwd = project3D(vAdd(headPos, vScale(T, fwdLen)), basis, w, h);
+      if (pFwd) drawArrow2D(pHead.x, pHead.y, pFwd.x, pFwd.y, pal.heading, 2.8, 10.5);
+
+      // Head centroid dot
+      ctx.save();
+      ctx.fillStyle = '#facc15'; ctx.strokeStyle = pal.heading; ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.arc(pHead.x, pHead.y, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Place all badges with guaranteed zero overlaps & subtle leader lines
+    placeAndDrawBadges(deferred, pHead, w, h, pal, keepOutR || 44);
+  }
+
+  // ---------- Live 2D Tunnel Cross-Section (N̂×B̂) ↔ Side-Cut (T̂×N̂) + 1D ρ Profile Card ----------
+  const SLICE_W = 58, SLICE_H = 40;
+  const sliceOff = document.createElement('canvas');
+  sliceOff.width = SLICE_W; sliceOff.height = SLICE_H;
+  const sliceOffCtx = sliceOff.getContext('2d');
+  const sliceImg = sliceOffCtx.createImageData(SLICE_W, SLICE_H);
+
+  function sampleTrilinCPU(buf, ch, vx, vy, vz) {
+    const fx = ((vx % N) + N) % N, fy = ((vy % N) + N) % N, fz = ((vz % N) + N) % N;
+    const x0 = Math.floor(fx), y0 = Math.floor(fy), z0 = Math.floor(fz);
+    const x1 = (x0 + 1) % N, y1 = (y0 + 1) % N, z1 = (z0 + 1) % N;
+    const tx = fx - x0, ty = fy - y0, tz = fz - z0;
+    const c000 = buf[atlasIdx(x0, y0, z0) + ch], c100 = buf[atlasIdx(x1, y0, z0) + ch];
+    const c010 = buf[atlasIdx(x0, y1, z0) + ch], c110 = buf[atlasIdx(x1, y1, z0) + ch];
+    const c001 = buf[atlasIdx(x0, y0, z1) + ch], c101 = buf[atlasIdx(x1, y0, z1) + ch];
+    const c011 = buf[atlasIdx(x0, y1, z1) + ch], c111 = buf[atlasIdx(x1, y1, z1) + ch];
+    const c00 = c000 + (c100 - c000) * tx, c10 = c010 + (c110 - c010) * tx;
+    const c01 = c001 + (c101 - c001) * tx, c11 = c011 + (c111 - c011) * tx;
+    return (c00 + (c10 - c00) * ty) * (1 - tz) + (c01 + (c11 - c01) * ty) * tz;
+  }
+
+  function samplePmagCPU(vx, vy, vz) {
+    const px = sampleTrilinCPU(diagP, 0, vx, vy, vz);
+    const py = sampleTrilinCPU(diagP, 1, vx, vy, vz);
+    const pz = sampleTrilinCPU(diagP, 2, vx, vy, vz);
+    return Math.hypot(px, py, pz);
+  }
+
+  function drawMiniArrow(c, x0, y0, x1, y1, color, lw = 1.8, hl = 6.5, dash = []) {
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+    if (len < 2.5) return;
+    const ux = dx / len, uy = dy / len, hw = hl * 0.48;
+    c.save();
+    c.strokeStyle = color; c.fillStyle = color; c.lineWidth = lw; c.lineCap = 'round';
+    c.setLineDash(dash);
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 - ux * hl * 0.65, y1 - uy * hl * 0.65); c.stroke();
+    c.setLineDash([]);
+    c.beginPath();
+    c.moveTo(x1, y1);
+    c.lineTo(x1 - ux * hl - uy * hw, y1 - uy * hl + ux * hw);
+    c.lineTo(x1 - ux * hl + uy * hw, y1 - uy * hl - ux * hw);
+    c.closePath(); c.fill();
+    c.restore();
+  }
+
+  function renderSliceCard(state, pal) {
+    if (!ui.showSlice) { sliceCard.classList.add('hidden'); return; }
+    sliceCard.classList.remove('hidden');
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = slicecv.clientWidth || 236, h = slicecv.clientHeight || 212;
+    const W = Math.max(1, Math.floor(w * dpr)), H = Math.max(1, Math.floor(h * dpr));
+    if (slicecv.width !== W || slicecv.height !== H) { slicecv.width = W; slicecv.height = H; }
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const h2d = 154;
+    const cx = w * 0.5, cy = h2d * 0.5;
+    const isBarrel = (ui.slicePlane === 'barrel');
+    sliceTitle.textContent = isBarrel ? 'Tunnel Cut · N̂×B̂' : 'Side Cut · T̂×N̂';
+
+    // 1. Background + 2D Field Image (real trilinear 3D PDE slice OR synchronized Technical Run slice!)
+    const data = sliceImg.data;
+    const bgR = pal.isLight ? 244 : 8, bgG = pal.isLight ? 247 : 13, bgB = pal.isLight ? 251 : 22;
+    const profN = 45;
+    const rhoProf = new Float32Array(profN);
+
+    if (state.isLive && glReady && live.peakP > 0.08) {
+      // REAL 3D GPU FIELD SLICE through (live.hx, live.hy, live.hz) along orthonormal (T̂, N̂, B̂)!
+      const spanU = 10.5, spanV = 7.2;
+      const axU = isBarrel ? vScale(live.N, -1) : live.T;
+      const axV = isBarrel ? live.B : live.N;
+      for (let py = 0; py < SLICE_H; py++) {
+        const vOff = (0.5 - (py + 0.5) / SLICE_H) * 2.0 * spanV;
+        for (let px = 0; px < SLICE_W; px++) {
+          const uOff = ((px + 0.5) / SLICE_W - 0.5) * 2.0 * spanU;
+          const vx = live.hx + axU[0] * uOff + axV[0] * vOff;
+          const vy = live.hy + axU[1] * uOff + axV[1] * vOff;
+          const vz = live.hz + axU[2] * uOff + axV[2] * vOff;
+          const rho = sampleTrilinCPU(diagM, 1, vx, vy, vz);
+          const pm  = samplePmagCPU(vx, vy, vz);
+          const drP = Math.max(0, Math.min(1, (rho - 1.0) / 0.36));
+          const drN = Math.max(0, Math.min(1, (1.0 - rho) / 0.20));
+          const fl  = Math.max(0, Math.min(1, (pm - 0.10) / 0.85));
+          let r = bgR, g = bgG, b = bgB;
+          if (pal.isLight) {
+            r += (6 - r) * drP * 0.72 + (147 - r) * drN * 0.65;
+            g += (182 - g) * drP * 0.72 + (51 - g) * drN * 0.65;
+            b += (212 - b) * drP * 0.72 + (234 - b) * drN * 0.65;
+            r += (234 - r) * fl * 0.92; g += (115 - g) * fl * 0.92; b += (12 - b) * fl * 0.92;
+          } else {
+            r += 26 * drP + 168 * drN;
+            g += 210 * drP + 58 * drN;
+            b += 240 * drP + 245 * drN;
+            r = r * (1 - fl * 0.72) + (255 * fl);
+            g = g * (1 - fl * 0.72) + (215 * fl);
+            b = b * (1 - fl * 0.72) + (75 * fl);
+          }
+          const idx = (py * SLICE_W + px) * 4;
+          data[idx]     = Math.max(0, Math.min(255, r));
+          data[idx + 1] = Math.max(0, Math.min(255, g));
+          data[idx + 2] = Math.max(0, Math.min(255, b));
+          data[idx + 3] = 255;
+        }
+      }
+      // Real 1D ρ cross-section across N̂ (left = +N̂ Drop, right = -N̂ Wall)
+      for (let i = 0; i < profN; i++) {
+        const s = ((i / (profN - 1)) * 2 - 1) * 10.5; // -10.5 (+N̂ left) -> +10.5 (-N̂ right)
+        const vx = live.hx - live.N[0] * s;
+        const vy = live.hy - live.N[1] * s;
+        const vz = live.hz - live.N[2] * s;
+        rhoProf[i] = sampleTrilinCPU(diagM, 1, vx, vy, vz);
+      }
+    } else {
+      // SYNCHRONIZED TECHNICAL RUN 3D ANALYTICAL 2D CROSS-SECTION!
+      const { freezeAmt, dropAmt, wallAmt, chillAmt } = state;
+      const wallPeak = 0.16 + 0.16 * Math.min(1.5, wallAmt);
+      for (let py = 0; py < SLICE_H; py++) {
+        const ny = (0.5 - (py + 0.5) / SLICE_H) * 2.0; // -1..+1 (up = +1)
+        for (let px = 0; px < SLICE_W; px++) {
+          const nx = ((px + 0.5) / SLICE_W - 0.5) * 2.0; // -1..+1 (right = +1)
+          let drP = 0, drN = 0, fl = 0;
+          if (isBarrel) {
+            // Barrel N̂×B̂: left (-nx) = purple drop cavity, right (+nx) = dense cyan outer slide-wall, center = golden core!
+            const rCore = Math.hypot(nx * 1.15, ny * 0.92);
+            fl = Math.exp(-rCore * rCore / 0.085);
+            // Purple drop cavity on left (+N̂)
+            const dDrop = Math.hypot((nx + 0.44) * 1.05, ny * 0.85);
+            drN = dropAmt * 0.85 * Math.exp(-dDrop * dDrop / 0.15);
+            // Dense cyan outer slide-wall crescent hugging right (-N̂) side!
+            const dWall = Math.hypot((nx - 0.44) * 1.12, ny * 0.62);
+            drP = Math.max(freezeAmt * 0.25, wallAmt * 0.88 + 0.22 * freezeAmt) * Math.exp(-dWall * dWall / 0.18);
+          } else {
+            // Side T̂×N̂: right (+nx) = ahead T̂, up (+ny) = inward +N̂ drop, down (-ny) = outer -N̂ slide-wall!
+            const rCore = Math.hypot(nx * 1.05, ny * 1.15);
+            fl = Math.exp(-rCore * rCore / 0.075);
+            // Fresh cyan freeze ahead (+T̂)
+            const dFrz = Math.hypot((nx - 0.50 * chillAmt) * 1.15, (ny + 0.08) * 1.10);
+            const frz = freezeAmt * 0.82 * Math.exp(-dFrz * dFrz / 0.10);
+            // Purple drop cavity on inner-front shoulder (+T̂, +N̂)
+            const dDrop = Math.hypot((nx - 0.18) * 1.0, (ny - 0.46) * 1.05);
+            drN = dropAmt * 0.85 * Math.exp(-dDrop * dDrop / 0.14);
+            // Outer cyan slide-wall behind & outside (-T̂, -N̂)
+            const dWall = Math.hypot((nx + 0.30) * 0.85, (ny + 0.44) * 1.15);
+            const wl = wallAmt * 0.82 * Math.exp(-dWall * dWall / 0.15);
+            drP = Math.min(1, frz + wl);
+          }
+          let r = bgR, g = bgG, b = bgB;
+          if (pal.isLight) {
+            r += (6 - r) * drP * 0.72 + (147 - r) * drN * 0.65;
+            g += (182 - g) * drP * 0.72 + (51 - g) * drN * 0.65;
+            b += (212 - b) * drP * 0.72 + (234 - b) * drN * 0.65;
+            r += (234 - r) * fl * 0.92; g += (115 - g) * fl * 0.92; b += (12 - b) * fl * 0.92;
+          } else {
+            r += 26 * drP + 168 * drN;
+            g += 210 * drP + 58 * drN;
+            b += 240 * drP + 245 * drN;
+            r = r * (1 - fl * 0.72) + (255 * fl);
+            g = g * (1 - fl * 0.72) + (215 * fl);
+            b = b * (1 - fl * 0.72) + (75 * fl);
+          }
+          const idx = (py * SLICE_W + px) * 4;
+          data[idx]     = Math.max(0, Math.min(255, r));
+          data[idx + 1] = Math.max(0, Math.min(255, g));
+          data[idx + 2] = Math.max(0, Math.min(255, b));
+          data[idx + 3] = 255;
+        }
+      }
+      for (let i = 0; i < profN; i++) {
+        const x = (i / (profN - 1)) * 2 - 1; // -1 (left Drop) -> +1 (right Wall)
+        const dip  = -0.14 * dropAmt * Math.exp(-((x + 0.44) ** 2) / 0.14);
+        const bump =  wallPeak * (0.30 * freezeAmt + 0.70 * Math.min(1.4, wallAmt + 0.25 * freezeAmt)) * Math.exp(-((x - 0.44) ** 2) / 0.15);
+        rhoProf[i] = 1.0 + dip + bump;
+      }
+    }
+
+    sliceOffCtx.putImageData(sliceImg, 0, 0);
+    sctx.save();
+    sctx.imageSmoothingEnabled = true;
+    sctx.drawImage(sliceOff, 0, 0, w, h2d);
+
+    // Subtle coordinate crosshair inside 2D slice
+    sctx.strokeStyle = pal.isLight ? 'rgba(15,23,42,0.12)' : 'rgba(148,163,184,0.14)';
+    sctx.lineWidth = 1; sctx.setLineDash([2, 3]);
+    sctx.beginPath();
+    sctx.moveTo(8, cy); sctx.lineTo(w - 8, cy);
+    sctx.moveTo(cx, 8); sctx.lineTo(cx, h2d - 8);
+    sctx.stroke(); sctx.setLineDash([]);
+
+    // 2. Crisp Instructional Vector Overlay on the 2D Slice!
+    sctx.font = '600 9.5px ui-monospace, monospace';
+    if (isBarrel) {
+      // BARREL VIEW (N̂×B̂): looking straight down the flow barrel — makes Topspin × Wall = B̂ Flick crystal-clear!
+      if (state.showSteer) drawMiniArrow(sctx, cx, cy, cx - 44, cy, pal.steer, 1.9, 6.5);
+      if (state.showRecoil) drawMiniArrow(sctx, cx, cy, cx + Math.min(46, 22 + 24 * Math.min(1.4, P.recoil / 0.45)), cy, pal.recoil, 1.8, 6);
+
+      const spinActive = state.showRoll && Math.abs(state.rollDir) > 0.01;
+      if (spinActive) {
+        const dir = Math.sign(state.rollDir); // +1 = flick UP (+B̂), -1 = flick DOWN (-B̂)
+        const spinR = 26;
+        // Animated curved violet topspin arrows circling the golden core!
+        // When dir > 0 (flick UP): clockwise so RIGHT edge (touching cyan wall!) moves DOWN ↓ -> wall kicks core UP ↑!
+        sctx.strokeStyle = pal.rollover; sctx.fillStyle = pal.rollover; sctx.lineWidth = 2.0; sctx.lineCap = 'round';
+        for (let k = 0; k < 2; k++) {
+          const a0 = ui.spinPhase * dir + k * Math.PI;
+          const a1 = a0 + dir * 2.15;
+          sctx.beginPath();
+          sctx.arc(cx, cy, spinR, a0, a1, dir < 0);
+          sctx.stroke();
+          // Arrowhead at end of curved arc
+          const ex = cx + Math.cos(a1) * spinR, ey = cy + Math.sin(a1) * spinR;
+          const tx = -Math.sin(a1) * dir, ty = Math.cos(a1) * dir;
+          const hl = 6.5, hw = 3.2;
+          sctx.beginPath();
+          sctx.moveTo(ex + tx * 2, ey + ty * 2);
+          sctx.lineTo(ex - tx * hl - ty * hw, ey - ty * hl + tx * hw);
+          sctx.lineTo(ex - tx * hl + ty * hw, ey - ty * hl - tx * hw);
+          sctx.closePath(); sctx.fill();
+        }
+        // Wall-grip shear contact spark on right cyan wall (+x side)!
+        const gx = cx + spinR, gy = cy;
+        sctx.fillStyle = '#22d3ee'; sctx.strokeStyle = pal.rollover; sctx.lineWidth = 1.6;
+        sctx.beginPath(); sctx.arc(gx, gy, 3.8, 0, Math.PI * 2); sctx.fill(); sctx.stroke();
+        // Tiny shear arrow on the cyan wall showing grip pushing opposite to flick
+        drawMiniArrow(sctx, gx + 7, gy - dir * 10, gx + 7, gy + dir * 12, '#22d3ee', 1.5, 5);
+        // Resulting bold violet B̂ rollover flick arrow!
+        const flickLen = Math.min(54, 34 + Math.abs(state.dPhi10Deg) * 1.1);
+        drawMiniArrow(sctx, cx, cy, cx, cy - dir * flickLen, pal.rollover, 2.3, 7.5);
+
+        sctx.fillStyle = pal.rollover; sctx.textAlign = 'left'; sctx.textBaseline = 'middle';
+        sctx.fillText(`B̂ flick`, cx + 6, cy - dir * (flickLen - 6));
+        sctx.fillStyle = pal.precursor; sctx.textAlign = 'right';
+        sctx.fillText('grip', w - 6, gy + dir * 18);
+      }
+
+      // Tail-view symbol ⊗ at center (p̂ heading INTO the screen)
+      sctx.fillStyle = '#facc15'; sctx.strokeStyle = pal.heading; sctx.lineWidth = 1.3;
+      sctx.beginPath(); sctx.arc(cx, cy, 5.2, 0, Math.PI * 2); sctx.fill(); sctx.stroke();
+      sctx.beginPath();
+      sctx.moveTo(cx - 2.6, cy - 2.6); sctx.lineTo(cx + 2.6, cy + 2.6);
+      sctx.moveTo(cx + 2.6, cy - 2.6); sctx.lineTo(cx - 2.6, cy + 2.6);
+      sctx.stroke();
+
+      // Corner orientation labels
+      sctx.textBaseline = 'top';
+      sctx.textAlign = 'left';  sctx.fillStyle = pal.rollover;  sctx.fillText('◀ Drop (+N̂)', 6, 5);
+      sctx.textAlign = 'right'; sctx.fillStyle = pal.precursor; sctx.fillText('Wall (−N̂) ▶', w - 6, 5);
+      sctx.textBaseline = 'bottom';
+      sctx.textAlign = 'left'; sctx.fillStyle = pal.muted; sctx.fillText('⊗ p̂ into page', 6, h2d - 4);
+      sctx.textAlign = 'right';
+      if (spinActive) {
+        sctx.fillStyle = pal.rollover;
+        sctx.fillText(`ω‖×wall → Δφ ${Math.abs(state.dPhi10Deg).toFixed(0)}°`, w - 6, h2d - 4);
+      } else {
+        sctx.fillStyle = pal.muted;
+        sctx.fillText('ω‖ = 0 → flat 0°', w - 6, h2d - 4);
+      }
+    } else {
+      // SIDE VIEW (T̂×N̂): bending plane matching 2D Kinematics Lab!
+      drawMiniArrow(sctx, cx, cy, cx + 42, cy, pal.heading, 2.0, 6.5);
+      if (state.chillAmt > 0.1) drawMiniArrow(sctx, cx, cy, cx + 62, cy, pal.precursor, 1.5, 5.5, [3, 2]);
+      if (state.showSteer) drawMiniArrow(sctx, cx, cy, cx, cy - 42, pal.steer, 1.9, 6.5);
+      if (state.showRecoil) drawMiniArrow(sctx, cx, cy, cx, cy + Math.min(44, 20 + 22 * Math.min(1.4, P.recoil / 0.45)), pal.recoil, 1.8, 6);
+      sctx.fillStyle = '#facc15'; sctx.strokeStyle = pal.heading; sctx.lineWidth = 1.3;
+      sctx.beginPath(); sctx.arc(cx, cy, 4.2, 0, Math.PI * 2); sctx.fill(); sctx.stroke();
+
+      sctx.textBaseline = 'top';
+      sctx.textAlign = 'left';  sctx.fillStyle = pal.steer;     sctx.fillText('▲ Drop (+N̂)', 6, 5);
+      sctx.textAlign = 'right'; sctx.fillStyle = pal.precursor; sctx.fillText('Ahead (+T̂) ▶', w - 6, 5);
+      sctx.textBaseline = 'bottom';
+      sctx.textAlign = 'left';  sctx.fillStyle = pal.recoil;    sctx.fillText('▼ Wall (−N̂)', 6, h2d - 4);
+      sctx.textAlign = 'right';
+      const climbing = state.showRoll && Math.abs(state.rollDir) > 0.01;
+      sctx.fillStyle = climbing ? pal.rollover : pal.muted;
+      sctx.fillText(climbing ? `⊙ B̂ out (Δφ ${Math.abs(state.dPhi10Deg).toFixed(0)}°)` : 'planar (Δφ 0°)', w - 6, h2d - 4);
+    }
+
+    // 3. Bottom 1D ρ Cross-Section Profile Strip (◀ Drop | Head | Wall ▶)
+    sctx.fillStyle = pal.isLight ? 'rgba(255,255,255,0.96)' : 'rgba(9,14,22,0.96)';
+    sctx.fillRect(0, h2d, w, h - h2d);
+    sctx.strokeStyle = pal.cardBorder; sctx.lineWidth = 1;
+    sctx.beginPath(); sctx.moveTo(0, h2d + 0.5); sctx.lineTo(w, h2d + 0.5); sctx.stroke();
+
+    const pTop = h2d + 14, pBot = h - 13, pL = 10, pR = w - 10, pW = pR - pL, pH = pBot - pTop;
+    let rMin = 1.0, rMax = 1.0;
+    for (let i = 0; i < profN; i++) { if (rhoProf[i] < rMin) rMin = rhoProf[i]; if (rhoProf[i] > rMax) rMax = rhoProf[i]; }
+    const lo = Math.min(0.84, rMin - 0.02), hi = Math.max(1.24, rMax + 0.03);
+    const yOf = (r) => pBot - ((r - lo) / (hi - lo)) * pH;
+    const y1 = yOf(1.0);
+
+    // Baseline ρ = 1.00
+    sctx.strokeStyle = pal.isLight ? 'rgba(15,23,42,0.25)' : 'rgba(148,163,184,0.32)';
+    sctx.lineWidth = 1; sctx.setLineDash([3, 2]);
+    sctx.beginPath(); sctx.moveTo(pL, y1); sctx.lineTo(pR, y1); sctx.stroke();
+    sctx.setLineDash([]);
+
+    // Fill purple below ρ=1 and cyan above ρ=1
+    for (let pass = 0; pass < 2; pass++) {
+      sctx.beginPath();
+      for (let i = 0; i < profN; i++) {
+        const x = pL + (i / (profN - 1)) * pW;
+        const rVal = pass === 0 ? Math.min(1.0, rhoProf[i]) : Math.max(1.0, rhoProf[i]);
+        const y = yOf(rVal);
+        if (i === 0) sctx.moveTo(x, y1);
+        sctx.lineTo(x, y);
+      }
+      sctx.lineTo(pR, y1); sctx.closePath();
+      sctx.fillStyle = pass === 0 ? 'rgba(168, 85, 247, 0.38)' : 'rgba(34, 211, 238, 0.36)';
+      sctx.fill();
+    }
+
+    // Crisp 1D ρ curve
+    sctx.strokeStyle = pal.text; sctx.lineWidth = 1.4;
+    sctx.beginPath();
+    for (let i = 0; i < profN; i++) {
+      const x = pL + (i / (profN - 1)) * pW, y = yOf(rhoProf[i]);
+      if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+    }
+    sctx.stroke();
+
+    // Head marker at center
+    sctx.strokeStyle = '#facc15'; sctx.lineWidth = 1.1; sctx.setLineDash([2, 2]);
+    sctx.beginPath(); sctx.moveTo(cx, pTop - 2); sctx.lineTo(cx, pBot + 1); sctx.stroke();
+    sctx.setLineDash([]);
+
+    // Header & footer labels for 1D profile
+    sctx.font = '600 8.5px ui-monospace, monospace';
+    sctx.textBaseline = 'top';
+    sctx.textAlign = 'left';  sctx.fillStyle = pal.muted; sctx.fillText('ρ across N̂', 6, h2d + 3);
+    sctx.textAlign = 'right'; sctx.fillStyle = pal.text;  sctx.fillText(`${rMin.toFixed(2)}–${rMax.toFixed(2)}`, w - 6, h2d + 3);
+    sctx.textBaseline = 'bottom';
+    sctx.textAlign = 'left';   sctx.fillStyle = pal.rollover;  sctx.fillText('◀ Drop', 6, h - 2);
+    sctx.textAlign = 'center'; sctx.fillStyle = '#eab308';     sctx.fillText('Head', cx, h - 2);
+    sctx.textAlign = 'right';  sctx.fillStyle = pal.precursor; sctx.fillText('Wall ▶', w - 6, h - 2);
+    sctx.restore();
+  }
+
+  // ---------- Clean 4-Stage Interactive 3D Technical Run ----------
+  function computeTech3DParams() {
+    const Rvox = Math.max(3.2, Math.min(9.5,
+      4.6 * Math.pow(P.v0 / 0.80, 1.30) * Math.pow(6.5 / P.kRho, 0.72) * (1.0 + 0.98 * (0.45 - P.recoil))
+    ));
+    // Generous teaching radius filling ~55% of viewport cleanly
+    const Rbox = Math.max(0.16, Math.min(0.31, (Rvox / 4.6) * 0.235));
+    // Unmistakable vertical 3D corkscrew pitch proportional to Topspin k_mag (0 = dead-flat horizontal circle!)
+    const pitchSlope = P.kMag * 0.42;
+    const spdV = P.v0 * DT;
+    const dTheta10Deg = (spdV / Rvox) * 10 * 180 / Math.PI;
+    const helixFactor = Math.abs(pitchSlope) / (1.0 + pitchSlope * pitchSlope);
+    const dPhi10Deg = dTheta10Deg * helixFactor * 1.45;
+    const betaNorm = Math.max(0, Math.min(1.6, P.recoil / 0.45));
+    return { Rvox, Rbox, pitchSlope, dTheta10Deg, dPhi10Deg, betaNorm };
+  }
+
+  function renderTechnical3D(w, h, pal) {
+    const tp = computeTech3DParams();
+    const { Rvox, Rbox, pitchSlope, dTheta10Deg, dPhi10Deg, betaNorm } = tp;
+    const sCurve = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
+    const tb = ui.techT;
+
+    let stage = 1;
+    if (tb >= 6.8) stage = 4;
+    else if (tb >= 4.4) stage = 3;
+    else if (tb >= 2.2) stage = 2;
+
+    const chillAmt  = sCurve((tb - 0.30) / 1.45);
+    const freezeAmt = sCurve((tb - 2.25) / 1.80);
+    const dropAmt   = sCurve((tb - 2.55) / 1.65);
+    const wallAmt   = sCurve((tb - 4.50) / 1.75) * betaNorm;
+    const steerAmt  = sCurve((tb - 4.30) / 1.60);
+    const climbAmt  = sCurve((tb - 6.75) / 1.50);
+
+    const hasSpin = Math.abs(P.kMag) > 0.03;
+    const yBase = hasSpin ? -0.24 * Math.sign(P.kMag) : 0.0;
+    let headPos, T, Nvec, Bvec, phi = 0;
+    const trail = [];
+
+    if (tb < 4.4) {
+      const f = sCurve(tb / 4.2) * 0.90;
+      const zStart = 0.34;
+      headPos = [Rbox, yBase, zStart * (1 - f)];
+      T = [0, 0, -1];
+      Nvec = [-1, 0, 0];
+      Bvec = [0, 1, 0];
+      for (let i = 0; i <= 18; i++) trail.push([Rbox, yBase, zStart * (1 - (i / 18) * f)]);
+    } else {
+      const tOrb = tb - 4.4;
+      const omegaVis = 0.95 * (4.6 / Rvox);
+      const ramp = 0.9;
+      phi = tOrb < ramp ? omegaVis * (0.5 * tOrb * tOrb / ramp) : omegaVis * (0.5 * ramp + (tOrb - ramp));
+      const activeSlope = pitchSlope * climbAmt;
+      const totalRise = phi * activeSlope * Rbox;
+      const maxSpan = 0.44;
+      const scrollY = hasSpin
+        ? Math.sign(P.kMag) * Math.max(0, Math.abs(totalRise) - maxSpan)
+        : 0;
+      const helixPt = (a) => {
+        const yRaw = yBase + Math.max(0, a) * activeSlope * Rbox - scrollY;
+        return [Rbox * Math.cos(a), yRaw, -Rbox * Math.sin(a)];
+      };
+      headPos = helixPt(phi);
+      const dPt = [-Rbox * Math.sin(phi), activeSlope * Rbox, -Rbox * Math.cos(phi)];
+      T = vNorm(dPt);
+      Nvec = [-Math.cos(phi), 0, Math.sin(phi)];
+      Bvec = vNorm(vCross(T, Nvec));
+
+      const arcSpan = Math.min(phi, Math.PI * 3.8);
+      const nPts = 120;
+      for (let i = 0; i <= nPts; i++) {
+        const a = phi - arcSpan + (i / nPts) * arcSpan;
+        trail.push(helixPt(a));
+      }
+    }
+
+    cam.target = [0, 0, 0];
+    const basis = getCameraBasis();
+
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+    drawBoxWireframe(basis, w, h, pal, 0.44, true);
+
+    // Subtle vertical corkscrew climb axis & pitch guide when spinning in Stage 4!
+    if (ui.showAngles && hasSpin && stage >= 4) {
+      const pBot = project3D([0, -0.34, 0], basis, w, h);
+      const pTop = project3D([0, 0.34, 0], basis, w, h);
+      if (pBot && pTop) {
+        ctx.save();
+        ctx.strokeStyle = pal.rollover; ctx.globalAlpha = 0.28; ctx.lineWidth = 1.15; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(pBot.x, pBot.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
+        // Faint helical cylinder silhouette rings at top & bottom to anchor 3D depth!
+        ctx.strokeStyle = pal.wire; ctx.globalAlpha = 0.55; ctx.lineWidth = 0.9; ctx.setLineDash([2, 4]);
+        for (const yy of [-0.24, 0.20]) {
+          ctx.beginPath();
+          for (let i = 0; i <= 40; i++) {
+            const a = (i / 40) * Math.PI * 2;
+            const pr = project3D([Rbox * Math.cos(a), yy, -Rbox * Math.sin(a)], basis, w, h);
+            if (pr) { if (i === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y); }
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 1. 3D VOLUME / LOCALIZED 3-PART TRAVELING PACKET
+    if (ui.showVolume) {
+      const reachDist = 0.165 * (P.vA / 4.2);
+
+      // (a) Curved thawing outer cyan 3D compaction wake + tapered F1 slide-wall sheath behind head!
+      if (stage >= 3 && trail.length > 5) {
+        const nWake = Math.min(36, trail.length - 1);
+        const startI = trail.length - 1;
+        for (let step = nWake; step >= 1; step--) {
+          const i = startI - step;
+          const pt = trail[i];
+          const u = step / nWake;
+          const radOut = vNorm([pt[0], 0, pt[2]]);
+          const wPos = vAdd(pt, vScale(radOut, 0.058 + 0.022 * wallAmt));
+          const pr = project3D(wPos, basis, w, h);
+          if (!pr) continue;
+          const thaw = Math.exp(-u * 2.4) * (0.25 + 0.75 * Math.min(1, u * 5));
+          const spoilerBoost = (u < 0.52) ? (1.0 + 0.80 * wallAmt * Math.sin((u / 0.52) * Math.PI)) : 1.0;
+          const rPx = Math.max(5, (0.032 + 0.018 * wallAmt) * spoilerBoost * pr.scale);
+          const g = ctx.createRadialGradient(pr.x, pr.y, 1, pr.x, pr.y, rPx);
+          const alpha = Math.min(0.42, (0.20 + 0.16 * wallAmt) * thaw);
+          const rgb = pal.isLight ? '6, 182, 212' : '34, 211, 238';
+          g.addColorStop(0, `rgba(${rgb}, ${alpha.toFixed(3)})`);
+          g.addColorStop(1, `rgba(${rgb}, 0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(pr.x, pr.y, rPx, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // (b) Slender glowing golden 3D flow jet right behind the head!
+      if (trail.length > 3) {
+        const nJet = Math.min(18, trail.length - 1);
+        ctx.save(); ctx.lineCap = 'round';
+        for (let s = nJet; s >= 1; s--) {
+          const pa = project3D(trail[trail.length - 1 - s], basis, w, h);
+          const pb = project3D(trail[trail.length - s], basis, w, h);
+          if (!pa || !pb) continue;
+          const frac = 1 - s / nJet;
+          ctx.strokeStyle = pal.isLight ? `rgba(234, 88, 12, ${(0.20 + 0.72 * frac * frac).toFixed(3)})` : `rgba(250, 204, 21, ${(0.22 + 0.75 * frac * frac).toFixed(3)})`;
+          ctx.lineWidth = (2.5 + 8.5 * frac * frac);
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // (c) Depth-sorted 3 core lobes of the localized 3-part traveling packet!
+      const lobes = [];
+      if (freezeAmt > 0.02 && chillAmt > 0.1) {
+        const fPos = vAdd(headPos, vScale(T, reachDist * chillAmt));
+        lobes.push({ type: 'freeze', pos: fPos, rad: 0.068 * (1 - 0.16 * freezeAmt), amt: freezeAmt });
+      }
+      if (dropAmt > 0.02) {
+        const dPos = vAdd(headPos, vAdd(vScale(T, 0.042), vScale(Nvec, 0.095)));
+        lobes.push({ type: 'drop', pos: dPos, rad: 0.074 * (0.65 + 0.35 * dropAmt), amt: dropAmt });
+      }
+      lobes.push({ type: 'flow', pos: headPos, rad: 0.052, amt: 1.0 });
+
+      const projLobes = lobes
+        .map(l => ({ ...l, pr: project3D(l.pos, basis, w, h) }))
+        .filter(l => l.pr)
+        .sort((a, b) => b.pr.z - a.pr.z);
+
+      for (const l of projLobes) {
+        const rPx = Math.max(9, l.rad * l.pr.scale);
+        ctx.save();
+        if (l.type === 'freeze') {
+          if (stage === 2) {
+            ctx.strokeStyle = pal.precursor; ctx.globalAlpha = 0.52; ctx.lineWidth = 1.25; ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.arc(l.pr.x, l.pr.y, rPx * 1.40, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+            for (let m = 0; m < 6; m++) {
+              const a = (m / 6) * Math.PI * 2 + 0.3;
+              drawArrow2D(l.pr.x + Math.cos(a) * rPx * 1.48, l.pr.y + Math.sin(a) * rPx * 1.48,
+                l.pr.x + Math.cos(a) * rPx * 0.90, l.pr.y + Math.sin(a) * rPx * 0.90, pal.precursor, 1.3, 5.5);
+            }
+          }
+          const g = ctx.createRadialGradient(l.pr.x - rPx * 0.25, l.pr.y - rPx * 0.25, 1, l.pr.x, l.pr.y, rPx);
+          g.addColorStop(0, pal.isLight ? 'rgba(6, 182, 212, 0.72)' : 'rgba(103, 232, 249, 0.80)');
+          g.addColorStop(0.62, 'rgba(14, 165, 233, 0.34)');
+          g.addColorStop(1, 'rgba(14, 165, 233, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(l.pr.x, l.pr.y, rPx, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = pal.precursor; ctx.globalAlpha = 0.84 * l.amt; ctx.lineWidth = 1.45;
+          ctx.beginPath(); ctx.arc(l.pr.x, l.pr.y, rPx * 0.66, 0, Math.PI * 2); ctx.stroke();
+        } else if (l.type === 'drop') {
+          const g = ctx.createRadialGradient(l.pr.x, l.pr.y, 1, l.pr.x, l.pr.y, rPx);
+          g.addColorStop(0, pal.isLight ? 'rgba(147, 51, 234, 0.56)' : 'rgba(192, 132, 252, 0.76)');
+          g.addColorStop(0.58, 'rgba(147, 51, 234, 0.32)');
+          g.addColorStop(1, 'rgba(147, 51, 234, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(l.pr.x, l.pr.y, rPx, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = pal.rollover; ctx.globalAlpha = 0.90 * l.amt; ctx.lineWidth = 1.45; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.arc(l.pr.x, l.pr.y, rPx * 0.68, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          const g = ctx.createRadialGradient(l.pr.x, l.pr.y, 1, l.pr.x, l.pr.y, rPx);
+          if (!pal.isLight) {
+            g.addColorStop(0, 'rgba(255, 252, 224, 0.98)');
+            g.addColorStop(0.45, 'rgba(250, 204, 21, 0.76)');
+            g.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          } else {
+            g.addColorStop(0, 'rgba(234, 88, 12, 0.94)');
+            g.addColorStop(0.50, 'rgba(245, 158, 11, 0.58)');
+            g.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          }
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(l.pr.x, l.pr.y, rPx, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 2. Crisp 3D Frenet–Serret Force, Curvature R, Turn Δθ & Torsion Δφ Overlay
+    draw3DFrenetOverlay({
+      headPos, T, Nvec, Bvec,
+      reachVec: chillAmt > 0.05 ? vScale(T, 0.165 * (P.vA / 4.2) * chillAmt) : null,
+      steerLen: 0.145 * steerAmt,
+      recoilLen: 0.140 * Math.min(1.4, wallAmt),
+      rollLen: (stage >= 4 ? (0.145 * Math.sign(P.kMag) * Math.min(1.2, 0.55 + Math.abs(P.kMag) * 0.65) * climbAmt) : 0),
+      fwdLen: 0.135 * (P.v0 / 0.80),
+      Rbox, Rvox,
+      dTheta10Deg: dTheta10Deg * steerAmt,
+      dPhi10Deg: dPhi10Deg * climbAmt,
+      trail,
+      showSteer: stage >= 3,
+      showRecoil: stage >= 3 && P.recoil > 0.01,
+      showRoll: stage >= 4 && hasSpin,
+      showCircle: stage >= 3,
+      spinR: 0.068,
+      sliceHalf: 0.115,
+      keepOutR: 46
+    }, basis, w, h, pal);
+
+    // Sync floating 2D Tunnel Cross-Section / Side-Cut Card
+    renderSliceCard({
+      isLive: false,
+      chillAmt, freezeAmt, dropAmt, wallAmt,
+      showSteer: stage >= 3,
+      showRecoil: stage >= 3 && P.recoil > 0.01,
+      showRoll: stage >= 4 && hasSpin,
+      rollDir: hasSpin ? Math.sign(P.kMag) : 0,
+      dPhi10Deg: dPhi10Deg * climbAmt
+    }, pal);
+
+    // 3. Clickable 4-stage progress pills at top-center
+    const stageTitles = [
+      '1. Push & Chill Ahead',
+      '2. Freeze Ahead → Drop',
+      '3. Slip + 3D Slide-Wall',
+      '4. 3D Corkscrew Climb'
+    ];
+    const stageTimes = [1.4, 3.6, 5.8, 12.6];
+    ui.stagePills = [];
+    ctx.save();
+    ctx.font = '600 10.5px ui-sans-serif, system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    const gap = 8;
+    const widths = stageTitles.map(t => ctx.measureText(t).width + 16);
+    const totalW = widths.reduce((a, b) => a + b, 0) + gap * (stageTitles.length - 1);
+    let sx = (w - totalW) * 0.5, sy = 42;
+    stageTitles.forEach((lbl, i) => {
+      const act = (i + 1 === stage), done = (i + 1 < stage);
+      const bw = widths[i], bh = 20;
+      ui.stagePills.push({ x: sx, y: sy - bh * 0.5, w: bw, h: bh, t: stageTimes[i] });
+      ctx.fillStyle = act ? 'rgba(2, 132, 199, 0.24)' : pal.cardBg;
+      ctx.strokeStyle = act ? '#38bdf8' : pal.cardBorder;
+      ctx.lineWidth = act ? 1.2 : 0.8;
+      ctx.beginPath(); ctx.roundRect(sx, sy - bh * 0.5, bw, bh, 99); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = act ? pal.text : (done ? '#34d399' : pal.muted);
+      ctx.textAlign = 'center'; ctx.fillText(lbl, sx + bw * 0.5, sy);
+      sx += bw + gap;
+    });
+    ctx.restore();
+
+    const desc = [
+      '1/4 · Forward Push & Compaction Wave (a₁)',
+      '2/4 · Freeze Ahead (ρ>1) → Edge Drop Cavity (ρ<1)',
+      '3/4 · Slip into Cavity + Outer Slide-Wall Banks Turn',
+      Math.abs(P.kMag) < 0.03 ? '4/4 · Planar 3D Loop (k_mag=0 → Δφ=0°)' : '4/4 · 3D Corkscrew Climb (Topspin Torsion Δφ)'
+    ][stage - 1];
+    hudLeft.textContent = `Technical Run 3D · ${desc}`;
+    hudRight.textContent = `Ideal 3D · R=${Rvox.toFixed(1)}v · Δθ=${dTheta10Deg.toFixed(0)}°/10t · Δφ=${(dPhi10Deg * (stage >= 4 ? 1 : 0)).toFixed(0)}°/10t · β=${P.recoil.toFixed(2)}`;
+  }
+
+  // ---------- Main Draw Loop ----------
+  function draw() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = hudcv.clientWidth, h = hudcv.clientHeight;
+    const W = Math.max(1, Math.floor(w * dpr)), H = Math.max(1, Math.floor(h * dpr));
+    if (hudcv.width !== W || hudcv.height !== H) { hudcv.width = W; hudcv.height = H; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const pal = getPalette();
+
+    if (ui.mode === 'tech') {
+      glcv.style.visibility = 'hidden';
+      renderTechnical3D(w, h, pal);
+    } else {
+      glcv.style.visibility = 'visible';
+      renderWebGLVolume(pal.isLight);
+      ctx.clearRect(0, 0, w, h);
+      const basis = getCameraBasis();
+      drawBoxWireframe(basis, w, h, pal, 0.5, false);
+
+      if (live.peakP > 0.08) {
+        const headBox = voxToBox(live.hx, live.hy, live.hz);
+        const reachBox = vScale(live.aReach, 1.0 / N);
+        const steerMag = vLen(live.fSteer);
+        const dTheta10 = Math.abs(live.dThetaPerStep * 10 * 180 / Math.PI);
+        const dPhi10 = live.dPhiPerStep * 10 * 180 / Math.PI;
+        const rollSign = Math.abs(dPhi10) >= 0.8 ? Math.sign(dPhi10) : Math.sign(P.kMag);
+        draw3DFrenetOverlay({
+          headPos: headBox,
+          T: live.T, Nvec: live.N, Bvec: live.B,
+          reachVec: vLen(reachBox) > 0.012 ? vScale(vNorm(reachBox), Math.max(0.085, vLen(reachBox) * 1.4)) : null,
+          steerLen: Math.min(0.11, Math.max(0.072, steerMag * 0.72)),
+          recoilLen: P.recoil > 0.01 ? Math.min(0.105, Math.max(0.065, steerMag * 0.65 * (P.recoil / 0.45))) : 0,
+          rollLen: Math.abs(P.kMag) > 0.02 ? (rollSign * Math.min(0.095, 0.055 + Math.abs(dPhi10) * 0.0028)) : 0,
+          fwdLen: 0.082 * (P.v0 / 0.80),
+          Rbox: live.R / N, Rvox: live.R,
+          dTheta10Deg: dTheta10, dPhi10Deg: dPhi10,
+          trail: live.trail,
+          showSteer: live.t >= 8 && steerMag > 0.006,
+          showRecoil: live.t >= 8 && P.recoil > 0.01 && steerMag > 0.006,
+          showRoll: live.t >= 16 && Math.abs(P.kMag) > 0.02,
+          showCircle: live.t >= 18,
+          spinR: 0.044,
+          sliceHalf: 0.085,
+          keepOutR: 72
+        }, basis, w, h, pal);
+
+        renderSliceCard({
+          isLive: true,
+          chillAmt: 1.0, freezeAmt: 1.0, dropAmt: 1.0, wallAmt: P.recoil / 0.45,
+          showSteer: live.t >= 8 && steerMag > 0.006,
+          showRecoil: live.t >= 8 && P.recoil > 0.01 && steerMag > 0.006,
+          showRoll: live.t >= 16 && Math.abs(P.kMag) > 0.02,
+          rollDir: Math.abs(P.kMag) > 0.02 ? rollSign : 0,
+          dPhi10Deg: dPhi10
+        }, pal);
+      } else {
+        renderSliceCard({
+          isLive: true, chillAmt: 0, freezeAmt: 0, dropAmt: 0, wallAmt: 0,
+          showSteer: false, showRecoil: false, showRoll: false, rollDir: 0, dPhi10Deg: 0
+        }, pal);
+      }
+
+      const dTheta10 = Math.abs(live.dThetaPerStep * 10 * 180 / Math.PI);
+      const dPhi10 = Math.abs(live.dPhiPerStep * 10 * 180 / Math.PI);
+      hudLeft.textContent = `Live 64³ 3D PDE · t = ${live.t} · vox = ${live.vox}`;
+      hudRight.textContent = `mean(ρ)=${live.meanRho.toFixed(5)} · R=${live.R.toFixed(1)}v · Δθ=${dTheta10.toFixed(0)}°/10t · Δφ=${dPhi10.toFixed(0)}°/10t`;
+    }
+  }
+
+  // ---------- Controls ----------
+  function detectPreset() {
+    for (const [k, p] of Object.entries(PRESETS)) {
+      if (Math.abs(P.v0 - p.v0) < 0.005 && Math.abs(P.recoil - p.recoil) < 0.01 &&
+          Math.abs(P.kMag - p.kMag) < 0.02 && Math.abs(P.kRho - p.kRho) < 0.05) return k;
+    }
+    return null;
+  }
+  function styleToggle(btn, act) {
+    btn.className = act
+      ? 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+      : 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]';
+  }
+  function syncUI() {
+    modeBtns.forEach(b => {
+      const act = b.dataset.mode === ui.mode;
+      b.className = act
+        ? 'mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+        : 'mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85';
+    });
+    const ap = detectPreset();
+    presetBtns.forEach(b => {
+      const act = b.dataset.preset === ap;
+      b.className = act
+        ? 'pbtn px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)]/20 text-[var(--foreground)] font-medium'
+        : 'pbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+    });
+    btnPlay.textContent = ui.playing ? 'Pause' : 'Play';
+    btnPlay.className = ui.playing
+      ? 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+      : 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]';
+    btnSpeed.textContent = `⚡${ui.spf}×`;
+    styleToggle(btnOrbit, ui.autoOrbit);
+    styleToggle(btnVolume, ui.showVolume);
+    styleToggle(btnForces, ui.showForces);
+    styleToggle(btnAngles, ui.showAngles);
+    styleToggle(btnSlice, ui.showSlice);
+    btnSliceBarrel.className = ui.slicePlane === 'barrel'
+      ? 'px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+      : 'px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+    btnSliceSide.className = ui.slicePlane === 'side'
+      ? 'px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+      : 'px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+
+    slV0.value = P.v0.toFixed(2); valV0.textContent = P.v0.toFixed(2);
+    slBeta.value = P.recoil.toFixed(2); valBeta.textContent = P.recoil.toFixed(2);
+    slKmag.value = P.kMag.toFixed(2); valKmag.textContent = P.kMag.toFixed(2);
+    slKr.value = P.kRho.toFixed(1); valKr.textContent = P.kRho.toFixed(1);
+  }
+
+  function applyPreset(key) {
+    const p = PRESETS[key]; if (!p) return;
+    Object.assign(P, p);
+    ui.techT = 0.0;
+    ui.playing = true;
+    seedLive3D();
+    syncUI();
+    draw();
+  }
+
+  function stepManual() {
+    ui.playing = false;
+    if (ui.mode === 'tech') {
+      if (ui.techT < 1.5) ui.techT = 1.6;
+      else if (ui.techT < 3.7) ui.techT = 3.8;
+      else if (ui.techT < 5.9) ui.techT = 6.0;
+      else if (ui.techT < 12.2) ui.techT = 12.6;
+      else ui.techT += 1.8;
+    } else {
+      for (let i = 0; i < 8; i++) stepLive3D();
+      sampleLiveDiagnostics();
+    }
+    syncUI(); draw();
+  }
+
+  modeBtns.forEach(b => b.addEventListener('click', () => {
+    ui.mode = b.dataset.mode;
+    if (ui.mode === 'tech') { ui.techT = 0.0; cam.target = [0, 0, 0]; cam.dist = 0.96; cam.pitch = 0.28; }
+    else { cam.dist = 0.52; cam.pitch = 0.28; if (live.t === 0) { seedLive3D(); sampleLiveDiagnostics(); } }
+    ui.playing = true;
+    syncUI(); draw();
+  }));
+  presetBtns.forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  btnPlay.addEventListener('click', () => { ui.playing = !ui.playing; syncUI(); });
+  btnStep.addEventListener('click', stepManual);
+  btnReplay.addEventListener('click', () => { ui.techT = 0.0; seedLive3D(); ui.playing = true; syncUI(); draw(); });
+  btnSpeed.addEventListener('click', () => { ui.spf = ui.spf === 2 ? 4 : (ui.spf === 4 ? 8 : 2); syncUI(); });
+  btnOrbit.addEventListener('click', () => { ui.autoOrbit = !ui.autoOrbit; syncUI(); });
+  btnVolume.addEventListener('click', () => { ui.showVolume = !ui.showVolume; syncUI(); draw(); });
+  btnForces.addEventListener('click', () => { ui.showForces = !ui.showForces; syncUI(); draw(); });
+  btnAngles.addEventListener('click', () => { ui.showAngles = !ui.showAngles; syncUI(); draw(); });
+  btnSlice.addEventListener('click', () => { ui.showSlice = !ui.showSlice; syncUI(); draw(); });
+  btnSliceBarrel.addEventListener('click', () => { ui.slicePlane = 'barrel'; syncUI(); draw(); });
+  btnSliceSide.addEventListener('click', () => { ui.slicePlane = 'side'; syncUI(); draw(); });
+
+  const onSlider = () => {
+    P.v0 = parseFloat(slV0.value); P.recoil = parseFloat(slBeta.value);
+    P.kMag = parseFloat(slKmag.value); P.kRho = parseFloat(slKr.value);
+    syncUI(); draw();
+  };
+  slV0.addEventListener('input', onSlider); slBeta.addEventListener('input', onSlider);
+  slKmag.addEventListener('input', onSlider); slKr.addEventListener('input', onSlider);
+
+  // Orbit drag + zoom + clickable stage pills
+  let dragging = false, moved = false, lx = 0, ly = 0;
+  hudcv.addEventListener('mousedown', e => { dragging = true; moved = false; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener('mouseup', e => {
+    if (dragging && !moved && ui.mode === 'tech') {
+      const rect = hudcv.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      for (const pill of ui.stagePills) {
+        if (mx >= pill.x && mx <= pill.x + pill.w && my >= pill.y && my <= pill.y + pill.h) {
+          ui.techT = pill.t; draw(); break;
+        }
+      }
+    }
+    dragging = false;
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    if (Math.hypot(dx, dy) > 2) moved = true;
+    cam.yaw += dx * 0.008;
+    cam.pitch = Math.max(-1.45, Math.min(1.45, cam.pitch + dy * 0.008));
+    lx = e.clientX; ly = e.clientY;
+    if (!ui.playing) draw();
+  });
+  hudcv.addEventListener('wheel', e => {
+    e.preventDefault();
+    cam.dist = Math.max(0.30, Math.min(2.4, cam.dist + e.deltaY * 0.0010));
+    if (!ui.playing) draw();
+  }, { passive: false });
+
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'Space') { e.preventDefault(); ui.playing = !ui.playing; syncUI(); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); stepManual(); }
+    else if (e.key === 'r' || e.key === 'R') { ui.techT = 0.0; seedLive3D(); ui.playing = true; syncUI(); draw(); }
+    else if (e.key === 'o' || e.key === 'O') { ui.autoOrbit = !ui.autoOrbit; syncUI(); }
+    else if (e.key === 's' || e.key === 'S') { ui.showSlice = !ui.showSlice; syncUI(); draw(); }
+  });
+
+  const btnTheme = document.getElementById('btnTheme');
+  btnTheme.addEventListener('click', () => {
+    const isLight = document.documentElement.classList.toggle('light');
+    btnTheme.textContent = isLight ? '☾ Dark' : '☀ Light';
+    draw();
+  });
+
+  // ---------- Main Animation Loop ----------
+  seedLive3D();
+  syncUI();
+  let lastNow = null, liveFrame = 0;
+  function tick(now) {
+    if (lastNow === null) lastNow = now;
+    const dtSec = Math.max(0, Math.min(0.05, (now - lastNow) / 1000));
+    lastNow = now;
+    if (ui.playing) {
+      if (ui.autoOrbit && !dragging) cam.yaw += dtSec * 0.24;
+      ui.spinPhase = (ui.spinPhase + dtSec * (1.8 + Math.abs(P.kMag) * 2.2)) % (Math.PI * 2);
+      if (ui.mode === 'tech') {
+        ui.techT += dtSec * (0.34 * ui.spf);
+      } else if (glReady) {
+        for (let i = 0; i < ui.spf; i++) stepLive3D();
+        if (++liveFrame % 3 === 0) sampleLiveDiagnostics();
+      }
+    }
+    draw();
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
