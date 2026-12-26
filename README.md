@@ -6,6 +6,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 - **NEW Breakthrough — 3D Clean Isotropic Compaction-Drop Spirals (`3d-compaction-drop.html` — `64³ Fast` / `80³` / `96³` WebGL2, Zero Iceblob, Zero Grid Cross):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop.html
   - *Sidenote — Earlier `96³` First Draft (`3d-compaction-drop-draft1.html` — Raw `splat27` Backup):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop-draft1.html
 - **2D Mass-Conserving Compaction-Drop Lab (`2d-compaction-drop.html` — Exact Mass-Conserved Compaction + Contraction Drop Spirals):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-compaction-drop.html
+- **NEW — 2D Compaction-Drop Kinematics &amp; Angle Lab (`2d-forward-slip.html` — Clean 4-Stage `Technical Run` Default + Real PDE Vector/Angle/Profile Overlay):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-forward-slip.html
 - **Core Continuum Foundation — 2D Forward-Chilling Momentum Medium (`forward-chill.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html
 - **Core Continuum Baseline — 3D Forward-Chilling Momentum Medium (`3d-chill.html` — 64³ WebGL2 Freezing-the-Medium Testbed / Open Negative Result):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html
 - **Exploratory 3D Mockup Sidesteps *(not the core freezing-the-medium model — archived live for comparison)*:**
@@ -43,7 +44,8 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 6. [Conceptual Origin: Compression Pyramid vs. Fluid Dent](#6-conceptual-origin-compression-pyramid-vs-fluid-dent)
 7. [3D and 2D Kinematic Deflection Visualizers](#7-3d-and-2d-kinematic-deflection-visualizers)
    - [3D Deflection Spirals](#3d-deflection-spirals)
-   - [2D Deflection Cascade Foundation](#2d-deflection-cascade-foundation)
+   - [2D Compaction-Drop Kinematics &amp; Angle Lab (`2d-forward-slip.html`)](#2d-compaction-drop-kinematics--angle-lab-2d-forward-sliphtml)
+   - [2D Deflection Cascade Foundation (Legacy Backward-Deflection)](#2d-deflection-cascade-foundation-legacy-backward-deflection)
 8. [Next Phase: Open Physics Questions](#8-next-phase-open-physics-questions)
 9. [Addendum: Development Process and Attribution](#9-addendum-development-process-and-attribution)
 
@@ -500,12 +502,12 @@ In every ring geometry, the `45°` specular deflections (`i = 2`) bounce symmetr
 
 <p align="center">
   <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-forward-slip.html" target="_blank" rel="noopener">
-    <img src="assets/2d-forward-slip-kinematics.png" alt="2D Compaction-Drop Kinematics & Angle Lab showing live smooth density isolines, forward freeze reach, -grad(rho) steer, Newton-3 slide-wall recoil, osculating radius R, turn angle, and 1D density cross-section" width="430" />
-    <img src="assets/2d-forward-slip-phases.png" alt="2D Compaction-Drop Phase I, Phase II, and Phase III side-by-side real-physics breakdown" width="430" />
+    <img src="assets/2d-technical-run-steady.png" alt="2D Compaction-Drop Kinematics & Angle Lab default Technical Run showing the 4-stage traveling 3-part packet, outer slide-wall spoiler, live angles, and 1D density profile" width="430" />
+    <img src="assets/2d-forward-slip-kinematics.png" alt="2D Compaction-Drop Kinematics & Angle Lab Single Loop real PDE mode with smooth density isolines, forward freeze reach, -grad(rho) steer, Newton-3 slide-wall recoil, osculating radius R, turn angle, and 1D density cross-section" width="430" />
   </a>
 </p>
 
-Unlike the legacy `45°` backward-deflection schematic below, `2d-forward-slip.html` runs the **actual mass-conserving 1-stage Compaction-Drop 2D PDE (`mean(ρ) = 1.00000`, zero obstacles, pure single curved push)** smoothly zoomed and contoured onto the active loop, with toggleable live kinematic overlays built for teaching and measuring real turning angles:
+Unlike the legacy `45°` backward-deflection schematic below, `2d-forward-slip.html` opens on a clean 4-stage **`Technical Run`** *(default)* paired side-by-side with the **actual mass-conserving 1-stage Compaction-Drop 2D PDE (`Single Loop` &amp; `Phase I · II · III`, `mean(ρ) = 1.00000`, zero obstacles, pure single curved push)** smoothly zoomed and contoured onto the active loop, with toggleable live kinematic overlays built for teaching and measuring real turning angles:
 
 - **`Field`:** Smooth bilinear density field ($\rho > 1$ cyan compacted rim &amp; outer slide-wall, $\rho < 1$ purple drop cavity) with marching-squares isolines.
 - **`Forces`:** Live flow heading ($\hat{\mathbf{p}}$), dashed cyan forward compaction reach (`freeze ahead`), emerald transverse steering ($-\nabla_\perp\rho$), and equal-and-opposite rose-red Newton-3 **`slide-wall`** recoil ($-\beta\mathbf{F}$).
@@ -513,12 +515,12 @@ Unlike the legacy `45°` backward-deflection schematic below, `2d-forward-slip.h
 - **`ρ-Profile`:** Live 1D density cross-section (`◀ Drop | Head | Wall ▶`) slicing straight across the moving head, showing the head riding directly on the downhill density slope from the **outer cyan wall** into the **inner purple drop cavity**.
 - **`Single Loop`, `Phase I · II · III` &amp; `Technical Run` + 5 teaching presets:** Instant A/B comparisons between **`Balanced Loop`** ($R \approx 4.7\text{–}5.7$, $\Delta\theta \approx 22^\circ/10t$), **`No Spoiler (β=0)`** ($R \approx 8.0$, $\Delta\theta \approx 11^\circ/10t$ — outer recoil arrow disappears), **`Fast Push (v₀↑)`**, **`Slow Tight (v₀↓)`**, and **`Weak Steer (k_ρ↓)`**, in both Dark and Light themes.
 
-#### Clean Animated Technical Run (`Technical Run` Tab — Traveling 3-Part Packet)
+#### Clean Animated Technical Run (`Technical Run` Default — Traveling 3-Part Packet &amp; Phase I · II · III)
 
 <p align="center">
   <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-forward-slip.html" target="_blank" rel="noopener">
-    <img src="assets/2d-technical-run-steady.png" alt="Technical Run 4/4 Balanced Loop showing traveling 3-part packet with fresh cyan freeze ahead, localized purple drop cavity on inner-front shoulder, thawing outer cyan rim & F1 slide-wall spoiler, thawed neutral center, and synced 1D density profile" width="430" />
     <img src="assets/2d-technical-run-nospoiler.png" alt="Technical Run 4/4 No Spoiler (beta=0) showing the outer F1 slide-wall disappearing while turn radius widens from 5.5c to 7.9c" width="430" />
+    <img src="assets/2d-forward-slip-phases.png" alt="2D Compaction-Drop Phase I, Phase II, and Phase III side-by-side real-physics breakdown" width="430" />
   </a>
 </p>
 

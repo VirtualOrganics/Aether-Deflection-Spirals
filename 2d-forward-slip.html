@@ -52,9 +52,9 @@
     <!-- Mode, Teaching Presets & Playback Bar -->
     <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
       <div class="flex flex-wrap items-center gap-1" id="modeBar">
-        <button data-mode="single" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Single Loop</button>
+        <button data-mode="tech" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium" title="Clean idealized technical animation of the 4-stage Compaction-Drop cycle">Technical Run</button>
+        <button data-mode="single" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">Single Loop</button>
         <button data-mode="phases" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">Phase I · II · III</button>
-        <button data-mode="tech" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Clean idealized technical animation of the 4-stage Compaction-Drop cycle">Technical Run</button>
         <span class="mx-1 h-4 w-px bg-[var(--card-border)] hidden sm:inline-block"></span>
         <div class="flex flex-wrap items-center gap-1" id="presetBar">
           <button data-preset="balanced" class="pbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Self-sustaining forward-slip loop (v₀=0.85, β=0.45, k_ρ=5.5)">Balanced Loop</button>
@@ -160,7 +160,7 @@
   };
 
   const ui = {
-    mode: 'single',    // 'single' | 'phases' | 'tech'
+    mode: 'tech',      // 'tech' (default) | 'single' | 'phases'
     playing: true,
     stepsPerFrame: 2,
     showField: true,
