@@ -494,7 +494,26 @@ In every ring geometry, the `45°` specular deflections (`i = 2`) bounce symmetr
 | **`Space`** | Pause / resume cascade &amp; auto-orbit (manual drag-orbit still works while paused) |
 | **`H`** | Show / hide canvas HUD pills for clean viewing or capture |
 
-### 2D Deflection Cascade Foundation
+### 2D Compaction-Drop Kinematics &amp; Angle Lab (`2d-forward-slip.html`)
+
+**Live interactive teaching &amp; angle lab:** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-forward-slip.html
+
+<p align="center">
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-forward-slip.html" target="_blank" rel="noopener">
+    <img src="assets/2d-forward-slip-kinematics.png" alt="2D Compaction-Drop Kinematics & Angle Lab showing live smooth density isolines, forward freeze reach, -grad(rho) steer, Newton-3 slide-wall recoil, osculating radius R, turn angle, and 1D density cross-section" width="430" />
+    <img src="assets/2d-forward-slip-phases.png" alt="2D Compaction-Drop Phase I, Phase II, and Phase III side-by-side real-physics breakdown" width="430" />
+  </a>
+</p>
+
+Unlike the legacy `45°` backward-deflection schematic below, `2d-forward-slip.html` runs the **actual mass-conserving 1-stage Compaction-Drop 2D PDE (`mean(ρ) = 1.00000`, zero obstacles, pure single curved push)** smoothly zoomed and contoured onto the active loop, with toggleable live kinematic overlays built for teaching and measuring real turning angles:
+
+- **`Field`:** Smooth bilinear density field ($\rho > 1$ cyan core &amp; outer slide-wall, $\rho < 1$ purple drop groove) with marching-squares isolines.
+- **`Forces`:** Live flow heading ($\hat{\mathbf{p}}$), dashed cyan forward compaction reach (`freeze ahead`), emerald transverse steering ($-\nabla_\perp\rho$), and equal-and-opposite rose-red Newton-3 **`slide-wall`** recoil ($-\beta\mathbf{F}$).
+- **`Angles & R`:** Continuous head trail, dashed straight inertial tangent, amber turn sector ($\Delta\theta$ per 10 steps), and dashed osculating circle with live measured radius $R$.
+- **`ρ-Profile`:** Live 1D density cross-section slicing straight across the moving head, showing the flow riding inside the **purple low-density valley** trapped between the **inner cyan core peak** and the **outer cyan slide-wall peak**.
+- **`Single Loop` &amp; `Phase I · II · III` + 5 teaching presets:** Instant A/B comparisons between **`Balanced Loop`** ($R \approx 4.7\text{–}5.7$, $\Delta\theta \approx 22^\circ/10t$), **`No Spoiler (β=0)`** ($R \approx 8.0$, $\Delta\theta \approx 11^\circ/10t$ — outer recoil arrow disappears), **`Fast Push (v₀↑)`**, **`Slow Tight (v₀↓)`**, and **`Weak Steer (k_ρ↓)`**, in both Dark and Light themes.
+
+### 2D Deflection Cascade Foundation (Legacy Backward-Deflection)
 
 **Live 2D app:** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d.html
 
