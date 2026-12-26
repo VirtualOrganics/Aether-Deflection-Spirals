@@ -276,6 +276,10 @@ For the first time in 3D, a **single clean push into completely quiet, uniform r
 > - **2D → 3D (the physics shift):** In 2D, compacting the medium only had to carve a flat groove and one outer "spoiler" wall to bend the flow into a circle. In 3D, a packet has an extra dimension to leak away into — so instead of a flat bank, the push compacts a dense shrinking ball ahead (`ρ > 1`), exact mass conservation opens a low-density cavity (`ρ < 1`) right behind/above it, and the slipping flow compacts the surrounding resting walls back around itself from all sides like a **self-carved tunnel**. A slight initial curve breaks symmetry and locks that tunnel-digging into a compact, solo **3D loop or climbing corkscrew** (distinct from 3D fluid eddies or space-filling reaction–diffusion scroll sheets) — starting from completely empty resting medium (`C ≡ 0, ρ ≡ 1`), with zero obstacles, zero fluid pressure, and zero built-in spin.
 > - **The key technical breakthrough:** Earlier 3D drafts either smeared the flow into blurry blobs (excess numerical diffusion) or locked onto ugly Cartesian `+`/`X` grid crosses (1D axis-split transport + 6-face density fluxes). Switching the entire 3D engine to **4th-order isotropic 26-link Zalesak FCT** paired with **exact pairwise 26-link mass-conserving `ρ`** kept the packet razor-compact (`~50–100` voxels) while making every 3D direction behave identically — so an off-axis oblique orbit turns the exact same angle as an XY one (`1,928°` vs `1,928°`), and a straight round push stays cleanly circular.
 
+<p align="center">
+  <img src="assets/3d-compaction-drop-mechanism.png" alt="3D Compaction-Drop Spirals Mechanism Diagram: I. 2D Flat Spoiler to 3D Self-Carved Tunnel, II. Asymmetric Recoil to 3D Corkscrew, III. Clean 26-Link Isotropy and Solo 3D Packet vs. Scroll Wave" width="880" />
+</p>
+
 ### What It Does &amp; Why It Actually Spirals in 3D
 
 Every turn is driven strictly by the same local Mass-Conserving Compaction-Drop physics introduced in 2D — **zero hardcoded angles, zero spin term (`u × ∇ρ = 0`), zero obstacle seeded ahead**:
