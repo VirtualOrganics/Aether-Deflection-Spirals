@@ -208,7 +208,7 @@
 
   <div class="eq-box">
     &part;&rho;/&part;t = &nabla;&middot;(D<sub>&rho;</sub>&nabla;&rho; &minus; &rho;(1&minus;&rho;/&rho;<sub>max</sub>)(&chi;&nabla;C &minus; &beta;F<sub>steer</sub>))<br>
-    Advect: Fused 26-link Iso FCT &middot; RGBA32F
+    Steer: &minus;&nabla;<sub>&perp;</sub>&rho; + k<sub>mag</sub>(&ucirc;&middot;&omega;)(&ucirc;&times;&nabla;&rho;) + k<sub>lamb</sub>(&omega;&times;&ucirc;)
   </div>
 
   <div>
@@ -223,12 +223,12 @@
   <div>
     <div class="section-title">Clean Zero-Iceblob Presets</div>
     <div class="presets" id="presetGrid">
-      <button data-preset="b4_xy" class="btn-gold active">&#10024; B4 &middot; 3D Loop (XY)</button>
-      <button data-preset="b4_helix">&#127744; B4 &middot; Pitched 3D Climb</button>
+      <button data-preset="topspin_cork" class="btn-gold active">&#127744; Topspin Corkscrew</button>
+      <button data-preset="drill_bit" class="btn-gold">&#9889; Drill Bit (Hi-Spin)</button>
+      <button data-preset="wide_arch">&#127754; Wide 3D Arch (R=4)</button>
+      <button data-preset="b4_xy">&#10024; B4 &middot; 3D Loop (XY)</button>
       <button data-preset="b4_obl">B4 &middot; Oblique 3D Orbit</button>
-      <button data-preset="b4_tight">B4 &middot; Tight Drop Loop</button>
       <button data-preset="iso_round">&#9711; Isotropy &middot; Round Push</button>
-      <button data-preset="twin_orbit">&#9889; Twin &middot; Counter Pair</button>
     </div>
   </div>
 
@@ -295,6 +295,18 @@
       <div class="slider-row">
         <div class="slider-head"><span>Drop Diffusion D<sub>&rho;</sub></span><span class="slider-val" id="valDr">0.24</span></div>
         <input type="range" id="slDr" min="0.14" max="0.36" step="0.02" value="0.24">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Topspin Rollover k<sub>mag</sub></span><span class="slider-val" id="valKmag">0.50</span></div>
+        <input type="range" id="slKmag" min="-1.50" max="2.00" step="0.05" value="0.50">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Vortex Lamb k<sub>lamb</sub></span><span class="slider-val" id="valKlamb">0.00</span></div>
+        <input type="range" id="slKlamb" min="0.00" max="0.60" step="0.05" value="0.00">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Thaw Memory &tau;<sub>C</sub></span><span class="slider-val" id="valTauC">14.0</span></div>
+        <input type="range" id="slTauC" min="6.0" max="30.0" step="1.0" value="14.0">
       </div>
       <div class="slider-row">
         <div class="slider-head"><span>Newton-3 Recoil &beta;</span><span class="slider-val" id="valRec">0.45</span></div>
@@ -428,6 +440,21 @@
       acc += W13[k] * (fetchV(t, v + D13[k]) + fetchV(t, v - D13[k]) - 2.0 * c0);
     }
     return acc;
+  }
+  vec3 curl27P(sampler2D t, ivec3 v) {
+    vec3 p[27]; int k = 0;
+    for (int dz = -1; dz <= 1; dz++)
+      for (int dy = -1; dy <= 1; dy++)
+        for (int dx = -1; dx <= 1; dx++)
+          p[k++] = fetchV(t, v + ivec3(dx, dy, dz)).xyz;
+    const float wF = 2.0/9.0, wE = 1.0/18.0, wC = 1.0/72.0;
+    vec3 dpdx = wF*(p[14]-p[12]) + wE*((p[17]-p[15])+(p[11]-p[9])+(p[23]-p[21])+(p[5]-p[3]))
+              + wC*((p[26]-p[24])+(p[20]-p[18])+(p[8]-p[6])+(p[2]-p[0]));
+    vec3 dpdy = wF*(p[16]-p[10]) + wE*((p[17]-p[11])+(p[15]-p[9])+(p[25]-p[19])+(p[7]-p[1]))
+              + wC*((p[26]-p[20])+(p[24]-p[18])+(p[8]-p[2])+(p[6]-p[0]));
+    vec3 dpdz = wF*(p[22]-p[4])  + wE*((p[23]-p[5])+(p[21]-p[3])+(p[25]-p[7])+(p[19]-p[1]))
+              + wC*((p[26]-p[8])+(p[24]-p[6])+(p[20]-p[2])+(p[18]-p[0]));
+    return vec3(dpdy.z - dpdz.y, dpdz.x - dpdx.z, dpdx.y - dpdy.x);
   }`;
 
   // 1. FUSED precursor decay+source + isotropic 27-tap gather splat (saves 3 full GPU passes/step on L1, 6 on L2!)
@@ -604,7 +631,7 @@
     oOut = vec4(m0.x, m0.y - uDtR * divJ, 0.0, 0.0);
   }`;
 
-  // 7. Pure -grad(rho) steering + braking + Hold + Newton-3 recoil (MRT)
+  // 7. Pure -grad(rho) steering + coordinate-free Magnus topspin rollover + Hold + Newton-3 recoil (MRT)
   const FS_P_STEER = ATLAS_HDR + `
   uniform sampler2D uP;
   uniform sampler2D uM;
@@ -613,6 +640,8 @@
   uniform float uHold;
   uniform float uMTh;
   uniform int uWorkReg;
+  uniform float uKMag;
+  uniform float uKLamb;
   uniform float uDt;
   layout(location = 0) out vec4 oP;
   layout(location = 1) out vec4 oF;
@@ -629,6 +658,20 @@
     vec3 g = uKRho * grad27R(uM, v, 1);
     float uG = dot(u, g);
     vec3 st = -(g - uG * u);
+
+    // Coordinate-free, mirror-symmetric 3D topspin rollover (zero built-in left/right bias!)
+    if (abs(uKMag) > 1e-5 || abs(uKLamb) > 1e-5) {
+      vec3 om = curl27P(uP, v);
+      if (abs(uKMag) > 1e-5) {
+        float h = dot(u, om);
+        float hSat = h / (1.0 + 0.5 * abs(h));
+        st += uKMag * hSat * cross(u, g);
+      }
+      if (abs(uKLamb) > 1e-5) {
+        st += uKLamb * cross(om, u);
+      }
+    }
+
     vec3 un = u + st * uDt;
     float ulen = length(un); if (ulen > 1e-7) un /= ulen;
 
@@ -652,9 +695,9 @@
   out vec4 oOut;
   void main() {
     ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
-    float tr = fetchV(uTrail, v).x * 0.994;
+    float tr = fetchV(uTrail, v).x * 0.9965;
     float m = length(fetchV(uP, v).xyz);
-    tr = max(tr, smoothstep(0.42, 0.78, m));
+    tr = max(tr, smoothstep(0.40, 0.76, m));
     oOut = vec4(tr, 0.0, 0.0, 0.0);
   }`;
 
@@ -981,42 +1024,43 @@
   gl.bindVertexArray(vao);
 
   const PRESETS = {
-    b4_xy: {
-      srcMode: 1, workReg: 1, alphaP: 0.80, hold: 2.10, mTh: 0.140, kComp: 1.40,
-      chi: 0.95, kRho: 6.5, diffR: 0.24, recoil: 0.45, exp: 1.25, seed: 'arc_xy', pitchZ: 0.0,
-      camYaw: 0.35, camPitch: 0.32, camDist: 0.96
+    topspin_cork: {
+      srcMode: 1, workReg: 1, alphaP: 0.80, hold: 2.16, mTh: 0.140, kComp: 1.25, tauC: 14.0,
+      chi: 0.95, kRho: 6.5, diffR: 0.24, recoil: 0.45, kMag: 0.50, kLamb: 0.00, swirl0: 0.00,
+      exp: 1.25, seed: 'arc_pitch', pitchZ: 0.35, camYaw: 0.52, camPitch: 0.30, camDist: 1.04
     },
-    b4_helix: {
-      srcMode: 1, workReg: 1, alphaP: 0.80, hold: 2.22, mTh: 0.140, kComp: 1.40,
-      chi: 0.95, kRho: 6.5, diffR: 0.24, recoil: 0.45, exp: 1.20, seed: 'arc_pitch', pitchZ: 0.35,
-      camYaw: 0.58, camPitch: 0.36, camDist: 1.05
+    drill_bit: {
+      srcMode: 1, workReg: 1, alphaP: 0.80, hold: 2.16, mTh: 0.140, kComp: 1.25, tauC: 14.0,
+      chi: 0.95, kRho: 6.5, diffR: 0.24, recoil: 0.45, kMag: 1.50, kLamb: 0.00, swirl0: 0.25,
+      exp: 1.25, seed: 'arc_pitch', pitchZ: 0.35, camYaw: 0.40, camPitch: 0.34, camDist: 1.06
+    },
+    wide_arch: {
+      srcMode: 1, workReg: 1, alphaP: 0.80, hold: 2.14, mTh: 0.140, kComp: 1.10, tauC: 20.0,
+      chi: 0.95, kRho: 4.2, diffR: 0.24, recoil: 0.45, kMag: 0.90, kLamb: 0.35, swirl0: 0.25,
+      exp: 1.20, seed: 'arc_pitch', pitchZ: 0.30, camYaw: 0.60, camPitch: 0.34, camDist: 1.12
+    },
+    b4_xy: {
+      srcMode: 1, workReg: 1, alphaP: 0.80, hold: 2.10, mTh: 0.140, kComp: 1.40, tauC: 9.0,
+      chi: 0.95, kRho: 6.5, diffR: 0.24, recoil: 0.45, kMag: 0.00, kLamb: 0.00, swirl0: 0.00,
+      exp: 1.25, seed: 'arc_xy', pitchZ: 0.0, camYaw: 0.35, camPitch: 0.32, camDist: 0.96
     },
     b4_obl: {
-      srcMode: 1, workReg: 1, alphaP: 0.80, hold: 2.24, mTh: 0.140, kComp: 1.40,
-      chi: 0.95, kRho: 6.5, diffR: 0.24, recoil: 0.45, exp: 1.20, seed: 'arc_obl', pitchZ: 0.0,
-      camYaw: 0.72, camPitch: 0.44, camDist: 1.06
-    },
-    b4_tight: {
-      srcMode: 1, workReg: 1, alphaP: 0.75, hold: 2.25, mTh: 0.140, kComp: 1.40,
-      chi: 0.95, kRho: 6.5, diffR: 0.24, recoil: 0.45, exp: 1.25, seed: 'arc_xy', pitchZ: 0.0,
-      camYaw: 0.35, camPitch: 0.32, camDist: 0.96
+      srcMode: 1, workReg: 1, alphaP: 0.80, hold: 2.24, mTh: 0.140, kComp: 1.40, tauC: 9.0,
+      chi: 0.95, kRho: 6.5, diffR: 0.24, recoil: 0.45, kMag: 0.00, kLamb: 0.00, swirl0: 0.00,
+      exp: 1.20, seed: 'arc_obl', pitchZ: 0.0, camYaw: 0.72, camPitch: 0.44, camDist: 1.06
     },
     iso_round: {
-      srcMode: 0, workReg: 1, alphaP: 0.80, hold: 2.00, mTh: 0.140, kComp: 1.50,
-      chi: 0.90, kRho: 6.0, diffR: 0.24, recoil: 0.45, exp: 0.85, seed: 'round', pitchZ: 0.0,
-      camYaw: 0.0, camPitch: 1.46, camDist: 1.25
-    },
-    twin_orbit: {
-      srcMode: 1, workReg: 1, alphaP: 0.80, hold: 2.14, mTh: 0.140, kComp: 1.40,
-      chi: 0.95, kRho: 6.5, diffR: 0.24, recoil: 0.45, exp: 1.20, seed: 'twin', pitchZ: 0.0,
-      camYaw: 0.45, camPitch: 0.38, camDist: 1.18
+      srcMode: 0, workReg: 1, alphaP: 0.80, hold: 2.00, mTh: 0.140, kComp: 1.50, tauC: 9.0,
+      chi: 0.90, kRho: 6.0, diffR: 0.24, recoil: 0.45, kMag: 0.00, kLamb: 0.00, swirl0: 0.00,
+      exp: 0.85, seed: 'round', pitchZ: 0.0, camYaw: 0.0, camPitch: 1.46, camDist: 1.25
     }
   };
 
   const P = Object.assign({
-    preset: 'b4_xy', view: 0, style: 0, palette: 0, showTrail: 1, orbit: 1, cut: 1.00, spf: 8,
-    v0: 0.80, vA: 4.2, tauA: 0.95, tauC: 9.0, cvarP: 0.16, cvarA: 0.20, rhoCap: 1.60, dRhoF: 0.55
-  }, PRESETS.b4_xy);
+    preset: 'topspin_cork', view: 0, style: 0, palette: 0, showTrail: 1, orbit: 1, cut: 1.00, spf: 8,
+    v0: 0.80, vA: 4.2, tauA: 0.95, tauC: 14.0, cvarP: 0.16, cvarA: 0.20, rhoCap: 1.60, dRhoF: 0.55,
+    kMag: 0.50, kLamb: 0.00, swirl0: 0.00
+  }, PRESETS.topspin_cork);
 
   let playing = true, simT = 0;
   let camYaw = P.camYaw, camPitch = P.camPitch, camDist = P.camDist;
@@ -1031,26 +1075,34 @@
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, AW, AH, gl.RGBA, gl.FLOAT, data);
   }
 
-  function addCurvedPush(arr, cx, cy, cz, e1, e2, e3, bendSign = 1.0, pitchZ = 0.0) {
+  function addCurvedPush(arr, cx, cy, cz, e1, e2, e3, bendSign = 1.0, pitchZ = 0.0, swirl0 = 0.0) {
     for (let kz = -8; kz <= 8; kz++) for (let ky = -8; ky <= 8; ky++) for (let kx = -8; kx <= 8; kx++) {
       const lx = kx * e1[0] + ky * e1[1] + kz * e1[2];
       const ly = kx * e2[0] + ky * e2[1] + kz * e2[2];
       const lz = kx * e3[0] + ky * e3[1] + kz * e3[2];
-      let bestQ = 99, bestS = 0;
+      let bestQ = 99, bestS = 0, bx = 0, by = 0, bz = 0;
       for (let si = -16; si <= 16; si++) {
         const st = si * 0.25, xc = -0.08 * bendSign * st * st, yc = st, zc = pitchZ * st;
         const d2 = (lx - xc) * (lx - xc) + (ly - yc) * (ly - yc) + (lz - zc) * (lz - zc);
-        if (d2 < bestQ) { bestQ = d2; bestS = st; }
+        if (d2 < bestQ) { bestQ = d2; bestS = st; bx = xc; by = yc; bz = zc; }
       }
       const q = bestQ / (2.0 * 1.7 * 1.7);
       if (q < 6.0) {
         let tx = -0.16 * bendSign * bestS, ty = 1.0, tz = pitchZ;
         const tn = Math.hypot(tx, ty, tz); tx /= tn; ty /= tn; tz /= tn;
+        let vx = tx, vy = ty, vz = tz;
+        if (Math.abs(swirl0) > 1e-4) {
+          const rx = lx - bx, ry = ly - by, rz = lz - bz;
+          vx += swirl0 * (ty * rz - tz * ry);
+          vy += swirl0 * (tz * rx - tx * rz);
+          vz += swirl0 * (tx * ry - ty * rx);
+          const vn = Math.hypot(vx, vy, vz) || 1; vx /= vn; vy /= vn; vz /= vn;
+        }
         const w = 1.40 * Math.exp(-q);
         const k = atlasIdx(cx + kx, cy + ky, cz + kz);
-        arr[k]     += w * (tx * e1[0] + ty * e2[0] + tz * e3[0]);
-        arr[k + 1] += w * (tx * e1[1] + ty * e2[1] + tz * e3[1]);
-        arr[k + 2] += w * (tx * e1[2] + ty * e2[2] + tz * e3[2]);
+        arr[k]     += w * (vx * e1[0] + vy * e2[0] + vz * e3[0]);
+        arr[k + 1] += w * (vx * e1[1] + vy * e2[1] + vz * e3[1]);
+        arr[k + 2] += w * (vx * e1[2] + vy * e2[2] + vz * e3[2]);
       }
     }
   }
@@ -1079,7 +1131,7 @@
       addCurvedPush(bufP, c - 8, c - 3, c - 2, [1,0,0], [0,1,0], [0,0,1], 1.0, 0.0);
       addCurvedPush(bufP, c + 8, c + 3, c + 2, [-1,0,0], [0,-1,0], [0,0,1], 1.0, 0.0);
     } else {
-      addCurvedPush(bufP, c, c - 2, c, [1,0,0], [0,1,0], [0,0,1], 1.0, P.pitchZ || 0.0);
+      addCurvedPush(bufP, c, c - 2, c, [1,0,0], [0,1,0], [0,0,1], 1.0, P.pitchZ || 0.0, P.swirl0 || 0.0);
     }
 
     uploadTex(pairP.t[0], bufP); uploadTex(pairP.t[1], bufP); pairP.i = 0;
@@ -1195,6 +1247,8 @@
     gl.uniform1f(gl.getUniformLocation(prPSteer, 'uHold'), P.hold);
     gl.uniform1f(gl.getUniformLocation(prPSteer, 'uMTh'), P.mTh);
     gl.uniform1i(gl.getUniformLocation(prPSteer, 'uWorkReg'), P.workReg);
+    gl.uniform1f(gl.getUniformLocation(prPSteer, 'uKMag'), P.kMag);
+    gl.uniform1f(gl.getUniformLocation(prPSteer, 'uKLamb'), P.kLamb);
     gl.uniform1f(gl.getUniformLocation(prPSteer, 'uDt'), DT);
     drawQuad(); pairP.swap();
 
@@ -1330,6 +1384,9 @@
     setSl('slChi',   'valChi',   P.chi, 2);
     setSl('slKr',    'valKr',    P.kRho, 1);
     setSl('slDr',    'valDr',    P.diffR, 2);
+    setSl('slKmag',  'valKmag',  P.kMag, 2);
+    setSl('slKlamb', 'valKlamb', P.kLamb, 2);
+    setSl('slTauC',  'valTauC',  P.tauC, 1);
     setSl('slRec',   'valRec',   P.recoil, 2);
     setSl('slCut',   'valCut',   P.cut, 2);
     setSl('slExp',   'valExp',   P.exp, 2);
@@ -1390,7 +1447,8 @@
   };
   bindSl('slSpf', 'spf'); bindSl('slAlpha', 'alphaP'); bindSl('slHold', 'hold');
   bindSl('slMth', 'mTh'); bindSl('slKc', 'kComp');     bindSl('slChi', 'chi');
-  bindSl('slKr', 'kRho'); bindSl('slDr', 'diffR');     bindSl('slRec', 'recoil');
+  bindSl('slKr', 'kRho'); bindSl('slDr', 'diffR');     bindSl('slKmag', 'kMag');
+  bindSl('slKlamb', 'kLamb'); bindSl('slTauC', 'tauC'); bindSl('slRec', 'recoil');
   bindSl('slCut', 'cut'); bindSl('slExp', 'exp');
 
   let dragging = false, lx = 0, ly = 0;
@@ -1424,8 +1482,8 @@
   const initRes = parseInt(qs.get('res') || '64', 10);
   allocateGrid(RES_CONFIGS[initRes] ? initRes : 64);
   P.spf = RES_CONFIGS[N].defSpf;
-  const initPreset = qs.get('preset') || 'b4_xy';
-  loadPreset(PRESETS[initPreset] ? initPreset : 'b4_xy');
+  const initPreset = qs.get('preset') || 'topspin_cork';
+  loadPreset(PRESETS[initPreset] ? initPreset : 'topspin_cork');
   if (qs.has('style')) P.style = parseInt(qs.get('style'), 10);
   if (qs.has('view')) P.view = parseInt(qs.get('view'), 10) || 0;
   if (qs.has('trail')) P.showTrail = parseInt(qs.get('trail'), 10);

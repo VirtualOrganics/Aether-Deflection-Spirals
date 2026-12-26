@@ -323,12 +323,19 @@ Replacing the entire 3D engine with a **clean, strictly 4th-order isotropic foun
 
 - **Speed &amp; crispness upgrades:** Precursor decay+source is fused directly into `splat27` (cutting `3` full passes/step on `L1`, `6` on `L2` with bit-for-bit identical physics), empty quiet `ρ ≡ 1` space is ray-skipped at `2.2×` stride, **`Render: Crisp Rim (S)`** adds local gradient Fresnel glass-rim shading (toggleable to **`Soft Glow`**), and a live **Grid Resolution selector** switches instantly between **`64³ Fast`** *(default at `8` steps/frame for immediate, fast spiraling action)*, **`80³ Balanced`**, and **`96³ Wide`**.
 - **Included verified presets (all starting at `C ≡ 0, ρ ≡ 1`):**
-  - **`✨ B4 · 3D Loop (XY)` *(default)*:** Compact `~88`-voxel curving head completing `9+` continuous monotonic loops (`+3,246°`) with winding cyan wake, purple drop cap, and orange 3D orbit trail (`T`).
-  - **`🌀 B4 · Pitched 3D Climb`:** Out-of-plane pitched flick (`pitch = 0.35`) that organically tilts and climbs across `Z` while curving (`1,933°`).
-  - **`B4 · Oblique 3D Orbit`:** Arbitrary 3D diagonal `(0.58, 0.72, 0.38)` launch verifying angle-independent `1,928°` turning.
-  - **`B4 · Tight Drop Loop`:** Slightly stronger smoothing (`α = 0.75, H = 2.25`) deepening the purple contraction drop (`ρ` down to `0.81`).
-  - **`◯ Isotropy · Round Push`:** Pure straight axisymmetric push proving smooth circular symmetry and zero `+`/`X` grid cross.
-  - **`⚡ Twin · Counter Pair` &amp; `⚡ Flick (F)`:** Launches twin counter-curving pushes in empty space, or tosses fresh curved flicks live into the 3D volume.
+  - **`🌀 Topspin Corkscrew` *(default, `k_mag = 0.50`, zero initial swirl, `τ_C = 14`)*:** Adds coordinate-free, mirror-symmetric Magnus wall-rollover (`k_mag · (û · ω) · (û × ∇ρ)`, zero built-in left/right bias) — the first bend generates its own local helicity `û · (∇ × p)` and locks into a razor-sharp `~48–52`-voxel solo 5-turn helical drill with a vivid violet nose cavity.
+  - **`⚡ Drill Bit (Hi-Spin)`** *(`k_mag = 1.50, τ_C = 14`)*: Launches a crisp 6-turn horizontal golden drill bit across 3D space.
+  - **`🌊 Wide 3D Arch (R=4)`** *(`k_ρ = 4.2, τ_C = 20, k_mag = 0.90, k_lamb = 0.35`)*: Stretches turning radius `2.7×` wider (`R ≈ 4.1`, `coh = 0.75–0.88`) into sweeping cyan/violet 3D wings.
+  - **`✨ B4 · 3D Loop (XY)`** *(`k_mag = 0.00, τ_C = 9`)*: Pure zero-rollover baseline — compact `~88`-voxel curving head completing `9+` continuous monotonic loops (`+3,246°`).
+  - **`B4 · Oblique 3D Orbit`** *(`k_mag = 0.00`)*: Arbitrary 3D diagonal `(0.58, 0.72, 0.38)` launch verifying angle-independent `1,928°` turning.
+  - **`◯ Isotropy · Round Push`** *(`k_mag = 0.00`)*: Pure straight axisymmetric push proving smooth circular symmetry and zero `+`/`X` grid cross.
+  - **`⚡ Flick (F)`** &amp; live sliders for **`Topspin Rollover k_mag`**, **`Vortex Lamb k_lamb`**, and **`Thaw Memory τ_C`**.
+
+<p align="center">
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop.html" target="_blank" rel="noopener">
+    <img src="assets/3d-compaction-drop-topspin.png" alt="3D Compaction-Drop Topspin Corkscrew preset (k_mag=0.50, zero initial swirl, t=680): solo 48-voxel helical drill with violet nose cavity and exact mean(rho)=1.00000" width="620" />
+  </a>
+</p>
 
 > **Sidenote — Earlier `96³` First Draft ([`3d-compaction-drop-draft1.html`](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop-draft1.html)):** Preserved live for reference. That earlier `96³` `splat27` + 6-face `ρ` prototype (without 26-link FCT sharpening or zero-iceblob flick seeds) produced straight `86`-voxel `Sound Wave` darts and broad `L2` curved bowls/croissants before the clean 4th-order isotropic FCT engine above unlocked compact self-sustaining 3D spirals.
 
