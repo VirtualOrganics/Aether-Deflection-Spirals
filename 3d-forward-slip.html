@@ -2711,8 +2711,27 @@
     draw();
   });
 
+  // ---------- URL Deep-Link Support (?path=ring|trefoil|fig8|corkscrew, ?mode=live|tech, ?preset=...) ----------
+  const urlParams = new URLSearchParams(window.location.search);
+  const qPreset = urlParams.get('preset');
+  if (qPreset && PRESETS[qPreset]) Object.assign(P, PRESETS[qPreset]);
+  const qPath = urlParams.get('path');
+  if (qPath && ['corkscrew', 'ring', 'trefoil', 'fig8'].includes(qPath)) {
+    ui.techPath = qPath;
+    ui.stripMode = (qPath === 'corkscrew') ? 'rho' : 'wave';
+    if (qPath !== 'corkscrew') {
+      if (Math.abs(P.kMag) < 0.05) P.kMag = 0.50;
+      ui.knotU = qPath === 'trefoil' ? 0.167 : (qPath === 'ring' ? 0.10 : 0.08);
+    }
+  }
+  const qMode = urlParams.get('mode');
+  if (qMode === 'live') {
+    ui.mode = 'live'; ui.stripMode = 'rho'; cam.dist = 0.52; cam.pitch = 0.28;
+  }
+
   // ---------- Main Animation Loop ----------
   seedLive3D();
+  if (ui.mode === 'live') sampleLiveDiagnostics();
   syncUI();
   let lastNow = null, liveFrame = 0;
   function tick(now) {

@@ -6,7 +6,8 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 - **NEW Breakthrough — 3D Clean Isotropic Compaction-Drop Spirals (`3d-compaction-drop.html` — `64³ Fast` / `80³` / `96³` WebGL2, Zero Iceblob, Zero Grid Cross):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop.html
   - *Sidenote — Earlier `96³` First Draft (`3d-compaction-drop-draft1.html` — Raw `splat27` Backup):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop-draft1.html
 - **2D Mass-Conserving Compaction-Drop Lab (`2d-compaction-drop.html` — Exact Mass-Conserved Compaction + Contraction Drop Spirals):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-compaction-drop.html
-- **NEW — 3D Compaction-Drop Kinematics &amp; Angle Lab (`3d-forward-slip.html` — 4-Stage `Technical Run 3D`, Target Knots Blueprint Explorer `[Ring · Trefoil · Fig-8]`, &amp; Live `64³` PDE Frenet–Serret / `N̂×B̂` Slice Card):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html
+- **NEW — 3D Compaction-Drop Kinematics &amp; Angle Lab (`3d-forward-slip.html` — 4-Stage `Technical Run 3D`, Target Knots Blueprint Explorer &amp; Live `64³` PDE Frenet–Serret / `N̂×B̂` Slice Card):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html
+  - *Direct Link — Target Knots Blueprint Explorer (default: **`Closed 3D Ring (1,5)`**):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html?path=ring
 - **2D Compaction-Drop Kinematics &amp; Angle Lab (`2d-forward-slip.html` — Clean 4-Stage `Technical Run` Default + Real PDE Vector/Angle/Profile Overlay):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-forward-slip.html
 - **Core Continuum Foundation — 2D Forward-Chilling Momentum Medium (`forward-chill.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html
 - **Core Continuum Baseline — 3D Forward-Chilling Momentum Medium (`3d-chill.html` — 64³ WebGL2 Freezing-the-Medium Testbed / Open Negative Result):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-chill.html
@@ -529,6 +530,9 @@ Extending the 2D angle lab directly into 3D, `3d-forward-slip.html` pairs an int
 
 #### Target Knots Blueprint Explorer (Beyond the Current Corkscrew)
 
+**Live Target Knots Blueprint Explorer (opens directly on `Closed 3D Ring (1,5)`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html?path=ring  
+*(Direct presets: [Closed 3D Ring `(1,5)`](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html?path=ring) · [Trefoil `(2,3)`](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html?path=trefoil) · [Fig-8 Saddle](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html?path=fig8))*
+
 Inside **`Technical Run 3D`**, the **`Path:`** selector extends the angle lab into a forward design bench — flying the same localized 3-part Compaction-Drop packet, 3D `ω‖` curl ring, floating **`N̂×B̂` Tunnel Cut**, and live **`Δθ · Δφ` loop waveform strip** along three closed 3D target blueprints (**`Closed 3D Ring (1,5)`**, **`Trefoil (2,3)`**, and **`Fig-8 Saddle`**). Computing their exact arc-length Frenet–Serret `(Δθ, Δφ)` profiles reveals what physical mechanism is still missing to take our real `64³` 3D PDE from straight corkscrews to closed 3D knots:
 
 | 3D Path | Bend `Δθ` (curvature) | Rollover `Δφ` (topspin flick `B̂`) | Physics Recipe Needed |
@@ -539,14 +543,18 @@ Inside **`Technical Run 3D`**, the **`Path:`** selector extends the angle lab in
 | **`Fig-8 Saddle` (`Sine Ring`)** | Oscillates `4×` | **Symmetric sign flips (`4× CW ↔ CCW`)** crossing `0°` at every crest &amp; trough | **Different class of mechanism:** requires `ω‖` to brake to zero and actively reverse handedness (e.g., twist-spring rebound or alternating wall bounces) |
 
 <p align="center">
-  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html" target="_blank" rel="noopener">
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html?path=ring" target="_blank" rel="noopener">
     <img src="assets/3d-target-ring.png" alt="Target Blueprint Closed 3D Ring (1,5) showing 1-handed 0-flip torsion pulsing in 5 inner-funnel surges with wake-squeeze link and live N x B tunnel cut" width="430" />
+  </a>
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html?path=trefoil" target="_blank" rel="noopener">
     <img src="assets/3d-target-trefoil-inner.png" alt="Target Blueprint Trefoil (2,3) at an inner wake-grazing crossing showing a sharp 1-handed B flick surge (+78 deg/10t) and 3 positive waveform peaks" width="430" />
   </a>
 </p>
 <p align="center">
-  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html" target="_blank" rel="noopener">
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html?path=trefoil" target="_blank" rel="noopener">
     <img src="assets/3d-target-trefoil-outer.png" alt="Target Blueprint Trefoil (2,3) gliding nearly flat on an outer open-medium arch (omega = 0, flat 0 deg in N x B tunnel cut) between its 3 inner crossing surges" width="430" />
+  </a>
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html?path=fig8" target="_blank" rel="noopener">
     <img src="assets/3d-target-fig8.png" alt="Target Blueprint Fig-8 Saddle showing symmetric 4x CW-CCW spin reversals crossing the 0 deg torsion baseline on the live Delta theta / Delta phi waveform" width="430" />
   </a>
 </p>
