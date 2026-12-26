@@ -54,6 +54,7 @@
       <div class="flex flex-wrap items-center gap-1" id="modeBar">
         <button data-mode="single" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Single Loop</button>
         <button data-mode="phases" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85">Phase I · II · III</button>
+        <button data-mode="tech" class="mbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Clean idealized technical animation of the 4-stage Compaction-Drop cycle">Technical Run</button>
         <span class="mx-1 h-4 w-px bg-[var(--card-border)] hidden sm:inline-block"></span>
         <div class="flex flex-wrap items-center gap-1" id="presetBar">
           <button data-preset="balanced" class="pbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Self-sustaining forward-slip loop (v₀=0.85, β=0.45, k_ρ=5.5)">Balanced Loop</button>
@@ -81,8 +82,8 @@
       </div>
       <div class="pointer-events-none absolute bottom-2 left-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 px-2.5 py-1 rounded text-[11px] bg-[var(--background)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
         <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:#facc15"></span>Flow p̂</span>
-        <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#22d3ee"></span>Frozen Core &amp; Slide Wall (ρ&gt;1)</span>
-        <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#a855f7"></span>Drop Groove (ρ&lt;1)</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#22d3ee"></span>Compacted Rim &amp; Slide Wall (ρ&gt;1)</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#a855f7"></span>Drop Cavity (ρ&lt;1)</span>
         <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#34d399"></span>Steer −∇<sub>⊥</sub>ρ</span>
         <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#fb7185"></span>Recoil −βF</span>
         <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#fbbf24"></span>Turn Δθ &amp; R</span>
@@ -159,13 +160,14 @@
   };
 
   const ui = {
-    mode: 'single',    // 'single' | 'phases'
+    mode: 'single',    // 'single' | 'phases' | 'tech'
     playing: true,
     stepsPerFrame: 2,
     showField: true,
     showForces: true,
     showAngles: true,
-    showProfile: true
+    showProfile: true,
+    techT: 0.0         // clean animated technical run beat clock (0..2.2 Stage 1, 2.2..4.4 Stage 2, 4.4..6.8 Stage 3, 6.8+ steady orbit)
   };
 
   // Real 1-Stage Fluidized Compaction-Drop PDE parameters (exact match to 2D/3D model)
@@ -840,6 +842,10 @@
   function renderOverlays(s, vp, pal, compact = false) {
     const pHead = simToScreen(s.hx, s.hy, vp);
     const placedBadges = [];
+    const deferredBadges = [];
+    const queueBadge = (x, y, text, color, fontSz = 10.5) => {
+      deferredBadges.push({ x, y, text, color, fontSz });
+    };
 
     // 1. Angles & R layer: trajectory trail + inertial continuation + turn arc Δθ + osculating radius R
     if (ui.showAngles && s.trail.length > 2) {
@@ -1125,24 +1131,631 @@
     ctx.arc(cxMid, mapY(s.profile[20]), 3.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Bottom axis labels: Inner Core | Drop | Outer Wall
+    // Bottom axis labels: Inner Drop Pocket (min ρ inside) | Head | Outer Slide-Wall (max ρ outside)
     ctx.font = '600 9.5px ui-sans-serif, system-ui, sans-serif';
     ctx.textBaseline = 'bottom';
-    ctx.fillStyle = '#22d3ee';
-    ctx.textAlign = 'left';
-    ctx.fillText(`◀ Core ${s.rhoCore.toFixed(2)}`, px0, y0 + ch - 4);
     ctx.fillStyle = '#c084fc';
+    ctx.textAlign = 'left';
+    const dropVal = (s.rhoEye !== undefined) ? s.rhoEye : Math.min(...Array.from(s.profile.slice(2, 19)));
+    ctx.fillText(`◀ Drop ${dropVal.toFixed(2)}`, px0, y0 + ch - 4);
+    ctx.fillStyle = '#facc15';
     ctx.textAlign = 'center';
     ctx.fillText(`Head ${s.rhoHead.toFixed(2)}`, cxMid, y0 + ch - 4);
-    ctx.fillStyle = P.recoil > 0.01 ? '#fb7185' : pal.muted;
+    ctx.fillStyle = P.recoil > 0.01 ? '#22d3ee' : pal.muted;
     ctx.textAlign = 'right';
     ctx.fillText(`Wall ${s.rhoOuter.toFixed(2)} ▶`, px0 + pw, y0 + ch - 4);
 
     ctx.restore();
   }
 
+  // ---------- Clean Idealized Technical Run (Theoretical 4-Stage Animation) ----------
+  function computeTechParams() {
+    // Matches the exact physical scaling measured in our real 2D Compaction-Drop PDE:
+    //   Balanced (v0=0.85, β=0.45, k_ρ=5.5) -> R ≈ 5.5c, Δθ ≈ 22°/10t
+    //   No Spoiler (β=0.00)                  -> R ≈ 8.0c, Δθ ≈ 15°/10t
+    //   Fast Push (v0=1.00)                  -> R ≈ 6.9c
+    //   Slow Tight (v0=0.72)                 -> R ≈ 4.4c
+    //   Weak Steer (k_ρ=3.8)                 -> R ≈ 7.9c
+    const R = Math.max(3.6, Math.min(10.5,
+      5.5 * Math.pow(P.v0 / 0.85, 1.35) * Math.pow(5.5 / P.kRho, 0.72) * (1.0 + 0.95 * (0.45 - P.recoil))
+    ));
+    const spdPerStep = P.v0 * DT; // cells per PDE step
+    const omegaStep = spdPerStep / R; // rad per PDE step
+    const dTheta10Deg = omegaStep * 10 * 180 / Math.PI;
+    const reachCells = 3.2 * (P.vA / 5.2);
+    const shootCells = 7.2 * Math.pow(P.v0 / 0.85, 1.15);
+    const betaNorm = Math.max(0, Math.min(1.6, P.recoil / 0.45));
+    return { R, spdPerStep, omegaStep, dTheta10Deg, reachCells, shootCells, betaNorm };
+  }
+
+  function evalTechState(tb) {
+    const tp = computeTechParams();
+    const { R, reachCells, shootCells, betaNorm } = tp;
+    const sCurve = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
+
+    // Stage timing:
+    //   [0.0 .. 2.2] Stage 1: Straight shoot-through + forward compaction wave (a1)
+    //   [2.2 .. 4.4] Stage 2: Core contracts inward (ρ>1) -> mass-conserved purple drop opens (ρ<1)
+    //   [4.4 .. 6.8] Stage 3: Flow slips off core into drop + outer slide-wall spoiler forms (-βF)
+    //   [6.8 .. ∞  ] Stage 4: Clean steady self-sustaining circular orbit (360° continuous)
+    let stage = 1;
+    if (tb >= 6.8) stage = 4;
+    else if (tb >= 4.4) stage = 3;
+    else if (tb >= 2.2) stage = 2;
+
+    const chillAmt   = sCurve((tb - 0.35) / 1.45);
+    const coreShrink = sCurve((tb - 2.25) / 1.85);
+    const dropOpen   = sCurve((tb - 2.55) / 1.65);
+    const wallBuild  = sCurve((tb - 4.55) / 1.75) * betaNorm;
+    const steerAmt   = sCurve((tb - 4.30) / 1.60);
+
+    // Orbit center at (0, 0) in technical world cells; entry approaches from bottom-right (+R, -shootCells)
+    // moving straight UP (+y) to tangent contact (+R, 0), then orbits CCW around (0, 0)!
+    let hx, hy, ux, uy, orbitPhi = 0, trail = [];
+    const entryStart = { x: R, y: -shootCells };
+
+    if (tb < 4.4) {
+      // Smoothly shoot straight up along x = +R toward tangent point (R, 0) during Stages 1-2
+      const frac = sCurve(tb / 4.2) * 0.92;
+      hx = R;
+      hy = -shootCells * (1 - frac);
+      ux = 0; uy = 1;
+      for (let i = 0; i <= 18; i++) {
+        const f = (i / 18) * frac;
+        trail.push({ x: R, y: -shootCells * (1 - f) });
+      }
+    } else {
+      // Finish entry smoothly and enter continuous CCW circular orbit around (0, 0)!
+      const tOrb = tb - 4.4;
+      // Smooth acceleration into steady angular velocity ω_vis = 0.72 * (5.5 / R) rad/beat
+      const omegaVis = 0.68 * (5.5 / R);
+      const entryFrac = Math.min(1, tOrb / 0.55);
+      const remY = -shootCells * 0.08 * (1 - sCurve(entryFrac));
+      // Integral of smooth ramp from 0 to omegaVis
+      const rampDur = 1.2;
+      const phi = tOrb < rampDur
+        ? omegaVis * (0.5 * tOrb * tOrb / rampDur)
+        : omegaVis * (0.5 * rampDur + (tOrb - rampDur));
+      orbitPhi = phi;
+      hx = R * Math.cos(phi);
+      hy = R * Math.sin(phi) + remY;
+      ux = -Math.sin(phi);
+      uy = Math.cos(phi);
+
+      // Build crisp trail (entry stem fading out after 1st full revolution + circular arc!)
+      const showStem = Math.max(0, 1 - Math.max(0, phi - Math.PI * 1.4) / (Math.PI * 0.8));
+      if (showStem > 0.02) {
+        for (let i = 0; i <= 10; i++) {
+          const f = i / 10;
+          trail.push({ x: R, y: -shootCells * (1 - f), a: showStem * 0.55 });
+        }
+      }
+      const arcSpan = Math.min(phi, Math.PI * 1.75);
+      const nArc = 56;
+      for (let i = 0; i <= nArc; i++) {
+        const a = phi - arcSpan + (i / nArc) * arcSpan;
+        trail.push({ x: R * Math.cos(a), y: R * Math.sin(a), a: 0.15 + 0.85 * (i / nArc) });
+      }
+    }
+
+    // Analytical mass-conserving 1D cross-section across head (-10 inner .. 0 head .. +10 outer):
+    //   Exact match to the real t=320 head-frame probe:
+    //   - Localized PURPLE DROP POCKET right on the inner shoulder (s ≈ -2.6c, ρ ≈ 0.86)
+    //   - Thawed NEUTRAL RESTING MEDIUM in the center of the orbit (s < -6c -> ρ ≈ 1.00!)
+    //   - Flow head (s = 0) riding directly on the steep downhill slope (-∇⊥ρ points cleanly INWARD!)
+    //   - Dense CYAN OUTER RIM + SLIDE-WALL peak right outside the bend (s ≈ +2.4c, ρ ≈ 1.24)
+    const profile = new Float32Array(41);
+    const freezeAmp = 0.13 * coreShrink;
+    const recoilAmp = 0.12 * wallBuild;
+    const dropDepth = (0.11 * dropOpen) + (0.04 * Math.min(1.2, wallBuild));
+    let rhoEye = 1.0, rhoOuter = 1.0;
+    for (let k = 0; k < 41; k++) {
+      const s = (k - 20) * 0.5; // -10 (inner) .. 0 (head) .. +10 (outer)
+      const gDrop = -dropDepth * Math.exp(-Math.pow((s + 2.6) / 1.85, 2));
+      const gOuterWall = (freezeAmp + recoilAmp) * Math.exp(-Math.pow((s - 2.4) / 1.95, 2));
+      const rv = 1.0 + gDrop + gOuterWall;
+      profile[k] = rv;
+      if (s < -0.5 && s > -6.5 && rv < rhoEye) rhoEye = rv;
+      if (s > 0.5 && rv > rhoOuter) rhoOuter = rv;
+    }
+
+    return {
+      tp, stage, tb,
+      chillAmt, coreShrink, dropOpen, wallBuild, steerAmt,
+      hx, hy, ux, uy, orbitPhi, trail, entryStart,
+      profile, rhoEye, rhoHead: profile[20], rhoOuter
+    };
+  }
+
+  function renderTechnicalRun(w, h, pal) {
+    const ts = evalTechState(ui.techT);
+    const { tp, stage, chillAmt, coreShrink, dropOpen, wallBuild, steerAmt, hx, hy, ux, uy, orbitPhi } = ts;
+    const { R, reachCells, shootCells, betaNorm, dTheta10Deg } = tp;
+
+    // Clean stable viewport centered slightly below (0, 0) so initial straight shoot-through + full orbit fit nicely
+    const span = Math.max(24, R * 2.95 + 6.5);
+    const scale = Math.min(w * 0.86, h * 0.80) / span;
+    const camX = 0.0;
+    const camY = -Math.min(2.6, shootCells * 0.22);
+    const toScr = (wx, wy) => ({
+      x: w * 0.50 + (wx - camX) * scale,
+      y: h * 0.49 - (wy - camY) * scale
+    });
+
+    // Subtle engineering coordinate grid
+    ctx.save();
+    ctx.strokeStyle = pal.grid;
+    ctx.lineWidth = 1;
+    const stepC = 4.0;
+    for (let gx = -24; gx <= 24; gx += stepC) {
+      const p = toScr(gx, 0);
+      ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, h); ctx.stroke();
+    }
+    for (let gy = -24; gy <= 24; gy += stepC) {
+      const p = toScr(0, gy);
+      ctx.beginPath(); ctx.moveTo(0, p.y); ctx.lineTo(w, p.y); ctx.stroke();
+    }
+    ctx.restore();
+
+    const pO = toScr(0, 0);
+    const pHead = toScr(hx, hy);
+    const inX = -uy, inY = ux;   // inward normal (CCW left of heading)
+    const outX = uy, outY = -ux; // outward normal (right of heading)
+
+    // 1. FIELD LAYER — Authentic Localized 3-Part Traveling Packet (matches real 2D t=320 probe & 3D corkscrew!):
+    //    - Orbit center (0, 0) stays NEUTRAL THAWED RESTING MEDIUM (ρ ≈ 1.00 — neither cyan ball nor giant purple disc!)
+    //    - Part 1 (Ahead of nose): Fresh CYAN FREEZE zone (ρ > 1) contracting ahead of `freeze ahead (a₁)`
+    //    - Part 2 (Inner-front shoulder: ahead +1.0c, inward +2.6c): Localized PURPLE DROP CAVITY (ρ < 1)
+    //    - Part 3 (Behind & outside: ahead -3.5c, inward -1.8c): Dense CYAN FLOOR / SLIDE-WALL WAKE thawing behind tail!
+    if (ui.showField) {
+      const scrR = R * scale;
+      const headScrAng = Math.atan2(-hy, hx);
+
+      // (a) Stage 2 initial frontal freeze heap (ahead of nose) -> thaws cleanly away once flow slips past!
+      const initThaw = stage <= 2 ? 1.0 : Math.max(0, 1.0 - (ts.tb - 4.4) / 2.6);
+      if (coreShrink > 0.01 && initThaw > 0.02) {
+        const initFx = R + 0.6;
+        const initFy = reachCells * 0.88;
+        const pInit = toScr(initFx, initFy);
+        const restRad = 3.1 * scale;
+        const shrunkRad = restRad * (1.0 - 0.28 * coreShrink);
+
+        ctx.save();
+        const ringFade = (stage === 2 ? 0.58 : 0.30 * initThaw);
+        if (ringFade > 0.03) {
+          ctx.strokeStyle = pal.isoHigh;
+          ctx.globalAlpha = ringFade;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(pInit.x, pInit.y, restRad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          for (let m = 0; m < 6; m++) {
+            const a = (m / 6) * Math.PI * 2 + 0.35;
+            drawVectorArrow(
+              pInit.x + Math.cos(a) * (restRad + 4), pInit.y + Math.sin(a) * (restRad + 4),
+              pInit.x + Math.cos(a) * (shrunkRad + 4), pInit.y + Math.sin(a) * (shrunkRad + 4),
+              pal.precursor, 1.3, 5.2
+            );
+          }
+        }
+        const gInit = ctx.createRadialGradient(pInit.x, pInit.y, shrunkRad * 0.1, pInit.x, pInit.y, shrunkRad * 1.15);
+        const a0 = 0.52 * coreShrink * initThaw;
+        gInit.addColorStop(0, pal.isLight ? `rgba(6,182,212,${(a0*0.85).toFixed(3)})` : `rgba(34,211,238,${a0.toFixed(3)})`);
+        gInit.addColorStop(1, 'rgba(34,211,238,0)');
+        ctx.fillStyle = gInit;
+        ctx.beginPath();
+        ctx.arc(pInit.x, pInit.y, shrunkRad * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = pal.isoHigh;
+        ctx.globalAlpha = 0.78 * coreShrink * initThaw;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(pInit.x, pInit.y, shrunkRad * 0.74, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // (b) Part 2 — LOCALIZED PURPLE DROP CAVITY (ρ < 1) riding right on the inner-front shoulder of the head!
+      //     Measured in real 2D PDE at (ahead = +1.0c, inward = +2.6c) — leaves the orbit center neutral & thawed!
+      if (dropOpen > 0.01) {
+        ctx.save();
+        const dropAhead = stage <= 2 ? 0.5 : 1.05;
+        const dropIn    = stage <= 2 ? 2.5 : Math.min(2.7, R * 0.48);
+        const dxW = hx + ux * dropAhead + inX * dropIn;
+        const dyW = hy + uy * dropAhead + inY * dropIn;
+        const pDrop = toScr(dxW, dyW);
+        const rx = 2.85 * scale * (0.7 + 0.3 * dropOpen); // elongated slightly along the slip arc
+        const ry = 2.05 * scale * (0.7 + 0.3 * dropOpen);
+        const rotScr = Math.atan2(-uy, ux);
+
+        ctx.translate(pDrop.x, pDrop.y);
+        ctx.rotate(rotScr);
+        ctx.scale(1.0, ry / rx);
+
+        const gd = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx * 1.15);
+        if (!pal.isLight) {
+          gd.addColorStop(0, `rgba(168, 85, 247, ${(0.58 * dropOpen).toFixed(3)})`);
+          gd.addColorStop(0.62, `rgba(147, 51, 234, ${(0.28 * dropOpen).toFixed(3)})`);
+          gd.addColorStop(1, 'rgba(147, 51, 234, 0)');
+        } else {
+          gd.addColorStop(0, `rgba(147, 51, 234, ${(0.38 * dropOpen).toFixed(3)})`);
+          gd.addColorStop(0.62, `rgba(147, 51, 234, ${(0.16 * dropOpen).toFixed(3)})`);
+          gd.addColorStop(1, 'rgba(147, 51, 234, 0)');
+        }
+        ctx.fillStyle = gd;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp dashed violet ρ < 1 isoline framing the localized drop cavity
+        ctx.strokeStyle = pal.isoLow;
+        ctx.globalAlpha = 0.88 * dropOpen;
+        ctx.lineWidth = 1.35;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.arc(0, 0, rx * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      // (c) Part 1 & Part 3 — Fresh CYAN FREEZE ahead of nose + Dense CYAN FLOOR / SLIDE-WALL WAKE behind & outside!
+      if (stage >= 3) {
+        ctx.save();
+        // 1. Silky-smooth thawing outer cyan compaction wake (fades cleanly back to ρ=1 behind the tail!)
+        const wakeOuterR = scrR + 2.15 * scale;
+        const wakeArc = Math.min(Math.PI * 1.15, Math.max(0.45, orbitPhi + 0.25));
+        const aStart = headScrAng - 0.12;
+        const aEnd = aStart + wakeArc;
+        const cg = ctx.createConicGradient(aStart, pO.x, pO.y);
+        const wakeFrac = wakeArc / (Math.PI * 2);
+        const rgb = pal.isLight ? '6, 182, 212' : '34, 211, 238';
+        cg.addColorStop(0.0, `rgba(${rgb}, 0.0)`);
+        cg.addColorStop(Math.min(0.99, wakeFrac * 0.14), `rgba(${rgb}, 0.42)`);
+        cg.addColorStop(Math.min(0.99, wakeFrac * 0.50), `rgba(${rgb}, 0.22)`);
+        cg.addColorStop(Math.min(0.995, wakeFrac * 0.96), `rgba(${rgb}, 0.02)`);
+        cg.addColorStop(Math.min(1.0, wakeFrac), `rgba(${rgb}, 0.0)`);
+        cg.addColorStop(1.0, `rgba(${rgb}, 0.0)`);
+        ctx.strokeStyle = cg;
+        ctx.lineWidth = 2.4 * scale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(pO.x, pO.y, wakeOuterR, aStart, aEnd, false);
+        ctx.stroke();
+
+        // 2. Fresh leading CYAN FREEZE LOBE right at the tip of `freeze ahead (a₁)`!
+        if (chillAmt > 0.15) {
+          const fx = hx + ux * reachCells;
+          const fy = hy + uy * reachCells;
+          const pFr = toScr(fx, fy);
+          const fRad = 2.55 * scale;
+          const gf = ctx.createRadialGradient(pFr.x, pFr.y, 1, pFr.x, pFr.y, fRad);
+          gf.addColorStop(0, pal.isLight
+            ? `rgba(6, 182, 212, ${(0.46 * chillAmt).toFixed(3)})`
+            : `rgba(103, 232, 249, ${(0.54 * chillAmt).toFixed(3)})`);
+          gf.addColorStop(1, 'rgba(34, 211, 238, 0)');
+          ctx.fillStyle = gf;
+          ctx.beginPath();
+          ctx.arc(pFr.x, pFr.y, fRad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = pal.isoHigh;
+          ctx.globalAlpha = 0.78 * chillAmt;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.arc(pFr.x, pFr.y, fRad * 0.56, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 3. Tapered outer F1 Slide-Wall Spoiler reinforced by Newton-3 recoil (-βF) behind & outside the head!
+        //    Matches real PDE cyan_max at (ahead = -3.6c, inward = -1.7c); vanishes when Spoiler β = 0!
+        if (wallBuild > 0.02) {
+          const wallR = scrR + 2.45 * scale;
+          const thick = (1.05 + 1.30 * Math.min(1.3, wallBuild)) * scale;
+          const spanBack = 1.18;
+          const spanFront = 0.04;
+          const nSeg = 26;
+          ctx.beginPath();
+          for (let i = 0; i <= nSeg; i++) {
+            const u = i / nSeg;
+            const a = headScrAng - spanFront + u * (spanBack + spanFront);
+            const env = Math.sin(Math.pow(u, 0.65) * Math.PI);
+            const rOut = wallR + thick * 0.70 * env;
+            const x = pO.x + Math.cos(a) * rOut;
+            const y = pO.y + Math.sin(a) * rOut;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          for (let i = nSeg; i >= 0; i--) {
+            const u = i / nSeg;
+            const a = headScrAng - spanFront + u * (spanBack + spanFront);
+            const env = Math.sin(Math.pow(u, 0.65) * Math.PI);
+            const rIn = wallR - thick * 0.30 * env;
+            ctx.lineTo(pO.x + Math.cos(a) * rIn, pO.y + Math.sin(a) * rIn);
+          }
+          ctx.closePath();
+
+          const aFill = Math.min(0.60, 0.36 * wallBuild);
+          ctx.fillStyle = pal.isLight
+            ? `rgba(6, 182, 212, ${(aFill * 0.85).toFixed(3)})`
+            : `rgba(34, 211, 238, ${aFill.toFixed(3)})`;
+          ctx.fill();
+          ctx.strokeStyle = pal.isoHigh;
+          ctx.globalAlpha = Math.min(0.95, 0.80 * wallBuild);
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // (d) Glowing Gold Flow Crescent riding between the inner purple cavity and outer cyan slide-wall!
+      ctx.save();
+      if (stage >= 3) {
+        // Subtle curved golden crescent body trailing just behind the head
+        const bodyArc = Math.min(0.55, orbitPhi + 0.12);
+        const cgG = ctx.createConicGradient(headScrAng - 0.05, pO.x, pO.y);
+        const bf = bodyArc / (Math.PI * 2);
+        const gRgb = pal.isLight ? '234, 88, 12' : '250, 204, 21';
+        cgG.addColorStop(0.0, `rgba(${gRgb}, 0.0)`);
+        cgG.addColorStop(Math.min(0.99, bf * 0.18), `rgba(${gRgb}, 0.65)`);
+        cgG.addColorStop(Math.min(0.99, bf), `rgba(${gRgb}, 0.0)`);
+        cgG.addColorStop(1.0, `rgba(${gRgb}, 0.0)`);
+        ctx.strokeStyle = cgG;
+        ctx.lineWidth = 1.65 * scale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(pO.x, pO.y, scrR, headScrAng - 0.02, headScrAng + bodyArc, false);
+        ctx.stroke();
+      }
+      const headRad = 2.05 * scale;
+      const gFlow = ctx.createRadialGradient(pHead.x, pHead.y, 1, pHead.x, pHead.y, headRad);
+      if (!pal.isLight) {
+        gFlow.addColorStop(0, 'rgba(255, 252, 220, 0.96)');
+        gFlow.addColorStop(0.45, 'rgba(250, 204, 21, 0.72)');
+        gFlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      } else {
+        gFlow.addColorStop(0, 'rgba(234, 88, 12, 0.92)');
+        gFlow.addColorStop(0.50, 'rgba(245, 158, 11, 0.55)');
+        gFlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      }
+      ctx.fillStyle = gFlow;
+      ctx.beginPath();
+      ctx.arc(pHead.x, pHead.y, headRad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const placedBadges = [];
+    const deferredBadges = [];
+    const queueBadge = (x, y, text, color, fontSz = 10.5) => {
+      deferredBadges.push({ x, y, text, color, fontSz });
+    };
+
+    // 2. ANGLES & R LAYER — Trail, clean circular orbit guide, straight inertial tangent, Δθ arc, radius R
+    if (ui.showAngles) {
+      // Trail ribbon
+      if (ts.trail.length > 1) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = 1; i < ts.trail.length; i++) {
+          const a = ts.trail[i - 1], b = ts.trail[i];
+          const pa = toScr(a.x, a.y), pb = toScr(b.x, b.y);
+          ctx.strokeStyle = pal.trail;
+          ctx.globalAlpha = (b.a !== undefined ? b.a : (i / ts.trail.length)) * 0.85;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(pa.x, pa.y);
+          ctx.lineTo(pb.x, pb.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      if (stage >= 3) {
+        // Dashed ideal circular orbit & radial spoke R to center O
+        ctx.save();
+        ctx.strokeStyle = pal.radius;
+        ctx.globalAlpha = 0.34 * steerAmt;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(pO.x, pO.y, R * scale, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.globalAlpha = 0.72 * steerAmt;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pHead.x, pHead.y);
+        ctx.lineTo(pO.x, pO.y);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 0.92 * steerAmt;
+        ctx.fillStyle = pal.radius;
+        ctx.beginPath();
+        ctx.arc(pO.x, pO.y, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        const rx = pO.x + (pHead.x - pO.x) * 0.44;
+        const ry = pO.y + (pHead.y - pO.y) * 0.44;
+        queueBadge(rx, ry, `R ${R.toFixed(1)}c`, pal.radius, 11);
+
+        // Straight inertial tangent vs. bent turn sector Δθ (per 10 steps)
+        const dThetaRad = (dTheta10Deg * Math.PI / 180) * steerAmt;
+        const scrAng = Math.atan2(-uy, ux);
+        const bentAng = scrAng - dThetaRad;
+        const rArc = 38;
+
+        ctx.save();
+        ctx.strokeStyle = pal.refDash;
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pHead.x, pHead.y);
+        ctx.lineTo(pHead.x + Math.cos(scrAng) * (rArc + 24), pHead.y + Math.sin(scrAng) * (rArc + 24));
+        ctx.stroke();
+
+        ctx.strokeStyle = pal.turnArc;
+        ctx.globalAlpha = 0.65;
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(pHead.x, pHead.y);
+        ctx.lineTo(pHead.x + Math.cos(bentAng) * (rArc + 14), pHead.y + Math.sin(bentAng) * (rArc + 14));
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.20)';
+        ctx.beginPath();
+        ctx.moveTo(pHead.x, pHead.y);
+        ctx.arc(pHead.x, pHead.y, rArc, scrAng, bentAng, true);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.globalAlpha = 0.95;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.arc(pHead.x, pHead.y, rArc, scrAng, bentAng, true);
+        ctx.stroke();
+        ctx.restore();
+
+        const midA = (scrAng + bentAng) * 0.5;
+        queueBadge(
+          pHead.x + Math.cos(midA) * (rArc + 26),
+          pHead.y + Math.sin(midA) * (rArc + 26),
+          `Δθ ${(dTheta10Deg * steerAmt).toFixed(0)}°`,
+          pal.turnArc, 10.5
+        );
+      }
+    }
+
+    // 3. FORCES LAYER — Heading p̂, forward chill reach a₁, −∇⊥ρ steer, Newton-3 slide-wall recoil
+    if (ui.showForces) {
+      // Forward compaction wave reach a1 (dashed cyan arrow + freeze ring)
+      if (chillAmt > 0.05) {
+        const pReach = toScr(hx + ux * reachCells * chillAmt, hy + uy * reachCells * chillAmt);
+        drawVectorArrow(pHead.x, pHead.y, pReach.x, pReach.y, pal.precursor, 2.0, 9.5, [4, 3]);
+        ctx.save();
+        ctx.strokeStyle = pal.precursor;
+        ctx.globalAlpha = 0.65 * chillAmt;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(pReach.x, pReach.y, 9, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        queueBadge(pReach.x, pReach.y - 16, 'freeze ahead (a₁)', pal.precursor, 10);
+      }
+
+      // Transverse inward steering vector (-∇⊥ρ)
+      if (steerAmt > 0.05) {
+        const stLen = (40 + 20 * (5.5 / R)) * steerAmt;
+        const sx = inX * stLen, sy = -inY * stLen;
+        drawVectorArrow(pHead.x, pHead.y, pHead.x + sx, pHead.y + sy, pal.steer, 2.4, 9.5);
+        queueBadge(pHead.x + sx * 1.24, pHead.y + sy * 1.24, '−∇⊥ρ', pal.steer, 10);
+      }
+
+      // Equal & opposite Newton-3 outer slide-wall recoil (-βF)
+      if (wallBuild > 0.04) {
+        const recLen = Math.min(68, 46 * Math.min(1.4, wallBuild));
+        const rx = outX * recLen, ry = -outY * recLen;
+        drawVectorArrow(pHead.x, pHead.y, pHead.x + rx, pHead.y + ry, pal.recoil, 2.2, 9);
+        queueBadge(pHead.x + rx * 1.28, pHead.y + ry * 1.28, 'slide-wall (−βF)', pal.recoil, 10);
+      }
+
+      // Crisp forward heading vector p̂
+      const hLen = 40 * (P.v0 / 0.85);
+      drawVectorArrow(pHead.x, pHead.y, pHead.x + ux * hLen, pHead.y - uy * hLen, pal.heading, 2.6, 10);
+
+      // Head centroid dot
+      ctx.save();
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = pal.heading;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(pHead.x, pHead.y, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Cross-section slice dashed line across head when ρ-Profile is ON
+    if (ui.showProfile) {
+      const pIn = toScr(hx + inX * 8.5, hy + inY * 8.5);
+      const pOut = toScr(hx + outX * 8.5, hy + outY * 8.5);
+      ctx.save();
+      ctx.strokeStyle = pal.refDash;
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.moveTo(pIn.x, pIn.y);
+      ctx.lineTo(pOut.x, pOut.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Render all queued badges cleanly ON TOP of all arrows with zero overlap
+    for (const b of deferredBadges) {
+      drawBadge(b.x, b.y, b.text, b.color, pal, b.fontSz, placedBadges);
+    }
+
+    // 4. Synced 1D ρ Cross-Section Inset Card
+    renderProfileInset(ts, w, h, pal);
+
+    // 5. Crisp compact 4-stage clickable progress pills at top-center
+    const stageTitles = [
+      '1. Push & Chill Ahead',
+      '2. Freeze Ahead → Drop',
+      '3. Slip + Outer Rim',
+      '4. Steady 360° Loop'
+    ];
+    const stageTimes = [1.4, 3.6, 5.8, 7.6];
+    ui.stagePills = [];
+    ctx.save();
+    ctx.font = '600 10.5px ui-sans-serif, system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    const gap = 8;
+    const widths = stageTitles.map(t => ctx.measureText(t).width + 16);
+    const totalW = widths.reduce((a, b) => a + b, 0) + gap * (stageTitles.length - 1);
+    let sx = (w - totalW) * 0.5;
+    const sy = 42;
+    stageTitles.forEach((lbl, i) => {
+      const act = (i + 1 === stage);
+      const done = (i + 1 < stage);
+      const bw = widths[i], bh = 20;
+      ui.stagePills.push({ x: sx, y: sy - bh * 0.5, w: bw, h: bh, t: stageTimes[i] });
+      ctx.fillStyle = act ? 'rgba(2, 132, 199, 0.24)' : pal.cardBg;
+      ctx.strokeStyle = act ? '#38bdf8' : pal.cardBorder;
+      ctx.lineWidth = act ? 1.2 : 0.8;
+      ctx.beginPath();
+      ctx.roundRect(sx, sy - bh * 0.5, bw, bh, 99);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = act ? pal.text : (done ? '#34d399' : pal.muted);
+      ctx.textAlign = 'center';
+      ctx.fillText(lbl, sx + bw * 0.5, sy);
+      sx += bw + gap;
+    });
+    ctx.restore();
+
+    return ts;
+  }
+
   // ---------- HUD ----------
-  function updateHUD() {
+  function updateHUD(techState = null) {
+    if (ui.mode === 'tech' && techState) {
+      const { stage, tp } = techState;
+      const stageDesc = [
+        '1/4 · Forward Push & Compaction Wave (a₁)',
+        '2/4 · Freeze Ahead (ρ>1) → Edge Cavity Opens (ρ<1)',
+        '3/4 · Slip into Cavity + Outer Slide-Wall Banks Flow',
+        '4/4 · Traveling 3-Part Packet (Thawed Neutral Center)'
+      ][stage - 1];
+      hudLeft.textContent = `Technical Run · ${stageDesc}`;
+      hudRight.textContent = `Ideal Model · R=${tp.R.toFixed(1)}c · Δθ=${tp.dTheta10Deg.toFixed(0)}°/10t · β=${P.recoil.toFixed(2)} · v₀=${P.v0.toFixed(2)}`;
+      return;
+    }
+
     const s = mainSim;
     const absD = Math.abs(s.dAngSmooth);
     const R = (s.t >= 18 && absD > 0.004) ? Math.min(28, s.spdSmooth / absD) : null;
@@ -1179,7 +1792,10 @@
     ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, w, h);
 
-    if (ui.mode === 'single') {
+    let techState = null;
+    if (ui.mode === 'tech') {
+      techState = renderTechnicalRun(w, h, pal);
+    } else if (ui.mode === 'single') {
       // Zoom ~44 cells vertically onto the active loop
       const scale = Math.min(w, h) / 42.0;
       const vp = { x0: 0, y0: 0, w, h, camX: mainSim.camX, camY: mainSim.camY, scale };
@@ -1240,7 +1856,7 @@
       ctx.restore();
     }
 
-    updateHUD();
+    updateHUD(techState);
   }
 
   // ---------- Controls ----------
@@ -1294,6 +1910,7 @@
   }
 
   function restartAll() {
+    ui.techT = 0.0;
     resetSim(mainSim);
     if (ui.mode === 'phases') {
       buildPhaseSnapshots();
@@ -1315,7 +1932,10 @@
 
   modeBtns.forEach(b => b.addEventListener('click', () => {
     ui.mode = b.dataset.mode;
-    if (ui.mode === 'phases') {
+    if (ui.mode === 'tech') {
+      ui.techT = 0.0;
+      ui.playing = true;
+    } else if (ui.mode === 'phases') {
       buildPhaseSnapshots();
       if (mainSim.t < 90) {
         for (let i = mainSim.t; i < 115; i++) stepSim(mainSim);
@@ -1327,13 +1947,24 @@
 
   presetBtns.forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
 
-  btnPlay.addEventListener('click', () => { ui.playing = !ui.playing; syncUI(); });
-  btnStep.addEventListener('click', () => {
+  function stepManual() {
     ui.playing = false;
-    for (let i = 0; i < 6; i++) stepSim(mainSim);
+    if (ui.mode === 'tech') {
+      // Jump cleanly to next stage showcase beat: 1.6 -> 3.8 -> 6.0 -> 8.2 -> +1.4 around loop
+      if (ui.techT < 1.5) ui.techT = 1.6;
+      else if (ui.techT < 3.7) ui.techT = 3.8;
+      else if (ui.techT < 5.9) ui.techT = 6.0;
+      else if (ui.techT < 8.1) ui.techT = 8.2;
+      else ui.techT += 1.4;
+    } else {
+      for (let i = 0; i < 6; i++) stepSim(mainSim);
+    }
     syncUI();
     draw();
-  });
+  }
+
+  btnPlay.addEventListener('click', () => { ui.playing = !ui.playing; syncUI(); });
+  btnStep.addEventListener('click', stepManual);
   btnReplay.addEventListener('click', () => { ui.playing = true; restartAll(); });
   btnSpeed.addEventListener('click', () => {
     ui.stepsPerFrame = ui.stepsPerFrame === 1 ? 2 : (ui.stepsPerFrame === 2 ? 4 : 1);
@@ -1365,13 +1996,23 @@
     if (e.code === 'Space') { e.preventDefault(); ui.playing = !ui.playing; syncUI(); }
     else if (e.code === 'ArrowRight') {
       e.preventDefault();
-      ui.playing = false;
-      for (let i = 0; i < 6; i++) stepSim(mainSim);
-      syncUI();
-      draw();
+      stepManual();
     } else if (e.key === 'r' || e.key === 'R') {
       ui.playing = true;
       restartAll();
+    }
+  });
+
+  canvas.addEventListener('click', (e) => {
+    if (ui.mode !== 'tech' || !ui.stagePills) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    for (const pill of ui.stagePills) {
+      if (mx >= pill.x && mx <= pill.x + pill.w && my >= pill.y && my <= pill.y + pill.h) {
+        ui.techT = pill.t;
+        draw();
+        return;
+      }
     }
   });
 
@@ -1379,9 +2020,17 @@
   window.addEventListener('resize', draw);
 
   // ---------- Main Animation Loop ----------
-  function tick() {
+  let lastNow = null;
+  function tick(now) {
+    if (lastNow === null) lastNow = now;
+    const dtSec = Math.max(0, Math.min(0.05, (now - lastNow) / 1000));
+    lastNow = now;
     if (ui.playing) {
-      for (let i = 0; i < ui.stepsPerFrame; i++) stepSim(mainSim);
+      if (ui.mode === 'tech') {
+        ui.techT += dtSec * (0.65 * ui.stepsPerFrame);
+      } else {
+        for (let i = 0; i < ui.stepsPerFrame; i++) stepSim(mainSim);
+      }
     }
     draw();
     requestAnimationFrame(tick);

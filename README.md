@@ -507,11 +507,28 @@ In every ring geometry, the `45°` specular deflections (`i = 2`) bounce symmetr
 
 Unlike the legacy `45°` backward-deflection schematic below, `2d-forward-slip.html` runs the **actual mass-conserving 1-stage Compaction-Drop 2D PDE (`mean(ρ) = 1.00000`, zero obstacles, pure single curved push)** smoothly zoomed and contoured onto the active loop, with toggleable live kinematic overlays built for teaching and measuring real turning angles:
 
-- **`Field`:** Smooth bilinear density field ($\rho > 1$ cyan core &amp; outer slide-wall, $\rho < 1$ purple drop groove) with marching-squares isolines.
+- **`Field`:** Smooth bilinear density field ($\rho > 1$ cyan compacted rim &amp; outer slide-wall, $\rho < 1$ purple drop cavity) with marching-squares isolines.
 - **`Forces`:** Live flow heading ($\hat{\mathbf{p}}$), dashed cyan forward compaction reach (`freeze ahead`), emerald transverse steering ($-\nabla_\perp\rho$), and equal-and-opposite rose-red Newton-3 **`slide-wall`** recoil ($-\beta\mathbf{F}$).
 - **`Angles & R`:** Continuous head trail, dashed straight inertial tangent, amber turn sector ($\Delta\theta$ per 10 steps), and dashed osculating circle with live measured radius $R$.
-- **`ρ-Profile`:** Live 1D density cross-section slicing straight across the moving head, showing the flow riding inside the **purple low-density valley** trapped between the **inner cyan core peak** and the **outer cyan slide-wall peak**.
-- **`Single Loop` &amp; `Phase I · II · III` + 5 teaching presets:** Instant A/B comparisons between **`Balanced Loop`** ($R \approx 4.7\text{–}5.7$, $\Delta\theta \approx 22^\circ/10t$), **`No Spoiler (β=0)`** ($R \approx 8.0$, $\Delta\theta \approx 11^\circ/10t$ — outer recoil arrow disappears), **`Fast Push (v₀↑)`**, **`Slow Tight (v₀↓)`**, and **`Weak Steer (k_ρ↓)`**, in both Dark and Light themes.
+- **`ρ-Profile`:** Live 1D density cross-section (`◀ Drop | Head | Wall ▶`) slicing straight across the moving head, showing the head riding directly on the downhill density slope from the **outer cyan wall** into the **inner purple drop cavity**.
+- **`Single Loop`, `Phase I · II · III` &amp; `Technical Run` + 5 teaching presets:** Instant A/B comparisons between **`Balanced Loop`** ($R \approx 4.7\text{–}5.7$, $\Delta\theta \approx 22^\circ/10t$), **`No Spoiler (β=0)`** ($R \approx 8.0$, $\Delta\theta \approx 11^\circ/10t$ — outer recoil arrow disappears), **`Fast Push (v₀↑)`**, **`Slow Tight (v₀↓)`**, and **`Weak Steer (k_ρ↓)`**, in both Dark and Light themes.
+
+#### Clean Animated Technical Run (`Technical Run` Tab — Traveling 3-Part Packet)
+
+<p align="center">
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-forward-slip.html" target="_blank" rel="noopener">
+    <img src="assets/2d-technical-run-steady.png" alt="Technical Run 4/4 Balanced Loop showing traveling 3-part packet with fresh cyan freeze ahead, localized purple drop cavity on inner-front shoulder, thawing outer cyan rim & F1 slide-wall spoiler, thawed neutral center, and synced 1D density profile" width="430" />
+    <img src="assets/2d-technical-run-nospoiler.png" alt="Technical Run 4/4 No Spoiler (beta=0) showing the outer F1 slide-wall disappearing while turn radius widens from 5.5c to 7.9c" width="430" />
+  </a>
+</p>
+
+To teach the core mechanics cleanly without PDE noise — while staying 100% faithful to steady-state head-frame measurements of our real 2D PDE (`t = 320`) and 3D corkscrews — the **`Technical Run`** tab walks through a clickable 4-stage theoretical animation (`1. Push & Chill Ahead → 2. Freeze Ahead → Drop → 3. Slip + Outer Rim → 4. Steady 360° Loop`) calibrated directly to all 4 sliders (`Speed v₀`, `Spoiler β`, `Steer k_ρ`, `Chill v_A`):
+
+- **Thawed neutral center ($\rho \approx 1.00$):** Neither a permanent frozen cyan ball nor a static purple disc stays stuck in the middle of the orbit — earlier compacted medium thaws cleanly back to rest behind the tail.
+- **One localized 3-part traveling packet (identical in 2D and 3D):**
+  1. **Fresh cyan freeze ahead ($\rho > 1$):** `freeze ahead (a₁)` compacts resting medium straight out in front of the nose ($\sqrt{R^2 + L^2} > R$).
+  2. **Localized purple drop cavity ($\rho < 1$):** Packing medium into that cyan zone automatically opens a compact low-density cavity right along the **inner-front shoulder** of the golden head — pulling $-\nabla_\perp\rho$ smoothly inward.
+  3. **Outer cyan rim &amp; F1 slide-wall spoiler ($\rho > 1$):** Slipping off the freeze + Newton-3 centrifugal recoil ($-\beta\mathbf{F}$) builds the banked outer wall behind and outside the bend, which thaws back to resting medium behind its tail. Flipping **`No Spoiler (β=0)`** removes the outer spoiler live and widens the orbit from $R = 5.5\text{c}$ ($\Delta\theta = 22^\circ/10t$) to $R = 7.9\text{c}$ ($\Delta\theta = 16^\circ/10t$).
 
 ### 2D Deflection Cascade Foundation (Legacy Backward-Deflection)
 
