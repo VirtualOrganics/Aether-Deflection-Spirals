@@ -67,9 +67,23 @@
       </div>
       <div class="flex flex-wrap items-center gap-1">
         <button id="btnPlay" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Pause</button>
-        <button id="btnStep" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Advance one stage / 8 PDE steps (Right Arrow)">+Step</button>
+        <button id="btnStep" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Advance one stage / knot step / 8 PDE steps (Right Arrow)">+Step</button>
         <button id="btnReplay" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Restart from t₀ (R)">Replay t₀</button>
       </div>
+    </div>
+
+    <!-- Technical Run 3D Target Geometry Explorer Bar (hidden in Live 3D PDE mode) -->
+    <div id="pathBar" class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1">
+        <span class="font-mono text-[10.5px] text-[var(--muted-foreground)] mr-0.5">Path:</span>
+        <button data-path="corkscrew" class="kbtn px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)]/20 text-[var(--foreground)] font-medium" title="Matches Live 64³ 3D PDE: constant bend Δθ & constant rollover Δφ climbs straight forever">Corkscrew (Real PDE)</button>
+        <span class="mx-1 h-4 w-px bg-[var(--card-border)] hidden sm:inline-block"></span>
+        <span class="font-mono text-[10.5px] text-[var(--muted-foreground)] mr-0.5">Target Blueprints:</span>
+        <button data-path="ring" class="kbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Closed (1,5) 3D toroidal coil: 1-handed topspin (0 flips), pulsing stronger in the inner funnel">Closed 3D Ring (1,5)</button>
+        <button data-path="trefoil" class="kbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="(2,3) Trefoil knot: glides nearly flat outside, sharp 1-handed rollover burst at 3 inner wake passes">Trefoil (2,3)</button>
+        <button data-path="fig8" class="kbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="4-bend Fig-8 / Sine Ring saddle: requires topspin ω‖ to reverse direction CW ↔ CCW 4× per loop">Fig-8 Saddle</button>
+      </div>
+      <span id="pathHint" class="font-mono text-[10.5px] text-[var(--muted-foreground)] truncate">Constant Δθ &amp; constant Δφ → climbs straight (current 64³ PDE)</span>
     </div>
 
     <!-- Main 3D Viewport (WebGL2 Volume + Pixel-Locked 2D Vector/Angle Overlay) -->
@@ -86,15 +100,16 @@
         Drag: Orbit 3D · Scroll: Zoom
       </div>
       <!-- Floating Live 2D Tunnel Cross-Section (N̂×B̂) ↔ Side-Cut (T̂×N̂) Slice Card -->
-      <div id="sliceCard" class="absolute bottom-2.5 right-2.5 w-[238px] rounded-md border border-[var(--card-border)] bg-[var(--background)]/92 backdrop-blur-sm shadow-lg overflow-hidden">
+      <div id="sliceCard" class="absolute bottom-2.5 right-2.5 w-[244px] rounded-md border border-[var(--card-border)] bg-[var(--background)]/92 backdrop-blur-sm shadow-lg overflow-hidden">
         <div class="flex items-center justify-between gap-1 px-2 py-1 border-b border-[var(--card-border)] text-[10.5px]">
           <span id="sliceTitle" class="font-mono font-semibold text-[var(--foreground)] truncate">Tunnel Cut · N̂×B̂</span>
           <div class="flex items-center gap-0.5 shrink-0">
             <button id="btnSliceBarrel" class="px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium" title="Look straight down the flow barrel (N̂×B̂): shows topspin ω‖ gripping cyan wall → rollover B̂ flick">N̂×B̂</button>
             <button id="btnSliceSide" class="px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Side bending-plane cut (T̂×N̂): matches 2D kinematics view">T̂×N̂</button>
+            <button id="btnStripToggle" class="px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Toggle bottom graph between 1D ρ Cross-Section and Δθ / Δφ loop waveform">ρ</button>
           </div>
         </div>
-        <canvas id="slicecv" class="w-full block" style="height: 212px;"></canvas>
+        <canvas id="slicecv" class="w-full block" style="height: 222px;"></canvas>
       </div>
       <div class="pointer-events-none absolute bottom-2 left-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 px-2.5 py-1 rounded text-[11px] bg-[var(--background)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
         <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:#facc15"></span>Flow p̂ (T̂)</span>
@@ -159,6 +174,10 @@
   const sctx = slicecv.getContext('2d');
   const btnSliceBarrel = document.getElementById('btnSliceBarrel');
   const btnSliceSide = document.getElementById('btnSliceSide');
+  const btnStripToggle = document.getElementById('btnStripToggle');
+  const pathBar = document.getElementById('pathBar');
+  const pathHint = document.getElementById('pathHint');
+  const pathBtns = document.querySelectorAll('.kbtn');
   const hudLeft = document.getElementById('hudLeft');
   const hudRight = document.getElementById('hudRight');
   const errBox = document.getElementById('errBox');
@@ -210,6 +229,8 @@
 
   const ui = {
     mode: 'tech',       // 'tech' (default) | 'live'
+    techPath: 'corkscrew', // 'corkscrew' | 'ring' | 'trefoil' | 'fig8'
+    stripMode: 'rho',   // 'rho' | 'wave' (auto-switches to 'wave' on target knots!)
     playing: true,
     spf: 4,             // GPU steps per frame (4 = smooth watchable real-time speed!)
     autoOrbit: true,
@@ -220,6 +241,7 @@
     slicePlane: 'barrel', // 'barrel' (N̂×B̂) | 'side' (T̂×N̂)
     spinPhase: 0.0,
     techT: 0.0,
+    knotU: 0.16,        // arc-length progress [0, 1) around closed target knot
     stagePills: []
   };
 
@@ -1058,8 +1080,8 @@
     const placed = [];
     const padX = 14, padTop = 74, padBot = 46;
     // Reserve bottom-right region when the floating 2D Slice Card is visible
-    const cardLeft = ui.showSlice ? (w - 256) : w + 99;
-    const cardTop  = ui.showSlice ? (h - 252) : h + 99;
+    const cardLeft = ui.showSlice ? (w - 262) : w + 99;
+    const cardTop  = ui.showSlice ? (h - 264) : h + 99;
 
     const fits = (bx, by, bw, bh) => {
       if (bx - bw * 0.5 < padX || bx + bw * 0.5 > w - padX) return false;
@@ -1666,64 +1688,465 @@
       sctx.fillText(climbing ? `⊙ B̂ out (Δφ ${Math.abs(state.dPhi10Deg).toFixed(0)}°)` : 'planar (Δφ 0°)', w - 6, h2d - 4);
     }
 
-    // 3. Bottom 1D ρ Cross-Section Profile Strip (◀ Drop | Head | Wall ▶)
+    // 3. Bottom Strip: 1D ρ Cross-Section Profile OR Live (Δθ, Δφ) Loop Waveform Recipe!
     sctx.fillStyle = pal.isLight ? 'rgba(255,255,255,0.96)' : 'rgba(9,14,22,0.96)';
     sctx.fillRect(0, h2d, w, h - h2d);
     sctx.strokeStyle = pal.cardBorder; sctx.lineWidth = 1;
     sctx.beginPath(); sctx.moveTo(0, h2d + 0.5); sctx.lineTo(w, h2d + 0.5); sctx.stroke();
 
-    const pTop = h2d + 14, pBot = h - 13, pL = 10, pR = w - 10, pW = pR - pL, pH = pBot - pTop;
-    let rMin = 1.0, rMax = 1.0;
-    for (let i = 0; i < profN; i++) { if (rhoProf[i] < rMin) rMin = rhoProf[i]; if (rhoProf[i] > rMax) rMax = rhoProf[i]; }
-    const lo = Math.min(0.84, rMin - 0.02), hi = Math.max(1.24, rMax + 0.03);
-    const yOf = (r) => pBot - ((r - lo) / (hi - lo)) * pH;
-    const y1 = yOf(1.0);
+    const pTop = h2d + 15, pBot = h - 13, pL = 10, pR = w - 10, pW = pR - pL, pH = pBot - pTop;
+    const waveData = state.waveData || null;
+    if (ui.stripMode === 'wave' && waveData) {
+      // LIVE (Δθ bend & signed Δφ flick) WAVEFORM ACROSS 1 FULL LOOP!
+      const { samples, curFrac, maxAbsPhi, maxTheta, flipLabel } = waveData;
+      const m = samples.length;
+      const yMid = pTop + pH * 0.52;
+      const phiScale = (pH * 0.44) / Math.max(12, maxAbsPhi);
+      const yPhi = (v) => Math.max(pTop, Math.min(pBot, yMid - v * phiScale));
+      const yTheta = (v) => pBot - Math.min(1, v / Math.max(36, maxTheta * 1.12)) * (pH * 0.92);
 
-    // Baseline ρ = 1.00
-    sctx.strokeStyle = pal.isLight ? 'rgba(15,23,42,0.25)' : 'rgba(148,163,184,0.32)';
-    sctx.lineWidth = 1; sctx.setLineDash([3, 2]);
-    sctx.beginPath(); sctx.moveTo(pL, y1); sctx.lineTo(pR, y1); sctx.stroke();
-    sctx.setLineDash([]);
+      // Dashed 0° torsion baseline (flips cross this line!)
+      sctx.strokeStyle = pal.isLight ? 'rgba(15,23,42,0.28)' : 'rgba(148,163,184,0.34)';
+      sctx.lineWidth = 1; sctx.setLineDash([3, 2]);
+      sctx.beginPath(); sctx.moveTo(pL, yMid); sctx.lineTo(pR, yMid); sctx.stroke();
+      sctx.setLineDash([]);
 
-    // Fill purple below ρ=1 and cyan above ρ=1
-    for (let pass = 0; pass < 2; pass++) {
+      // Shaded signed Δφ area (+B̂ violet above 0°, -B̂ rose-violet below 0°)
+      for (let pass = 0; pass < 2; pass++) {
+        sctx.beginPath();
+        for (let i = 0; i < m; i++) {
+          const x = pL + (i / (m - 1)) * pW;
+          const v = pass === 0 ? Math.max(0, samples[i].phi) : Math.min(0, samples[i].phi);
+          const y = yPhi(v);
+          if (i === 0) sctx.moveTo(x, yMid);
+          sctx.lineTo(x, y);
+        }
+        sctx.lineTo(pR, yMid); sctx.closePath();
+        sctx.fillStyle = pass === 0 ? 'rgba(192, 132, 252, 0.34)' : 'rgba(244, 114, 182, 0.34)';
+        sctx.fill();
+      }
+
+      // Subtle amber Δθ bend curve
+      sctx.strokeStyle = pal.turnArc; sctx.globalAlpha = 0.78; sctx.lineWidth = 1.15;
+      sctx.beginPath();
+      for (let i = 0; i < m; i++) {
+        const x = pL + (i / (m - 1)) * pW, y = yTheta(samples[i].theta);
+        if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+      }
+      sctx.stroke();
+
+      // Bold violet signed Δφ rollover curve
+      sctx.strokeStyle = pal.rollover; sctx.globalAlpha = 0.96; sctx.lineWidth = 1.5;
+      sctx.beginPath();
+      for (let i = 0; i < m; i++) {
+        const x = pL + (i / (m - 1)) * pW, y = yPhi(samples[i].phi);
+        if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+      }
+      sctx.stroke();
+      sctx.globalAlpha = 1.0;
+
+      // Live tracking cursor at current packet position along loop!
+      const curX = pL + curFrac * pW;
+      const curS = samples[Math.min(m - 1, Math.floor(curFrac * m))];
+      sctx.strokeStyle = '#facc15'; sctx.lineWidth = 1.15;
+      sctx.beginPath(); sctx.moveTo(curX, pTop - 1); sctx.lineTo(curX, pBot + 1); sctx.stroke();
+      sctx.fillStyle = '#facc15'; sctx.strokeStyle = pal.heading; sctx.lineWidth = 1.0;
+      sctx.beginPath(); sctx.arc(curX, yPhi(curS.phi), 3.0, 0, Math.PI * 2); sctx.fill(); sctx.stroke();
+
+      sctx.font = '600 8.5px ui-monospace, monospace';
+      sctx.textBaseline = 'top';
+      sctx.textAlign = 'left';  sctx.fillStyle = pal.rollover; sctx.fillText('Δφ flick (0° dashed)', 6, h2d + 3);
+      sctx.textAlign = 'right'; sctx.fillStyle = pal.text;     sctx.fillText(flipLabel, w - 6, h2d + 3);
+      sctx.textBaseline = 'bottom';
+      sctx.textAlign = 'left';   sctx.fillStyle = pal.turnArc;  sctx.fillText('─ Δθ bend', 6, h - 2);
+      sctx.textAlign = 'center'; sctx.fillStyle = pal.muted;    sctx.fillText('1 loop (360°)', cx, h - 2);
+      sctx.textAlign = 'right';  sctx.fillStyle = pal.rollover; sctx.fillText(`${curS.phi >= 0 ? '+' : ''}${curS.phi.toFixed(0)}°`, w - 6, h - 2);
+    } else {
+      let rMin = 1.0, rMax = 1.0;
+      for (let i = 0; i < profN; i++) { if (rhoProf[i] < rMin) rMin = rhoProf[i]; if (rhoProf[i] > rMax) rMax = rhoProf[i]; }
+      const lo = Math.min(0.84, rMin - 0.02), hi = Math.max(1.24, rMax + 0.03);
+      const yOf = (r) => pBot - ((r - lo) / (hi - lo)) * pH;
+      const y1 = yOf(1.0);
+
+      // Baseline ρ = 1.00
+      sctx.strokeStyle = pal.isLight ? 'rgba(15,23,42,0.25)' : 'rgba(148,163,184,0.32)';
+      sctx.lineWidth = 1; sctx.setLineDash([3, 2]);
+      sctx.beginPath(); sctx.moveTo(pL, y1); sctx.lineTo(pR, y1); sctx.stroke();
+      sctx.setLineDash([]);
+
+      // Fill purple below ρ=1 and cyan above ρ=1
+      for (let pass = 0; pass < 2; pass++) {
+        sctx.beginPath();
+        for (let i = 0; i < profN; i++) {
+          const x = pL + (i / (profN - 1)) * pW;
+          const rVal = pass === 0 ? Math.min(1.0, rhoProf[i]) : Math.max(1.0, rhoProf[i]);
+          const y = yOf(rVal);
+          if (i === 0) sctx.moveTo(x, y1);
+          sctx.lineTo(x, y);
+        }
+        sctx.lineTo(pR, y1); sctx.closePath();
+        sctx.fillStyle = pass === 0 ? 'rgba(168, 85, 247, 0.38)' : 'rgba(34, 211, 238, 0.36)';
+        sctx.fill();
+      }
+
+      // Crisp 1D ρ curve
+      sctx.strokeStyle = pal.text; sctx.lineWidth = 1.4;
       sctx.beginPath();
       for (let i = 0; i < profN; i++) {
-        const x = pL + (i / (profN - 1)) * pW;
-        const rVal = pass === 0 ? Math.min(1.0, rhoProf[i]) : Math.max(1.0, rhoProf[i]);
-        const y = yOf(rVal);
-        if (i === 0) sctx.moveTo(x, y1);
-        sctx.lineTo(x, y);
+        const x = pL + (i / (profN - 1)) * pW, y = yOf(rhoProf[i]);
+        if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
       }
-      sctx.lineTo(pR, y1); sctx.closePath();
-      sctx.fillStyle = pass === 0 ? 'rgba(168, 85, 247, 0.38)' : 'rgba(34, 211, 238, 0.36)';
-      sctx.fill();
+      sctx.stroke();
+
+      // Head marker at center
+      sctx.strokeStyle = '#facc15'; sctx.lineWidth = 1.1; sctx.setLineDash([2, 2]);
+      sctx.beginPath(); sctx.moveTo(cx, pTop - 2); sctx.lineTo(cx, pBot + 1); sctx.stroke();
+      sctx.setLineDash([]);
+
+      // Header & footer labels for 1D profile
+      sctx.font = '600 8.5px ui-monospace, monospace';
+      sctx.textBaseline = 'top';
+      sctx.textAlign = 'left';  sctx.fillStyle = pal.muted; sctx.fillText('ρ across N̂', 6, h2d + 3);
+      sctx.textAlign = 'right'; sctx.fillStyle = pal.text;  sctx.fillText(`${rMin.toFixed(2)}–${rMax.toFixed(2)}`, w - 6, h2d + 3);
+      sctx.textBaseline = 'bottom';
+      sctx.textAlign = 'left';   sctx.fillStyle = pal.rollover;  sctx.fillText('◀ Drop', 6, h - 2);
+      sctx.textAlign = 'center'; sctx.fillStyle = '#eab308';     sctx.fillText('Head', cx, h - 2);
+      sctx.textAlign = 'right';  sctx.fillStyle = pal.precursor; sctx.fillText('Wall ▶', w - 6, h - 2);
     }
-
-    // Crisp 1D ρ curve
-    sctx.strokeStyle = pal.text; sctx.lineWidth = 1.4;
-    sctx.beginPath();
-    for (let i = 0; i < profN; i++) {
-      const x = pL + (i / (profN - 1)) * pW, y = yOf(rhoProf[i]);
-      if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
-    }
-    sctx.stroke();
-
-    // Head marker at center
-    sctx.strokeStyle = '#facc15'; sctx.lineWidth = 1.1; sctx.setLineDash([2, 2]);
-    sctx.beginPath(); sctx.moveTo(cx, pTop - 2); sctx.lineTo(cx, pBot + 1); sctx.stroke();
-    sctx.setLineDash([]);
-
-    // Header & footer labels for 1D profile
-    sctx.font = '600 8.5px ui-monospace, monospace';
-    sctx.textBaseline = 'top';
-    sctx.textAlign = 'left';  sctx.fillStyle = pal.muted; sctx.fillText('ρ across N̂', 6, h2d + 3);
-    sctx.textAlign = 'right'; sctx.fillStyle = pal.text;  sctx.fillText(`${rMin.toFixed(2)}–${rMax.toFixed(2)}`, w - 6, h2d + 3);
-    sctx.textBaseline = 'bottom';
-    sctx.textAlign = 'left';   sctx.fillStyle = pal.rollover;  sctx.fillText('◀ Drop', 6, h - 2);
-    sctx.textAlign = 'center'; sctx.fillStyle = '#eab308';     sctx.fillText('Head', cx, h - 2);
-    sctx.textAlign = 'right';  sctx.fillStyle = pal.precursor; sctx.fillText('Wall ▶', w - 6, h - 2);
     sctx.restore();
+  }
+
+  // ---------- Target 3D Knot Blueprint Builder (Exact Arc-Length Frenet–Serret Table) ----------
+  const knotCache = new Map();
+  function getKnotTable(kind, kMagVal) {
+    const rel = Math.abs(kMagVal) < 0.02 ? 0.0 : Math.sign(kMagVal) * Math.min(1.55, Math.abs(kMagVal) / 0.50);
+    const key = `${kind}:${rel.toFixed(2)}`;
+    if (knotCache.has(key)) return knotCache.get(key);
+
+    const M = 480, dt = (Math.PI * 2) / M;
+    const rawPts = new Array(M);
+    for (let i = 0; i < M; i++) {
+      const t = i * dt;
+      if (kind === 'ring') {
+        const R = 0.255, r = 0.105;
+        const rad = R + r * Math.cos(5 * t);
+        rawPts[i] = [rad * Math.cos(t), -rel * r * Math.sin(5 * t), -rad * Math.sin(t)];
+      } else if (kind === 'trefoil') {
+        const R = 0.245, r = 0.115, c = 0.68;
+        const rad = R + r * Math.cos(3 * t);
+        rawPts[i] = [rad * Math.cos(2 * t), -rel * c * r * Math.sin(3 * t), -rad * Math.sin(2 * t)];
+      } else {
+        // Fig-8 Saddle / Sine Ring (8)
+        const R = 0.305, A = 0.145;
+        rawPts[i] = [R * Math.cos(t), rel * A * Math.sin(2 * t), -R * Math.sin(t)];
+      }
+    }
+
+    // Arc-length table + exact Frenet–Serret (T̂, N̂, B̂, κ, τ)
+    const cumS = new Float32Array(M + 1);
+    for (let i = 0; i < M; i++) cumS[i + 1] = cumS[i] + vLen(vSub(rawPts[(i + 1) % M], rawPts[i]));
+    const totalS = cumS[M] || 1;
+
+    const frames = new Array(M);
+    let kSum = 0;
+    for (let i = 0; i < M; i++) {
+      const pm2 = rawPts[(i - 2 + M) % M], p0 = rawPts[(i - 1 + M) % M], p1 = rawPts[i];
+      const p2 = rawPts[(i + 1) % M], p3 = rawPts[(i + 2) % M];
+      const r1 = vScale(vSub(p2, p0), 1 / (2 * dt));
+      const r2 = vScale(vSub(vSub(p2, p1), vSub(p1, p0)), 1 / (dt * dt));
+      const r3 = [0, 1, 2].map(c => (p3[c] - 2 * p2[c] + 2 * p0[c] - pm2[c]) / (2 * dt * dt * dt));
+      const c12 = vCross(r1, r2), l1 = vLen(r1) || 1, lc = vLen(c12);
+      const kappa = lc / (l1 * l1 * l1);
+      const T = vScale(r1, 1 / l1);
+      const B = lc > 1e-6 ? vScale(c12, 1 / lc) : [0, 1, 0];
+      const N = vNorm(vCross(B, T));
+      const tau = lc > 1e-6 ? vDot(c12, r3) / (lc * lc) : 0;
+      kSum += kappa;
+      frames[i] = { pos: p1, T, N, B, kappa, tau, sFrac: cumS[i] / totalS, grazeIdx: -1, grazeDist: 99 };
+    }
+    const kMean = kSum / M;
+
+    // Detect genuine inner wake-grazing sites (closest non-adjacent segment >= 11% loop away)
+    const minSep = Math.floor(M * 0.11);
+    let gMin = 99, gMax = 0;
+    for (let i = 0; i < M; i++) {
+      let bestD = 99, bestJ = -1;
+      for (let j = 0; j < M; j++) {
+        const diff = Math.min((i - j + M) % M, (j - i + M) % M);
+        if (diff < minSep) continue;
+        const d = vLen(vSub(rawPts[i], rawPts[j]));
+        if (d < bestD) { bestD = d; bestJ = j; }
+      }
+      frames[i].grazeDist = bestD;
+      frames[i].grazeIdx = bestJ;
+      if (bestD < gMin) gMin = bestD;
+      if (bestD > gMax) gMax = bestD;
+    }
+
+    // Resample 120 uniform-arclength waveform points for the live Δθ / Δφ blueprint strip
+    const resampIdx = (frac) => {
+      const targetS = ((frac % 1 + 1) % 1) * totalS;
+      let lo = 0, hi = M;
+      while (lo + 1 < hi) { const mid = (lo + hi) >> 1; if (cumS[mid] <= targetS) lo = mid; else hi = mid; }
+      return lo % M;
+    };
+
+    const tbl = { kind, rel, M, frames, kMean, totalS, gMin, gMax, resampIdx };
+    if (knotCache.size > 24) knotCache.clear();
+    knotCache.set(key, tbl);
+    return tbl;
+  }
+
+  function renderTargetKnot3D(w, h, pal) {
+    const kind = ui.techPath;
+    const tbl = getKnotTable(kind, P.kMag);
+    const curIdx = tbl.resampIdx(ui.knotU);
+    const fr = tbl.frames[curIdx];
+    const headPos = fr.pos, T = fr.T, Nvec = fr.N, Bvec = fr.B;
+
+    // Convert dimensionless (κ, τ) to physical voxel-equivalent Compaction-Drop angles
+    const voxPerBox = 4.6 * tbl.kMean * Math.pow(P.v0 / 0.80, 0.45) * Math.pow(6.5 / P.kRho, 0.35);
+    const spdV = P.v0 * DT;
+    const toAngles = (f) => {
+      const Rvox = Math.max(1.8, Math.min(18.0, voxPerBox / Math.max(0.08, f.kappa)));
+      const theta = (spdV / Rvox) * 10 * 180 / Math.PI;
+      // Softly compress ultra-sharp trefoil pinch torsion (> 75°) only for readable waveform while preserving exact sign & shape
+      const rawPhi = (spdV * f.tau / voxPerBox) * 10 * 180 / Math.PI;
+      return { Rvox, theta, phi: Math.max(-78, Math.min(78, rawPhi)) };
+    };
+    const curAng = toAngles(fr);
+    const betaNorm = Math.max(0, Math.min(1.6, P.recoil / 0.45));
+    const absPhi = Math.abs(curAng.phi);
+    const rollThresh = kind === 'trefoil' ? 3.2 : 1.8;
+    const hasRollNow = absPhi >= rollThresh && Math.abs(P.kMag) > 0.02;
+    const rollSign = curAng.phi >= 0 ? 1 : -1;
+
+    // Wake-grazing intensity: peaks right at the inner funnel / inner crossings where earlier lobes crowd & Δφ surges!
+    const gSpan = Math.max(0.04, tbl.gMax - tbl.gMin);
+    const grazeThresh = tbl.gMin + gSpan * 0.48;
+    const distGraze = Math.max(0, Math.min(1, 1 - (fr.grazeDist - tbl.gMin) / (gSpan * 0.48)));
+    const phiGraze = (kind === 'trefoil') ? Math.max(0, Math.min(1, (absPhi - 12) / 28))
+                   : (kind === 'ring')    ? Math.max(0, Math.min(1, (absPhi - 9) / 10)) : 0;
+    const grazeAmt = (kind === 'ring' || kind === 'trefoil') ? Math.max(distGraze, phiGraze) : 0;
+
+    // Build recent glowing trail behind head (~42% of loop)
+    const trail = [];
+    const nTrail = 110, trailSpan = 0.44;
+    for (let i = 0; i <= nTrail; i++) {
+      const f = ui.knotU - trailSpan + (i / nTrail) * trailSpan;
+      trail.push(tbl.frames[tbl.resampIdx(f)].pos);
+    }
+
+    cam.target = [0, 0, 0];
+    const basis = getCameraBasis();
+
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+    drawBoxWireframe(basis, w, h, pal, 0.44, true);
+
+    // 1. Faint full 3D Target Blueprint Silhouette Loop so the knot geometry reads immediately!
+    if (ui.showAngles) {
+      ctx.save();
+      ctx.strokeStyle = pal.isLight ? 'rgba(15, 23, 42, 0.22)' : 'rgba(148, 163, 184, 0.24)';
+      ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 180; i++) {
+        const pt = tbl.frames[tbl.resampIdx(i / 180)].pos;
+        const pr = project3D(pt, basis, w, h);
+        if (!pr) { started = false; continue; }
+        if (!started) { ctx.moveTo(pr.x, pr.y); started = true; } else ctx.lineTo(pr.x, pr.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. 3D VOLUME — Localized 3-Part Traveling Packet + Lingering Inner Cyan Wakes on Ring & Trefoil!
+    if (ui.showVolume) {
+      const rgbCyan = pal.isLight ? '6, 182, 212' : '34, 211, 238';
+
+      // (a) Lingering faint cyan wake blobs along older inner-hole passes + live wake-graze glow!
+      if (kind === 'ring' || kind === 'trefoil') {
+        for (let i = 0; i < 64; i++) {
+          const idx = tbl.resampIdx(i / 64);
+          const sf = tbl.frames[idx];
+          if (sf.grazeDist > grazeThresh) continue;
+          const prox = Math.max(0, 1 - (sf.grazeDist - tbl.gMin) / (gSpan * 0.42));
+          const pr = project3D(sf.pos, basis, w, h);
+          if (!pr) continue;
+          const rPx = Math.max(6, (0.026 + 0.014 * prox) * pr.scale);
+          const g = ctx.createRadialGradient(pr.x, pr.y, 1, pr.x, pr.y, rPx);
+          g.addColorStop(0, `rgba(${rgbCyan}, ${(0.11 + 0.14 * prox * (0.5 + 0.5 * grazeAmt)).toFixed(3)})`);
+          g.addColorStop(1, `rgba(${rgbCyan}, 0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(pr.x, pr.y, rPx, 0, Math.PI * 2); ctx.fill();
+        }
+        // Live wake-graze proximity bridge when head dives past an earlier lobe's cyan wake!
+        if (grazeAmt > 0.25 && fr.grazeIdx >= 0) {
+          const gPt = tbl.frames[fr.grazeIdx].pos;
+          const pH = project3D(headPos, basis, w, h), pG = project3D(gPt, basis, w, h);
+          if (pH && pG) {
+            ctx.save();
+            ctx.strokeStyle = pal.precursor; ctx.globalAlpha = 0.72 * grazeAmt; ctx.lineWidth = 1.8; ctx.setLineDash([3, 2]);
+            ctx.beginPath(); ctx.moveTo(pH.x, pH.y); ctx.lineTo(pG.x, pG.y); ctx.stroke();
+            ctx.setLineDash([]); ctx.fillStyle = pal.precursor;
+            ctx.beginPath(); ctx.arc(pG.x, pG.y, 4.2, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+
+      // (b) Curved thawing outer cyan slide-wall sheath wrapping outside the recent bend (-N̂)
+      const nWake = 28;
+      for (let step = nWake; step >= 1; step--) {
+        const f = ui.knotU - (step / nWake) * 0.14;
+        const sf = tbl.frames[tbl.resampIdx(f)];
+        const u = step / nWake;
+        const wPos = vAdd(sf.pos, vScale(sf.N, -(0.046 + 0.020 * betaNorm)));
+        const pr = project3D(wPos, basis, w, h);
+        if (!pr) continue;
+        const thaw = Math.exp(-u * 2.3) * (0.25 + 0.75 * Math.min(1, u * 5));
+        const spoilerBoost = (u < 0.55) ? (1.0 + 0.75 * betaNorm * Math.sin((u / 0.55) * Math.PI)) : 1.0;
+        const rPx = Math.max(5, (0.026 + 0.015 * betaNorm) * spoilerBoost * pr.scale);
+        const g = ctx.createRadialGradient(pr.x, pr.y, 1, pr.x, pr.y, rPx);
+        g.addColorStop(0, `rgba(${rgbCyan}, ${Math.min(0.42, (0.18 + 0.16 * betaNorm) * thaw).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${rgbCyan}, 0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(pr.x, pr.y, rPx, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // (c) Glowing golden 3D flow jet behind head
+      const nJet = 18;
+      ctx.save(); ctx.lineCap = 'round';
+      for (let s = nJet; s >= 1; s--) {
+        const pa = project3D(trail[trail.length - 1 - s], basis, w, h);
+        const pb = project3D(trail[trail.length - s], basis, w, h);
+        if (!pa || !pb) continue;
+        const frac = 1 - s / nJet;
+        ctx.strokeStyle = pal.isLight ? `rgba(234, 88, 12, ${(0.20 + 0.72 * frac * frac).toFixed(3)})` : `rgba(250, 204, 21, ${(0.22 + 0.75 * frac * frac).toFixed(3)})`;
+        ctx.lineWidth = (2.2 + 7.5 * frac * frac);
+        ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+      }
+      ctx.restore();
+
+      // (d) Depth-sorted 3 core lobes (fresh cyan freeze ahead, purple drop cavity inside, golden head)
+      const lobes = [
+        { type: 'freeze', pos: vAdd(headPos, vScale(T, 0.135)), rad: 0.056 },
+        { type: 'drop',   pos: vAdd(headPos, vAdd(vScale(T, 0.032), vScale(Nvec, 0.078))), rad: 0.062 },
+        { type: 'flow',   pos: headPos, rad: 0.046 }
+      ].map(l => ({ ...l, pr: project3D(l.pos, basis, w, h) })).filter(l => l.pr).sort((a, b) => b.pr.z - a.pr.z);
+
+      for (const l of lobes) {
+        const rPx = Math.max(8, l.rad * l.pr.scale);
+        ctx.save();
+        if (l.type === 'freeze') {
+          const g = ctx.createRadialGradient(l.pr.x - rPx * 0.25, l.pr.y - rPx * 0.25, 1, l.pr.x, l.pr.y, rPx);
+          g.addColorStop(0, pal.isLight ? 'rgba(6, 182, 212, 0.70)' : 'rgba(103, 232, 249, 0.78)');
+          g.addColorStop(0.62, 'rgba(14, 165, 233, 0.30)');
+          g.addColorStop(1, 'rgba(14, 165, 233, 0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(l.pr.x, l.pr.y, rPx, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = pal.precursor; ctx.globalAlpha = 0.80; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.arc(l.pr.x, l.pr.y, rPx * 0.65, 0, Math.PI * 2); ctx.stroke();
+        } else if (l.type === 'drop') {
+          const g = ctx.createRadialGradient(l.pr.x, l.pr.y, 1, l.pr.x, l.pr.y, rPx);
+          g.addColorStop(0, pal.isLight ? 'rgba(147, 51, 234, 0.54)' : 'rgba(192, 132, 252, 0.74)');
+          g.addColorStop(0.58, 'rgba(147, 51, 234, 0.28)');
+          g.addColorStop(1, 'rgba(147, 51, 234, 0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(l.pr.x, l.pr.y, rPx, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = pal.rollover; ctx.globalAlpha = 0.86; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.arc(l.pr.x, l.pr.y, rPx * 0.66, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          const g = ctx.createRadialGradient(l.pr.x, l.pr.y, 1, l.pr.x, l.pr.y, rPx);
+          if (!pal.isLight) {
+            g.addColorStop(0, 'rgba(255, 252, 224, 0.98)');
+            g.addColorStop(0.45, 'rgba(250, 204, 21, 0.76)');
+            g.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          } else {
+            g.addColorStop(0, 'rgba(234, 88, 12, 0.94)');
+            g.addColorStop(0.50, 'rgba(245, 158, 11, 0.58)');
+            g.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          }
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(l.pr.x, l.pr.y, rPx, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 3. Full Pixel-Locked 3D Frenet–Serret Overlay with LIVE MODULATED Topspin Ring & Rollover B̂!
+    const rollVisualLen = hasRollNow
+      ? rollSign * (0.065 + 0.115 * Math.tanh(absPhi / 24.0))
+      : 0;
+    const Rbox = Math.min(0.28, 1.0 / Math.max(2.5, fr.kappa));
+
+    draw3DFrenetOverlay({
+      headPos, T, Nvec, Bvec,
+      reachVec: vScale(T, 0.135),
+      steerLen: 0.125,
+      recoilLen: P.recoil > 0.01 ? (0.118 * Math.min(1.35, betaNorm)) : 0,
+      rollLen: rollVisualLen,
+      fwdLen: 0.118 * (P.v0 / 0.80),
+      Rbox, Rvox: curAng.Rvox,
+      dTheta10Deg: curAng.theta,
+      dPhi10Deg: curAng.phi,
+      trail,
+      showSteer: true,
+      showRecoil: P.recoil > 0.01,
+      showRoll: hasRollNow,
+      showCircle: true,
+      spinR: 0.056,
+      sliceHalf: 0.105,
+      keepOutR: 48
+    }, basis, w, h, pal);
+
+    // 4. Build live 120-sample (Δθ, Δφ) waveform across 1 full loop for the floating Slice Card!
+    const samples = [];
+    let maxAbsPhi = 12, maxTheta = 30;
+    for (let i = 0; i < 120; i++) {
+      const a = toAngles(tbl.frames[tbl.resampIdx(i / 120)]);
+      samples.push({ theta: a.theta, phi: a.phi });
+      if (Math.abs(a.phi) > maxAbsPhi) maxAbsPhi = Math.abs(a.phi);
+      if (a.theta > maxTheta) maxTheta = a.theta;
+    }
+    const flipLabel = Math.abs(P.kMag) < 0.02
+      ? 'flat (0°)'
+      : (kind === 'ring' ? '1-sign · 0 flips' : (kind === 'trefoil' ? '1-sign · 3 surges' : '±flip · 4× CW↔CCW'));
+
+    // Sync floating 2D Barrel / Side Cut + Δθ/Δφ Waveform Card!
+    renderSliceCard({
+      isLive: false,
+      chillAmt: 1.0, freezeAmt: 1.0, dropAmt: 1.0,
+      wallAmt: betaNorm * (1.0 + 0.45 * grazeAmt),
+      showSteer: true,
+      showRecoil: P.recoil > 0.01,
+      showRoll: hasRollNow,
+      rollDir: hasRollNow ? rollSign : 0,
+      dPhi10Deg: curAng.phi,
+      waveData: { samples, curFrac: ((ui.knotU % 1) + 1) % 1, maxAbsPhi, maxTheta, flipLabel }
+    }, pal);
+
+    // 5. Crisp Blueprint Status Badge at top-center (replaces 4-stage pills on Target Blueprints)
+    ui.stagePills = [];
+    const zoneTag = (kind === 'ring')
+      ? (grazeAmt > 0.35 ? 'Inner Funnel · Wake Squeeze → B̂ Surge!' : 'Outer Rim · Open Space → Gentle Roll')
+      : (kind === 'trefoil')
+        ? (grazeAmt > 0.35 ? 'Inner Crossing · Wake Graze → Sharp B̂ Kick!' : 'Outer Arch · Open Medium → Nearly Flat Glide')
+        : (!hasRollNow ? 'Crest / Trough · ω‖ = 0 → Spin Reversal!' : (rollSign > 0 ? 'Rising Leg · Clockwise ω‖ → +B̂ Flick' : 'Diving Leg · Counter-CW ω‖ → −B̂ Flick'));
+    ctx.save();
+    ctx.font = '600 10.5px ui-sans-serif, system-ui, sans-serif';
+    const tw = ctx.measureText(zoneTag).width + 22, bh = 21, sy = 42;
+    const isPeak = (grazeAmt > 0.35) || (kind === 'fig8' && !hasRollNow);
+    ctx.fillStyle = isPeak ? 'rgba(168, 85, 247, 0.24)' : pal.cardBg;
+    ctx.strokeStyle = isPeak ? '#c084fc' : pal.cardBorder;
+    ctx.lineWidth = isPeak ? 1.2 : 0.85;
+    ctx.beginPath(); ctx.roundRect((w - tw) * 0.5, sy - bh * 0.5, tw, bh, 99); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = isPeak ? pal.text : pal.muted;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(zoneTag, w * 0.5, sy + 0.5);
+    ctx.restore();
+
+    const names = { ring: 'Closed 3D Ring (1,5)', trefoil: 'Trefoil (2,3) Knot', fig8: 'Fig-8 Saddle (Sine Ring)' };
+    hudLeft.textContent = `Target Blueprint · ${names[kind]}`;
+    hudRight.textContent = `R=${curAng.Rvox.toFixed(1)}v · Δθ=${curAng.theta.toFixed(0)}°/10t · Δφ=${curAng.phi >= 0 ? '+' : ''}${curAng.phi.toFixed(0)}°/10t · ${flipLabel}`;
   }
 
   // ---------- Clean 4-Stage Interactive 3D Technical Run ----------
@@ -1964,7 +2387,9 @@
       keepOutR: 46
     }, basis, w, h, pal);
 
-    // Sync floating 2D Tunnel Cross-Section / Side-Cut Card
+    // Sync floating 2D Tunnel Cross-Section / Side-Cut Card (+ flat constant waveform if user toggles Δθ·Δφ on Corkscrew!)
+    const corkPhi = dPhi10Deg * (stage >= 4 ? climbAmt : 0) * Math.sign(P.kMag || 1);
+    const corkSamples = Array.from({ length: 64 }, () => ({ theta: dTheta10Deg * steerAmt, phi: corkPhi }));
     renderSliceCard({
       isLive: false,
       chillAmt, freezeAmt, dropAmt, wallAmt,
@@ -1972,7 +2397,12 @@
       showRecoil: stage >= 3 && P.recoil > 0.01,
       showRoll: stage >= 4 && hasSpin,
       rollDir: hasSpin ? Math.sign(P.kMag) : 0,
-      dPhi10Deg: dPhi10Deg * climbAmt
+      dPhi10Deg: dPhi10Deg * climbAmt,
+      waveData: {
+        samples: corkSamples, curFrac: (phi % (Math.PI * 2)) / (Math.PI * 2),
+        maxAbsPhi: Math.max(12, Math.abs(corkPhi) * 1.4), maxTheta: Math.max(32, dTheta10Deg * 1.2),
+        flipLabel: hasSpin ? 'constant · 0 flips' : 'flat (0°)'
+      }
     }, pal);
 
     // 3. Clickable 4-stage progress pills at top-center
@@ -2026,7 +2456,8 @@
 
     if (ui.mode === 'tech') {
       glcv.style.visibility = 'hidden';
-      renderTechnical3D(w, h, pal);
+      if (ui.techPath === 'corkscrew') renderTechnical3D(w, h, pal);
+      else renderTargetKnot3D(w, h, pal);
     } else {
       glcv.style.visibility = 'visible';
       renderWebGLVolume(pal.isLight);
@@ -2128,6 +2559,26 @@
       ? 'px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
       : 'px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
 
+    pathBar.classList.toggle('hidden', ui.mode !== 'tech');
+    pathBtns.forEach(b => {
+      const act = b.dataset.path === ui.techPath;
+      b.className = act
+        ? 'kbtn px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)]/20 text-[var(--foreground)] font-medium'
+        : 'kbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+    });
+    const hints = {
+      corkscrew: 'Constant Δθ & constant Δφ → climbs straight (current 64³ PDE)',
+      ring:      '1-handed ω‖ (0 flips) · pulses strong in crowded inner hole → closes 3D ring',
+      trefoil:   '1-handed ω‖ · glides flat outside, surges at 3 inner wake passes → closes knot',
+      fig8:      'Reversing ω‖ (4 flips: CW ↔ CCW) · alternating up/down B̂ flicks → 4-bend saddle'
+    };
+    pathHint.textContent = hints[ui.techPath] || '';
+    btnStripToggle.classList.toggle('hidden', ui.mode !== 'tech');
+    btnStripToggle.textContent = ui.stripMode === 'wave' ? 'Δθ·Δφ' : 'ρ';
+    btnStripToggle.className = ui.stripMode === 'wave'
+      ? 'px-1.5 py-0.5 rounded text-[10px] font-mono border border-purple-500/70 bg-purple-500/20 text-[var(--foreground)] font-medium'
+      : 'px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+
     slV0.value = P.v0.toFixed(2); valV0.textContent = P.v0.toFixed(2);
     slBeta.value = P.recoil.toFixed(2); valBeta.textContent = P.recoil.toFixed(2);
     slKmag.value = P.kMag.toFixed(2); valKmag.textContent = P.kMag.toFixed(2);
@@ -2147,11 +2598,15 @@
   function stepManual() {
     ui.playing = false;
     if (ui.mode === 'tech') {
-      if (ui.techT < 1.5) ui.techT = 1.6;
-      else if (ui.techT < 3.7) ui.techT = 3.8;
-      else if (ui.techT < 5.9) ui.techT = 6.0;
-      else if (ui.techT < 12.2) ui.techT = 12.6;
-      else ui.techT += 1.8;
+      if (ui.techPath === 'corkscrew') {
+        if (ui.techT < 1.5) ui.techT = 1.6;
+        else if (ui.techT < 3.7) ui.techT = 3.8;
+        else if (ui.techT < 5.9) ui.techT = 6.0;
+        else if (ui.techT < 12.2) ui.techT = 12.6;
+        else ui.techT += 1.8;
+      } else {
+        ui.knotU = (ui.knotU + 1 / 16) % 1;
+      }
     } else {
       for (let i = 0; i < 8; i++) stepLive3D();
       sampleLiveDiagnostics();
@@ -2161,15 +2616,38 @@
 
   modeBtns.forEach(b => b.addEventListener('click', () => {
     ui.mode = b.dataset.mode;
-    if (ui.mode === 'tech') { ui.techT = 0.0; cam.target = [0, 0, 0]; cam.dist = 0.96; cam.pitch = 0.28; }
-    else { cam.dist = 0.52; cam.pitch = 0.28; if (live.t === 0) { seedLive3D(); sampleLiveDiagnostics(); } }
+    if (ui.mode === 'tech') {
+      ui.techT = 0.0; cam.target = [0, 0, 0]; cam.dist = 0.96; cam.pitch = 0.28;
+      ui.stripMode = ui.techPath === 'corkscrew' ? 'rho' : 'wave';
+    } else {
+      cam.dist = 0.52; cam.pitch = 0.28; ui.stripMode = 'rho';
+      if (live.t === 0) { seedLive3D(); sampleLiveDiagnostics(); }
+    }
     ui.playing = true;
     syncUI(); draw();
   }));
+  pathBtns.forEach(b => b.addEventListener('click', () => {
+    ui.techPath = b.dataset.path;
+    ui.stripMode = (ui.techPath === 'corkscrew') ? 'rho' : 'wave';
+    if (ui.techPath === 'corkscrew') {
+      ui.techT = 0.0;
+    } else {
+      // Ensure non-zero 3D topspin relief when jumping from Flat Loop into a 3D target knot
+      if (Math.abs(P.kMag) < 0.05) P.kMag = 0.50;
+      ui.knotU = ui.techPath === 'trefoil' ? 0.167 : (ui.techPath === 'ring' ? 0.10 : 0.08);
+    }
+    cam.target = [0, 0, 0]; cam.dist = 0.96;
+    ui.playing = true;
+    syncUI(); draw();
+  }));
+  btnStripToggle.addEventListener('click', () => {
+    ui.stripMode = ui.stripMode === 'wave' ? 'rho' : 'wave';
+    syncUI(); draw();
+  });
   presetBtns.forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
   btnPlay.addEventListener('click', () => { ui.playing = !ui.playing; syncUI(); });
   btnStep.addEventListener('click', stepManual);
-  btnReplay.addEventListener('click', () => { ui.techT = 0.0; seedLive3D(); ui.playing = true; syncUI(); draw(); });
+  btnReplay.addEventListener('click', () => { ui.techT = 0.0; ui.knotU = 0.0; seedLive3D(); ui.playing = true; syncUI(); draw(); });
   btnSpeed.addEventListener('click', () => { ui.spf = ui.spf === 2 ? 4 : (ui.spf === 4 ? 8 : 2); syncUI(); });
   btnOrbit.addEventListener('click', () => { ui.autoOrbit = !ui.autoOrbit; syncUI(); });
   btnVolume.addEventListener('click', () => { ui.showVolume = !ui.showVolume; syncUI(); draw(); });
@@ -2245,7 +2723,8 @@
       if (ui.autoOrbit && !dragging) cam.yaw += dtSec * 0.24;
       ui.spinPhase = (ui.spinPhase + dtSec * (1.8 + Math.abs(P.kMag) * 2.2)) % (Math.PI * 2);
       if (ui.mode === 'tech') {
-        ui.techT += dtSec * (0.34 * ui.spf);
+        if (ui.techPath === 'corkscrew') ui.techT += dtSec * (0.34 * ui.spf);
+        else ui.knotU = (ui.knotU + dtSec * (0.032 * ui.spf * (P.v0 / 0.80))) % 1;
       } else if (glReady) {
         for (let i = 0; i < ui.spf; i++) stepLive3D();
         if (++liveFrame % 3 === 0) sampleLiveDiagnostics();
