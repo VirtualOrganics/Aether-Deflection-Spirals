@@ -174,6 +174,7 @@
       </div>
       <div class="flex flex-wrap items-center gap-1">
         <button id="btnVectors" class="px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide local propeller cut vectors around the knot">Vectors</button>
+        <button id="btnProbe" class="px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide the 3D Probe station dot & vector triangle (V_cut, T̂, ω×r, v_c) (P)">Probe</button>
         <button id="btnHelices" class="px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide braided helical blade-tip trails (green/red)">Helices</button>
         <button id="btnCore" class="px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide shared central cyan cold core & outer medium confinement cylinder">Core &amp; Rim</button>
         <button id="btnStair" class="px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide staircase push-up (cold core) & push-down (outside medium) arrows">Staircase</button>
@@ -231,6 +232,7 @@
 
     // Layers
     showVectors: true,
+    showProbe: true,
     showHelices: true,
     showCore: true,
     showStair: true,
@@ -1099,6 +1101,7 @@
       }
       ctx.restore();
     }
+    if (st.showProbe) {
     const triScale = isQuad ? 0.36 : 0.48;
     const pRotEnd = project(add(prEv.P, scale(prEv.vRot, triScale)), cam, vx, vy);
     const pClmEnd = project(add(prEv.P, scale(prEv.vClimb, triScale)), cam, vx, vy);
@@ -1164,6 +1167,7 @@
       ctx.textBaseline = 'alphabetic';
     }
     ctx.restore();
+    }
 
     // Quad view panel label (clean slate styling matching Free 3D)
     if (isQuad && label) {
@@ -1677,6 +1681,7 @@
     });
   };
   bindToggle('btnVectors', 'showVectors');
+  bindToggle('btnProbe', 'showProbe');
   bindToggle('btnHelices', 'showHelices');
   bindToggle('btnCore', 'showCore');
   bindToggle('btnStair', 'showStair');
@@ -1741,6 +1746,7 @@
     else if (e.key === 'r' || e.key === 'R') { document.getElementById('btnReplay').click(); }
     else if (e.key === 'q' || e.key === 'Q') { setView(st.view === 'quad' ? 'free' : 'quad'); }
     else if (e.key === 'c' || e.key === 'C') { document.getElementById('btnCard').click(); }
+    else if (e.key === 'p' || e.key === 'P') { document.getElementById('btnProbe').click(); }
   });
 
   // URL Query Parameter Support (?knot=trefoil&view=quad&pitch=coarse)
