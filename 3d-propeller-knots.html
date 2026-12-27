@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether-Deflection-Spirals — 3D Propeller-Knot Angle Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #090e16;
+      --card: #0e1522;
+      --card-border: #1e293b;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #0284c7;
+      --primary-foreground: #f8fafc;
+    }
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+    }
+    html, body { background: var(--background); color: var(--foreground); }
+    canvas { display: block; touch-action: none; }
+    input[type="range"] { height: 4px; }
+    #maincv { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+    #maincv:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="min-h-screen antialiased m-0 p-3 sm:p-4">
+  <div class="max-w-6xl mx-auto space-y-2.5 min-w-0 select-none">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)]">
+          Aether-Deflection-Spirals
+          <span class="text-xs font-mono font-normal text-[var(--muted-foreground)]">· 3D Propeller-Knot Angle Lab</span>
+        </h1>
+      </div>
+      <nav class="flex items-center gap-1.5 text-xs">
+        <a href="./3d-compaction-drop.html" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">← 3D Lab</a>
+        <a href="./3d-forward-slip.html" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">3D Slip Lab</a>
+        <a href="./2d-forward-slip.html" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">2D Lab</a>
+        <button id="btnTheme" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Toggle Dark / Light theme">☀ Light</button>
+        <a href="https://github.com/VirtualOrganics/Aether-Deflection-Spirals" target="_blank" rel="noopener" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">GitHub</a>
+      </nav>
+    </header>
+
+    <!-- Row 1: Knot, Frame, Pitch Presets & Playback -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1">
+        <span class="font-mono text-[10.5px] text-[var(--muted-foreground)] mr-0.5">Knot:</span>
+        <button data-knot="fig8" class="kbtn px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium" title="Fig-8 (Photon) 2-cycle Sine Ring: spins as 8 from Top, cycles O → 8 → O from Side/Front, cradles 1 central frozen cold sphere">Fig-8 (Photon)</button>
+        <button data-knot="trefoil" class="kbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Trefoil (e⁻/e⁺/p⁺/p⁻) 3-blade propeller: 3 frozen lobe spheres + central polar cylinder (inversely coupled)">Trefoil (e⁻/e⁺/p⁺/p⁻)</button>
+        <span class="mx-1 h-4 w-px bg-[var(--card-border)] hidden sm:inline-block"></span>
+        <span class="font-mono text-[10.5px] text-[var(--muted-foreground)] mr-0.5">Frame:</span>
+        <button data-frame="comoving" class="fbtn px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)]/20 text-[var(--foreground)] font-medium" title="Ride upward with the propeller-knot to inspect steady blade angles while helical trails stream below">Co-Moving</button>
+        <button data-frame="lab" class="fbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Close-up fixed lab space: watch the knot screw upward across ~2 diameters">Lab Screw</button>
+        <button data-frame="flight" class="fbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Panoramic Long Flight view: compact knot flying upward across 5+ full propeller spins with full multi-turn braided helices">Long Flight</button>
+        <span class="mx-1 h-4 w-px bg-[var(--card-border)] hidden sm:inline-block"></span>
+        <span class="font-mono text-[10.5px] text-[var(--muted-foreground)] mr-0.5">Pitch:</span>
+        <button data-pitch="fine" class="pbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Fine (low) helical pitch: tight coils, steep AoA, strong central cold-core grazing">Fine</button>
+        <button data-pitch="cruise" class="pbtn px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)]/20 text-[var(--foreground)] font-medium" title="Balanced 45° blade-matched cruise pitch (~13° AoA at blade tips, crisp fresh-medium helices)">Cruise</button>
+        <button data-pitch="coarse" class="pbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Coarse (high) helical pitch: fast upward advance, wide open double/triple helices">Coarse</button>
+        <button data-pitch="emerge" class="pbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Natural emergence from 1 single starting flick: extends along the curve, locks closed, then flies upward as a propeller">Emergence</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="btnPlay" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Pause</button>
+        <button id="btnStep" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Advance one spin step (Right Arrow)">+Step</button>
+        <button id="btnReplay" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Reset spin & trails (R)">Replay</button>
+      </div>
+    </div>
+
+    <!-- Row 2: Camera & Quad View Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1">
+        <span class="font-mono text-[10.5px] text-[var(--muted-foreground)] mr-0.5">View:</span>
+        <button data-view="free" class="vbtn px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)]/20 text-[var(--foreground)] font-medium" title="Full interactive 3D orbit viewport">Free 3D</button>
+        <button data-view="quad" class="vbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="4-pane Maptoy orthographic + 3D view: Top (spinning 8) · Free · Front (O ↔ 8) · Side (8 ↔ O)">Quad View (Top · Free · Front · Side)</button>
+        <span class="mx-1 h-4 w-px bg-[var(--card-border)] hidden sm:inline-block"></span>
+        <span class="font-mono text-[10.5px] text-[var(--muted-foreground)] mr-0.5">Snap:</span>
+        <button data-snap="iso" class="sbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">3D Iso</button>
+        <button data-snap="top" class="sbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Look straight down the spin/climb Y-axis: always shows spinning 8 (or 3-blade trefoil)">Top (Spin 8)</button>
+        <button data-snap="front" class="sbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Side/Front orthographic view: morphs O → 8 → O as it spins">Front (O↔8)</button>
+        <button data-snap="side" class="sbtn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="90° Side view: morphs 8 → O → 8 and shows full climbing helix profile">Side (Helix)</button>
+      </div>
+      <span id="statusBanner" class="font-mono text-[10.5px] text-[var(--muted-foreground)] truncate">
+        Blade Tip γ=45.0° · Helix β=32.0° · AoA=+13.0° · Fresh Cut ✓
+      </span>
+    </div>
+
+    <!-- Main 3D / Quad Viewport -->
+    <div class="relative w-full rounded overflow-hidden border border-[var(--card-border)] bg-[var(--card)]" style="height: clamp(470px, 69vh, 700px);">
+      <canvas id="maincv"></canvas>
+
+      <!-- Top-left HUD -->
+      <div id="hudLeft" class="pointer-events-none absolute top-2 left-2.5 px-2.5 py-0.5 rounded text-xs font-mono tabular-nums bg-[var(--background)]/85 text-[var(--foreground)] border border-[var(--card-border)]">
+        Fig-8 Sine Propeller · Co-Moving · Cruise Pitch
+      </div>
+
+      <!-- Top-right HUD -->
+      <div id="hudRight" class="pointer-events-none absolute top-2 right-2.5 px-2.5 py-0.5 rounded text-xs font-mono tabular-nums bg-[var(--background)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)]">
+        φ=0° · θ_probe=90° · r=1.00 · γ=45.0° · β=32.0° · AoA=+13.0°
+      </div>
+
+      <div id="orbitHint" class="pointer-events-none absolute top-9 right-2.5 px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--background)]/75 text-[var(--muted-foreground)] border border-[var(--card-border)] hidden md:block">
+        Drag: Orbit 3D · Scroll: Zoom · Q: Quad View
+      </div>
+
+      <!-- Floating Live 2D Blade-Cut & Staircase Card -->
+      <div id="diagCard" class="absolute bottom-2.5 right-2.5 w-[276px] rounded-md border border-[var(--card-border)] bg-[var(--background)]/92 backdrop-blur-sm shadow-lg overflow-hidden">
+        <div class="flex items-center justify-between gap-1 px-2 py-1 border-b border-[var(--card-border)] text-[10.5px]">
+          <span id="cardTitle" class="font-mono font-semibold text-[var(--foreground)] truncate">Blade Cut · θ=90° (Tip)</span>
+          <div class="flex items-center gap-0.5 shrink-0">
+            <button id="btnTabBlade" class="px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium" title="2D Propeller Blade Cross-Section & Relative-Wind Triangle">Blade</button>
+            <button id="btnTabStair" class="px-1.5 py-0.5 rounded text-[10px] font-mono border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Full 0°–360° Staircase Graph: Blade Slope γ, Helix β, AoA & Climb V_y">Staircase</button>
+          </div>
+        </div>
+        <canvas id="diagcv" class="w-full block" style="height: 236px;"></canvas>
+      </div>
+
+      <!-- Legend -->
+      <div id="legendBar" class="pointer-events-none absolute bottom-2 left-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 px-2.5 py-1 rounded text-[11px] bg-[var(--background)]/85 text-[var(--muted-foreground)] border border-[var(--card-border)] max-w-[calc(100%-300px)]">
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:#34d399"></span>Push-Up / Blade 1</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:#fb7185"></span>Push-Down / Blade 2</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:#22d3ee"></span>Frozen Cold Core (ρ&gt;1)</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#a855f7"></span>Polar Throat (ρ&lt;1)</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#facc15"></span>Net Cut V_cut</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#f97316"></span>Spin ω×r</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 rounded" style="background:#38bdf8"></span>Climb v_c</span>
+      </div>
+    </div>
+
+    <!-- Bottom Sliders & Layer Toggles -->
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-0.5 text-xs">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Propeller rotation rate ω around central Y-axis">
+          <span>Spin ω</span>
+          <input id="slOmega" type="range" min="0.00" max="2.40" step="0.05" value="1.20" class="w-16 sm:w-20 accent-[var(--primary)]" />
+          <span id="valOmega" class="font-mono tabular-nums text-[var(--foreground)] w-8">1.20</span>
+        </label>
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Forward upward climb speed v_c along central Y-axis (Fine ↔ Coarse pitch)">
+          <span>Climb v<sub>c</sub></span>
+          <input id="slClimb" type="range" min="0.00" max="2.00" step="0.05" value="0.75" class="w-16 sm:w-20 accent-[var(--primary)]" />
+          <span id="valClimb" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.75</span>
+        </label>
+        <label id="wrapAmp" class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Fig-8 wave depth A (0.50 -> exact 45° blade pitch)">
+          <span>Wave A</span>
+          <input id="slAmp" type="range" min="0.15" max="0.90" step="0.05" value="0.50" class="w-16 sm:w-20 accent-[var(--primary)]" />
+          <span id="valAmp" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.50</span>
+        </label>
+        <label id="wrapLobes" class="hidden items-center gap-1.5 text-[var(--muted-foreground)]" title="Trefoil inverse core coupling: larger 3 frozen lobe spheres pinch the central polar cylinder narrower (and vice-versa)">
+          <span>Lobes</span>
+          <input id="slLobes" type="range" min="0.00" max="1.00" step="0.02" value="0.50" class="w-16 sm:w-20 accent-[var(--primary)]" />
+          <span id="valLobes" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.50</span>
+        </label>
+        <button id="btnBreathe" class="hidden px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Auto-breathe Trefoil lobe spheres ↔ central polar cylinder">Breathe</button>
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Internal circulation speed v_f along the knot curve (shows fresh advance vs cold-core graze)">
+          <span>Flow v<sub>f</sub></span>
+          <input id="slFlow" type="range" min="0.00" max="1.60" step="0.05" value="0.80" class="w-16 sm:w-20 accent-[var(--primary)]" />
+          <span id="valFlow" class="font-mono tabular-nums text-[var(--foreground)] w-8">0.80</span>
+        </label>
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]" title="Scrub the Probe Station around the full 0°–360° knot">
+          <span>Probe θ</span>
+          <input id="slProbe" type="range" min="0" max="360" step="1" value="90" class="w-16 sm:w-20 accent-[var(--primary)]" />
+          <span id="valProbe" class="font-mono tabular-nums text-[var(--foreground)] w-8">90°</span>
+        </label>
+      </div>
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="btnVectors" class="px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide local propeller cut vectors around the knot">Vectors</button>
+        <button id="btnHelices" class="px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide braided helical blade-tip trails (green/red)">Helices</button>
+        <button id="btnCore" class="px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide shared central cyan cold core & outer medium confinement cylinder">Core &amp; Rim</button>
+        <button id="btnStair" class="px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide staircase push-up (cold core) & push-down (outside medium) arrows">Staircase</button>
+        <button id="btnAutoProbe" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85" title="Continuously walk the probe station around the knot">Walk θ</button>
+        <button id="btnCard" class="px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" title="Show/hide 2D Blade-Cut & Staircase Angle Card (C)">Angle Card</button>
+      </div>
+    </div>
+
+    <!-- Concise Geometric Reference Strip -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1 text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
+      <div class="rounded border border-[var(--card-border)] bg-[var(--card)] px-3 py-2">
+        <div class="font-semibold text-[var(--foreground)] mb-0.5">1. Why Propeller Advance Solves the Fuel Limit</div>
+        A stationary closed loop runs back into its own chilled wake. Spinning around <span class="font-mono text-[var(--foreground)]">Y</span> while climbing along <span class="font-mono text-[var(--foreground)]">+Y</span> drives every blade tip along a fresh helix — just like a 2-blade (Fig-8) or 3-blade (Trefoil) screw cutting untouched medium.
+      </div>
+      <div class="rounded border border-[var(--card-border)] bg-[var(--card)] px-3 py-2">
+        <div class="font-semibold text-[var(--foreground)] mb-0.5">2. Fig-8 (Photon): 1 Central Frozen Cold Sphere</div>
+        Every segment curves strictly inward (<span class="font-mono text-[var(--foreground)]">P″·P = −(R² + 4A²sin²2θ) &lt; 0</span>), so all 4 arcs dump frozen compaction (<span class="font-mono text-[var(--foreground)]">ρ&gt;1</span>) into one shared central Cold Sphere while twin tips cut at exact <span class="font-mono text-[var(--foreground)]">+45°</span>.
+      </div>
+      <div class="rounded border border-[var(--card-border)] bg-[var(--card)] px-3 py-2">
+        <div class="font-semibold text-[var(--foreground)] mb-0.5">3. Trefoil (e⁻/e⁺/p⁺/p⁻): 3 Frozen Lobes + Polar Throat</div>
+        Each outer loop wraps a <b>frozen cyan lobe sphere</b> (<span class="font-mono text-[var(--foreground)]">ρ&gt;1</span>). Swelling the 3 lobes pinches the central <b>Polar Cylinder</b> (Top + / Bottom −) into a tight low-density <b>purple drop throat</b> (<span class="font-mono text-[var(--foreground)]">ρ&lt;1</span>) between them!
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const TAU = Math.PI * 2;
+  const RAD2DEG = 180 / Math.PI;
+  const DEG2RAD = Math.PI / 180;
+
+  // ---------- State ----------
+  const st = {
+    knot: 'fig8',         // 'fig8' | 'trefoil'
+    frame: 'comoving',    // 'comoving' | 'lab'
+    view: 'free',         // 'free' | 'quad'
+    pitchPreset: 'cruise',
+    cardTab: 'blade',     // 'blade' | 'stair'
+    playing: true,
+    light: false,
+
+    // Propeller & Knot Parameters
+    omega: 1.20,          // rad/s spin around central +Y axis
+    climb: 0.75,          // units/s upward climb along +Y
+    amp: 0.50,            // Fig-8 Z wave amplitude (0.50 -> exact 45° tips!)
+    lobes: 0.50,          // Trefoil inverse coupling [0..1]: 3 lobe spheres grow <-> central polar cylinder shrinks
+    breathe: false,       // Auto-oscillate Trefoil lobes <-> polar cylinder
+    flow: 0.80,           // internal flow speed along curve
+    probeDeg: 90,         // 0..360 deg probe station (90° = Blade Tip 1 on Fig-8!)
+    emergeMode: false,    // Natural emergence from 1 single starting flick -> extends into closed knot -> locks & climbs!
+    emergeFrac: 1.0,      // [0..1] fraction of knot grown from the single starting point
+    lockFlash: 0.0,       // brief highlight right as head meets tail and locks closed
+
+    // Layers
+    showVectors: true,
+    showHelices: true,
+    showCore: true,
+    showStair: true,
+    autoProbe: false,
+    showCard: true,
+
+    // Time & camera
+    t: 0,
+    phi: 0,               // spin angle around Y
+    climbOffset: 0,       // lab-frame vertical advance
+    camYaw: 0.58,
+    camPitch: 0.36,
+    camDist: 4.85,
+    flightDist: 12.2,
+    flightPitch: 0.16,
+    camOrtho: false,
+    camSnap: 'iso',
+    userCardPref: true,
+    flightT: 0,
+  };
+
+  // ---------- DOM ----------
+  const maincv = document.getElementById('maincv');
+  const mctx = maincv.getContext('2d');
+  const diagcv = document.getElementById('diagcv');
+  const dctx = diagcv.getContext('2d');
+  const hudLeft = document.getElementById('hudLeft');
+  const hudRight = document.getElementById('hudRight');
+  const statusBanner = document.getElementById('statusBanner');
+  const cardTitle = document.getElementById('cardTitle');
+  const diagCard = document.getElementById('diagCard');
+  const orbitHint = document.getElementById('orbitHint');
+
+  // ---------- 3D Vector Math ----------
+  const v3 = (x, y, z) => [x, y, z];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const scale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const len = (a) => Math.hypot(a[0], a[1], a[2]);
+  const norm = (a) => { const l = len(a); return l > 1e-9 ? [a[0] / l, a[1] / l, a[2] / l] : [0, 1, 0]; };
+  const rotY = (p, phi) => {
+    const c = Math.cos(phi), s = Math.sin(phi);
+    return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
+  };
+
+  // ---------- Knot Parametric Geometry (Body Frame -> Spinning Propeller World Frame) ----------
+  // Fig-8 Sine Ring (exact tccczB.json geometry oriented with Y as central Top-view spin/climb axis!):
+  //   P0(θ) = (R sin θ,  -R cos θ,  A sin(2θ))
+  //   Check projections at φ = 0:
+  //     Top   (XZ, looking down +Y): (R sin θ, A sin 2θ) -> horizontal ∞ (spins as rigid 8!)
+  //     Front (XY, looking along +Z): (R sin θ, -R cos θ) -> Circle ○ (cycles ○ → 8 → ○ as φ turns!)
+  //     Side  (ZY, looking along +X): (A sin 2θ, -R cos θ) -> vertical 8 (cycles 8 → ○ → 8 as φ turns!)
+  //   Check propeller pitch at BOTH tips (θ = 90° and 270°, r = R = 1.0, y = 0):
+  //     dP0/dθ(90°)  = (0, +R, -2A)  with spin e_φ = (0, 0, -1) -> blade chord (+e_φ, +Y) at atan2(R, 2A) = +45°!
+  //     dP0/dθ(270°) = (0, -R, -2A)  with spin e_φ = (0, 0, +1) -> undirected blade chord (+e_φ, +Y) at +45°!
+  //
+  // Trefoil (2,3) 3-Blade Propeller (same CCW spin handedness around +Y):
+  //   P0(θ) = ((R0 + a cos 3θ) cos 2θ,  b sin 3θ,  -(R0 + a cos 3θ) sin 2θ)
+  //   Outer blade tips at 3θ = 0, 2π, 4π (r = R0 + a = 1.08): ALL 3 tips pitch upward at atan2(3b, 2(R0+a))!
+  //   Inner cold-core passes at 3θ = π, 3π, 5π (r = R0 - a = 0.44): dive down past central cold core!
+
+  // Trefoil inverse-coupled geometry (exact fcBGWm.json ratios normalized to baseR = 0.66):
+  //   lobes s in [0..1]:
+  //     rLobe   = 0.12 -> 0.48 (3 frozen cyan lobe spheres grow!)
+  //     bulgeR  = 0.17 -> 0.54 (trefoil loops expand around lobe spheres, pinching center!)
+  //     rCenter = 0.36 -> 0.09 (central polar cylinder shrinks inversely!)
+  //     zWeave  = 0.36 -> 0.80 (axial wave depth grows with lobes!)
+  //   Curvature check at inner passes (3θ = π): r'' - 4r = 13*bulgeR - 4*baseR
+  //     -> flips > 0 when bulgeR > 0.308*baseR (0.203, i.e., s > 0.09):
+  //        cold/frozen sides face OUTWARD into the 3 lobe spheres, leaving the Central Polar Cylinder
+  //        as a low-density PURPLE drop/suction throat (ρ < 1) pinched between 3 frozen cyan lobes!
+  function getTrefoilGeom() {
+    const s = st.lobes;
+    const baseR = 0.66;
+    const rLobe = 0.12 + 0.36 * s;
+    const bulgeR = 0.17 + 0.37 * s;
+    const rCenter = 0.36 - 0.27 * s;
+    const zWeave = 0.36 + 0.44 * s;
+    const cylHalfH = Math.max(0.45, zWeave * 1.18);
+    const isPurpleThroat = (13 * bulgeR - 4 * baseR) > 0;
+    const lobeCenters = [
+      [baseR, 0, 0],
+      [-0.5 * baseR, 0, 0.8660254 * baseR],
+      [-0.5 * baseR, 0, -0.8660254 * baseR],
+    ];
+    return { baseR, rLobe, bulgeR, rCenter, zWeave, cylHalfH, isPurpleThroat, lobeCenters };
+  }
+
+  function evalBody(theta) {
+    if (st.knot === 'fig8') {
+      const R = 1.0;
+      const A = st.amp;
+      const st1 = Math.sin(theta), ct1 = Math.cos(theta);
+      const s2 = Math.sin(2 * theta), c2 = Math.cos(2 * theta);
+      const pos = [R * st1, -R * ct1, A * s2];
+      const d1 = [R * ct1, R * st1, 2 * A * c2];
+      const d2 = [-R * st1, R * ct1, -4 * A * s2];
+      return { pos, d1, d2 };
+    } else {
+      const tg = getTrefoilGeom();
+      const c3 = Math.cos(3 * theta), s3 = Math.sin(3 * theta);
+      const c2 = Math.cos(2 * theta), s2 = Math.sin(2 * theta);
+      const rr = tg.baseR + tg.bulgeR * c3;
+      const dr = -3 * tg.bulgeR * s3;
+      const d2r = -9 * tg.bulgeR * c3;
+      const pos = [rr * c2, tg.zWeave * s3, -rr * s2];
+      const d1 = [
+        dr * c2 - 2 * rr * s2,
+        3 * tg.zWeave * c3,
+        -(dr * s2 + 2 * rr * c2)
+      ];
+      const d2 = [
+        (d2r - 4 * rr) * c2 - 4 * dr * s2,
+        -9 * tg.zWeave * s3,
+        -((d2r - 4 * rr) * s2 + 4 * dr * c2)
+      ];
+      return { pos, d1, d2 };
+    }
+  }
+
+  function evalPropeller(theta, phi, yShift = 0) {
+    const b = evalBody(theta);
+    const pRot = rotY(b.pos, phi);
+    const P = [pRot[0], pRot[1] + yShift, pRot[2]];
+    const d1Rot = rotY(b.d1, phi);
+    const T = norm(d1Rot); // directed flow tangent along knot
+
+    // Radial distance & local cylindrical basis around central Y-axis
+    const rAxis = Math.hypot(pRot[0], pRot[2]);
+    const eR = rAxis > 1e-4 ? [pRot[0] / rAxis, 0, pRot[2] / rAxis] : [Math.cos(phi), 0, -Math.sin(phi)];
+    // Spin velocity: omega × pRot for omega = (0, +omega, 0) -> (omega * z, 0, -omega * x)
+    const ePhi = rAxis > 1e-4 ? [pRot[2] / rAxis, 0, -pRot[0] / rAxis] : [Math.sin(phi), 0, Math.cos(phi)];
+    const eY = [0, 1, 0];
+
+    const vRot = scale(ePhi, st.omega * rAxis);
+    const vClimb = [0, st.climb, 0];
+    const vScrew = add(vRot, vClimb); // net rigid propeller motion into resting medium
+    const wRel = scale(vScrew, -1);   // incoming relative wind felt by the blade
+
+    // Local blade chord aligned with forward spin direction ePhi (undirected tube blade angle!)
+    const tPhi = dot(T, ePhi);
+    const tY = dot(T, eY);
+    const tR = dot(T, eR);
+    // For blade pitch angle in the cylindrical (ePhi, eY) plane:
+    // Use undirected blade face aligned with +ePhi so both opposite blades show identical propeller pitch!
+    const sgnBlade = (tPhi >= 0) ? 1 : -1;
+    const cPhi = Math.abs(tPhi);
+    const cY = sgnBlade * tY;
+    const gammaBlade = Math.atan2(cY, Math.max(cPhi, 1e-5)) * RAD2DEG; // blade pitch vs rotation plane!
+
+    // Helical screw advance angle β_helix = atan2(v_climb, ω·r)
+    const vRotMag = st.omega * rAxis;
+    const betaHelix = Math.atan2(st.climb, Math.max(vRotMag, 1e-5)) * RAD2DEG;
+
+    // Effective Angle of Attack (AoA) = Blade Pitch γ - Helix Advance β
+    const aoa = gammaBlade - betaHelix;
+
+    // Combined particle velocity with internal flow along knot:
+    // V_flow_total = v_flow * T + v_climb (+ v_rot in spinning frame)
+    const vParticle = add(scale(T, st.flow), vScrew);
+    const vyParticle = st.climb + st.flow * tY; // axial advance of fluid element into fresh medium!
+
+    // Staircase force picture:
+    //   - Near outer rim (rAxis > 0.55): outside resting medium pushes INWARD (-eR) and resists axial/blade push
+    //   - Near central cold core (rAxis < 0.55): joined central cyan core pushes OUTWARD (+eR) and UPWARD (+eY)
+    const isUpLeg = tY >= 0;
+    const coreWeight = Math.max(0, Math.min(1, (0.68 - rAxis) / 0.55));
+    const rimWeight = Math.max(0, Math.min(1, (rAxis - 0.45) / 0.55));
+    const fCore = add(scale(eR, 0.42 * coreWeight), scale(eY, 0.55 * coreWeight));
+    const fRim = add(scale(eR, -0.52 * rimWeight), scale(eY, (isUpLeg ? 0.18 : -0.42) * rimWeight));
+
+    return {
+      theta, P, pRot, T, eR, ePhi, eY, rAxis,
+      vRot, vClimb, vScrew, wRel, vParticle,
+      tPhi, tY, tR, sgnBlade,
+      gammaBlade, betaHelix, aoa, vyParticle,
+      isUpLeg, coreWeight, rimWeight, fCore, fRim
+    };
+  }
+
+  // ---------- Camera & Projection ----------
+  function makeCamera(mode, W, H) {
+    const isFlight = (st.frame === 'flight');
+    const target = [0, (mode === 'free' && st.frame === 'comoving') ? -0.32 : 0, 0];
+    let pos, up = [0, 1, 0], ortho = false;
+    let orthoScale = isFlight ? 5.6 : 1.68;
+    if (mode === 'top') {
+      pos = [0, isFlight ? 16.0 : 6.0, 0.001];
+      up = [0, 0, -1]; // +X right, +Z down (matches Top ∞ view!)
+      ortho = true;
+      orthoScale = isFlight ? 2.4 : 1.60;
+    } else if (mode === 'front') {
+      pos = [0, 0, isFlight ? 16.0 : 6.0];
+      up = [0, 1, 0];
+      ortho = true;
+      orthoScale = isFlight ? 5.8 : 1.72;
+    } else if (mode === 'side') {
+      pos = [isFlight ? 16.0 : 6.0, 0, 0];
+      up = [0, 1, 0];
+      ortho = true;
+      orthoScale = isFlight ? 5.8 : 1.72;
+    } else {
+      // Free interactive 3D camera
+      const dist = isFlight ? st.flightDist : st.camDist;
+      const pitch = isFlight ? st.flightPitch : st.camPitch;
+      const cy = Math.cos(pitch), sy = Math.sin(pitch);
+      const cx = Math.sin(st.camYaw), cz = Math.cos(st.camYaw);
+      pos = [target[0] + dist * cy * cx, target[1] + dist * sy, target[2] + dist * cy * cz];
+      ortho = st.camOrtho;
+      orthoScale = dist * 0.42;
+    }
+    const fwd = norm(sub(target, pos));
+    const right = norm(cross(fwd, up));
+    const camUp = norm(cross(right, fwd));
+    const fovScale = Math.min(W, H) * 0.92;
+    const orthoPx = Math.min(W, H) / (2 * orthoScale);
+    return { pos, target, fwd, right, up: camUp, ortho, fovScale, orthoPx, W, H };
+  }
+
+  function project(p, cam, vx = 0, vy = 0) {
+    const rel = sub(p, cam.pos);
+    const z = dot(rel, cam.fwd);
+    const x = dot(rel, cam.right);
+    const y = dot(rel, cam.up);
+    if (cam.ortho) {
+      return {
+        sx: vx + cam.W * 0.5 + x * cam.orthoPx,
+        sy: vy + cam.H * 0.5 - y * cam.orthoPx,
+        depth: z,
+        scale: cam.orthoPx
+      };
+    }
+    const d = Math.max(0.25, z);
+    const s = cam.fovScale / d;
+    return {
+      sx: vx + cam.W * 0.5 + x * s,
+      sy: vy + cam.H * 0.5 - y * s,
+      depth: z,
+      scale: s
+    };
+  }
+
+  // ---------- Drawing Helpers ----------
+  function themeColors() {
+    if (st.light) {
+      return {
+        bg: '#f8fafc',
+        bgQuad: '#f8fafc',
+        grid: 'rgba(15, 23, 42, 0.08)',
+        gridQuad: 'rgba(15, 23, 42, 0.08)',
+        axis: 'rgba(15, 23, 42, 0.25)',
+        text: '#0f172a',
+        muted: '#475569',
+        core: 'rgba(6, 182, 212, 0.18)',
+        coreEdge: 'rgba(8, 145, 178, 0.55)',
+        throat: 'rgba(147, 51, 234, 0.22)',
+        throatEdge: 'rgba(147, 51, 234, 0.60)',
+        rim: 'rgba(100, 116, 139, 0.25)',
+        upCol: '#059669',
+        downCol: '#e11d48',
+        blade1: '#16a34a',
+        blade2: '#dc2626',
+        blade3: '#0284c7',
+        vCut: '#d97706',
+        vRot: '#ea580c',
+        vClimb: '#0284c7',
+        wRel: '#9333ea',
+        probeRing: '#0f172a',
+        cardBg: '#ffffff',
+      };
+    }
+    return {
+      bg: '#070b13',
+      bgQuad: '#070b13',
+      grid: 'rgba(148, 163, 184, 0.09)',
+      gridQuad: 'rgba(148, 163, 184, 0.09)',
+      axis: 'rgba(148, 163, 184, 0.24)',
+      text: '#f1f5f9',
+      muted: '#94a3b8',
+      core: 'rgba(34, 211, 238, 0.14)',
+      coreEdge: 'rgba(34, 211, 238, 0.48)',
+      throat: 'rgba(168, 85, 247, 0.20)',
+      throatEdge: 'rgba(192, 132, 252, 0.58)',
+      rim: 'rgba(148, 163, 184, 0.20)',
+      upCol: '#34d399',
+      downCol: '#fb7185',
+      blade1: '#4ade80',
+      blade2: '#f87171',
+      blade3: '#38bdf8',
+      vCut: '#facc15',
+      vRot: '#fb923c',
+      vClimb: '#38bdf8',
+      wRel: '#c084fc',
+      probeRing: '#ffffff',
+      cardBg: '#0b1220',
+    };
+  }
+
+  function drawArrow2D(ctx, x0, y0, x1, y1, color, width = 2, headLen = 7, dashed = false) {
+    const dx = x1 - x0, dy = y1 - y0;
+    const L = Math.hypot(dx, dy);
+    if (L < 2) return;
+    const ux = dx / L, uy = dy / L;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    if (dashed) ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1 - ux * Math.min(headLen * 0.65, L * 0.45), y1 - uy * Math.min(headLen * 0.65, L * 0.45));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const hl = Math.min(headLen, L * 0.45);
+    const hw = hl * 0.48;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - ux * hl - uy * hw, y1 - uy * hl + ux * hw);
+    ctx.lineTo(x1 - ux * hl + uy * hw, y1 - uy * hl - ux * hw);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // ---------- Render Single 3D Viewport ----------
+  function renderViewport(ctx, mode, vx, vy, W, H, label, isQuad) {
+    const pal = themeColors();
+    const cam = makeCamera(mode, W, H);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(vx, vy, W, H);
+    ctx.clip();
+
+    // Background
+    ctx.fillStyle = isQuad ? pal.bgQuad : pal.bg;
+    ctx.fillRect(vx, vy, W, H);
+
+    // Subtle reference grid
+    const isFlight = (st.frame === 'flight');
+    const gridCol = isQuad ? pal.gridQuad : pal.grid;
+    ctx.strokeStyle = gridCol;
+    ctx.lineWidth = 1;
+    if (mode === 'top' || mode === 'front' || mode === 'side') {
+      const lim = isFlight ? 6.0 : 3.0;
+      const step = isFlight ? 1.0 : 0.5;
+      for (let g = -lim; g <= lim + 0.01; g += step) {
+        let a, b, c, d;
+        if (mode === 'top') { a = [g, 0, -lim]; b = [g, 0, lim]; c = [-lim, 0, g]; d = [lim, 0, g]; }
+        else if (mode === 'front') { a = [g, -lim, 0]; b = [g, lim, 0]; c = [-lim, g, 0]; d = [lim, g, 0]; }
+        else { a = [0, -lim, g]; b = [0, lim, g]; c = [0, g, -lim]; d = [0, g, lim]; }
+        const pA = project(a, cam, vx, vy), pB = project(b, cam, vx, vy);
+        const pC = project(c, cam, vx, vy), pD = project(d, cam, vx, vy);
+        ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pC.sx, pC.sy); ctx.lineTo(pD.sx, pD.sy); ctx.stroke();
+      }
+    } else {
+      // Floor XZ grid
+      const yFloor = isFlight ? -5.1 : -1.55;
+      const gLim = isFlight ? 3.5 : 2.0;
+      const gStep = isFlight ? 0.875 : 0.5;
+      for (let g = -gLim; g <= gLim + 0.01; g += gStep) {
+        const p1 = project([g, yFloor, -gLim], cam, vx, vy), p2 = project([g, yFloor, gLim], cam, vx, vy);
+        const p3 = project([-gLim, yFloor, g], cam, vx, vy), p4 = project([gLim, yFloor, g], cam, vx, vy);
+        ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p3.sx, p3.sy); ctx.lineTo(p4.sx, p4.sy); ctx.stroke();
+      }
+    }
+
+    // Helper: draw a translucent 3D frosted frozen sphere (used for Fig-8 central sphere & Trefoil 3 lobe spheres!)
+    function drawFrostedSphere(cx, cy, r, worldCenter, worldR, accentCol) {
+      ctx.save();
+      const halo = ctx.createRadialGradient(cx, cy, r * 0.62, cx, cy, r * 1.26);
+      halo.addColorStop(0, st.light ? 'rgba(6,182,212,0.18)' : 'rgba(34,211,238,0.22)');
+      halo.addColorStop(1, 'rgba(34,211,238,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 1.26, 0, TAU); ctx.fill();
+
+      const grad = ctx.createRadialGradient(cx - r * 0.30, cy - r * 0.32, r * 0.08, cx, cy, r);
+      if (st.light) {
+        grad.addColorStop(0.0, 'rgba(207, 250, 254, 0.72)');
+        grad.addColorStop(0.45, 'rgba(34, 211, 238, 0.42)');
+        grad.addColorStop(0.85, 'rgba(8, 145, 178, 0.54)');
+        grad.addColorStop(1.0, 'rgba(14, 116, 144, 0.68)');
+      } else {
+        grad.addColorStop(0.0, 'rgba(207, 250, 254, 0.54)');
+        grad.addColorStop(0.38, 'rgba(34, 211, 238, 0.30)');
+        grad.addColorStop(0.82, 'rgba(8, 145, 178, 0.40)');
+        grad.addColorStop(1.0, 'rgba(34, 211, 238, 0.62)');
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+
+      // Subtle 3D latitude & meridian lines
+      ctx.strokeStyle = st.light ? 'rgba(14, 116, 144, 0.32)' : 'rgba(165, 243, 252, 0.25)';
+      ctx.lineWidth = isFlight ? 0.7 : 0.95;
+      for (const la of [-0.55, 0, 0.55]) {
+        const rl = worldR * Math.cos(la), yl = worldCenter[1] + worldR * Math.sin(la);
+        ctx.beginPath();
+        for (let k = 0; k <= 28; k++) {
+          const a = (k / 28) * TAU;
+          const pr = project([worldCenter[0] + rl * Math.cos(a), yl, worldCenter[2] + rl * Math.sin(a)], cam, vx, vy);
+          if (k === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+        }
+        ctx.stroke();
+      }
+      for (let m = 0; m < 2; m++) {
+        const ma = st.phi * 0.5 + (m / 2) * Math.PI;
+        ctx.beginPath();
+        for (let k = 0; k <= 28; k++) {
+          const a = (k / 28) * TAU;
+          const x = worldCenter[0] + worldR * Math.cos(a) * Math.cos(ma);
+          const y = worldCenter[1] + worldR * Math.sin(a);
+          const z = worldCenter[2] + worldR * Math.cos(a) * Math.sin(ma);
+          const pr = project([x, y, z], cam, vx, vy);
+          if (k === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+        }
+        ctx.stroke();
+      }
+
+      // Crisp cyan Fresnel rim (+ subtle blade-identity tint pip for Trefoil lobe spheres)
+      ctx.strokeStyle = accentCol || (st.light ? 'rgba(8, 145, 178, 0.65)' : 'rgba(103, 232, 249, 0.65)');
+      ctx.lineWidth = isFlight ? 1.1 : 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Helper: draw Trefoil Central Polar Cylinder (Top Pole + and Bottom Pole − caps!)
+    function drawPolarCylinder(yCtr, rCyl, halfH, isPurple) {
+      ctx.save();
+      const yTop = yCtr + halfH, yBot = yCtr - halfH;
+      const bodyFill = isPurple
+        ? (st.light ? 'rgba(147, 51, 234, 0.16)' : 'rgba(168, 85, 247, 0.22)')
+        : (st.light ? 'rgba(6, 182, 212, 0.18)' : 'rgba(34, 211, 238, 0.22)');
+      const wallCol = isPurple ? pal.throatEdge : pal.coreEdge;
+      const topPoleCol = st.light ? '#0284c7' : '#38bdf8';  // Top / North Pole (+)
+      const botPoleCol = st.light ? '#e11d48' : '#fb7185';  // Bottom / South Pole (−)
+
+      // Shaded vertical silhouette ribs & translucent body
+      const ringN = 32;
+      const topPts = [], botPts = [];
+      for (let k = 0; k <= ringN; k++) {
+        const a = (k / ringN) * TAU;
+        topPts.push(project([rCyl * Math.cos(a), yTop, rCyl * Math.sin(a)], cam, vx, vy));
+        botPts.push(project([rCyl * Math.cos(a), yBot, rCyl * Math.sin(a)], cam, vx, vy));
+      }
+
+      // Soft translucent cylinder fill using bounding envelope of top & bottom rings
+      let tMinX = 1e9, tMaxX = -1e9, tMinI = 0, tMaxI = 0;
+      let bMinX = 1e9, bMaxX = -1e9, bMinI = 0, bMaxI = 0;
+      for (let k = 0; k < ringN; k++) {
+        if (topPts[k].sx < tMinX) { tMinX = topPts[k].sx; tMinI = k; }
+        if (topPts[k].sx > tMaxX) { tMaxX = topPts[k].sx; tMaxI = k; }
+        if (botPts[k].sx < bMinX) { bMinX = botPts[k].sx; bMinI = k; }
+        if (botPts[k].sx > bMaxX) { bMaxX = botPts[k].sx; bMaxI = k; }
+      }
+      ctx.fillStyle = bodyFill;
+      ctx.beginPath();
+      ctx.moveTo(topPts[tMinI].sx, topPts[tMinI].sy);
+      ctx.lineTo(topPts[tMaxI].sx, topPts[tMaxI].sy);
+      ctx.lineTo(botPts[bMaxI].sx, botPts[bMaxI].sy);
+      ctx.lineTo(botPts[bMinI].sx, botPts[bMinI].sy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Middle rings & vertical meridian ribs
+      ctx.strokeStyle = wallCol;
+      ctx.lineWidth = isFlight ? 0.75 : 1.0;
+      for (const frac of [-0.5, 0, 0.5]) {
+        const ym = yCtr + frac * halfH;
+        ctx.beginPath();
+        for (let k = 0; k <= ringN; k++) {
+          const a = (k / ringN) * TAU;
+          const pr = project([rCyl * Math.cos(a), ym, rCyl * Math.sin(a)], cam, vx, vy);
+          if (k === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+        }
+        ctx.globalAlpha = 0.45;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 0.55;
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * TAU + st.phi * 0.4;
+        const p0 = project([rCyl * Math.cos(a), yBot, rCyl * Math.sin(a)], cam, vx, vy);
+        const p1 = project([rCyl * Math.cos(a), yTop, rCyl * Math.sin(a)], cam, vx, vy);
+        ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
+      }
+      ctx.globalAlpha = 1.0;
+
+      // Bottom Pole (−) cap
+      ctx.fillStyle = st.light ? 'rgba(225, 29, 72, 0.25)' : 'rgba(251, 113, 133, 0.30)';
+      ctx.strokeStyle = botPoleCol;
+      ctx.lineWidth = isFlight ? 1.2 : 1.8;
+      ctx.beginPath();
+      for (let k = 0; k <= ringN; k++) { if (k === 0) ctx.moveTo(botPts[k].sx, botPts[k].sy); else ctx.lineTo(botPts[k].sx, botPts[k].sy); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Top Pole (+) cap
+      ctx.fillStyle = st.light ? 'rgba(2, 132, 199, 0.28)' : 'rgba(56, 189, 248, 0.36)';
+      ctx.strokeStyle = topPoleCol;
+      ctx.lineWidth = isFlight ? 1.2 : 1.8;
+      ctx.beginPath();
+      for (let k = 0; k <= ringN; k++) { if (k === 0) ctx.moveTo(topPts[k].sx, topPts[k].sy); else ctx.lineTo(topPts[k].sx, topPts[k].sy); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Crisp + / − polar cap markers (when not tiny)
+      if (!isFlight && !isQuad && rCyl > 0.08) {
+        const ptT = project([0, yTop, 0], cam, vx, vy);
+        const ptB = project([0, yBot, 0], cam, vx, vy);
+        ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = topPoleCol; ctx.fillText('+N', ptT.sx, ptT.sy - 10);
+        ctx.fillStyle = botPoleCol; ctx.fillText('−S', ptB.sx, ptB.sy + 10);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      }
+      ctx.restore();
+    }
+
+    // Current vertical knot shift in Co-Moving vs Lab Screw vs Long Flight
+    const yLaunch = -4.9;
+    const yShift = (st.frame === 'flight')
+      ? (yLaunch + st.climbOffset)
+      : ((st.frame === 'lab') ? (st.climbOffset - 0.85) : 0);
+    const tg = (st.knot === 'trefoil') ? getTrefoilGeom() : null;
+    const sphR = 0.68; // Fig-8 hugs |P|>=R=1.0 -> snug 0.68 frozen cold sphere!
+    const growF = st.emergeMode ? st.emergeFrac : 1.0;
+
+    // 1. Central Spin/Climb Y-Axis, Fading Wake Plume & Outer Confinement Cylinder
+    if (st.showCore) {
+      const yMin = isFlight ? -5.1 : -1.85;
+      const yMax = isFlight ? 5.25 : 1.65;
+      const outerR = (st.knot === 'fig8') ? 1.02 : (tg.baseR + tg.bulgeR + 0.04);
+
+      ctx.save();
+      const ax0 = project([0, yMin - 0.10, 0], cam, vx, vy);
+      const ax1 = project([0, yMax + 0.16, 0], cam, vx, vy);
+      drawArrow2D(ctx, ax0.sx, ax0.sy, ax1.sx, ax1.sy, pal.coreEdge, 1.3, 6.5, true);
+      if (!isQuad) {
+        ctx.fillStyle = pal.coreEdge;
+        ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'right';
+        const axisLbl = isFlight ? 'Ascent Axis (+Y)' : (st.knot === 'fig8' ? 'Frozen Cold Sphere (+Y)' : 'Polar Axis (+Y)');
+        ctx.fillText(axisLbl, ax1.sx - 8, ax1.sy + 3);
+        ctx.textAlign = 'left';
+      }
+
+      // Altitude ruler ticks in Long Flight mode
+      if (isFlight && !isQuad && mode !== 'top') {
+        ctx.font = '500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = pal.muted;
+        for (let h = 0; h <= 10; h += 2) {
+          const yh = yLaunch + h;
+          if (yh > yMax) break;
+          const t0 = project([outerR + 0.25, yh, 0], cam, vx, vy);
+          const t1 = project([outerR + 0.55, yh, 0], cam, vx, vy);
+          ctx.strokeStyle = pal.axis;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(t0.sx, t0.sy); ctx.lineTo(t1.sx, t1.sy); ctx.stroke();
+          ctx.fillText(`+${h}R`, t1.sx + 4, t1.sy + 3);
+        }
+      }
+
+      // Fading chilled wake plume trailing BELOW the climbing core
+      const wakeBot = isFlight ? Math.max(yLaunch, yShift - Math.max(0.2, st.climbOffset)) : yMin;
+      const wakeTop = yShift - ((st.knot === 'fig8') ? sphR * 0.45 : tg.cylHalfH * 0.9);
+      if (wakeTop > wakeBot + 0.08 && st.climb > 0.02) {
+        const wRings = isFlight ? 18 : 7;
+        const wakeR = (st.knot === 'fig8') ? (sphR * 0.50) : Math.max(0.08, tg.rCenter * 0.85);
+        const isPurpWake = (st.knot === 'trefoil' && tg.isPurpleThroat);
+        for (let ri = 0; ri < wRings; ri++) {
+          const u = ri / Math.max(1, wRings - 1);
+          const yr = wakeTop - u * (wakeTop - wakeBot);
+          const rr = wakeR * (1 - 0.32 * u);
+          const fade = Math.pow(1 - u, 1.35) * Math.min(1, growF * 1.4);
+          ctx.beginPath();
+          for (let k = 0; k <= 24; k++) {
+            const a = (k / 24) * TAU;
+            const pr = project([rr * Math.cos(a), yr, rr * Math.sin(a)], cam, vx, vy);
+            if (k === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+          }
+          ctx.strokeStyle = isPurpWake
+            ? (st.light ? `rgba(147,51,234,${0.26 * fade})` : `rgba(192,132,252,${0.28 * fade})`)
+            : (st.light ? `rgba(8,145,178,${0.26 * fade})` : `rgba(34,211,238,${0.28 * fade})`);
+          ctx.lineWidth = 1.0;
+          ctx.stroke();
+        }
+      }
+
+      // Outer Medium Confinement Cylinder rings
+      const yRings = isFlight ? [yLaunch, yShift, yMax - 0.3] : [yShift - 0.95, yShift, yShift + 0.95];
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = pal.rim;
+      ctx.lineWidth = 1.0;
+      for (const yr of yRings) {
+        ctx.beginPath();
+        for (let k = 0; k <= 48; k++) {
+          const a = (k / 48) * TAU;
+          const pr = project([outerR * Math.cos(a), yr, outerR * Math.sin(a)], cam, vx, vy);
+          if (k === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+        }
+        ctx.stroke();
+      }
+      if (isFlight) {
+        for (let k = 0; k < 4; k++) {
+          const a = (k / 4) * TAU + 0.4;
+          const p0 = project([outerR * Math.cos(a), yLaunch, outerR * Math.sin(a)], cam, vx, vy);
+          const p1 = project([outerR * Math.cos(a), yMax - 0.3, outerR * Math.sin(a)], cam, vx, vy);
+          ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
+        }
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // 2. Braided Helical Blade-Tip Trails (active once each blade tip has emerged!)
+    if (st.showHelices && (st.omega > 0.01 || st.climb > 0.01)) {
+      const tipThetas = (st.knot === 'fig8')
+        ? [Math.PI * 0.5, Math.PI * 1.5]
+        : [0, TAU / 3, (2 * TAU) / 3];
+      const tipCols = [pal.blade1, pal.blade2, pal.blade3];
+      const trailSteps = isFlight ? 320 : 140;
+      const maxDt = isFlight ? (st.climb > 0.04 ? Math.min(st.flightT, st.climbOffset / st.climb) : st.flightT) : 5.4;
+
+      for (let bi = 0; bi < tipThetas.length; bi++) {
+        const th = tipThetas[bi];
+        if (st.emergeMode && (th / TAU) > growF) continue; // blade hasn't emerged yet!
+        const col = tipCols[bi];
+        // In emergence mode, trail only goes back to when this tip was born!
+        const tipBirthT = st.emergeMode ? (th / TAU) * 3.4 : 0;
+        const tipMaxDt = st.emergeMode ? Math.max(0, Math.min(maxDt, st.t - tipBirthT)) : maxDt;
+        if (tipMaxDt < 0.04) continue;
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (let si = 0; si < trailSteps; si++) {
+          const u0 = si / trailSteps;
+          const u1 = (si + 1) / trailSteps;
+          const dt0 = u0 * tipMaxDt, dt1 = u1 * tipMaxDt;
+          const b0 = evalBody(th).pos;
+          const b1 = evalBody(th).pos;
+          const p0 = rotY(b0, st.phi - st.omega * dt0);
+          const p1 = rotY(b1, st.phi - st.omega * dt1);
+          p0[1] += yShift - st.climb * dt0;
+          p1[1] += yShift - st.climb * dt1;
+          if (isFlight && (p0[1] < yLaunch - 0.15 || p1[1] < yLaunch - 0.15)) continue;
+          const pr0 = project(p0, cam, vx, vy);
+          const pr1 = project(p1, cam, vx, vy);
+          const fade = isFlight ? (0.30 + 0.70 * Math.pow(1 - u0, 0.85)) : Math.pow(1 - u0, 1.15);
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = fade * (isQuad ? 0.72 : 0.92);
+          ctx.lineWidth = isFlight ? (isQuad ? 1.4 : 2.1) : (isQuad ? 1.7 : 2.5);
+          ctx.beginPath();
+          ctx.moveTo(pr0.sx, pr0.sy);
+          ctx.lineTo(pr1.sx, pr1.sy);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Faint ghost snapshots along Long Flight ascent (once locked)
+      if (isFlight && growF >= 0.99 && st.flightT > 1.2) {
+        const snapStep = 1.6;
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (let dtG = snapStep; dtG < st.flightT - 0.15; dtG += snapStep) {
+          const yG = yShift - st.climb * dtG;
+          if (yG < yLaunch + 0.1) break;
+          const phiG = st.phi - st.omega * dtG;
+          const alphaG = Math.max(0.08, 0.28 * (1 - dtG / Math.max(st.flightT, 1)));
+          ctx.strokeStyle = pal.muted;
+          ctx.globalAlpha = alphaG;
+          ctx.lineWidth = isQuad ? 1.1 : 1.5;
+          ctx.beginPath();
+          for (let gi = 0; gi <= 64; gi++) {
+            const th = (gi / 64) * TAU;
+            const pt = rotY(evalBody(th).pos, phiG);
+            pt[1] += yG;
+            const pr = project(pt, cam, vx, vy);
+            if (gi === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 3. Depth-Sorted Knot Tube Segments + Frozen Cold Cores (Sphere on Fig-8; 3 Lobe Spheres + Polar Cylinder on Trefoil!)
+    const segs = 160;
+    const activeSegs = Math.max(1, Math.floor(segs * growF));
+    const drawList = [];
+
+    // During Emergence, draw a faint dashed blueprint of the yet-unformed portion so growth is crystal clear!
+    if (st.emergeMode && growF < 0.995) {
+      ctx.save();
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = pal.axis;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = activeSegs; i <= segs; i++) {
+        const ev = evalPropeller((i / segs) * TAU, st.phi, yShift);
+        const pr = project(ev.P, cam, vx, vy);
+        if (i === activeSegs) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    if (st.showCore) {
+      if (st.knot === 'fig8') {
+        const coreGrow = Math.min(1, 0.25 + 0.75 * growF);
+        const rEff = sphR * coreGrow;
+        const sphC = project([0, yShift, 0], cam, vx, vy);
+        drawList.push({
+          type: 'sphere', depth: sphC.depth,
+          cx: sphC.sx, cy: sphC.sy, radPx: Math.max(5, rEff * sphC.scale),
+          worldCenter: [0, yShift, 0], worldR: rEff, accentCol: null
+        });
+      } else {
+        // Trefoil: 1 Central Polar Cylinder (Top + / Bottom −) + 3 Frozen Cold Lobe Spheres!
+        const cylC = project([0, yShift, 0], cam, vx, vy);
+        drawList.push({
+          type: 'polarCyl', depth: cylC.depth,
+          yCtr: yShift, rCyl: tg.rCenter, halfH: tg.cylHalfH, isPurple: tg.isPurpleThroat
+        });
+        const lobeAccents = [pal.blade1, pal.blade2, pal.blade3];
+        const lobeBirthFracs = [0.05, 0.36, 0.69]; // each frozen lobe sphere forms as that blade wraps around it!
+        for (let li = 0; li < 3; li++) {
+          const lf = st.emergeMode ? Math.max(0, Math.min(1, (growF - lobeBirthFracs[li]) / 0.25)) : 1.0;
+          if (lf < 0.05) continue;
+          const lc = rotY(tg.lobeCenters[li], st.phi);
+          lc[1] += yShift;
+          const prL = project(lc, cam, vx, vy);
+          const rEff = tg.rLobe * lf;
+          drawList.push({
+            type: 'sphere', depth: prL.depth,
+            cx: prL.sx, cy: prL.sy, radPx: Math.max(4, rEff * prL.scale),
+            worldCenter: lc, worldR: rEff, accentCol: lobeAccents[li]
+          });
+        }
+      }
+    }
+
+    for (let i = 0; i < activeSegs; i++) {
+      const th0 = (i / segs) * TAU;
+      const th1 = ((i + 1) / segs) * TAU;
+      const thM = 0.5 * (th0 + th1);
+      const e0 = evalPropeller(th0, st.phi, yShift);
+      const e1 = evalPropeller(th1, st.phi, yShift);
+      const eM = evalPropeller(thM, st.phi, yShift);
+      const p0 = project(e0.P, cam, vx, vy);
+      const p1 = project(e1.P, cam, vx, vy);
+      const depth = 0.5 * (p0.depth + p1.depth);
+      const thickMul = isFlight ? (isQuad ? 0.068 : 0.082) : (isQuad ? 0.048 : 0.056);
+      const thick = Math.max(isFlight ? 2.4 : 3.2, thickMul * (0.5 * (p0.scale + p1.scale)));
+
+      let baseCol, coreCol;
+      if (st.showStair) {
+        baseCol = eM.isUpLeg ? pal.upCol : pal.downCol;
+        coreCol = eM.isUpLeg ? '#d1fae5' : '#ffe4e6';
+      } else {
+        baseCol = '#4ade80';
+        coreCol = '#ecfeff';
+      }
+      drawList.push({ type: 'seg', depth, p0, p1, thick, baseCol, coreCol, eM });
+    }
+
+    // 4. Local Propeller Vectors around the Emerged Knot
+    const nVec = isFlight ? 10 : (isQuad ? 12 : 16);
+    if (st.showVectors) {
+      for (let vi = 0; vi < nVec; vi++) {
+        if ((vi / nVec) > growF) continue;
+        const th = (vi / nVec) * TAU;
+        const ev = evalPropeller(th, st.phi, yShift);
+        const pBase = project(ev.P, cam, vx, vy);
+        const vScale = isFlight ? 0.34 : (isQuad ? 0.22 : 0.28);
+        const pCut = project(add(ev.P, scale(ev.vScrew, vScale)), cam, vx, vy);
+        drawList.push({
+          type: 'arrow', depth: pBase.depth - 0.02,
+          x0: pBase.sx, y0: pBase.sy, x1: pCut.sx, y1: pCut.sy,
+          color: pal.vCut, width: isFlight ? 1.4 : (isQuad ? 1.5 : 2.0), head: isFlight ? 4.5 : (isQuad ? 5 : 6.5)
+        });
+
+        if (st.showStair && !isFlight) {
+          if (ev.coreWeight > 0.25) {
+            const pCoreEnd = project(add(ev.P, scale(ev.fCore, isQuad ? 0.48 : 0.62)), cam, vx, vy);
+            drawList.push({
+              type: 'arrow', depth: pBase.depth - 0.03,
+              x0: pBase.sx, y0: pBase.sy, x1: pCoreEnd.sx, y1: pCoreEnd.sy,
+              color: pal.coreEdge, width: isQuad ? 1.3 : 1.8, head: isQuad ? 4.5 : 6
+            });
+          }
+          if (ev.rimWeight > 0.25) {
+            const pRimStart = project(sub(ev.P, scale(ev.fRim, isQuad ? 0.55 : 0.72)), cam, vx, vy);
+            drawList.push({
+              type: 'arrow', depth: pBase.depth - 0.03,
+              x0: pRimStart.sx, y0: pRimStart.sy, x1: pBase.sx, y1: pBase.sy,
+              color: pal.wRel, width: isQuad ? 1.3 : 1.8, head: isQuad ? 4.5 : 6
+            });
+          }
+        }
+      }
+    }
+
+    // Painter's back-to-front sort
+    drawList.sort((a, b) => b.depth - a.depth);
+
+    for (const item of drawList) {
+      if (item.type === 'sphere') {
+        drawFrostedSphere(item.cx, item.cy, item.radPx, item.worldCenter, item.worldR, item.accentCol);
+      } else if (item.type === 'polarCyl') {
+        drawPolarCylinder(item.yCtr, item.rCyl, item.halfH, item.isPurple);
+      } else if (item.type === 'seg') {
+        ctx.save();
+        ctx.lineCap = 'round';
+        // Outer soft neon glow
+        ctx.strokeStyle = item.baseCol;
+        ctx.globalAlpha = st.light ? 0.28 : 0.35;
+        ctx.lineWidth = item.thick * 1.95;
+        ctx.beginPath(); ctx.moveTo(item.p0.sx, item.p0.sy); ctx.lineTo(item.p1.sx, item.p1.sy); ctx.stroke();
+
+        // Main tube body
+        ctx.globalAlpha = 0.96;
+        ctx.lineWidth = item.thick;
+        ctx.beginPath(); ctx.moveTo(item.p0.sx, item.p0.sy); ctx.lineTo(item.p1.sx, item.p1.sy); ctx.stroke();
+
+        // Specular center ridge
+        ctx.strokeStyle = item.coreCol;
+        ctx.globalAlpha = st.light ? 0.55 : 0.82;
+        ctx.lineWidth = item.thick * 0.34;
+        ctx.beginPath(); ctx.moveTo(item.p0.sx, item.p0.sy); ctx.lineTo(item.p1.sx, item.p1.sy); ctx.stroke();
+        ctx.restore();
+      } else if (item.type === 'arrow') {
+        drawArrow2D(ctx, item.x0, item.y0, item.x1, item.y1, item.color, item.width, item.head);
+      }
+    }
+
+    // 5. Highlighted Probe Station (or live glowing Growing Head Tip during Emergence!)
+    const probeRad = (st.emergeMode && growF < 0.995) ? (growF * TAU) : (st.probeDeg * DEG2RAD);
+    const prEv = evalPropeller(probeRad, st.phi, yShift);
+    const pP = project(prEv.P, cam, vx, vy);
+
+    // Draw Origin Flick Marker & Lock-in Flash during Emergence
+    if (st.emergeMode) {
+      const origEv = evalPropeller(0, st.phi, yShift);
+      const pOrig = project(origEv.P, cam, vx, vy);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(pOrig.sx, pOrig.sy, isQuad ? 4 : 5.5, 0, TAU);
+      ctx.strokeStyle = pal.vCut;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      if (!isQuad && growF < 0.995) {
+        ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = pal.vCut;
+        ctx.fillText('Origin t₀', pOrig.sx + 8, pOrig.sy + 3);
+      }
+      if (st.lockFlash > 0.02) {
+        ctx.beginPath();
+        ctx.arc(pOrig.sx, pOrig.sy, 8 + (1 - st.lockFlash) * 26, 0, TAU);
+        ctx.strokeStyle = pal.vCut;
+        ctx.globalAlpha = st.lockFlash;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    const triScale = isQuad ? 0.36 : 0.48;
+    const pRotEnd = project(add(prEv.P, scale(prEv.vRot, triScale)), cam, vx, vy);
+    const pClmEnd = project(add(prEv.P, scale(prEv.vClimb, triScale)), cam, vx, vy);
+    const pScrEnd = project(add(prEv.P, scale(prEv.vScrew, triScale)), cam, vx, vy);
+    const pTanEnd = project(add(prEv.P, scale(prEv.T, isQuad ? 0.45 : 0.62)), cam, vx, vy);
+    const pWindEnd = project(add(prEv.P, scale(prEv.wRel, triScale * 0.75)), cam, vx, vy);
+
+    // Draw the shaded right triangle (v_rot + v_climb = V_cut) right in 3D!
+    ctx.save();
+    ctx.fillStyle = st.light ? 'rgba(217, 119, 6, 0.14)' : 'rgba(250, 204, 21, 0.13)';
+    ctx.beginPath();
+    ctx.moveTo(pP.sx, pP.sy);
+    ctx.lineTo(pRotEnd.sx, pRotEnd.sy);
+    ctx.lineTo(pScrEnd.sx, pScrEnd.sy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    drawArrow2D(ctx, pP.sx, pP.sy, pRotEnd.sx, pRotEnd.sy, pal.vRot, isQuad ? 1.8 : 2.4, 7);
+    drawArrow2D(ctx, pRotEnd.sx, pRotEnd.sy, pScrEnd.sx, pScrEnd.sy, pal.vClimb, isQuad ? 1.6 : 2.1, 6, true);
+    drawArrow2D(ctx, pP.sx, pP.sy, pClmEnd.sx, pClmEnd.sy, pal.vClimb, isQuad ? 1.8 : 2.4, 7);
+    drawArrow2D(ctx, pP.sx, pP.sy, pScrEnd.sx, pScrEnd.sy, pal.vCut, isQuad ? 2.2 : 3.0, 8.5);
+    drawArrow2D(ctx, pP.sx, pP.sy, pTanEnd.sx, pTanEnd.sy, prEv.isUpLeg ? pal.upCol : pal.downCol, isQuad ? 2.0 : 2.6, 7.5);
+    drawArrow2D(ctx, pP.sx, pP.sy, pWindEnd.sx, pWindEnd.sy, pal.wRel, isQuad ? 1.4 : 1.9, 6, true);
+
+    // Probe glowing marker dot
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pP.sx, pP.sy, isQuad ? 4.5 : 6.2, 0, TAU);
+    ctx.fillStyle = pal.vCut;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = pal.probeRing;
+    ctx.stroke();
+
+    if (!isQuad) {
+      const placed = [];
+      const drawHaloLabel = (txt, x0, y0, x1, y1, col, pad = 11) => {
+        const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy);
+        if (L < 6) return;
+        const ux = dx / L, uy = dy / L;
+        let lx = x1 + ux * pad, ly = y1 + uy * pad;
+        for (const p of placed) {
+          if (Math.abs(lx - p.x) < 42 && Math.abs(ly - p.y) < 13) {
+            ly = (ly <= p.y) ? (p.y - 14) : (p.y + 14);
+          }
+        }
+        placed.push({ x: lx, y: ly });
+        ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = ux < -0.25 ? 'right' : (ux > 0.25 ? 'left' : 'center');
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = st.light ? 'rgba(248,250,252,0.92)' : 'rgba(7,11,19,0.90)';
+        ctx.strokeText(txt, lx, ly);
+        ctx.fillStyle = col;
+        ctx.fillText(txt, lx, ly);
+      };
+      drawHaloLabel('V_cut', pP.sx, pP.sy, pScrEnd.sx, pScrEnd.sy, pal.vCut, 11);
+      drawHaloLabel('T̂', pP.sx, pP.sy, pTanEnd.sx, pTanEnd.sy, prEv.isUpLeg ? pal.upCol : pal.downCol, 11);
+      if (len(prEv.vRot) > 0.12) drawHaloLabel('ω×r', pP.sx, pP.sy, pRotEnd.sx, pRotEnd.sy, pal.vRot, 10);
+      if (st.climb > 0.08) drawHaloLabel('v_c', pP.sx, pP.sy, pClmEnd.sx, pClmEnd.sy, pal.vClimb, 10);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+    }
+    ctx.restore();
+
+    // Quad view panel label (clean slate styling matching Free 3D)
+    if (isQuad && label) {
+      ctx.save();
+      ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = st.light ? 'rgba(248,250,252,0.86)' : 'rgba(7,11,19,0.78)';
+      ctx.fillRect(vx + 6, vy + 6, ctx.measureText(label).width + 14, 20);
+      ctx.fillStyle = pal.muted;
+      ctx.fillText(label, vx + 13, vy + 20);
+      ctx.restore();
+    }
+
+    ctx.restore();
+    return prEv;
+  }
+
+  // ---------- Render Floating 2D Blade-Cut & Staircase Diagnostic Card ----------
+  function renderDiagCard(prEv) {
+    if (!st.showCard) return;
+    const pal = themeColors();
+    const dpr = window.devicePixelRatio || 1;
+    const W = diagcv.clientWidth || 276;
+    const H = diagcv.clientHeight || 236;
+    if (diagcv.width !== Math.round(W * dpr) || diagcv.height !== Math.round(H * dpr)) {
+      diagcv.width = Math.round(W * dpr);
+      diagcv.height = Math.round(H * dpr);
+    }
+    dctx.save();
+    dctx.scale(dpr, dpr);
+    dctx.fillStyle = pal.cardBg;
+    dctx.fillRect(0, 0, W, H);
+
+    const isTip = (st.knot === 'fig8')
+      ? (Math.abs(Math.sin(prEv.theta)) > 0.85)
+      : (Math.cos(3 * prEv.theta) > 0.70);
+    const isHub = (st.knot === 'fig8')
+      ? (Math.abs(Math.sin(prEv.theta)) < 0.25)
+      : (Math.cos(3 * prEv.theta) < -0.70);
+    const spotLbl = isTip ? 'Tip' : (isHub ? 'Core' : (prEv.isUpLeg ? 'Up' : 'Down'));
+    const degDisp = Math.round(((prEv.theta * RAD2DEG) % 360 + 360) % 360);
+    cardTitle.textContent = (st.cardTab === 'blade')
+      ? `Blade · θ=${degDisp}° (${spotLbl})`
+      : `Staircase · θ=${degDisp}°`;
+
+    if (st.cardTab === 'blade') {
+      // Exact 2D Propeller Airfoil & Vector Triangle (echoing Images 1 & 3!)
+      // Vertical axis = Plane of Rotation (Spin ωr upward/downward)
+      // Horizontal right = Forward Climb (+Y airspeed v_c)
+      const cx = W * 0.44, cy = H * 0.56;
+      const vRotMag = st.omega * prEv.rAxis;
+      const vMax = Math.max(1.5, Math.hypot(vRotMag, st.climb) * 1.15);
+      const pxPerU = 74 / vMax;
+
+      // Plane of Rotation (vertical dashed) & Forward Climb Axis (horizontal dashed)
+      dctx.strokeStyle = pal.axis;
+      dctx.lineWidth = 1;
+      dctx.setLineDash([4, 3]);
+      dctx.beginPath(); dctx.moveTo(cx, 16); dctx.lineTo(cx, H - 36); dctx.stroke();
+      dctx.beginPath(); dctx.moveTo(16, cy); dctx.lineTo(W - 14, cy); dctx.stroke();
+      dctx.setLineDash([]);
+
+      dctx.fillStyle = pal.muted;
+      dctx.font = '500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      dctx.fillText('Plane of Rotation', cx + 4, 24);
+      dctx.fillText('Climb (+Y) →', W - 76, cy - 5);
+
+      // Draw Blade Airfoil Section tilted by Blade Pitch γ from vertical rotation plane!
+      // At γ = 0°: blade chord lies vertical along rotation plane; at γ = +45°: tilts toward +Climb (+X, -Y)
+      const gRad = prEv.gammaBlade * DEG2RAD;
+      const bRad = prEv.betaHelix * DEG2RAD;
+
+      // Chord line (green/rose)
+      const chordLen = 68;
+      const chDx = Math.sin(gRad), chDy = -Math.cos(gRad); // +gRad tilts top toward +Climb!
+      dctx.save();
+      dctx.strokeStyle = prEv.isUpLeg ? pal.upCol : pal.downCol;
+      dctx.lineWidth = 1.5;
+      dctx.setLineDash([3, 3]);
+      dctx.beginPath();
+      dctx.moveTo(cx - chDx * chordLen * 0.72, cy - chDy * chordLen * 0.72);
+      dctx.lineTo(cx + chDx * chordLen * 0.78, cy + chDy * chordLen * 0.78);
+      dctx.stroke();
+      dctx.setLineDash([]);
+
+      // Stylized airfoil teardrop along chord
+      dctx.translate(cx, cy);
+      dctx.rotate(gRad);
+      dctx.beginPath();
+      dctx.moveTo(0, -34);
+      dctx.bezierCurveTo(10, -24, 9, 8, 0, 32);
+      dctx.bezierCurveTo(-5, 10, -6, -22, 0, -34);
+      dctx.closePath();
+      dctx.fillStyle = prEv.isUpLeg
+        ? (st.light ? 'rgba(5,150,105,0.22)' : 'rgba(52,211,153,0.24)')
+        : (st.light ? 'rgba(225,29,72,0.20)' : 'rgba(251,113,133,0.24)');
+      dctx.fill();
+      dctx.strokeStyle = prEv.isUpLeg ? pal.upCol : pal.downCol;
+      dctx.lineWidth = 1.8;
+      dctx.stroke();
+      dctx.restore();
+
+      // Vector Triangle:
+      //   Spin ωr: upward along vertical rotation plane (0, -vRotMag * pxPerU)
+      //   Climb v_c: rightward (+st.climb * pxPerU, 0)
+      //   Net Cut V_cut: (+v_c, -vRotMag)
+      //   Relative Wind W_rel: opposite of V_cut pointing INTO leading edge!
+      const rx = 0, ry = -vRotMag * pxPerU;
+      const clx = st.climb * pxPerU, cly = 0;
+      const cutX = clx, cutY = ry;
+
+      // Shaded angle-of-attack wedge between V_cut (angle β) and Blade Chord (angle γ)
+      const angRot = -Math.PI * 0.5;
+      const angCut = angRot + bRad;
+      const angChord = angRot + gRad;
+      const rArcB = 34, rArcA = 46;
+
+      // Helix Pitch β arc (cyan/gold)
+      dctx.save();
+      dctx.strokeStyle = pal.vCut;
+      dctx.lineWidth = 1.8;
+      dctx.beginPath();
+      dctx.arc(cx, cy, rArcB, Math.min(angRot, angCut), Math.max(angRot, angCut));
+      dctx.stroke();
+
+      // AoA arc between V_cut and Blade Chord
+      dctx.fillStyle = prEv.aoa >= 0 ? 'rgba(52,211,153,0.22)' : 'rgba(251,113,133,0.22)';
+      dctx.beginPath();
+      dctx.moveTo(cx, cy);
+      dctx.arc(cx, cy, rArcA, Math.min(angCut, angChord), Math.max(angCut, angChord));
+      dctx.closePath();
+      dctx.fill();
+      dctx.strokeStyle = prEv.aoa >= 0 ? pal.upCol : pal.downCol;
+      dctx.lineWidth = 2.0;
+      dctx.beginPath();
+      dctx.arc(cx, cy, rArcA, Math.min(angCut, angChord), Math.max(angCut, angChord));
+      dctx.stroke();
+      dctx.restore();
+
+      // Arrows
+      if (vRotMag > 0.02) drawArrow2D(dctx, cx, cy, cx + rx, cy + ry, pal.vRot, 2.0, 6);
+      if (st.climb > 0.02) drawArrow2D(dctx, cx + rx, cy + ry, cx + cutX, cy + cutY, pal.vClimb, 1.8, 6, true);
+      if (Math.hypot(cutX, cutY) > 2) {
+        drawArrow2D(dctx, cx, cy, cx + cutX, cy + cutY, pal.vCut, 2.4, 7);
+        // Incoming relative wind arrow arriving at leading edge
+        const wLen = Math.min(46, Math.hypot(cutX, cutY) * 0.72);
+        const wux = cutX / Math.hypot(cutX, cutY), wuy = cutY / Math.hypot(cutX, cutY);
+        drawArrow2D(dctx, cx + wux * (wLen + 26), cy + wuy * (wLen + 26), cx + wux * 24, cy + wuy * 24, pal.wRel, 2.0, 6.5);
+      }
+
+      // Thrust / Staircase Lift readout arrow
+      const liftDir = prEv.aoa >= -2 ? 1 : -1;
+      drawArrow2D(dctx, cx, cy + 54, cx + liftDir * 36, cy + 54, liftDir > 0 ? pal.upCol : pal.downCol, 2.5, 7);
+      dctx.fillStyle = liftDir > 0 ? pal.upCol : pal.downCol;
+      dctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      dctx.fillText(liftDir > 0 ? 'BITE / THRUST +' : 'OUTER PUSH-DOWN −', 12, cy + 57);
+
+      // Numeric readout footer
+      dctx.fillStyle = pal.text;
+      dctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      dctx.fillText(`γ=${prEv.gammaBlade.toFixed(1)}°  β=${prEv.betaHelix.toFixed(1)}°  AoA=${prEv.aoa >= 0 ? '+' : ''}${prEv.aoa.toFixed(1)}°`, 10, H - 18);
+      dctx.fillStyle = pal.muted;
+      dctx.font = '500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const freshStr = prEv.vyParticle > 0.02 ? 'FRESH CUT ✓' : 'CORE GRAZE ↺';
+      dctx.fillText(`r=${prEv.rAxis.toFixed(2)}  ωr=${vRotMag.toFixed(2)}  Vy=${prEv.vyParticle >= 0 ? '+' : ''}${prEv.vyParticle.toFixed(2)} ${freshStr}`, 10, H - 5);
+    } else {
+      // Full 0°–360° Staircase Waveform (γ_blade, β_helix, AoA, V_y)
+      const padL = 30, padR = 10, padT = 18, padB = 34;
+      const gW = W - padL - padR, gH = H - padT - padB;
+      const yMid = padT + gH * 0.52;
+
+      // Sample 90 points around 0..360°
+      const samples = [];
+      let minVy = 99;
+      for (let i = 0; i <= 90; i++) {
+        const deg = i * 4;
+        const ev = evalPropeller(deg * DEG2RAD, 0, 0);
+        if (ev.vyParticle < minVy) minVy = ev.vyParticle;
+        samples.push(ev);
+      }
+
+      // Shaded Push-Up vs Push-Down zones
+      for (let i = 0; i < 90; i++) {
+        const x0 = padL + (i / 90) * gW;
+        const x1 = padL + ((i + 1) / 90) * gW;
+        dctx.fillStyle = samples[i].isUpLeg
+          ? (st.light ? 'rgba(5,150,105,0.09)' : 'rgba(52,211,153,0.08)')
+          : (st.light ? 'rgba(225,29,72,0.08)' : 'rgba(251,113,133,0.08)');
+        dctx.fillRect(x0, padT, x1 - x0 + 0.5, gH);
+      }
+
+      // Zero line & ±45° guide lines
+      dctx.strokeStyle = pal.axis;
+      dctx.lineWidth = 1;
+      dctx.beginPath(); dctx.moveTo(padL, yMid); dctx.lineTo(W - padR, yMid); dctx.stroke();
+      const yOfDeg = (deg) => yMid - (deg / 95) * (gH * 0.48);
+      dctx.setLineDash([3, 3]);
+      for (const ref of [45, -45]) {
+        const yy = yOfDeg(ref);
+        dctx.beginPath(); dctx.moveTo(padL, yy); dctx.lineTo(W - padR, yy); dctx.stroke();
+        dctx.fillStyle = pal.muted;
+        dctx.font = '500 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        dctx.fillText(`${ref > 0 ? '+' : ''}${ref}°`, 3, yy + 3);
+      }
+      dctx.setLineDash([]);
+      dctx.fillStyle = pal.muted;
+      dctx.fillText('0°', 12, yMid + 3);
+
+      // Plot Blade Pitch γ(θ) (emerald), Helix β(θ) (cyan), AoA(θ) (gold)
+      const plotCurve = (fn, col, lw = 1.8) => {
+        dctx.strokeStyle = col;
+        dctx.lineWidth = lw;
+        dctx.beginPath();
+        for (let i = 0; i <= 90; i++) {
+          const x = padL + (i / 90) * gW;
+          const y = Math.max(padT, Math.min(padT + gH, yOfDeg(fn(samples[i]))));
+          if (i === 0) dctx.moveTo(x, y); else dctx.lineTo(x, y);
+        }
+        dctx.stroke();
+      };
+      plotCurve(s => s.gammaBlade, pal.upCol, 1.8);
+      plotCurve(s => s.betaHelix, pal.vClimb, 1.5);
+      plotCurve(s => s.aoa, pal.vCut, 2.0);
+
+      // Live vertical probe cursor
+      const px = padL + (st.probeDeg / 360) * gW;
+      dctx.strokeStyle = pal.text;
+      dctx.lineWidth = 1.2;
+      dctx.beginPath(); dctx.moveTo(px, padT); dctx.lineTo(px, padT + gH); dctx.stroke();
+
+      // Legend & summary
+      dctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      dctx.fillStyle = pal.upCol; dctx.fillText('─ γ Blade', padL, 12);
+      dctx.fillStyle = pal.vClimb; dctx.fillText('─ β Helix', padL + 66, 12);
+      dctx.fillStyle = pal.vCut; dctx.fillText('─ AoA', padL + 132, 12);
+
+      dctx.fillStyle = pal.muted;
+      dctx.font = '500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      if (st.knot === 'fig8') {
+        dctx.fillText(`0°`, padL, H - 19);
+        dctx.fillText(`90°(Tip)`, padL + gW * 0.20, H - 19);
+        dctx.fillText(`180°`, padL + gW * 0.47, H - 19);
+        dctx.fillText(`270°(Tip)`, padL + gW * 0.69, H - 19);
+      } else {
+        dctx.fillText(`0°(Tip)`, padL, H - 19);
+        dctx.fillText(`120°(Tip)`, padL + gW * 0.27, H - 19);
+        dctx.fillText(`240°(Tip)`, padL + gW * 0.60, H - 19);
+      }
+      dctx.fillStyle = minVy > 0.02 ? pal.upCol : pal.wRel;
+      dctx.fillText(
+        minVy > 0.02 ? `min Vy = +${minVy.toFixed(2)} (All Fresh Advance ✓)` : `min Vy = ${minVy.toFixed(2)} (Down-Legs Graze Cold Core)`,
+        10, H - 5
+      );
+    }
+    dctx.restore();
+  }
+
+  // ---------- Main Frame ----------
+  function render() {
+    const dpr = window.devicePixelRatio || 1;
+    const W = maincv.clientWidth || 960;
+    const H = maincv.clientHeight || 560;
+    if (maincv.width !== Math.round(W * dpr) || maincv.height !== Math.round(H * dpr)) {
+      maincv.width = Math.round(W * dpr);
+      maincv.height = Math.round(H * dpr);
+    }
+    mctx.save();
+    mctx.scale(dpr, dpr);
+
+    let prEv;
+    if (st.view === 'quad') {
+      const hw = Math.floor(W * 0.5), hh = Math.floor(H * 0.5);
+      const isF8 = (st.knot === 'fig8');
+      renderViewport(mctx, 'top', 0, 0, hw, hh, isF8 ? 'Camera: Top (Spin 8)' : 'Camera: Top (3-Blade)', true);
+      prEv = renderViewport(mctx, 'free', hw, 0, W - hw, hh, 'Camera: Free 3D', true);
+      renderViewport(mctx, 'front', 0, hh, hw, H - hh, isF8 ? 'Camera: Front (O ↔ 8)' : 'Camera: Front (Polar)', true);
+      renderViewport(mctx, 'side', hw, hh, W - hw, H - hh, isF8 ? 'Camera: Side (8 ↔ O)' : 'Camera: Side (Polar)', true);
+
+      // Crisp quadrant divider crosshairs
+      mctx.strokeStyle = st.light ? '#94a3b8' : '#1e293b';
+      mctx.lineWidth = 2;
+      mctx.beginPath();
+      mctx.moveTo(hw, 0); mctx.lineTo(hw, H);
+      mctx.moveTo(0, hh); mctx.lineTo(W, hh);
+      mctx.stroke();
+    } else {
+      const m = (st.camSnap === 'top' || st.camSnap === 'front' || st.camSnap === 'side') ? st.camSnap : 'free';
+      prEv = renderViewport(mctx, m, 0, 0, W, H, null, false);
+    }
+    mctx.restore();
+
+    renderDiagCard(prEv);
+
+    // Update HUD text
+    const knotName = st.knot === 'fig8' ? 'Fig-8 (Photon)' : 'Trefoil (e⁻/e⁺/p⁺/p⁻)';
+    const frameName = st.frame === 'comoving' ? 'Co-Moving' : (st.frame === 'flight' ? 'Long Flight' : 'Lab Screw');
+    const emergeTag = st.emergeMode ? (st.emergeFrac < 0.995 ? `Emergence ${(st.emergeFrac * 100).toFixed(0)}%` : 'Emergence Locked ✓') : (st.pitchPreset[0].toUpperCase() + st.pitchPreset.slice(1) + ' Pitch');
+    const spinsDone = (st.frame === 'flight') ? ` · ${((st.flightT * st.omega) / TAU).toFixed(1)} spins · +${st.climbOffset.toFixed(1)}R` : '';
+    hudLeft.textContent = `${knotName} · ${frameName} · ${emergeTag}${spinsDone}`;
+
+    const phiDeg = (((st.phi * RAD2DEG) % 360) + 360) % 360;
+    const probeShow = (st.emergeMode && st.emergeFrac < 0.995) ? Math.round(st.emergeFrac * 360) : Math.round(st.probeDeg);
+    hudRight.textContent = `φ=${phiDeg.toFixed(0)}° · θ=${probeShow}° · r=${prEv.rAxis.toFixed(2)} · γ=${prEv.gammaBlade.toFixed(1)}° · β=${prEv.betaHelix.toFixed(1)}° · AoA=${prEv.aoa >= 0 ? '+' : ''}${prEv.aoa.toFixed(1)}°`;
+
+    // Tip summary, core physics readout & true global min Vy in top bar
+    const tipEv = evalPropeller((st.knot === 'fig8' ? 90 : 0) * DEG2RAD, 0, 0);
+    let minVyAll = 99;
+    for (let i = 0; i < 72; i++) {
+      const ev = evalPropeller((i / 72) * TAU, 0, 0);
+      if (ev.vyParticle < minVyAll) minVyAll = ev.vyParticle;
+    }
+    const coreNote = (st.knot === 'fig8')
+      ? '1 Cold Sphere (ρ>1)'
+      : (getTrefoilGeom().isPurpleThroat ? '3 Cold Lobes · Purple Throat (ρ<1)' : '3 Cold Lobes · Wide Core (ρ>1)');
+    statusBanner.textContent = `Tip γ=${tipEv.gammaBlade.toFixed(1)}° · β=${tipEv.betaHelix.toFixed(1)}° · AoA=${tipEv.aoa >= 0 ? '+' : ''}${tipEv.aoa.toFixed(1)}° · ${coreNote} · ${minVyAll > 0.02 ? 'Fresh ✓' : 'Core Graze ↺'}`;
+  }
+
+  // ---------- Simulation Step ----------
+  function stepSim(dt) {
+    st.t += dt;
+    st.phi += st.omega * dt;
+    if (st.frame === 'flight') {
+      st.flightT += dt;
+      st.climbOffset += st.climb * dt;
+      if (st.climbOffset > 9.95) {
+        st.climbOffset = 0;
+        st.flightT = 0;
+      }
+    } else if (st.frame === 'lab') {
+      st.climbOffset += st.climb * dt;
+      if (st.climbOffset > 2.35) st.climbOffset -= 2.35;
+    } else {
+      st.climbOffset = 0;
+    }
+    if (st.emergeMode) {
+      const prevF = st.emergeFrac;
+      // Emerge from 1 single point over 3.4s, lock closed (flash!), then fly as a locked propeller!
+      if (st.t < 3.4) {
+        st.emergeFrac = Math.min(1, st.t / 3.4);
+      } else {
+        st.emergeFrac = 1.0;
+        if (prevF < 0.999) st.lockFlash = 1.0;
+      }
+      st.lockFlash = Math.max(0, st.lockFlash - dt * 1.4);
+    } else {
+      st.emergeFrac = 1.0;
+      st.lockFlash = 0;
+    }
+    if (st.knot === 'trefoil' && st.breathe) {
+      st.lobes = 0.5 + 0.48 * Math.sin(st.t * 1.45);
+      slLobes.value = st.lobes.toFixed(2);
+      valLobes.textContent = st.lobes.toFixed(2);
+    }
+    if (st.autoProbe) {
+      st.probeDeg = (st.probeDeg + dt * 52) % 360;
+      slProbe.value = Math.round(st.probeDeg);
+      valProbe.textContent = `${Math.round(st.probeDeg)}°`;
+    }
+  }
+
+  // ---------- UI Wiring ----------
+  const slOmega = document.getElementById('slOmega'), valOmega = document.getElementById('valOmega');
+  const slClimb = document.getElementById('slClimb'), valClimb = document.getElementById('valClimb');
+  const slAmp = document.getElementById('slAmp'), valAmp = document.getElementById('valAmp');
+  const slLobes = document.getElementById('slLobes'), valLobes = document.getElementById('valLobes');
+  const wrapAmp = document.getElementById('wrapAmp'), wrapLobes = document.getElementById('wrapLobes');
+  const btnBreathe = document.getElementById('btnBreathe');
+  const slFlow = document.getElementById('slFlow'), valFlow = document.getElementById('valFlow');
+  const slProbe = document.getElementById('slProbe'), valProbe = document.getElementById('valProbe');
+
+  function syncSliders() {
+    slOmega.value = st.omega; valOmega.textContent = st.omega.toFixed(2);
+    slClimb.value = st.climb; valClimb.textContent = st.climb.toFixed(2);
+    slAmp.value = st.amp; valAmp.textContent = st.amp.toFixed(2);
+    slLobes.value = st.lobes; valLobes.textContent = st.lobes.toFixed(2);
+    slFlow.value = st.flow; valFlow.textContent = st.flow.toFixed(2);
+    slProbe.value = Math.round(st.probeDeg); valProbe.textContent = `${Math.round(st.probeDeg)}°`;
+    const isTref = (st.knot === 'trefoil');
+    wrapAmp.classList.toggle('hidden', isTref);
+    wrapAmp.classList.toggle('flex', !isTref);
+    wrapLobes.classList.toggle('hidden', !isTref);
+    wrapLobes.classList.toggle('flex', isTref);
+    btnBreathe.classList.toggle('hidden', !isTref);
+    setToggleStyle(btnBreathe, st.breathe);
+  }
+
+  function setBtnActive(btns, matchFn, strong = false) {
+    btns.forEach(b => {
+      const on = matchFn(b);
+      b.classList.toggle('border-[var(--primary)]', on);
+      b.classList.toggle('border-[var(--border)]', !on);
+      if (strong) {
+        b.classList.toggle('bg-[var(--primary)]', on);
+        b.classList.toggle('text-[var(--primary-foreground)]', on);
+        b.classList.toggle('bg-[var(--card)]', !on);
+        b.classList.toggle('text-[var(--foreground)]', !on);
+      } else {
+        b.classList.toggle('bg-[var(--primary)]/20', on);
+        b.classList.toggle('bg-[var(--card)]', !on);
+        b.classList.toggle('text-[var(--foreground)]', on);
+        b.classList.toggle('text-[var(--muted-foreground)]', !on);
+      }
+      b.classList.toggle('font-medium', on);
+    });
+  }
+
+  function setToggleStyle(btn, on) {
+    btn.classList.toggle('border-[var(--primary)]', on);
+    btn.classList.toggle('bg-[var(--primary)]', on);
+    btn.classList.toggle('text-[var(--primary-foreground)]', on);
+    btn.classList.toggle('border-[var(--border)]', !on);
+    btn.classList.toggle('bg-[var(--card)]', !on);
+    btn.classList.toggle('text-[var(--foreground)]', !on);
+  }
+
+  const kbtns = [...document.querySelectorAll('.kbtn')];
+  kbtns.forEach(b => b.addEventListener('click', () => {
+    st.knot = b.dataset.knot;
+    st.probeDeg = (st.knot === 'fig8') ? 90 : 0;
+    if (st.emergeMode) { st.t = 0; st.phi = 0; st.emergeFrac = 0.02; st.lockFlash = 0; if (st.frame === 'flight') { st.climbOffset = 0; st.flightT = 0; } }
+    syncSliders();
+    setBtnActive(kbtns, x => x.dataset.knot === st.knot, true);
+  }));
+
+  const fbtns = [...document.querySelectorAll('.fbtn')];
+  fbtns.forEach(b => b.addEventListener('click', () => {
+    st.frame = b.dataset.frame;
+    if (st.frame === 'flight') {
+      if (st.emergeMode) {
+        st.t = 0; st.phi = 0; st.emergeFrac = 0.02; st.lockFlash = 0;
+        st.climbOffset = 0; st.flightT = 0;
+      } else {
+        // Pre-roll to mid-ascent (+5.8R) so multi-turn braided helices are immediately visible!
+        st.climbOffset = 5.8;
+        st.flightT = (st.climb > 0.05) ? (5.8 / st.climb) : 6.0;
+      }
+    } else {
+      st.climbOffset = 0;
+      st.flightT = 0;
+    }
+    setBtnActive(fbtns, x => x.dataset.frame === st.frame, false);
+  }));
+
+  const pbtns = [...document.querySelectorAll('.pbtn')];
+  function applyPitchPreset(name) {
+    st.pitchPreset = name;
+    st.emergeMode = (name === 'emerge');
+    if (name === 'fine') { st.omega = 1.50; st.climb = 0.35; st.flow = 0.90; }
+    else if (name === 'cruise') { st.omega = 1.20; st.climb = 0.75; st.flow = 0.80; }
+    else if (name === 'coarse') { st.omega = 0.95; st.climb = 1.30; st.flow = 0.80; }
+    else if (name === 'emerge') {
+      st.omega = 1.15; st.climb = 0.72; st.flow = 0.80;
+      st.t = 0; st.phi = 0; st.emergeFrac = 0.02; st.lockFlash = 0;
+      if (st.frame === 'flight') { st.climbOffset = 0; st.flightT = 0; }
+    }
+    syncSliders();
+    setBtnActive(pbtns, x => x.dataset.pitch === name, false);
+  }
+  pbtns.forEach(b => b.addEventListener('click', () => applyPitchPreset(b.dataset.pitch)));
+
+  const vbtns = [...document.querySelectorAll('.vbtn')];
+  const btnCardEl = document.getElementById('btnCard');
+  function setView(v) {
+    st.view = v;
+    const isQ = (v === 'quad');
+    hudLeft.style.display = isQ ? 'none' : '';
+    hudRight.style.display = isQ ? 'none' : '';
+    // Keep all 4 Quad panes 100% unobstructed by auto-hiding the floating card in Quad View
+    st.showCard = isQ ? false : st.userCardPref;
+    diagCard.style.display = st.showCard ? '' : 'none';
+    setToggleStyle(btnCardEl, st.showCard);
+    setBtnActive(vbtns, x => x.dataset.view === v, false);
+    orbitHint.textContent = isQ
+      ? 'Drag to Orbit Top-Right Free 3D · Scroll: Zoom · Q: Free 3D'
+      : 'Drag: Orbit 3D · Scroll: Zoom · Q: Quad View';
+  }
+  vbtns.forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+
+  const sbtns = [...document.querySelectorAll('.sbtn')];
+  sbtns.forEach(b => b.addEventListener('click', () => {
+    st.camSnap = b.dataset.snap;
+    if (st.camSnap === 'iso') {
+      st.camYaw = 0.58; st.camPitch = 0.36; st.camDist = 4.85;
+      st.flightPitch = 0.16; st.flightDist = 12.2; st.camOrtho = false;
+    }
+    if (st.view === 'quad' && st.camSnap !== 'iso') setView('free');
+    setBtnActive(sbtns, x => x.dataset.snap === st.camSnap, false);
+  }));
+
+  slOmega.addEventListener('input', () => { st.omega = +slOmega.value; valOmega.textContent = st.omega.toFixed(2); });
+  slClimb.addEventListener('input', () => { st.climb = +slClimb.value; valClimb.textContent = st.climb.toFixed(2); });
+  slAmp.addEventListener('input', () => { st.amp = +slAmp.value; valAmp.textContent = st.amp.toFixed(2); });
+  slLobes.addEventListener('input', () => { st.breathe = false; setToggleStyle(btnBreathe, false); st.lobes = +slLobes.value; valLobes.textContent = st.lobes.toFixed(2); });
+  btnBreathe.addEventListener('click', () => { st.breathe = !st.breathe; setToggleStyle(btnBreathe, st.breathe); });
+  slFlow.addEventListener('input', () => { st.flow = +slFlow.value; valFlow.textContent = st.flow.toFixed(2); });
+  slProbe.addEventListener('input', () => { st.probeDeg = +slProbe.value; valProbe.textContent = `${Math.round(st.probeDeg)}°`; });
+
+  const btnPlay = document.getElementById('btnPlay');
+  btnPlay.addEventListener('click', () => {
+    st.playing = !st.playing;
+    btnPlay.textContent = st.playing ? 'Pause' : 'Play';
+  });
+  document.getElementById('btnStep').addEventListener('click', () => { st.playing = false; btnPlay.textContent = 'Play'; stepSim(0.18); render(); });
+  document.getElementById('btnReplay').addEventListener('click', () => { st.t = 0; st.phi = 0; st.climbOffset = 0; st.flightT = 0; st.emergeFrac = st.emergeMode ? 0.02 : 1.0; st.lockFlash = 0; render(); });
+
+  const bindToggle = (id, key, onToggle) => {
+    const el = document.getElementById(id);
+    el.addEventListener('click', () => {
+      st[key] = !st[key];
+      setToggleStyle(el, st[key]);
+      if (onToggle) onToggle(st[key]);
+    });
+  };
+  bindToggle('btnVectors', 'showVectors');
+  bindToggle('btnHelices', 'showHelices');
+  bindToggle('btnCore', 'showCore');
+  bindToggle('btnStair', 'showStair');
+  bindToggle('btnAutoProbe', 'autoProbe');
+  bindToggle('btnCard', 'showCard', (on) => {
+    if (st.view !== 'quad') st.userCardPref = on;
+    diagCard.style.display = on ? '' : 'none';
+  });
+
+  const btnTabBlade = document.getElementById('btnTabBlade');
+  const btnTabStair = document.getElementById('btnTabStair');
+  const setCardTab = (tab) => {
+    st.cardTab = tab;
+    setToggleStyle(btnTabBlade, tab === 'blade');
+    setToggleStyle(btnTabStair, tab === 'stair');
+  };
+  btnTabBlade.addEventListener('click', () => setCardTab('blade'));
+  btnTabStair.addEventListener('click', () => setCardTab('stair'));
+
+  const btnTheme = document.getElementById('btnTheme');
+  btnTheme.addEventListener('click', () => {
+    st.light = !st.light;
+    document.documentElement.classList.toggle('light', st.light);
+    btnTheme.textContent = st.light ? '🌙 Dark' : '☀ Light';
+  });
+
+  // Mouse / Touch Orbit + Zoom
+  let dragging = false, lx = 0, ly = 0;
+  maincv.addEventListener('pointerdown', (e) => {
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    maincv.setPointerCapture(e.pointerId);
+    if (st.view === 'free' && st.camSnap !== 'iso') {
+      st.camSnap = 'iso';
+      setBtnActive(sbtns, x => x.dataset.snap === 'iso', false);
+    }
+  });
+  maincv.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    st.camYaw -= dx * 0.008;
+    if (st.frame === 'flight') {
+      st.flightPitch = Math.max(-1.42, Math.min(1.42, st.flightPitch + dy * 0.008));
+    } else {
+      st.camPitch = Math.max(-1.42, Math.min(1.42, st.camPitch + dy * 0.008));
+    }
+  });
+  maincv.addEventListener('pointerup', () => { dragging = false; });
+  maincv.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (st.frame === 'flight') {
+      st.flightDist = Math.max(4.5, Math.min(24.0, st.flightDist * (1 + e.deltaY * 0.001)));
+    } else {
+      st.camDist = Math.max(2.2, Math.min(10.0, st.camDist * (1 + e.deltaY * 0.001)));
+    }
+  }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === ' ') { e.preventDefault(); btnPlay.click(); }
+    else if (e.key === 'ArrowRight') { document.getElementById('btnStep').click(); }
+    else if (e.key === 'r' || e.key === 'R') { document.getElementById('btnReplay').click(); }
+    else if (e.key === 'q' || e.key === 'Q') { setView(st.view === 'quad' ? 'free' : 'quad'); }
+    else if (e.key === 'c' || e.key === 'C') { document.getElementById('btnCard').click(); }
+  });
+
+  // URL Query Parameter Support (?knot=trefoil&view=quad&pitch=coarse)
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('knot') === 'trefoil') { st.knot = 'trefoil'; st.probeDeg = 0; setBtnActive(kbtns, x => x.dataset.knot === 'trefoil', true); }
+  if (qs.get('view') === 'quad') setView('quad');
+  if (qs.get('frame') === 'lab') { st.frame = 'lab'; setBtnActive(fbtns, x => x.dataset.frame === 'lab', false); }
+  if (qs.get('frame') === 'flight') { st.frame = 'flight'; st.climbOffset = 5.8; st.flightT = (st.climb > 0.05) ? (5.8 / st.climb) : 6.0; setBtnActive(fbtns, x => x.dataset.frame === 'flight', false); }
+  if (['fine', 'cruise', 'coarse', 'emerge'].includes(qs.get('pitch'))) applyPitchPreset(qs.get('pitch'));
+  syncSliders();
+
+  // ---------- Loop ----------
+  let lastTs = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTs) * 0.001);
+    lastTs = now;
+    if (st.playing) stepSim(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

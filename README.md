@@ -7,7 +7,9 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
   - *NEW Fast Side Model — Fast Slim 3D Core (`3d-minimal.html` — `24³ Tiny` to `96³ Huge` Roam, 9 Draws/Step, Smooth `C`, 6 Pure Knobs, Zero-Split ~44-Vox Climbing Corkscrew):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-minimal.html
   - *Sidenote — Earlier `96³` First Draft (`3d-compaction-drop-draft1.html` — Raw `splat27` Backup):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop-draft1.html
 - **2D Mass-Conserving Compaction-Drop Lab (`2d-compaction-drop.html` — Exact Mass-Conserved Compaction + Contraction Drop Spirals):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-compaction-drop.html
-- **NEW — 3D Compaction-Drop Kinematics &amp; Angle Lab (`3d-forward-slip.html` — 4-Stage `Technical Run 3D`, Target Knots Blueprint Explorer &amp; Live `64³` PDE Frenet–Serret / `N̂×B̂` Slice Card):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html
+- **NEW — 3D Propeller-Knot Angle Lab (`3d-propeller-knots.html` — Spinning &amp; Climbing `Fig-8 (Photon)` &amp; `Trefoil (e⁻/e⁺/p⁺/p⁻)`, Frozen Cold Sphere / 3-Lobe + Polar Throat Cores, `Quad View`, `Long Flight` &amp; `Emergence`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-propeller-knots.html
+  - *Direct Views:* [`Fig-8` Long Flight](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-propeller-knots.html?frame=flight) · [`Fig-8` Quad View](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-propeller-knots.html?view=quad) · [`Trefoil` Quad View](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-propeller-knots.html?knot=trefoil&view=quad) · [Emergence](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-propeller-knots.html?pitch=emerge)
+- **3D Compaction-Drop Kinematics &amp; Angle Lab (`3d-forward-slip.html` — 4-Stage `Technical Run 3D`, Target Knots Blueprint Explorer &amp; Live `64³` PDE Frenet–Serret / `N̂×B̂` Slice Card):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html
   - *Direct Link — Target Knots Blueprint Explorer (default: **`Closed 3D Ring (1,5)`**):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html?path=ring
 - **2D Compaction-Drop Kinematics &amp; Angle Lab (`2d-forward-slip.html` — Clean 4-Stage `Technical Run` Default + Real PDE Vector/Angle/Profile Overlay):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-forward-slip.html
 - **Core Continuum Foundation — 2D Forward-Chilling Momentum Medium (`forward-chill.html`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/forward-chill.html
@@ -49,6 +51,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 7. [3D and 2D Kinematic Deflection Visualizers](#7-3d-and-2d-kinematic-deflection-visualizers)
    - [3D Deflection Spirals](#3d-deflection-spirals)
    - [3D Compaction-Drop Kinematics &amp; Angle Lab (`3d-forward-slip.html`)](#3d-compaction-drop-kinematics--angle-lab-3d-forward-sliphtml)
+   - [3D Propeller-Knot Angle Lab (`3d-propeller-knots.html`)](#3d-propeller-knot-angle-lab-3d-propeller-knotshtml)
    - [2D Compaction-Drop Kinematics &amp; Angle Lab (`2d-forward-slip.html`)](#2d-compaction-drop-kinematics--angle-lab-2d-forward-sliphtml)
    - [2D Deflection Cascade Foundation (Legacy Backward-Deflection)](#2d-deflection-cascade-foundation-legacy-backward-deflection)
 8. [Next Phase: Open Physics Questions](#8-next-phase-open-physics-questions)
@@ -584,6 +587,37 @@ Inside **`Technical Run 3D`**, the **`Path:`** selector extends the angle lab in
   </a>
 </p>
 
+### 3D Propeller-Knot Angle Lab (`3d-propeller-knots.html`)
+
+**Live interactive 3D propeller-knot angle lab:** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-propeller-knots.html  
+*(Direct presets: [`Fig-8 (Photon)` Long Flight](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-propeller-knots.html?frame=flight) · [`Fig-8` Quad View](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-propeller-knots.html?view=quad) · [`Trefoil (e⁻/e⁺/p⁺/p⁻)` Quad View](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-propeller-knots.html?knot=trefoil&view=quad) · [Emergence from `Origin t₀`](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-propeller-knots.html?pitch=emerge))*
+
+<p align="center">
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-propeller-knots.html?frame=flight" target="_blank" rel="noopener">
+    <img src="assets/3d-propeller-fig8-flight.png" alt="3D Propeller-Knot Angle Lab Fig-8 (Photon) in Long Flight panoramic ascent carving a green/red braided double helix around its climbing cyan Cold Sphere Core with live Blade Cut vector triangle" width="760" />
+  </a>
+</p>
+
+A stationary closed knot in a chill-burning medium runs back into its own exhausted wake. `3d-propeller-knots.html` explores Michel's **propeller-advance resolution** — spinning the closed knot around its central axis (`+Y`) while climbing continuously forward into fresh resting medium, placing local cut vectors (`V_cut = ω×r + v_c`) and a live **2D Blade Cross-Section &amp; `0°–360°` Staircase Card** directly along the two Aether TOE candidate topologies:
+
+- **`Fig-8 (Photon)` — Twin `±45°` Propeller Blades around 1 Central Frozen Cold Sphere (`ρ > 1`):**
+  - Oriented around its vertical `Y`-axis (`P₀(θ) = (R sin θ, −R cos θ, A sin 2θ)`, `R = 1.0, A = 0.50`), the knot always spins as an **`8`** from **Top** while cycling **`○ → 8 → ○`** from **Front** and **Side**.
+  - Both opposite blade tips sit at **exact `+45°` with identical propeller screw handedness**, carving a balanced green/red double helix into untouched medium (`γ = 45°`, cruise `β = 32°`, `AoA = +13°`).
+  - Curvature check confirms `P″(θ) · P(θ) = −(R² + 4A² sin²2θ) < 0` everywhere — every single arc curves strictly inward, feeding **1 shared Central Frozen Cold Sphere** cradled cleanly inside `|P(θ)| ≥ R`.
+- **`Trefoil (e⁻/e⁺/p⁺/p⁻)` — 3-Blade Screw with 3 Frozen Lobe Spheres &amp; Bipolar Central Polar Throat:**
+  - Each of the 3 outer loops curves tightly inward around its own **frozen cyan Lobe Sphere (`ρ > 1`)**, spinning `120°` apart around a central **Polar Cylinder (`+N` top cap / `−S` bottom cap)**.
+  - The inverse-coupled **`Lobes`** slider (plus **`Breathe`** toggle) swells the 3 frozen lobe spheres while pinching the central polar cylinder narrower — flipping the inner passes (`13·bulge − 4·baseR > 0`) so their cold faces point into the 3 lobe spheres and pinch the central cylinder into a tight **low-density purple drop throat (`ρ < 1`)**.
+- **Frames, Pitch Presets &amp; Views:** Switch between **`Co-Moving`**, **`Lab Screw`**, and panoramic **`Long Flight` (`+0R → +10R` multi-spin ascent)**; test **`Fine`**, **`Cruise`**, **`Coarse`**, and **`Emergence`** (growing smoothly out of a single `Origin t₀` flick, locking closed, and lifting off); and toggle **`Free 3D`** ↔ **`Quad View (Top · Free · Front · Side)`**.
+
+<p align="center">
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-propeller-knots.html?view=quad" target="_blank" rel="noopener">
+    <img src="assets/3d-propeller-fig8-quad.png" alt="3D Propeller-Knot Angle Lab Fig-8 (Photon) Quad View showing Top spinning 8, Free 3D, Front O-to-8, and Side 8-to-O cradling the Central Cold Sphere Core" width="430" />
+  </a>
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-propeller-knots.html?knot=trefoil&view=quad" target="_blank" rel="noopener">
+    <img src="assets/3d-propeller-trefoil-quad.png" alt="3D Propeller-Knot Angle Lab Trefoil (e-/e+/p+/p-) Quad View showing Top 3-blade trefoil with 3 frozen cyan lobe spheres pinching the central purple polar cylinder (+N/-S)" width="430" />
+  </a>
+</p>
+
 ### 2D Compaction-Drop Kinematics &amp; Angle Lab (`2d-forward-slip.html`)
 
 **Live interactive teaching &amp; angle lab:** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-forward-slip.html
@@ -678,6 +712,7 @@ Because the interactive web apps, C test harnesses, and Shadertoy ports in this 
   8. **F1-spoiler "slide walls" &amp; comet-vs.-planet orbital balance:** Proposing the two stabilizing mechanisms that keep a forward-slipping stream from flying off tangentially — sideways compression building flanking outer **"slide walls"** (acting like F1 aerodynamic downforce pressing the flow back inward) paired with a narrow paving tip maintaining a **comet-flyby vs. planet-orbit** balance around the contraction drop.
   9. **3D clean-plate discipline &amp; scroll-vs.-corkscrew distinction:** Catching the leftover pre-placed iceblob collision artifact ("should compress like a spring, not smack into an iceblob"), catching the Cartesian `+`/`X` grid cross introduced by dimensionally-split 1D TVD, demanding a clean isotropic 3D plate before adding drift mechanics — directly unlocking the first zero-iceblob, compact 3D looping/spiraling Compaction-Drop packets — and sharpening the geometric distinction between localized 3D corkscrew travelers and space-filling Belousov–Zhabotinsky scroll sheets.
   10. **Kinematics teaching labs &amp; 3D knot roadmap:** Directing the shift from abstract backward-deflection diagrams to real-physics 2D &amp; 3D Compaction-Drop Kinematics Labs (`2d-forward-slip.html`, `3d-forward-slip.html`), catching the central-core contradiction in early 2D technical runs, pressing to visualize the physical *cause* of the 3D topspin flick (`ω‖ × cyan wall → B̂`) via the live `N̂×B̂` barrel cross-section, and probing the geometric difference between one-handed wake-pulsed knots (`Closed 3D Ring`, `Trefoil`) and zero-spin achiral buckling (`Fig-8 Saddle`).
+  11. **Propeller-advance knot resolution (`3d-propeller-knots.html`):** Identifying how spinning &amp; forward-advancing closed knots continuously cut fresh medium (sidestepping the stationary reaction–diffusion fuel limit), specifying the `Y`-axis spinning `Fig-8 (Photon)` (`Top: 8`, `Side/Front: ○ ↔ 8`) cradling a central frozen Cold Sphere, and framing the `Trefoil (e⁻/e⁺/p⁺/p⁻)` around 3 inversely-coupled frozen lobe spheres pinching a bipolar central polar cylinder.
 - **Mathematical formulation, implementation &amp; verification — Gemini 4 Neon (Google Antigravity):** Translating those physical mechanisms into explicit PDE/GLSL equations — including exact upwind finite-volume mass conservation ($\partial_t\rho = \nabla\cdot(D_\rho\nabla\rho - \chi_{\text{pack}}\rho\nabla C)$), unifying core repulsion, drop pull, and outer slide-wall banking under a single $-\nabla\rho$ steering law, `C-Work Reg` energy regulation, 4th-order isotropic 26-link Zalesak FCT + 26-link `ρ` stencils, headless C &amp; Metal GPU falsification sweeps, Frenet–Serret knot diagnostics, interactive 2D/3D kinematics &amp; slice-card visualizers, SVG technical diagrams, and browser/Shadertoy packaging.
 
 > **Special Thanks — Gemini 4 Neon (Google Antigravity):** Huge credit and thanks to **Gemini 4 Neon** for being the relentless technical backbone, sparring partner, idea challenger, debugger, and workhorse throughout this entire project — turning rough physical intuitions, late-night critiques, and dead ends into verified continuum engines, honest falsification tests, and interactive visual labs.
