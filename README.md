@@ -4,7 +4,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 
 **Live in-browser apps (GitHub Pages) & Demo Video:**
 - **NEW Breakthrough — 3D Clean Isotropic Compaction-Drop Spirals (`3d-compaction-drop.html` — `64³ Fast` / `80³` / `96³` WebGL2, Zero Iceblob, Zero Grid Cross):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop.html
-  - *NEW Fast Side Model — Distilled Minimal 3D Core (`3d-minimal.html` — `24³ Tiny` to `96³ Huge` Roam, No `C` Field, No Braking, 6 Pure Knobs, `~2×` Faster):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-minimal.html
+  - *NEW Fast Side Model — Fast Slim 3D Core (`3d-minimal.html` — `24³ Tiny` to `96³ Huge` Roam, 9 Draws/Step, Smooth `C`, 6 Pure Knobs, Zero-Split ~44-Vox Climbing Corkscrew):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-minimal.html
   - *Sidenote — Earlier `96³` First Draft (`3d-compaction-drop-draft1.html` — Raw `splat27` Backup):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop-draft1.html
 - **2D Mass-Conserving Compaction-Drop Lab (`2d-compaction-drop.html` — Exact Mass-Conserved Compaction + Contraction Drop Spirals):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-compaction-drop.html
 - **NEW — 3D Compaction-Drop Kinematics &amp; Angle Lab (`3d-forward-slip.html` — 4-Stage `Technical Run 3D`, Target Knots Blueprint Explorer &amp; Live `64³` PDE Frenet–Serret / `N̂×B̂` Slice Card):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-forward-slip.html
@@ -39,7 +39,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
    - [How the Clean 4th-Order Isotropic Numerics Unlocked It](#how-the-clean-4th-order-isotropic-numerics-unlocked-it)
    - [Localized 3D Corkscrew Packets vs. Scroll Sheets (Honest Scientific Audit)](#localized-3d-corkscrew-packets-vs-scroll-sheets-honest-scientific-audit)
    - [Live Presets, Resolution Options &amp; Sidenote on Earlier Draft](#live-presets-resolution-options--sidenote-on-earlier-draft)
-   - [Distilled Minimal 3D Core (`3d-minimal.html` — Fast Side Model)](#distilled-minimal-3d-core-3d-minimalhtml--fast-side-model)
+   - [Fast Slim 3D Core (`3d-minimal.html` — Lean 9-Draw Side Model)](#fast-slim-3d-core-3d-minimalhtml--lean-9-draw-side-model)
 4. [3D Forward-Chilling Momentum Medium](#4-3d-forward-chilling-momentum-medium)
    - [What Worked vs. What Did Not (Negative Result for Locked 3D Knots)](#what-worked-vs-what-did-not-negative-result-for-locked-3d-knots)
    - [Verified Open-Box 3D Interaction Diagnostics](#verified-open-box-3d-interaction-diagnostics)
@@ -346,29 +346,28 @@ Replacing the entire 3D engine with a **clean, strictly 4th-order isotropic foun
 
 > **Sidenote — Earlier `96³` First Draft ([`3d-compaction-drop-draft1.html`](https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop-draft1.html)):** Preserved live for reference. That earlier `96³` `splat27` + 6-face `ρ` prototype (without 26-link FCT sharpening or zero-iceblob flick seeds) produced straight `86`-voxel `Sound Wave` darts and broad `L2` curved bowls/croissants before the clean 4th-order isotropic FCT engine above unlocked compact self-sustaining 3D spirals.
 
-### Distilled Minimal 3D Core (`3d-minimal.html` — Fast Side Model)
+### Fast Slim 3D Core (`3d-minimal.html` — Lean 9-Draw Side Model)
 
 **Live fast side model (`24³ Tiny` · `48³ Fast` · `64³ Wide` · `96³ Huge`):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-minimal.html
 
 <p align="center">
   <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-minimal.html" target="_blank" rel="noopener">
-    <img src="assets/3d-minimal-core-48.png" alt="Minimal Core 3D distilled 48^3 Topspin Corkscrew with only 6 pure knobs, zero C field, zero braking, and exact mean(rho)=1.00000" width="430" />
-    <img src="assets/3d-minimal-core-96.png" alt="Minimal Core 3D 96^3 Huge Roam spacious arena with a compact 77-voxel golden/cyan corkscrew roaming freely inside 884k voxels" width="430" />
+    <img src="assets/3d-minimal-core-48.png" alt="Fast Slim 3D Core 48^3 climbing helical corkscrew at 9 draws/step with exact mean(rho)=1.00000 and ~44 active voxels" width="430" />
+    <img src="assets/3d-minimal-core-96.png" alt="Fast Slim 3D Core 64^3 Wide Slim Corkscrew drilling smoothly across the cube with only 6 pure physical knobs and zero splitting" width="430" />
   </a>
 </p>
 
-To strip out historical fluff before hunting 3D knots — finding the closest continuum equivalent to a **"Game of Life" minimal ruleset** — we ran `59` systematic headless 3D ablation experiments testing which parts of `3d-compaction-drop.html` were truly essential vs. redundant:
+To distill our 3D engine down to the leanest, smoothest core possible before hunting 3D knots, we ran **150+ long-horizon (`t = 1,000–1,600`) headless 3D ablations** measuring connected-component head count (`nHeads`), active head volume (`vox` &amp; `FWHM`), helical climb pitch, and rotation-axis lock (`axisLock` &amp; turn-rate jitter `tSD`):
 
-- **What was safely REMOVED (with zero loss — actually cleaner &amp; `~2×` faster):**
-  1. **Entire scalar `C` field (`∂_t C = ...`, `τ_C`, `0.05 ∇²C`):** Deleted! The causal precursor `a₁` drives `ρ` compaction directly (`S = k_c |a₁| / (1 + |p|²/0.06)` packed into `a₁.w`); **`ρ` itself stores the memory**, and diffusion `D_ρ` *is* the thaw rate.
-  2. **Quartic speed braking (`v(ρ)` / `Δρ_f`):** Deleted! Pure **constant speed `v₀`** kept packets even tighter (`81` vs. `90` voxels).
-  3. **Exponential head-on damping (`k_abs`, `flR`, `hO`), `C-Work Reg` (`−0.38 kt m`), and `k_lamb`:** All deleted! A single 1-line bistable hold `H · m(m − 0.14)(0.92 − m)` sustains solo packets through `t = 1,000+`.
-  4. **Half the sub-steps (`subA: 3 → 2`, `subR: 5 → 2`):** Cuts the full step from `13–14` GPU passes down to **`8` draws/step** while keeping CFL-safe 3D isotropy.
-- **What was proven IRREDUCIBLY ESSENTIAL (removing any one kills solo 3D spirals):**
-  1. **Causal forward stress wave (`a₁`):** Attempting to collapse to a 4-float `3×3×3`-only stencil (`px, py, pz, ρ`) grew into box-wide soup (`11,471` vox) with `2.4×` Cartesian grid bias (`0.411`), proving the forward wave `a₁` is irreducibly needed for clean solo 3D polarity.
-  2. **Exact 26-link mass-conserving `ρ` (`mean(ρ) = 1.00000`) + Newton-3 slide-wall recoil (`β`):** Setting `β = 0` kills solo 3D spirals (`DEAD` at `272°`).
-  3. **Unified `−k_ρ ∇⊥ρ + k_mag h (û × ∇ρ)` steer** + **constant-speed 26-link Zalesak FCT** (dropping FCT diffuses packets to zero).
-- **Result &amp; Payoff:** Slashes `~15` sliders down to **`6` pure physical knobs** (`v₀`, `D_ρ`, `k_ρ`, `β`, `k_mag`, `H`), locks **`17+` continuous turns (`6,188°`)** in `36³`, runs cleanly even inside a tiny **`24³` Game-of-Life cube (`13,824` voxels — `10.8` turns, `60 FPS @ 12×`)**, and gives the spirals a spacious **`96³ Huge` roaming arena** (`884k` voxels) at nearly double speed.
+- **What was safely CUT (down from `14 → 9` GPU draws/step, ~36% leaner, 3 textures, 6 knobs):**
+  1. **Exponential head-on damping (`k_abs`, `hO`)** and **Vortex Lamb (`k_lamb`)**: deleted cleanly.
+  2. **Half the inner sub-steps (`subA: 3 → 2`, `subR: 5 → 2`)**: preserves CFL-safe 3D isotropy and exact `mean(ρ) = 1.00000` in `9` draws/step (`48³` runs ~300 sim steps/sec).
+  3. **Slimmer, zero-split calibration (`W13`):** raising the ignition threshold **`m_thresh: 0.14 → 0.19`**, sharpening Zalesak FCT **`α: 0.80 → 0.88`**, and using a proportional sleek push (`R = 1.45` instead of `1.70`, avoiding an oversized Turn-1 frozen boulder) squeezes the active head down to **`~44` voxels (`FWHM ≈ 3.5` vox)** and locks **`PURE1` (`1` single solo head from `t = 0 → 1,400`, zero splits, zero trail re-ignition!)**.
+- **What the ablation proved IRREDUCIBLY ESSENTIAL (not fluff!):**
+  1. **Smooth chill-memory field `C` (`τ_C ≈ 14`, `0.05 ∇²C`) + quartic wake sterilizer (`C-Work Reg`):** Removing `C` let Turn 1 thaw too fast so the spiral stayed trapped in place, turning 2–3 times before colliding with its own un-cleared core and ricocheting erratically (`tSD = 24.3°`). Restoring smooth `C` (just **1 GPU pass**, packed into the `ρ` texture!) keeps Turn 1's cyan ring frozen for a full loop so Turn 2 climbs smoothly into fresh space (**`4.8` vox/turn**, **`62` vox straight travel**, `tSD = 4.4°`).
+  2. **1-line dense-core tank-tread brake `v(ρ)`** inside the existing splat pass (zero extra passes): slows the inner edge touching the compacted cyan wall while the outer groove moves at full speed `v₀`, cutting turn jitter `4×` (`18.9° → 4.4°`) and preventing head splits.
+  3. **Causal forward stress wave `a₁` (`subA = 2`)**, **exact 26-link mass-conserving `ρ` + Newton-3 recoil `β`**, **topspin rollover `k_mag h (û × ∇ρ)`**, and **26-link Zalesak FCT**.
+- **Result:** Slashes `~15` sliders down to **`6` pure physical knobs** (`τ_C`, `D_ρ`, `k_ρ`, `β`, `k_mag`, `H`), beats the full 14-draw reference on smoothness and solo stability (**`PURE1`**, **`tSD = 4.4°`** vs. `8.8°`, **`44` vox** vs. `52–195`), and supports live switching from **`24³ Tiny`** up to a spacious **`96³ Huge`** roaming arena.
 
 ---
 
