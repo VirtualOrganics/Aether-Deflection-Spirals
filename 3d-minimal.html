@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compaction-Drop 3D — Minimal Core (No C, No Braking, 6 Pure Knobs)</title>
+<style>
+  :root {
+    --bg: #05080f;
+    --panel: #0b111d;
+    --panel2: #111b2e;
+    --border: #1e2d48;
+    --text: #e2e8f0;
+    --muted: #8ea1bc;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; height: 100vh; overflow: hidden; user-select: none;
+  }
+  #sidebar {
+    width: 308px; min-width: 308px; background: var(--panel);
+    border-right: 1px solid var(--border); padding: 12px 13px 16px;
+    display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+  }
+  h1 { font-size: 14.5px; font-weight: 700; letter-spacing: 0.2px; display: flex; align-items: center; gap: 7px; }
+  .badge {
+    font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+    background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.45);
+  }
+  .sub { font-size: 10.8px; color: var(--muted); line-height: 1.38; margin-top: 3px; }
+  .eq-box {
+    background: #070d17; border: 1px solid var(--border); border-radius: 7px;
+    padding: 7px 9px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px; color: #93c5fd; line-height: 1.5;
+  }
+  .eq-box .cut { color: #64748b; text-decoration: line-through; font-size: 9.4px; }
+  .section-title { font-size: 9.8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin-bottom: 4px; }
+  .res-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .presets, .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .btn-row { display: flex; gap: 5px; }
+  button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 8px; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all 0.12s ease;
+  }
+  button:hover { border-color: var(--accent); background: #16243d; }
+  button.active { background: rgba(56,189,248,0.16); border-color: var(--accent); color: #7dd3fc; }
+  button.btn-gold.active { background: rgba(251,191,36,0.18); border-color: var(--gold); color: #fde68a; }
+  button.btn-primary { flex: 1; background: rgba(56,189,248,0.18); border-color: var(--accent); color: #e0f2fe; }
+  .sliders { display: flex; flex-direction: column; gap: 7px; }
+  .slider-row { display: flex; flex-direction: column; gap: 2px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .slider-val { font-family: ui-monospace, monospace; color: var(--text); font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); height: 4px; cursor: pointer; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+  .swatch { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  #stage { flex: 1; position: relative; background: #02040a; overflow: hidden; }
+  #glcv { width: 100%; height: 100%; display: block; cursor: grab; }
+  #glcv:active { cursor: grabbing; }
+  #hud {
+    position: absolute; top: 10px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none; gap: 8px; flex-wrap: wrap;
+  }
+  .hud-pill {
+    background: rgba(7,12,22,0.82); border: 1px solid rgba(56,189,248,0.25);
+    backdrop-filter: blur(6px); border-radius: 8px; padding: 5px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+    color: var(--text); display: flex; gap: 11px; align-items: center;
+  }
+  #hint {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(7,12,22,0.78); border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 12px; font-size: 10.5px; color: var(--muted);
+    pointer-events: none; white-space: nowrap;
+  }
+  kbd { background: #1e293b; color: #e2e8f0; border-radius: 3px; padding: 0 4px; font-family: ui-monospace, monospace; font-size: 10px; }
+  #errBox {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(5,8,15,0.94); color: #fda4af; font-family: ui-monospace, monospace;
+    font-size: 12px; padding: 24px; text-align: center; white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div>
+    <h1>Minimal Core 3D <span class="badge">DISTILLED</span></h1>
+    <p class="sub">Stripped to the irreducible 3D spiral core: <b>3 fields (p, a₁, ρ)</b> · <b>6 knobs</b> · constant speed v₀ · exact mass conservation.</p>
+    <div style="display:flex;gap:6px;margin-top:6px;">
+      <a href="./3d-compaction-drop.html" style="flex:1;text-align:center;text-decoration:none;font-size:10.5px;font-weight:600;padding:4px 6px;border-radius:6px;background:var(--panel2);color:var(--muted);border:1px solid var(--border);">&larr; Full 3D Lab</a>
+      <a href="./3d-forward-slip.html" style="flex:1;text-align:center;text-decoration:none;font-size:10.5px;font-weight:600;padding:4px 6px;border-radius:6px;background:rgba(56,189,248,0.14);color:#7dd3fc;border:1px solid rgba(56,189,248,0.38);">3D Angles &amp; Knots</a>
+    </div>
+  </div>
+
+  <div class="eq-box">
+    <b>Kept (Irreducible):</b><br>
+    1. a₁ &rarr; S = k<sub>c</sub>|a₁|/(1+|p|&sup2;/0.06)<br>
+    2. &part;&rho;/&part;t = &nabla;&middot;(D<sub>&rho;</sub>&nabla;&rho; &minus; &rho;(1&minus;&rho;/1.6)(&chi;&nabla;S &minus; &beta;F))<br>
+    3. Steer: &minus;k<sub>&rho;</sub>&nabla;<sub>&perp;</sub>&rho; + k<sub>mag</sub>h(&ucirc;&times;&nabla;&rho;)<br>
+    4. Hold: H&middot;m(m&minus;0.14)(0.92&minus;m) + const-v₀ FCT<br>
+    <span class="cut">Deleted: C field, braking v(&rho;), k_abs, C-Work Reg, k_lamb</span>
+  </div>
+
+  <div>
+    <div class="section-title">Cube Size (Tiny 24&sup3; &harr; Huge 96&sup3; Roam)</div>
+    <div class="res-row" id="resRow">
+      <button data-res="24">24&sup3; Tiny</button>
+      <button data-res="48" class="active">48&sup3; Fast</button>
+      <button data-res="64">64&sup3; Wide</button>
+      <button data-res="96">96&sup3; Huge</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-title">Distilled Core Presets</div>
+    <div class="presets" id="presetGrid">
+      <button data-preset="topspin" class="btn-gold active">&#127744; Topspin Corkscrew</button>
+      <button data-preset="drill" class="btn-gold">&#9889; Drill Bit (Hi-Spin)</button>
+      <button data-preset="oblique">Oblique 3D Orbit</button>
+      <button data-preset="flat">&#10024; Flat Loop (k<sub>mag</sub>=0)</button>
+      <button data-preset="roam96">&#127756; 96&sup3; Huge Roam</button>
+      <button data-preset="tiny24">&#129516; Tiny 24&sup3; GoL</button>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button id="btnPlay" class="btn-primary">&#9208; Pause</button>
+    <button id="btnStep">+Step</button>
+    <button id="btnReset">Reset</button>
+  </div>
+
+  <div>
+    <div class="section-title">View</div>
+    <div class="toggles">
+      <button id="btnStyle" class="active">Render: Crisp Rim (S)</button>
+      <button id="btnTrail" class="active">3D Trail: ON (T)</button>
+    </div>
+    <div class="toggles" style="margin-top:5px;">
+      <button id="btnOrbit" class="active">Orbit: ON (O)</button>
+      <button id="btnClearTrail">Clear Trail</button>
+    </div>
+    <div class="legend">
+      <span class="swatch"><span class="dot" style="background:#fbbf24"></span>Flow |p|</span>
+      <span class="swatch"><span class="dot" style="background:#22d3ee"></span>Compacted &rho;&gt;1</span>
+      <span class="swatch"><span class="dot" style="background:#c084fc"></span>Drop &rho;&lt;1</span>
+      <span class="swatch"><span class="dot" style="background:#fb923c"></span>Trail</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-title">6 Pure Physical Knobs (+ Sim Speed)</div>
+    <div class="sliders">
+      <div class="slider-row">
+        <div class="slider-head"><span>Sim Speed (steps/frame)</span><span class="slider-val" id="valSpf">10</span></div>
+        <input type="range" id="slSpf" min="1" max="16" step="1" value="10">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>1. Constant Speed v₀</span><span class="slider-val" id="valV0">0.80</span></div>
+        <input type="range" id="slV0" min="0.55" max="1.05" step="0.02" value="0.80">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>2. Thaw Diffusion D<sub>&rho;</sub></span><span class="slider-val" id="valDr">0.14</span></div>
+        <input type="range" id="slDr" min="0.08" max="0.28" step="0.01" value="0.14">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>3. Refraction Steer k<sub>&rho;</sub></span><span class="slider-val" id="valKr">6.5</span></div>
+        <input type="range" id="slKr" min="3.5" max="10.0" step="0.5" value="6.5">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>4. Slide-Wall Recoil &beta;</span><span class="slider-val" id="valRec">0.45</span></div>
+        <input type="range" id="slRec" min="0.00" max="0.80" step="0.05" value="0.45">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>5. Topspin Rollover k<sub>mag</sub></span><span class="slider-val" id="valKmag">0.50</span></div>
+        <input type="range" id="slKmag" min="-1.50" max="1.80" step="0.05" value="0.50">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>6. Bistable Hold H</span><span class="slider-val" id="valHold">2.16</span></div>
+        <input type="range" id="slHold" min="1.70" max="2.50" step="0.02" value="2.16">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="stage">
+  <div id="hud">
+    <div class="hud-pill">
+      <span>t = <b id="hudT">0</b></span>
+      <span>mean(&rho;) = <b id="hudMass" style="color:#34d399">1.00000</b></span>
+      <span>&rho; &isin; [<b id="hudMinR" style="color:#c084fc">1.00</b>, <b id="hudMaxR" style="color:#22d3ee">1.00</b>]</span>
+      <span>vox = <b id="hudVox" style="color:#fbbf24">0</b></span>
+    </div>
+    <div class="hud-pill">
+      <span id="hudFps" style="color:#6ee7b7">-- FPS</span>
+      <span id="hudMode">48&sup3; Distilled Core &middot; 8 draws/step</span>
+    </div>
+  </div>
+  <canvas id="glcv"></canvas>
+  <div id="errBox"></div>
+  <div id="hint">
+    <b>Drag</b>: Orbit 3D &nbsp;&middot;&nbsp; <b>Scroll</b>: Zoom &nbsp;&middot;&nbsp;
+    <kbd>S</kbd> Crisp/Soft &nbsp; <kbd>T</kbd> Trail &nbsp; <kbd>O</kbd> Orbit &nbsp; <kbd>Space</kbd> Pause &nbsp; <kbd>R</kbd> Reset
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const RES_CONFIGS = {
+    24: { N: 24, TX: 6,  TY: 4, defSpf: 12 },
+    48: { N: 48, TX: 8,  TY: 6, defSpf: 10 },
+    64: { N: 64, TX: 8,  TY: 8, defSpf: 8  },
+    96: { N: 96, TX: 12, TY: 8, defSpf: 4  }
+  };
+
+  let N = 48, TX = 8, TY = 6, AW = N * TX, AH = N * TY;
+  const DT = 0.22;
+  const cv = document.getElementById('glcv');
+  const errBox = document.getElementById('errBox');
+  function showErr(msg) { errBox.textContent = msg; errBox.style.display = 'flex'; }
+
+  const gl = cv.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+  if (!gl || !gl.getExtension('EXT_color_buffer_float')) {
+    showErr('WebGL2 + EXT_color_buffer_float is required.');
+    return;
+  }
+
+  const VS_QUAD = `#version 300 es
+  precision highp float;
+  void main() {
+    vec2 p = vec2((gl_VertexID & 1) * 2, (gl_VertexID >> 1) * 2) - 1.0;
+    gl_Position = vec4(p, 0.0, 1.0);
+  }`;
+
+  const ATLAS_HDR = `#version 300 es
+  precision highp float;
+  precision highp int;
+  uniform int uN;
+  uniform int uTX;
+  const ivec3 D13[13] = ivec3[13](
+    ivec3(1,0,0), ivec3(0,1,0), ivec3(0,0,1),
+    ivec3(1,1,0), ivec3(1,-1,0), ivec3(1,0,1), ivec3(1,0,-1), ivec3(0,1,1), ivec3(0,1,-1),
+    ivec3(1,1,1), ivec3(1,1,-1), ivec3(1,-1,1), ivec3(1,-1,-1)
+  );
+  const float W13[13] = float[13](
+    0.46666667, 0.46666667, 0.46666667,
+    0.1, 0.1, 0.1, 0.1, 0.1, 0.1,
+    0.03333333, 0.03333333, 0.03333333, 0.03333333
+  );
+  ivec3 fragToV(ivec2 fc) { int tx = fc.x / uN, ty = fc.y / uN; return ivec3(fc.x - tx * uN, fc.y - ty * uN, ty * uTX + tx); }
+  ivec3 wrapV(ivec3 v) { return (v % uN + uN) % uN; }
+  ivec2 vToTex(ivec3 v) { v = wrapV(v); return ivec2((v.z % uTX) * uN + v.x, (v.z / uTX) * uN + v.y); }
+  vec4 fetchV(sampler2D t, ivec3 v) { return texelFetch(t, vToTex(v), 0); }
+
+  vec3 grad27R(sampler2D t, ivec3 v) {
+    float g[27]; int k = 0;
+    for (int dz = -1; dz <= 1; dz++) for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
+      g[k++] = fetchV(t, v + ivec3(dx, dy, dz)).x;
+    const float wF = 2.0/9.0, wE = 1.0/18.0, wC = 1.0/72.0;
+    return vec3(
+      wF*(g[14]-g[12]) + wE*((g[17]-g[15])+(g[11]-g[9])+(g[23]-g[21])+(g[5]-g[3])) + wC*((g[26]-g[24])+(g[20]-g[18])+(g[8]-g[6])+(g[2]-g[0])),
+      wF*(g[16]-g[10]) + wE*((g[17]-g[11])+(g[15]-g[9])+(g[25]-g[19])+(g[7]-g[1])) + wC*((g[26]-g[20])+(g[24]-g[18])+(g[8]-g[2])+(g[6]-g[0])),
+      wF*(g[22]-g[4])  + wE*((g[23]-g[5])+(g[21]-g[3])+(g[25]-g[7])+(g[19]-g[1])) + wC*((g[26]-g[8])+(g[24]-g[6])+(g[20]-g[2])+(g[18]-g[0]))
+    );
+  }
+  vec3 curl27P(sampler2D t, ivec3 v) {
+    vec3 p[27]; int k = 0;
+    for (int dz = -1; dz <= 1; dz++) for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
+      p[k++] = fetchV(t, v + ivec3(dx, dy, dz)).xyz;
+    const float wF = 2.0/9.0, wE = 1.0/18.0, wC = 1.0/72.0;
+    vec3 dpdx = wF*(p[14]-p[12]) + wE*((p[17]-p[15])+(p[11]-p[9])+(p[23]-p[21])+(p[5]-p[3])) + wC*((p[26]-p[24])+(p[20]-p[18])+(p[8]-p[6])+(p[2]-p[0]));
+    vec3 dpdy = wF*(p[16]-p[10]) + wE*((p[17]-p[11])+(p[15]-p[9])+(p[25]-p[19])+(p[7]-p[1])) + wC*((p[26]-p[20])+(p[24]-p[18])+(p[8]-p[2])+(p[6]-p[0]));
+    vec3 dpdz = wF*(p[22]-p[4])  + wE*((p[23]-p[5])+(p[21]-p[3])+(p[25]-p[7])+(p[19]-p[1])) + wC*((p[26]-p[8])+(p[24]-p[6])+(p[20]-p[2])+(p[18]-p[0]));
+    return vec3(dpdy.z - dpdz.y, dpdz.x - dpdx.z, dpdx.y - dpdy.x);
+  }`;
+
+  // PASS 1 (2 substeps): Causal forward precursor a1 -> packs compaction drive S into .w (NO C field!)
+  const FS_PREC = ATLAS_HDR + `
+  uniform sampler2D uA, uP;
+  uniform float uDec, uInvT, uDt, uVA, uKComp;
+  out vec4 oOut;
+  float axisW(int o, float d) { return (o == 0) ? (0.80 - d * d) : (0.5 * (0.20 - float(o) * d + d * d)); }
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    vec3 acc = vec3(0.0); float sDt = uVA * uDt;
+    for (int oz = -1; oz <= 1; oz++) for (int oy = -1; oy <= 1; oy++) for (int ox = -1; ox <= 1; ox++) {
+      ivec3 u = v + ivec3(ox, oy, oz);
+      vec3 q = fetchV(uA, u).xyz * uDec + fetchV(uP, u).xyz * uInvT;
+      float m2 = dot(q, q); if (m2 < 1e-12) continue;
+      vec3 disp = q * (sDt * inversesqrt(m2));
+      acc += q * (axisW(ox, disp.x) * axisW(oy, disp.y) * axisW(oz, disp.z));
+    }
+    vec3 pv = fetchV(uP, v).xyz;
+    float S = uKComp * length(acc) / (1.0 + dot(pv, pv) / 0.0625);
+    oOut = vec4(acc, S);
+  }`;
+
+  // PASS 2 (2 substeps): Exact pairwise 26-link mass-conserving rho driven directly by S = a1.w!
+  const FS_RHO = ATLAS_HDR + `
+  uniform sampler2D uR, uA, uF;
+  uniform float uDiffR, uRecoil, uDtR;
+  out vec4 oOut;
+  float linkFlux(ivec3 a, ivec3 b, ivec3 d, float w) {
+    float ra = fetchV(uR, a).x, rb = fetchV(uR, b).x;
+    float dS = fetchV(uA, b).w - fetchV(uA, a).w;
+    vec3 fa = fetchV(uF, a).xyz, fb = fetchV(uF, b).xyz;
+    float vel = 0.95 * dS / (1.0 + 0.5 * abs(dS)) + uRecoil * 0.5 * dot(fa + fb, vec3(d));
+    float rU = (vel >= 0.0) ? ra : rb;
+    float cap = (vel >= 0.0) ? max(0.0, 1.0 - rb * 0.625) : max(0.0, 1.0 - ra * 0.625);
+    return w * (-uDiffR * (rb - ra) + vel * rU * cap);
+  }
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    float r0 = fetchV(uR, v).x, divJ = 0.0;
+    for (int k = 0; k < 13; k++) {
+      ivec3 d = D13[k]; float w = W13[k];
+      divJ += linkFlux(v, v + d, d, w) - linkFlux(v - d, v, d, w);
+    }
+    oOut = vec4(r0 - uDtR * divJ, 0.0, 0.0, 0.0);
+  }`;
+
+  // PASS 3: Pure -grad(rho) + Topspin Rollover + 1-line Bistable Hold (ZERO braking, k_abs, C-Work Reg!)
+  const FS_STEER = ATLAS_HDR + `
+  uniform sampler2D uP, uR;
+  uniform float uKRho, uKMag, uHold, uDt;
+  layout(location = 0) out vec4 oP;
+  layout(location = 1) out vec4 oF;
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    vec3 p = fetchV(uP, v).xyz; float m2 = dot(p, p);
+    if (m2 < 1e-10) { oP = vec4(0.0); oF = vec4(0.0); return; }
+    float m = sqrt(m2); vec3 u = p / m;
+    vec3 g = uKRho * grad27R(uR, v);
+    vec3 st = -(g - dot(u, g) * u);
+    if (abs(uKMag) > 1e-5) {
+      float h = dot(u, curl27P(uP, v));
+      st += uKMag * (h / (1.0 + 0.5 * abs(h))) * cross(u, g);
+    }
+    vec3 un = u + st * uDt;
+    float ulen = length(un); if (ulen > 1e-7) un /= ulen;
+    float mn = max(0.0, m + uHold * (m * (m - 0.140) * (0.92 - m)) * uDt);
+    oP = vec4(mn * un, 0.0);
+    oF = vec4(-m * st, 0.0);
+  }`;
+
+  // PASS 4: Constant-speed v0 splat27 (ZERO quartic braking!)
+  const FS_SPLAT_P = ATLAS_HDR + `
+  uniform sampler2D uP;
+  uniform float uV0, uDt;
+  out vec4 oOut;
+  float axisW(int o, float d) { return (o == 0) ? (0.84 - d * d) : (0.5 * (0.16 - float(o) * d + d * d)); }
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    vec3 acc = vec3(0.0); float sDt = uV0 * uDt;
+    for (int oz = -1; oz <= 1; oz++) for (int oy = -1; oy <= 1; oy++) for (int ox = -1; ox <= 1; ox++) {
+      vec3 q = fetchV(uP, v + ivec3(ox, oy, oz)).xyz;
+      float m2 = dot(q, q); if (m2 < 1e-12) continue;
+      vec3 disp = q * (sDt * inversesqrt(m2));
+      acc += q * (axisW(ox, disp.x) * axisW(oy, disp.y) * axisW(oz, disp.z));
+    }
+    oOut = vec4(acc, 0.0);
+  }`;
+
+  // PASS 5 & 6: 26-link Isotropic Zalesak FCT (irreducible anti-diffusion!)
+  const FS_FCT_LIM = ATLAS_HDR + `
+  uniform sampler2D uQOld, uQL;
+  layout(location = 0) out vec4 oRp;
+  layout(location = 1) out vec4 oRm;
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    vec3 q0 = fetchV(uQL, v).xyz, qo = fetchV(uQOld, v).xyz;
+    vec3 qMn = min(q0, qo), qMx = max(q0, qo), Pin = vec3(0.0), Pout = vec3(0.0);
+    for (int k = 0; k < 13; k++) {
+      ivec3 d = D13[k]; float w = 0.064 * W13[k];
+      vec3 qp = fetchV(uQL, v + d).xyz, qm = fetchV(uQL, v - d).xyz;
+      vec3 qop = fetchV(uQOld, v + d).xyz, qom = fetchV(uQOld, v - d).xyz;
+      qMn = min(qMn, min(min(qp, qop), min(qm, qom)));
+      qMx = max(qMx, max(max(qp, qop), max(qm, qom)));
+      vec3 fFwd = w * (qp - q0), fBwd = w * (q0 - qm);
+      Pout += max(fFwd, vec3(0.0)) + max(-fBwd, vec3(0.0));
+      Pin  += max(-fFwd, vec3(0.0)) + max(fBwd, vec3(0.0));
+    }
+    oRp = vec4(mix(vec3(0.0), min(vec3(1.0), max(vec3(0.0), qMx - q0) / max(Pin, vec3(1e-12))), step(vec3(1e-12), Pin)), 0.0);
+    oRm = vec4(mix(vec3(0.0), min(vec3(1.0), max(vec3(0.0), q0 - qMn) / max(Pout, vec3(1e-12))), step(vec3(1e-12), Pout)), 0.0);
+  }`;
+
+  const FS_FCT_APPLY = ATLAS_HDR + `
+  uniform sampler2D uQL, uRp, uRm;
+  out vec4 oOut;
+  vec3 pairFlux(ivec3 a, ivec3 b, float w) {
+    vec3 f = w * (fetchV(uQL, b).xyz - fetchV(uQL, a).xyz);
+    return mix(min(fetchV(uRp, a).xyz, fetchV(uRm, b).xyz), min(fetchV(uRm, a).xyz, fetchV(uRp, b).xyz), step(vec3(0.0), f)) * f;
+  }
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    vec3 q = fetchV(uQL, v).xyz, net = vec3(0.0);
+    for (int k = 0; k < 13; k++) { ivec3 d = D13[k]; float w = 0.064 * W13[k]; net += pairFlux(v, v + d, w) - pairFlux(v - d, v, w); }
+    oOut = vec4(q - net, 0.0);
+  }`;
+
+  const FS_TRAIL = ATLAS_HDR + `
+  uniform sampler2D uTrail, uP;
+  uniform float uDecay;
+  out vec4 oOut;
+  void main() {
+    ivec3 v = fragToV(ivec2(gl_FragCoord.xy));
+    float tr = fetchV(uTrail, v).x * uDecay;
+    tr = max(tr, smoothstep(0.56, 0.86, length(fetchV(uP, v).xyz)));
+    oOut = vec4(tr, 0.0, 0.0, 0.0);
+  }`;
+
+  const FS_RENDER = `#version 300 es
+  precision highp float;
+  precision highp int;
+  uniform sampler2D uP, uR, uTrail;
+  uniform int uN, uTX, uStyle, uShowTrail;
+  uniform vec2 uRes;
+  uniform vec3 uCamPos, uCamFwd, uCamRight, uCamUp;
+  out vec4 fragColor;
+
+  vec4 fetchV(sampler2D t, ivec3 v) {
+    v = clamp(v, ivec3(0), ivec3(uN - 1));
+    return texelFetch(t, ivec2((v.z % uTX) * uN + v.x, (v.z / uTX) * uN + v.y), 0);
+  }
+  vec4 sampleTrilin(sampler2D t, vec3 uvw) {
+    vec3 g = clamp(uvw, 0.001, 0.999) * float(uN - 1);
+    ivec3 i0 = ivec3(floor(g)), i1 = min(i0 + 1, ivec3(uN - 1));
+    vec3 f = fract(g);
+    vec4 c00 = mix(fetchV(t, ivec3(i0.x,i0.y,i0.z)), fetchV(t, ivec3(i1.x,i0.y,i0.z)), f.x);
+    vec4 c10 = mix(fetchV(t, ivec3(i0.x,i1.y,i0.z)), fetchV(t, ivec3(i1.x,i1.y,i0.z)), f.x);
+    vec4 c01 = mix(fetchV(t, ivec3(i0.x,i0.y,i1.z)), fetchV(t, ivec3(i1.x,i0.y,i1.z)), f.x);
+    vec4 c11 = mix(fetchV(t, ivec3(i0.x,i1.y,i1.z)), fetchV(t, ivec3(i1.x,i1.y,i1.z)), f.x);
+    return mix(mix(c00, c10, f.y), mix(c01, c11, f.y), f.z);
+  }
+  vec3 gradRho(vec3 uvw, float eps) {
+    return vec3(
+      sampleTrilin(uR, uvw + vec3(eps,0,0)).x - sampleTrilin(uR, uvw - vec3(eps,0,0)).x,
+      sampleTrilin(uR, uvw + vec3(0,eps,0)).x - sampleTrilin(uR, uvw - vec3(0,eps,0)).x,
+      sampleTrilin(uR, uvw + vec3(0,0,eps)).x - sampleTrilin(uR, uvw - vec3(0,0,eps)).x
+    );
+  }
+  vec3 gradPmag(vec3 uvw, float eps) {
+    return vec3(
+      length(sampleTrilin(uP, uvw + vec3(eps,0,0)).xyz) - length(sampleTrilin(uP, uvw - vec3(eps,0,0)).xyz),
+      length(sampleTrilin(uP, uvw + vec3(0,eps,0)).xyz) - length(sampleTrilin(uP, uvw - vec3(0,eps,0)).xyz),
+      length(sampleTrilin(uP, uvw + vec3(0,0,eps)).xyz) - length(sampleTrilin(uP, uvw - vec3(0,0,eps)).xyz)
+    );
+  }
+  vec2 intersectBox(vec3 ro, vec3 rd, vec3 bmin, vec3 bmax) {
+    vec3 invR = 1.0 / rd, t0 = (bmin - ro) * invR, t1 = (bmax - ro) * invR;
+    vec3 tmin = min(t0, t1), tmax = max(t0, t1);
+    return vec2(max(max(tmin.x, tmin.y), tmin.z), min(min(tmax.x, tmax.y), tmax.z));
+  }
+  float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+  vec3 tonemap(vec3 c) { c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14); return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.15)); }
+
+  void main() {
+    vec2 ndc = (gl_FragCoord.xy / uRes) * 2.0 - 1.0;
+    ndc.x *= uRes.x / uRes.y;
+    vec3 rd = normalize(uCamFwd * 1.85 + uCamRight * ndc.x + uCamUp * ndc.y);
+    vec3 ro = uCamPos;
+    vec3 bg = mix(vec3(0.004, 0.008, 0.018), vec3(0.001, 0.002, 0.006), clamp(length(ndc) * 0.75, 0.0, 1.0));
+    vec3 bmin = vec3(-0.5), bmax = vec3(0.5);
+    vec2 hit = intersectBox(ro, rd, bmin, bmax);
+    if (hit.y <= max(hit.x, 0.0)) { fragColor = vec4(tonemap(bg), 1.0); return; }
+
+    float tStart = max(hit.x, 0.0), tEnd = hit.y;
+    float baseDt = (tEnd - tStart) / 200.0;
+    float t = tStart + hash12(gl_FragCoord.xy) * baseDt;
+    float eps = 1.0 / float(uN);
+    vec3 lightDir = normalize(uCamRight * 0.55 + uCamUp * 0.75 - uCamFwd * 0.55);
+
+    vec3 col = vec3(0.0); float trans = 1.0;
+    for (int i = 0; i < 230; i++) {
+      if (t >= tEnd || trans < 0.02) break;
+      vec3 uvw = (ro + rd * t) + 0.5;
+      ivec3 iv = ivec3(clamp(uvw, 0.0, 0.999) * float(uN));
+      float rNear = fetchV(uR, iv).x;
+      vec3 pNear = fetchV(uP, iv).xyz;
+      float trNear = (uShowTrail != 0) ? fetchV(uTrail, iv).x : 0.0;
+      if (dot(pNear, pNear) < 0.005 && abs(rNear - 1.0) < 0.022 && trNear < 0.05) { t += baseDt * 2.2; continue; }
+
+      float m = length(sampleTrilin(uP, uvw).xyz);
+      float rho = sampleTrilin(uR, uvw).x;
+      float drPos = max(0.0, rho - 1.0), drNeg = max(0.0, 1.0 - rho);
+      float stepScale = baseDt * 52.0;
+      vec3 emit = vec3(0.0); float absorb = 0.0;
+
+      if (m > 0.18) {
+        if (uStyle == 0) {
+          float edge = smoothstep(0.20, 0.38, m), core = smoothstep(0.45, 0.82, m);
+          vec3 gp = gradPmag(uvw, eps); float gl2 = length(gp);
+          vec3 n = (gl2 > 1e-4) ? (-gp / gl2) : -rd;
+          float ndl = 0.44 + 0.56 * max(0.0, dot(n, lightDir));
+          float fres = pow(1.0 - abs(dot(n, rd)), 1.9);
+          float spec = pow(max(0.0, dot(reflect(-lightDir, n), -rd)), 18.0) * 0.65;
+          vec3 fCol = mix(vec3(0.98, 0.46, 0.04), vec3(1.0, 0.96, 0.65), clamp(core * 0.85 + 0.35 * fres, 0.0, 1.0)) * ndl + vec3(1.0, 0.96, 0.85) * spec;
+          float w = (0.88 * edge + 1.15 * core) * stepScale;
+          emit += fCol * w * 1.18; absorb += (0.85 * edge + 1.25 * core) * stepScale;
+        } else {
+          float shell = smoothstep(0.18, 0.34, m) * (1.0 - 0.72 * smoothstep(0.42, 0.84, m));
+          float crest = smoothstep(0.46, 0.88, m);
+          emit += mix(vec3(0.98, 0.46, 0.04), vec3(1.0, 0.96, 0.65), crest) * (0.52 * shell + 0.96 * crest) * stepScale * 0.92;
+          absorb += (0.28 * shell + 0.68 * crest) * stepScale;
+        }
+      }
+      if (drPos > 0.042) {
+        float band = smoothstep(0.050, 0.13, drPos) * (1.0 - 0.50 * smoothstep(0.18, 0.32, drPos));
+        float body = smoothstep(0.12, 0.30, drPos);
+        vec3 gr = gradRho(uvw, eps); float gl2 = length(gr);
+        vec3 n = (gl2 > 1e-4) ? (-gr / gl2) : -rd;
+        float fres = pow(1.0 - abs(dot(n, rd)), 2.1), ndl = 0.50 + 0.50 * max(0.0, dot(n, lightDir));
+        vec3 dCol = mix(vec3(0.02, 0.54, 0.90), vec3(0.34, 0.97, 1.00), clamp(0.38 + 0.65 * fres + 0.38 * body, 0.0, 1.0)) * ndl;
+        float w = (0.58 * band * (0.48 + 1.40 * fres) + 0.40 * body) * 0.52 * stepScale;
+        emit += dCol * w; absorb += (0.22 * band + 0.28 * body) * 0.48 * stepScale;
+      }
+      if (drNeg > 0.024) {
+        float band = smoothstep(0.028, 0.10, drNeg);
+        vec3 gr = gradRho(uvw, eps); float gl2 = length(gr);
+        vec3 n = (gl2 > 1e-4) ? (gr / gl2) : -rd;
+        float fres = pow(1.0 - abs(dot(n, rd)), 1.9);
+        vec3 vCol = mix(vec3(0.66, 0.16, 0.98), vec3(0.96, 0.48, 1.0), 0.58 * fres);
+        emit += vCol * band * (0.42 + 0.95 * fres) * 0.98 * stepScale;
+        absorb += band * 0.22 * 0.92 * stepScale;
+      }
+      if (uShowTrail != 0) {
+        float tr = sampleTrilin(uTrail, uvw).x;
+        if (tr > 0.24) {
+          float tw = pow(smoothstep(0.24, 0.86, tr), 1.8) * 0.24 * stepScale;
+          emit += mix(vec3(0.95, 0.34, 0.06), vec3(1.0, 0.76, 0.28), smoothstep(0.35, 0.88, tr)) * tw;
+          absorb += tw * 0.22;
+        }
+      }
+      if (absorb > 0.0 || dot(emit, emit) > 0.0) { col += trans * emit; trans *= exp(-absorb); }
+      t += baseDt;
+    }
+    vec3 pHit = ro + rd * tStart;
+    vec3 q = abs(pHit) - 0.5;
+    float edgeD = min(max(abs(q.x), abs(q.y)), min(max(abs(q.y), abs(q.z)), max(abs(q.z), abs(q.x))));
+    float wire = (1.0 - smoothstep(0.0018, 0.0045, edgeD)) * 0.16;
+    fragColor = vec4(tonemap(col + trans * bg + vec3(0.28, 0.48, 0.80) * wire), 1.0);
+  }`;
+
+  const compile = (type, src) => {
+    const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  };
+  const makeProg = (fs) => {
+    const p = gl.createProgram(); gl.attachShader(p, compile(gl.VERTEX_SHADER, VS_QUAD));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  };
+
+  let prPrec, prRho, prSteer, prSplatP, prFctLim, prFctApply, prTrail, prRender;
+  try {
+    prPrec     = makeProg(FS_PREC);
+    prRho      = makeProg(FS_RHO);
+    prSteer    = makeProg(FS_STEER);
+    prSplatP   = makeProg(FS_SPLAT_P);
+    prFctLim   = makeProg(FS_FCT_LIM);
+    prFctApply = makeProg(FS_FCT_APPLY);
+    prTrail    = makeProg(FS_TRAIL);
+    prRender   = makeProg(FS_RENDER);
+  } catch (e) { showErr('WebGL2 compile error:\n' + e.message); return; }
+
+  let pairP, pairA, pairR, pairTr, texPL, fboPL, texRp, texRm, fboLim, texF, fboSteer0, fboSteer1;
+  let bufZero, bufP, bufR, diagR, diagP, allTex = [], allFbo = [];
+
+  function makeTex() {
+    const t = gl.createTexture(); allTex.push(t); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, AW, AH, 0, gl.RGBA, gl.FLOAT, null);
+    return t;
+  }
+  function makeFbo(t0, t1 = null) {
+    const f = gl.createFramebuffer(); allFbo.push(f); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t0, 0);
+    if (t1) { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, t1, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); }
+    else gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+    return f;
+  }
+  function makePair() {
+    const t0 = makeTex(), t1 = makeTex();
+    return { t: [t0, t1], f: [makeFbo(t0), makeFbo(t1)], i: 0,
+      get cur() { return this.t[this.i]; }, get nxtF() { return this.f[1 - this.i]; },
+      swap() { this.i = 1 - this.i; }
+    };
+  }
+  function allocRes(resKey) {
+    for (const f of allFbo) gl.deleteFramebuffer(f);
+    for (const t of allTex) gl.deleteTexture(t);
+    allFbo = []; allTex = [];
+    const cfg = RES_CONFIGS[resKey] || RES_CONFIGS[48];
+    N = cfg.N; TX = cfg.TX; TY = cfg.TY; AW = N * TX; AH = N * TY;
+    P.spf = cfg.defSpf;
+    pairP = makePair(); pairA = makePair(); pairR = makePair(); pairTr = makePair();
+    texPL = makeTex(); fboPL = makeFbo(texPL);
+    texRp = makeTex(); texRm = makeTex(); fboLim = makeFbo(texRp, texRm);
+    texF = makeTex();
+    fboSteer0 = makeFbo(pairP.t[0], texF); fboSteer1 = makeFbo(pairP.t[1], texF);
+    bufZero = new Float32Array(AW * AH * 4);
+    bufP = new Float32Array(AW * AH * 4);
+    bufR = new Float32Array(AW * AH * 4);
+    diagR = new Float32Array(AW * AH * 4);
+    diagP = new Float32Array(AW * AH * 4);
+    document.getElementById('hudMode').innerHTML = `${N}&sup3; Distilled Core &middot; 8 draws/step`;
+    document.querySelectorAll('#resRow button').forEach(b => b.classList.toggle('active', parseInt(b.dataset.res) === N));
+  }
+
+  gl.bindVertexArray(gl.createVertexArray());
+
+  const P = {
+    v0: 0.80, diffR: 0.14, kRho: 6.5, recoil: 0.45, kMag: 0.50, hold: 2.16,
+    kComp: 1.50, vA: 4.2, tauA: 0.95, spf: 10, pitchZ: 0.35, oblique: 0,
+    preset: 'topspin', running: true, style: 0, showTrail: 1, autoOrbit: true
+  };
+  const PRESETS = {
+    topspin: { v0: 0.80, diffR: 0.14, kRho: 6.5, recoil: 0.45, kMag: 0.50, hold: 2.16, pitchZ: 0.35, oblique: 0 },
+    drill:   { v0: 0.80, diffR: 0.14, kRho: 6.5, recoil: 0.45, kMag: 1.40, hold: 2.16, pitchZ: 0.35, oblique: 0 },
+    oblique: { v0: 0.80, diffR: 0.14, kRho: 6.5, recoil: 0.45, kMag: 0.50, hold: 2.16, pitchZ: 0.35, oblique: 1 },
+    flat:    { v0: 0.80, diffR: 0.21, kRho: 6.5, recoil: 0.45, kMag: 0.00, hold: 2.20, pitchZ: 0.00, oblique: 0 },
+    roam96:  { v0: 0.80, diffR: 0.14, kRho: 6.5, recoil: 0.45, kMag: 0.55, hold: 2.16, pitchZ: 0.35, oblique: 0, res: 96 },
+    tiny24:  { v0: 0.80, diffR: 0.14, kRho: 6.5, recoil: 0.45, kMag: 0.50, hold: 2.16, pitchZ: 0.35, oblique: 0, res: 24 }
+  };
+
+  function atlasIdx(x, y, z) {
+    x = ((x % N) + N) % N; y = ((y % N) + N) % N; z = ((z % N) + N) % N;
+    return (((z / TX | 0) * N + y) * AW + (z % TX) * N + x) * 4;
+  }
+  function upload(tex, data) {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, AW, AH, gl.RGBA, gl.FLOAT, data);
+  }
+
+  let stepCount = 0;
+  function seed() {
+    bufP.fill(0);
+    for (let i = 0; i < bufR.length; i += 4) { bufR[i] = 1.0; bufR[i + 1] = 0; bufR[i + 2] = 0; bufR[i + 3] = 0; }
+    const c = N >> 1, pz = P.pitchZ;
+    let e1 = P.oblique ? [0.58, 0.72, 0.38] : [1, 0, 0];
+    const l1 = Math.hypot(...e1); e1 = e1.map(v => v / l1);
+    let up = P.oblique ? [-0.65, 0.65, -0.39] : [0, 1, 0];
+    const d1 = up[0]*e1[0] + up[1]*e1[1] + up[2]*e1[2];
+    up = [up[0]-d1*e1[0], up[1]-d1*e1[1], up[2]-d1*e1[2]];
+    const lu = Math.hypot(...up); up = up.map(v => v / lu);
+    const e3 = [e1[1]*up[2]-e1[2]*up[1], e1[2]*up[0]-e1[0]*up[2], e1[0]*up[1]-e1[1]*up[0]];
+
+    for (let kz = -8; kz <= 8; kz++) for (let ky = -8; ky <= 8; ky++) for (let kx = -8; kx <= 8; kx++) {
+      const lx = kx*e1[0]+ky*e1[1]+kz*e1[2], ly = kx*up[0]+ky*up[1]+kz*up[2], lz = kx*e3[0]+ky*e3[1]+kz*e3[2];
+      let bestQ = 99, bestS = 0;
+      for (let si = -16; si <= 16; si++) {
+        const s = si * 0.25, xc = -0.08 * s * s, yc = s, zc = pz * s;
+        const d2 = (lx-xc)**2 + (ly-yc)**2 + (lz-zc)**2;
+        if (d2 < bestQ) { bestQ = d2; bestS = s; }
+      }
+      const q = bestQ / (2.0 * 1.7 * 1.7);
+      if (q < 6.0) {
+        const tx = -0.16 * bestS, ty = 1.0, tz = pz, tn = Math.hypot(tx, ty, tz);
+        const dir = [
+          e1[0]*(tx/tn) + up[0]*(ty/tn) + e3[0]*(tz/tn),
+          e1[1]*(tx/tn) + up[1]*(ty/tn) + e3[1]*(tz/tn),
+          e1[2]*(tx/tn) + up[2]*(ty/tn) + e3[2]*(tz/tn)
+        ];
+        const w = 1.40 * Math.exp(-q);
+        const k = atlasIdx(c + kx, c + ky, c + kz);
+        bufP[k] += w * dir[0]; bufP[k + 1] += w * dir[1]; bufP[k + 2] += w * dir[2];
+      }
+    }
+    upload(pairP.t[0], bufP); upload(pairP.t[1], bufP); pairP.i = 0;
+    upload(pairR.t[0], bufR); upload(pairR.t[1], bufR); pairR.i = 0;
+    upload(pairA.t[0], bufZero); upload(pairA.t[1], bufZero); pairA.i = 0;
+    upload(pairTr.t[0], bufZero); upload(pairTr.t[1], bufZero); pairTr.i = 0;
+    upload(texF, bufZero);
+    stepCount = 0;
+  }
+
+  // Subtle longer trail on larger arenas so huge 96^3 roaming corkscrews trace a gorgeous sweeping ribbon!
+  const FS_TRAIL_DECAY_96 = 0.992;
+  function bindTex(u, t) { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); }
+  function usePass(prog, fbo) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, AW, AH); gl.useProgram(prog);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uN'), N);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uTX'), TX);
+  }
+  function quad() { gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+
+  function stepSim() {
+    stepCount++;
+    // 1. Causal Precursor a1 (2 CFL-safe substeps -> outputs S in .w, NO C field!)
+    const subA = 2, dts = DT / subA, dec = Math.exp(-dts / P.tauA), invT = dts / P.tauA;
+    gl.useProgram(prPrec);
+    gl.uniform1i(gl.getUniformLocation(prPrec, 'uN'), N);
+    gl.uniform1i(gl.getUniformLocation(prPrec, 'uTX'), TX);
+    gl.uniform1i(gl.getUniformLocation(prPrec, 'uA'), 0);
+    gl.uniform1i(gl.getUniformLocation(prPrec, 'uP'), 1);
+    gl.uniform1f(gl.getUniformLocation(prPrec, 'uDec'), dec);
+    gl.uniform1f(gl.getUniformLocation(prPrec, 'uInvT'), invT);
+    gl.uniform1f(gl.getUniformLocation(prPrec, 'uDt'), dts);
+    gl.uniform1f(gl.getUniformLocation(prPrec, 'uVA'), P.vA);
+    gl.uniform1f(gl.getUniformLocation(prPrec, 'uKComp'), P.kComp);
+    bindTex(1, pairP.cur);
+    for (let s = 0; s < subA; s++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, pairA.nxtF); gl.viewport(0, 0, AW, AH);
+      bindTex(0, pairA.cur); quad(); pairA.swap();
+    }
+
+    // 2. Exact pairwise 26-link mass-conserving rho (2 substeps!)
+    const subR = 2, dtR = DT / subR;
+    gl.useProgram(prRho);
+    gl.uniform1i(gl.getUniformLocation(prRho, 'uN'), N);
+    gl.uniform1i(gl.getUniformLocation(prRho, 'uTX'), TX);
+    gl.uniform1i(gl.getUniformLocation(prRho, 'uR'), 0);
+    gl.uniform1i(gl.getUniformLocation(prRho, 'uA'), 1);
+    gl.uniform1i(gl.getUniformLocation(prRho, 'uF'), 2);
+    gl.uniform1f(gl.getUniformLocation(prRho, 'uDiffR'), P.diffR);
+    gl.uniform1f(gl.getUniformLocation(prRho, 'uRecoil'), P.recoil);
+    gl.uniform1f(gl.getUniformLocation(prRho, 'uDtR'), dtR);
+    bindTex(1, pairA.cur); bindTex(2, texF);
+    for (let s = 0; s < subR; s++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, pairR.nxtF); gl.viewport(0, 0, AW, AH);
+      bindTex(0, pairR.cur); quad(); pairR.swap();
+    }
+
+    // 3. Pure Steer + 1-line Bistable Hold
+    usePass(prSteer, pairP.i === 0 ? fboSteer1 : fboSteer0);
+    bindTex(0, pairP.cur); bindTex(1, pairR.cur);
+    gl.uniform1i(gl.getUniformLocation(prSteer, 'uP'), 0);
+    gl.uniform1i(gl.getUniformLocation(prSteer, 'uR'), 1);
+    gl.uniform1f(gl.getUniformLocation(prSteer, 'uKRho'), P.kRho);
+    gl.uniform1f(gl.getUniformLocation(prSteer, 'uKMag'), P.kMag);
+    gl.uniform1f(gl.getUniformLocation(prSteer, 'uHold'), P.hold);
+    gl.uniform1f(gl.getUniformLocation(prSteer, 'uDt'), DT);
+    quad(); pairP.swap();
+
+    // 4-6. Constant-speed v0 Isotropic 26-link Zalesak FCT
+    usePass(prSplatP, fboPL);
+    bindTex(0, pairP.cur);
+    gl.uniform1i(gl.getUniformLocation(prSplatP, 'uP'), 0);
+    gl.uniform1f(gl.getUniformLocation(prSplatP, 'uV0'), P.v0);
+    gl.uniform1f(gl.getUniformLocation(prSplatP, 'uDt'), DT);
+    quad();
+
+    usePass(prFctLim, fboLim);
+    bindTex(0, pairP.cur); bindTex(1, texPL);
+    gl.uniform1i(gl.getUniformLocation(prFctLim, 'uQOld'), 0);
+    gl.uniform1i(gl.getUniformLocation(prFctLim, 'uQL'), 1);
+    quad();
+
+    usePass(prFctApply, pairP.nxtF);
+    bindTex(0, texPL); bindTex(1, texRp); bindTex(2, texRm);
+    gl.uniform1i(gl.getUniformLocation(prFctApply, 'uQL'), 0);
+    gl.uniform1i(gl.getUniformLocation(prFctApply, 'uRp'), 1);
+    gl.uniform1i(gl.getUniformLocation(prFctApply, 'uRm'), 2);
+    quad(); pairP.swap();
+
+    // Optional visual orbit trail (longer ribbon in 64^3/96^3 roaming space, tighter in 24^3!)
+    if (P.showTrail && (stepCount % 2 === 0)) {
+      usePass(prTrail, pairTr.nxtF);
+      bindTex(0, pairTr.cur); bindTex(1, pairP.cur);
+      gl.uniform1i(gl.getUniformLocation(prTrail, 'uTrail'), 0);
+      gl.uniform1i(gl.getUniformLocation(prTrail, 'uP'), 1);
+      gl.uniform1f(gl.getUniformLocation(prTrail, 'uDecay'), N >= 64 ? 0.992 : 0.978);
+      quad(); pairTr.swap();
+    }
+  }
+
+  let camYaw = 0.60, camPitch = 0.34, camDist = 1.48;
+  let dragging = false, lx = 0, ly = 0;
+  cv.addEventListener('mousedown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener('mouseup', () => dragging = false);
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    camYaw += (e.clientX - lx) * 0.008;
+    camPitch = Math.max(-1.45, Math.min(1.45, camPitch + (e.clientY - ly) * 0.008));
+    lx = e.clientX; ly = e.clientY;
+  });
+  cv.addEventListener('wheel', e => { e.preventDefault(); camDist = Math.max(0.65, Math.min(2.6, camDist + e.deltaY * 0.0012)); }, { passive: false });
+
+  function render() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const w = Math.max(1, Math.floor(cv.clientWidth * dpr));
+    const h = Math.max(1, Math.floor(cv.clientHeight * dpr));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.useProgram(prRender);
+    const cy = Math.cos(camYaw), sy = Math.sin(camYaw), cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+    const pos = [camDist*cp*sy, camDist*sp, camDist*cp*cy];
+    const fwd = [-cp*sy, -sp, -cp*cy];
+    const rLen = Math.hypot(cy, 0, -sy) || 1, right = [cy/rLen, 0, -sy/rLen];
+    const up = [right[1]*fwd[2]-right[2]*fwd[1], right[2]*fwd[0]-right[0]*fwd[2], right[0]*fwd[1]-right[1]*fwd[0]];
+    bindTex(0, pairP.cur); bindTex(1, pairR.cur); bindTex(2, pairTr.cur);
+    gl.uniform1i(gl.getUniformLocation(prRender, 'uP'), 0);
+    gl.uniform1i(gl.getUniformLocation(prRender, 'uR'), 1);
+    gl.uniform1i(gl.getUniformLocation(prRender, 'uTrail'), 2);
+    gl.uniform1i(gl.getUniformLocation(prRender, 'uN'), N);
+    gl.uniform1i(gl.getUniformLocation(prRender, 'uTX'), TX);
+    gl.uniform1i(gl.getUniformLocation(prRender, 'uStyle'), P.style);
+    gl.uniform1i(gl.getUniformLocation(prRender, 'uShowTrail'), P.showTrail);
+    gl.uniform2f(gl.getUniformLocation(prRender, 'uRes'), w, h);
+    gl.uniform3fv(gl.getUniformLocation(prRender, 'uCamPos'), pos);
+    gl.uniform3fv(gl.getUniformLocation(prRender, 'uCamFwd'), fwd);
+    gl.uniform3fv(gl.getUniformLocation(prRender, 'uCamRight'), right);
+    gl.uniform3fv(gl.getUniformLocation(prRender, 'uCamUp'), up);
+    quad();
+  }
+
+  function updateHud() {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, pairR.f[pairR.i]); gl.readPixels(0, 0, AW, AH, gl.RGBA, gl.FLOAT, diagR);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, pairP.f[pairP.i]); gl.readPixels(0, 0, AW, AH, gl.RGBA, gl.FLOAT, diagP);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    let sr = 0, rmn = 9, rmx = 0, vox = 0;
+    const tot = AW * AH;
+    for (let i = 0; i < tot; i++) {
+      const k = i * 4, r = diagR[k]; sr += r; if (r < rmn) rmn = r; if (r > rmx) rmx = r;
+      if (diagP[k]*diagP[k] + diagP[k+1]*diagP[k+1] + diagP[k+2]*diagP[k+2] > 0.0625) vox++;
+    }
+    document.getElementById('hudT').textContent = stepCount;
+    document.getElementById('hudMass').textContent = (sr / tot).toFixed(5);
+    document.getElementById('hudMinR').textContent = rmn.toFixed(2);
+    document.getElementById('hudMaxR').textContent = rmx.toFixed(2);
+    document.getElementById('hudVox').textContent = vox;
+  }
+
+  function syncSliders() {
+    const set = (id, vid, val, fmt) => { document.getElementById(id).value = val; document.getElementById(vid).textContent = fmt(val); };
+    set('slSpf', 'valSpf', P.spf, v => v);
+    set('slV0', 'valV0', P.v0, v => v.toFixed(2));
+    set('slDr', 'valDr', P.diffR, v => v.toFixed(2));
+    set('slKr', 'valKr', P.kRho, v => v.toFixed(1));
+    set('slRec', 'valRec', P.recoil, v => v.toFixed(2));
+    set('slKmag', 'valKmag', P.kMag, v => v.toFixed(2));
+    set('slHold', 'valHold', P.hold, v => v.toFixed(2));
+  }
+  const bindSl = (id, vid, key, fmt) => {
+    document.getElementById(id).addEventListener('input', e => {
+      P[key] = parseFloat(e.target.value);
+      document.getElementById(vid).textContent = fmt(P[key]);
+    });
+  };
+  bindSl('slSpf', 'valSpf', 'spf', v => v | 0);
+  bindSl('slV0', 'valV0', 'v0', v => v.toFixed(2));
+  bindSl('slDr', 'valDr', 'diffR', v => v.toFixed(2));
+  bindSl('slKr', 'valKr', 'kRho', v => v.toFixed(1));
+  bindSl('slRec', 'valRec', 'recoil', v => v.toFixed(2));
+  bindSl('slKmag', 'valKmag', 'kMag', v => v.toFixed(2));
+  bindSl('slHold', 'valHold', 'hold', v => v.toFixed(2));
+
+  function applyPreset(name) {
+    const pr = PRESETS[name]; if (!pr) return;
+    P.preset = name;
+    Object.assign(P, pr);
+    if (pr.res && pr.res !== N) allocRes(pr.res);
+    document.querySelectorAll('#presetGrid button').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    syncSliders(); seed(); updateHud();
+  }
+  document.querySelectorAll('#presetGrid button').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  document.querySelectorAll('#resRow button').forEach(b => b.addEventListener('click', () => { allocRes(parseInt(b.dataset.res)); syncSliders(); seed(); updateHud(); }));
+
+  const btnPlay = document.getElementById('btnPlay');
+  btnPlay.addEventListener('click', () => { P.running = !P.running; btnPlay.innerHTML = P.running ? '&#9208; Pause' : '&#9654; Play'; });
+  document.getElementById('btnStep').addEventListener('click', () => { P.running = false; btnPlay.innerHTML = '&#9654; Play'; for (let i = 0; i < 4; i++) stepSim(); updateHud(); });
+  document.getElementById('btnReset').addEventListener('click', () => { seed(); updateHud(); });
+  document.getElementById('btnStyle').addEventListener('click', e => { P.style = 1 - P.style; e.target.textContent = P.style === 0 ? 'Render: Crisp Rim (S)' : 'Render: Soft Glow (S)'; e.target.classList.toggle('active', P.style === 0); });
+  document.getElementById('btnTrail').addEventListener('click', e => { P.showTrail = 1 - P.showTrail; e.target.textContent = P.showTrail ? '3D Trail: ON (T)' : '3D Trail: OFF (T)'; e.target.classList.toggle('active', !!P.showTrail); });
+  document.getElementById('btnOrbit').addEventListener('click', e => { P.autoOrbit = !P.autoOrbit; e.target.textContent = P.autoOrbit ? 'Orbit: ON (O)' : 'Orbit: OFF (O)'; e.target.classList.toggle('active', P.autoOrbit); });
+  document.getElementById('btnClearTrail').addEventListener('click', () => { upload(pairTr.t[0], bufZero); upload(pairTr.t[1], bufZero); });
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); btnPlay.click(); }
+    else if (e.key === 'r' || e.key === 'R') { seed(); updateHud(); }
+    else if (e.key === 's' || e.key === 'S') document.getElementById('btnStyle').click();
+    else if (e.key === 't' || e.key === 'T') document.getElementById('btnTrail').click();
+    else if (e.key === 'o' || e.key === 'O') document.getElementById('btnOrbit').click();
+  });
+
+  allocRes(48);
+  syncSliders();
+  seed();
+  updateHud();
+
+  let frame = 0, fpsAcc = 0, lastT = performance.now();
+  function loop(now) {
+    const dt = now - lastT; lastT = now; fpsAcc++;
+    if (dt > 0 && fpsAcc >= 16) {
+      document.getElementById('hudFps').textContent = Math.round(1000 / Math.max(1, dt)) + ' FPS';
+      fpsAcc = 0;
+    }
+    if (P.autoOrbit && !dragging) camYaw += 0.004;
+    if (P.running) {
+      for (let i = 0; i < P.spf; i++) stepSim();
+      if (++frame % 8 === 0) updateHud();
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
