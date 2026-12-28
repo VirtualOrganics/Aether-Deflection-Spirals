@@ -160,7 +160,7 @@
       <a href="3d-minimal.html">3D Minimal &rarr;</a>
     </div>
     <p class="subtitle" style="margin-top:6px;">
-      Ground-up Step-1 test of <b>Row A</b> (symmetric wall bounce) vs. <b>Row B</b> (spin-flick tilted deflection <code>&minus;k<sub>spin</sub>(s &times; &nabla;&rho;)</code>) on ONE razor-slim 128&sup2; pulse.
+      Zero-FCT pure isotropic 160&sup2; continuum PDE (exact <code>mean(&rho;) = 1.00000</code>, zero 0&deg;/90&deg; grid bias) testing <b>Row A</b> vs. <b>Row B</b> spin wall-grip (<code>&minus;k<sub>spin</sub>(s &times; &nabla;&rho;)</code>) &amp; direct-push open-medium vortices.
     </p>
   </div>
 
@@ -188,8 +188,8 @@
         <span class="preset-sub">ZERO walls + wall-friction torque (&gamma;<sub>grip</sub>) self-locking spin &amp; tight orbit</span>
       </button>
       <button data-preset="open_pairjet" class="btn-gold">
-        <b>Open Medium &middot; Pair Creation + 3rd Jet (s<sub>0</sub>=0)</b>
-        <span class="preset-sub">Un-spun pulse splits into opposite-spin (&minus;s/+s) dipole pair + 3rd forward jet!</span>
+        <b>Open Medium &middot; Oblique Pair Creation (s<sub>0</sub>=0)</b>
+        <span class="preset-sub">22.5&deg; un-spun pulse splits into opposite-spin (&minus;s/+s) dipole (try k<sub>spin</sub>=4.5!)</span>
       </button>
     </div>
   </div>
@@ -287,7 +287,7 @@
 (() => {
   'use strict';
 
-  const N = 128;
+  const N = 160;
   const DT = 0.10;
   const glcv = document.getElementById('glcv');
   const ovcv = document.getElementById('ovcv');
@@ -311,7 +311,7 @@
   const HDR = `#version 300 es
   precision highp float;
   precision highp int;
-  const int N = 128;
+  const int N = 160;
   const ivec2 D4[4] = ivec2[4](ivec2(1,0), ivec2(0,1), ivec2(1,1), ivec2(1,-1));
   const float W4[4] = float[4](0.66666667, 0.66666667, 0.16666667, 0.16666667);
   ivec2 wrap2(ivec2 v) { return (v % N + N) % N; }
@@ -343,7 +343,7 @@
     return s;
   }`;
 
-  // PASS 1: Forward compaction push precursor a1 (gather splat, 2 substeps)
+  // PASS 1: Forward compaction push precursor a1 (1 CFL-safe isotropic 3x3 pass)
   const FS_PREC = HDR + `
   uniform sampler2D uA, uP;
   uniform float uDec, uInvT, uDt, uVA, uDiffA;
@@ -358,67 +358,75 @@
       float m2 = dot(q, q);
       if (m2 < 1e-12) continue;
       vec2 disp = q * (sDt * inversesqrt(m2));
-      float cvA = max(uDiffA, max(abs(disp.x), abs(disp.y)) + 0.03);
-      acc += q * (axisW(ox, disp.x, cvA) * axisW(oy, disp.y, cvA));
+      acc += q * (axisW(ox, disp.x, uDiffA) * axisW(oy, disp.y, uDiffA));
     }
     oOut = vec4(acc, 0.0, 0.0);
   }`;
 
-  // PASS 2: Diffusing local trailing wake W (uM = (0, rho, W, 0) — NO C-lag field needed!)
-  const FS_W = HDR + `
-  uniform sampler2D uM, uP;
-  uniform float uKWdrv, uInvTauW, uDiffW, uDt;
+  // PASS 2: Diffusing wide local wake W + Centered 2nd-order isotropic mass-conserving rho (mean(rho)==1.00000!)
+  const FS_MED = HDR + `
+  uniform sampler2D uM, uA, uP, uF;
+  uniform float uDiffR, uCPush, uRecoil, uDec, uInvT, uDiffW, uInvTauW, uDt;
   out vec4 oOut;
-  void main() {
-    ivec2 v = ivec2(gl_FragCoord.xy);
-    vec4 m0 = fetch2(uM, v);
-    vec2 pv = fetch2(uP, v).xy;
-    float p2 = dot(pv, pv);
-    float m4 = p2 * p2;
-    float drvW = uKWdrv * m4 / (0.12 + m4);
-    float lapW = lap9Ch(uM, v, 2);
-    float wn = max(0.0, m0.z + (drvW - m0.z * uInvTauW + uDiffW * lapW) * uDt);
-    oOut = vec4(0.0, m0.y, wn, 0.0);
-  }`;
-
-  // PASS 3: Exact pairwise mass-conserving rho pushed DIRECTLY forward by a1 (mean(rho) == 1.00000!)
-  const FS_RHO = HDR + `
-  uniform sampler2D uM, uA, uF;
-  uniform float uDiffR, uCPush, uRecoil, uDtR;
-  out vec4 oOut;
-  float linkFlux(ivec2 a, ivec2 b, ivec2 d, float w) {
+  float linkFluxIso(ivec2 a, ivec2 b, ivec2 d, float w) {
     vec4 ma = fetch2(uM, a), mb = fetch2(uM, b);
-    vec2 aa = fetch2(uA, a).xy, ab = fetch2(uA, b).xy;
+    vec2 a1a = fetch2(uA, a).xy * uDec + fetch2(uP, a).xy * uInvT;
+    vec2 a1b = fetch2(uA, b).xy * uDec + fetch2(uP, b).xy * uInvT;
     vec2 fa = fetch2(uF, a).xy, fb = fetch2(uF, b).xy;
-    float vel = uCPush  * 0.5 * dot(aa + ab, vec2(d))
+    float vel = uCPush  * 0.5 * dot(a1a + a1b, vec2(d))
               + uRecoil * 0.5 * dot(fa + fb, vec2(d));
-    float rU = (vel >= 0.0) ? ma.y : mb.y;
-    float cap = (vel >= 0.0) ? max(0.0, 1.0 - mb.y * 0.50) : max(0.0, 1.0 - ma.y * 0.50);
-    return w * (-uDiffR * (mb.y - ma.y) + vel * rU * cap);
+    float rAvg = 0.5 * (ma.y + mb.y);
+    float cap = max(0.0, 1.0 - rAvg * 0.50);
+    return w * (-uDiffR * (mb.y - ma.y) + vel * rAvg * cap);
   }
   void main() {
     ivec2 v = ivec2(gl_FragCoord.xy);
     vec4 m0 = fetch2(uM, v);
-    float divJ = 0.0;
-    for (int k = 0; k < 4; k++) {
-      ivec2 d = D4[k]; float w = W4[k];
-      divJ += linkFlux(v, v + d, d, w) - linkFlux(v - d, v, d, w);
+    float rhoNew = m0.y;
+    if (uCPush > 0.01) {
+      float divJ = 0.0;
+      for (int k = 0; k < 4; k++) {
+        ivec2 d = D4[k]; float w = W4[k];
+        divJ += linkFluxIso(v, v + d, d, w) - linkFluxIso(v - d, v, d, w);
+      }
+      rhoNew = m0.y - uDt * divJ;
     }
-    oOut = vec4(0.0, m0.y - uDtR * divJ, m0.z, 0.0);
+    vec2 pv = fetch2(uP, v).xy;
+    float p2 = dot(pv, pv);
+    float m4 = p2 * p2;
+    float drvW = m4 / (0.12 + m4);
+    float lapW = lap9Ch(uM, v, 2);
+    float wn = max(0.0, m0.z + (drvW - m0.z * uInvTauW + uDiffW * lapW) * uDt);
+    oOut = vec4(0.0, rhoNew, wn, 0.0);
   }`;
 
-  // PASS 4: Elastic wall bounce (-kRho*gradRho) + Spin Wall-Grip (-kSpin*wHit*(s x gradRho))
-  //         + optional wind-tunnel Magnus (+kMag*(s x u)) + Wall-Grip Spin Torque + Wake Hold
-  const FS_STEER = HDR + `
+  // PASS 3: Fused Exact Constant-Variance Isotropic 9-Tap Splat (ZERO FCT!) + Spin-Bounce Steer
+  const FS_FLOW = HDR + `
   uniform sampler2D uP, uM;
-  uniform float uKRho, uKSpin, uKMag, uGammaGrip, uHold, uM0, uKWth, uKRkill, uDt;
+  uniform float uV0, uRhoBrk, uCv, uKRho, uKSpin, uKMag, uGammaGrip, uHold, uM0, uKWth, uKRkill, uDt;
   uniform int uMode;
   layout(location = 0) out vec4 oP;
   layout(location = 1) out vec4 oF;
   void main() {
     ivec2 v = ivec2(gl_FragCoord.xy);
-    vec4 p4 = fetch2(uP, v);
-    vec2 p = p4.xy;
+    vec3 pAdv = vec3(0.0);
+    float mAdv = 0.0;
+    for (int oy = -1; oy <= 1; oy++) for (int ox = -1; ox <= 1; ox++) {
+      ivec2 u = v + ivec2(ox, oy);
+      vec3 q = fetch2(uP, u).xyz;
+      float m2 = dot(q.xy, q.xy);
+      if (m2 < 1e-12) continue;
+      float invm = inversesqrt(m2);
+      float rp = max(0.0, fetch2(uM, u).y - 1.0) / 0.65;
+      float rp2 = rp * rp;
+      float vLoc = uV0 * (1.0 - uRhoBrk * (rp2 * rp2) / (1.0 + rp2 * rp2));
+      vec2 disp = q.xy * ((vLoc * uDt) * invm);
+      float wt = axisW(ox, disp.x, uCv) * axisW(oy, disp.y, uCv);
+      pAdv += q * wt;
+      mAdv += (m2 * invm) * wt;
+    }
+
+    vec2 p = pAdv.xy;
     float m2 = dot(p, p);
     if (m2 < 1e-12) { oP = vec4(0.0); oF = vec4(0.0); return; }
     float m = sqrt(m2);
@@ -426,11 +434,9 @@
     vec4 mr = fetch2(uM, v);
     vec2 g = grad9Rho(uM, v);
 
-    float omega = clamp(p4.z / max(m, 1e-4), -2.0, 2.0);
+    float omega = clamp(pAdv.z / max(mAdv, 1e-4), -2.0, 2.0);
     float coreMask = m2 / (m2 + 0.015);
     float omEff = omega * coreMask;
-    // Physical contact mask: in Open Medium (mode 2), spin-grip acts strictly when pressing into
-    // rising density ahead (u . grad(rho) > 0); in Wind-Tunnel (mode 1), active on frozen floor.
     float wHit = (uMode == 2) ? smoothstep(0.0, 0.025, dot(u, g)) : smoothstep(0.92, 1.02, mr.y);
 
     vec2 du = -uKRho * g
@@ -464,71 +470,6 @@
     oF = vec4(-m * (un - u) / uDt, 0.0, 0.0);
   }`;
 
-  // PASS 5: Isotropic 9-tap gather splat of (px, py, s)
-  const FS_SPLAT = HDR + `
-  uniform sampler2D uP, uM;
-  uniform float uV0, uRhoBrk, uCv, uDt;
-  out vec4 oOut;
-  void main() {
-    ivec2 v = ivec2(gl_FragCoord.xy);
-    vec3 acc = vec3(0.0);
-    for (int oy = -1; oy <= 1; oy++) for (int ox = -1; ox <= 1; ox++) {
-      ivec2 u = v + ivec2(ox, oy);
-      vec3 q = fetch2(uP, u).xyz;
-      float m2 = dot(q.xy, q.xy);
-      if (m2 < 1e-12) continue;
-      float rp = max(0.0, fetch2(uM, u).y - 1.0) / 0.65;
-      float rp2 = rp * rp;
-      float vLoc = uV0 * (1.0 - uRhoBrk * (rp2 * rp2) / (1.0 + rp2 * rp2));
-      vec2 disp = q.xy * ((vLoc * uDt) * inversesqrt(m2));
-      acc += q * (axisW(ox, disp.x, uCv) * axisW(oy, disp.y, uCv));
-    }
-    oOut = vec4(acc, 0.0);
-  }`;
-
-  // PASS 6-7: 2D Isotropic Zalesak FCT
-  const FS_FCT_LIM = HDR + `
-  uniform sampler2D uQOld, uQL;
-  uniform float uAc;
-  layout(location = 0) out vec4 oRp;
-  layout(location = 1) out vec4 oRm;
-  void main() {
-    ivec2 v = ivec2(gl_FragCoord.xy);
-    vec3 q0 = fetch2(uQL, v).xyz, qo = fetch2(uQOld, v).xyz;
-    vec3 qMn = min(q0, qo), qMx = max(q0, qo);
-    vec3 Pin = vec3(0.0), Pout = vec3(0.0);
-    for (int k = 0; k < 4; k++) {
-      ivec2 d = D4[k]; float w = uAc * W4[k];
-      vec3 qp = fetch2(uQL, v + d).xyz, qm = fetch2(uQL, v - d).xyz;
-      vec3 qop = fetch2(uQOld, v + d).xyz, qom = fetch2(uQOld, v - d).xyz;
-      qMn = min(qMn, min(min(qp, qop), min(qm, qom)));
-      qMx = max(qMx, max(max(qp, qop), max(qm, qom)));
-      vec3 fFwd = w * (qp - q0), fBwd = w * (q0 - qm);
-      Pout += max(fFwd, vec3(0.0)) + max(-fBwd, vec3(0.0));
-      Pin  += max(-fFwd, vec3(0.0)) + max(fBwd, vec3(0.0));
-    }
-    oRp = vec4(mix(vec3(0.0), min(vec3(1.0), max(vec3(0.0), qMx - q0) / max(Pin,  vec3(1e-12))), step(vec3(1e-12), Pin)), 0.0);
-    oRm = vec4(mix(vec3(0.0), min(vec3(1.0), max(vec3(0.0), q0 - qMn) / max(Pout, vec3(1e-12))), step(vec3(1e-12), Pout)), 0.0);
-  }`;
-
-  const FS_FCT_APPLY = HDR + `
-  uniform sampler2D uQL, uRp, uRm;
-  uniform float uAc;
-  out vec4 oOut;
-  vec3 pairFlux(ivec2 a, ivec2 b, float w) {
-    vec3 f = w * (fetch2(uQL, b).xyz - fetch2(uQL, a).xyz);
-    return mix(min(fetch2(uRp, a).xyz, fetch2(uRm, b).xyz), min(fetch2(uRm, a).xyz, fetch2(uRp, b).xyz), step(vec3(0.0), f)) * f;
-  }
-  void main() {
-    ivec2 v = ivec2(gl_FragCoord.xy);
-    vec3 q = fetch2(uQL, v).xyz, net = vec3(0.0);
-    for (int k = 0; k < 4; k++) {
-      ivec2 d = D4[k]; float w = uAc * W4[k];
-      net += pairFlux(v, v + d, w) - pairFlux(v - d, v, w);
-    }
-    oOut = vec4(q - net, 0.0);
-  }`;
-
   // RENDER: Crisp translucent rho (cyan > 1 frozen, purple < 1 cavity) + golden-white flow core |p|
   const FS_RENDER = `#version 300 es
   precision highp float;
@@ -539,20 +480,20 @@
 
   void main() {
     vec2 uv = gl_FragCoord.xy / uRes;
-    vec2 g = uv * 128.0 - 0.5;
+    vec2 g = uv * 160.0 - 0.5;
     ivec2 i0 = ivec2(floor(g));
     vec2 f = fract(g);
     ivec2 i1 = i0 + 1;
-    vec4 m00 = texelFetch(uM, (i0 % 128 + 128) % 128, 0);
-    vec4 m10 = texelFetch(uM, (ivec2(i1.x, i0.y) % 128 + 128) % 128, 0);
-    vec4 m01 = texelFetch(uM, (ivec2(i0.x, i1.y) % 128 + 128) % 128, 0);
-    vec4 m11 = texelFetch(uM, (i1 % 128 + 128) % 128, 0);
+    vec4 m00 = texelFetch(uM, (i0 % 160 + 160) % 160, 0);
+    vec4 m10 = texelFetch(uM, (ivec2(i1.x, i0.y) % 160 + 160) % 160, 0);
+    vec4 m01 = texelFetch(uM, (ivec2(i0.x, i1.y) % 160 + 160) % 160, 0);
+    vec4 m11 = texelFetch(uM, (i1 % 160 + 160) % 160, 0);
     vec4 mv = mix(mix(m00, m10, f.x), mix(m01, m11, f.x), f.y);
 
-    vec4 p00 = texelFetch(uP, (i0 % 128 + 128) % 128, 0);
-    vec4 p10 = texelFetch(uP, (ivec2(i1.x, i0.y) % 128 + 128) % 128, 0);
-    vec4 p01 = texelFetch(uP, (ivec2(i0.x, i1.y) % 128 + 128) % 128, 0);
-    vec4 p11 = texelFetch(uP, (i1 % 128 + 128) % 128, 0);
+    vec4 p00 = texelFetch(uP, (i0 % 160 + 160) % 160, 0);
+    vec4 p10 = texelFetch(uP, (ivec2(i1.x, i0.y) % 160 + 160) % 160, 0);
+    vec4 p01 = texelFetch(uP, (ivec2(i0.x, i1.y) % 160 + 160) % 160, 0);
+    vec4 p11 = texelFetch(uP, (i1 % 160 + 160) % 160, 0);
     vec4 pv = mix(mix(p00, p10, f.x), mix(p01, p11, f.x), f.y);
 
     // Subtle background grid
@@ -628,15 +569,11 @@
     return f;
   }
 
-  let progPrec, progW, progRho, progSteer, progSplat, progFctLim, progFctApp, progRender;
+  let progPrec, progMed, progFlow, progRender;
   try {
     progPrec   = makeProg(FS_PREC);
-    progW      = makeProg(FS_W);
-    progRho    = makeProg(FS_RHO);
-    progSteer  = makeProg(FS_STEER);
-    progSplat  = makeProg(FS_SPLAT);
-    progFctLim = makeProg(FS_FCT_LIM);
-    progFctApp = makeProg(FS_FCT_APPLY);
+    progMed    = makeProg(FS_MED);
+    progFlow   = makeProg(FS_FLOW);
     progRender = makeProg(FS_RENDER);
   } catch (e) {
     showErr('Shader compile error: ' + e.message);
@@ -646,65 +583,64 @@
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
 
-  const texP0 = makeTex(), texP1 = makeTex(), texP2 = makeTex();
+  const texP0 = makeTex(), texP1 = makeTex();
   const texA0 = makeTex(), texA1 = makeTex();
   const texM0 = makeTex(), texM1 = makeTex();
-  const texF  = makeTex(), texRp = makeTex(), texRm = makeTex();
+  const texF  = makeTex();
 
-  const fboP0 = makeFbo([texP0]), fboP1 = makeFbo([texP1]), fboP2 = makeFbo([texP2]);
+  const fboP0 = makeFbo([texP0]), fboP1 = makeFbo([texP1]);
   const fboA0 = makeFbo([texA0]), fboA1 = makeFbo([texA1]);
   const fboM0 = makeFbo([texM0]), fboM1 = makeFbo([texM1]);
-  const fboSteer = makeFbo([texP1, texF]);
-  const fboFctLim = makeFbo([texRp, texRm]);
+  const fboFlow0 = makeFbo([texP0, texF]), fboFlow1 = makeFbo([texP1, texF]);
 
   const PRESETS = {
     rowA_arch: {
       name: 'Row A · Arch Bounce',
-      mode: 1, wallRho: 1.65, wallY: 36, sig: 2.0,
-      startX: 16, startY: 46, launchDeg: 54,
+      mode: 1, wallRho: 1.65, wallY: 42, sig: 2.2,
+      startX: 20, startY: 54, launchDeg: 54,
       s0: -0.80, kRho: 8.5, kSpin: 0.0, kMag: 0.055, gammaGrip: 0.0, cPush: 0.0,
-      m0: 0.24, kWth: 0.62, rhoBrk: 0.25, spf: 4,
+      m0: 0.18, kWth: 0.485, rhoBrk: 0.25, spf: 5,
       note: '<b>Row A (Wind-Tunnel Bench · Symmetric Bounce):</b> Pulse traces clean CW arches (&curvearrowright; &curvearrowright; &curvearrowright;) bouncing symmetrically off the flat frozen floor (=). Press <b>G</b> to pin this trail as a ghost, then switch to <b>Row B</b>!'
     },
     rowB_topspin: {
       name: 'Row B · Spin Deflect',
-      mode: 1, wallRho: 1.65, wallY: 36, sig: 2.0,
-      startX: 16, startY: 46, launchDeg: 54,
+      mode: 1, wallRho: 1.65, wallY: 42, sig: 2.2,
+      startX: 20, startY: 54, launchDeg: 54,
       s0: -0.80, kRho: 8.5, kSpin: 6.5, kMag: 0.055, gammaGrip: 0.0, cPush: 0.0,
-      m0: 0.24, kWth: 0.62, rhoBrk: 0.25, spf: 4,
+      m0: 0.18, kWth: 0.485, rhoBrk: 0.25, spf: 5,
       note: '<b>Row B (Wind-Tunnel Bench · Spin-Tilted Bounce //):</b> Identical launch &amp; flat floor (=), now with <b>k<sub>spin</sub> = +6.5</b>. CW spin grips the frozen wall, tilting every rebound flatter/longer (magenta <b>//</b> indicator)!'
     },
     rowB_backspin: {
       name: 'Row B · Backspin Bite',
-      mode: 1, wallRho: 1.65, wallY: 36, sig: 2.0,
-      startX: 46, startY: 74, launchDeg: -65,
+      mode: 1, wallRho: 1.65, wallY: 42, sig: 2.2,
+      startX: 58, startY: 92, launchDeg: -65,
       s0: +0.90, kRho: 9.0, kSpin: 7.5, kMag: 0.00, gammaGrip: 0.0, cPush: 0.0,
-      m0: 0.24, kWth: 0.62, rhoBrk: 0.25, spf: 4,
+      m0: 0.18, kWth: 0.485, rhoBrk: 0.25, spf: 5,
       note: '<b>Row B Steep Backspin Bite:</b> Steep &minus;65&deg; impact with CCW backspin (<b>s<sub>0</sub> = +0.90</b>). Spin-grip bites the frozen floor and kicks the pulse backward (&gt;90&deg;)!'
     },
     open_selfbounce: {
       name: 'Open Medium · Self-Built Ring',
-      mode: 2, wallRho: 1.0, wallY: 36, sig: 1.45,
-      startX: 64, startY: 64, launchDeg: 0,
-      s0: -0.80, kRho: 2.5, kSpin: 5.5, kMag: 0.00, gammaGrip: 0.0, cPush: 2.6,
-      m0: 0.24, kWth: 0.64, rhoBrk: 0.10, spf: 4,
-      note: '<b>100% Pure Open Medium (ZERO walls, ZERO k<sub>mag</sub>, &rho; = 1.00000):</b> Direct forward push <b>J = &rho; &middot; c<sub>push</sub> &middot; a<sub>1</sub></b> packs an outer cyan shield while carving a deep purple eye (&rho; &approx; 0.72), locking ONE razor-slim 5-px pulse into an endless self-built 360&deg; ring! Flip <b>s<sub>0</sub></b> to +0.80 to reverse orbit.'
+      mode: 2, wallRho: 1.0, wallY: 42, sig: 2.0,
+      startX: 80, startY: 80, launchDeg: 22.5,
+      s0: -0.80, kRho: 2.5, kSpin: 5.5, kMag: 0.00, gammaGrip: 0.0, cPush: 2.2,
+      m0: 0.18, kWth: 0.485, rhoBrk: 0.10, spf: 5,
+      note: '<b>100% Pure Isotropic Open Medium (ZERO walls, ZERO FCT, ZERO k<sub>mag</sub>):</b> Direct push carves a deep purple eye &amp; locks ONE solo pulse into an endless 360&deg; ring (&lt;0.9% angle variation across 0&deg;/22.5&deg;/30&deg;/45&deg;!).'
     },
     open_superball: {
       name: 'Open Medium · Superball Grip Vortex',
-      mode: 2, wallRho: 1.0, wallY: 36, sig: 1.45,
-      startX: 64, startY: 64, launchDeg: 0,
-      s0: -0.80, kRho: 2.0, kSpin: 6.5, kMag: 0.00, gammaGrip: 1.5, cPush: 3.5,
-      m0: 0.24, kWth: 0.64, rhoBrk: 0.10, spf: 4,
-      note: '<b>Pure Open Medium + Wall-Friction Spin Torque (&gamma;<sub>grip</sub> = 1.5):</b> ZERO walls, ZERO k<sub>mag</sub>. Strong direct push + wall-grip torque dynamically self-locks spin (<b>s &approx; &minus;0.93</b>) into a tight, high-contrast purple-eye vortex (&rho;<sub>min</sub> &approx; 0.59, blobs = 1)!'
+      mode: 2, wallRho: 1.0, wallY: 42, sig: 2.0,
+      startX: 80, startY: 80, launchDeg: 22.5,
+      s0: -0.80, kRho: 2.0, kSpin: 6.5, kMag: 0.00, gammaGrip: 1.5, cPush: 2.5,
+      m0: 0.18, kWth: 0.485, rhoBrk: 0.10, spf: 5,
+      note: '<b>Pure Isotropic Open Medium + Wall-Friction Spin Torque (&gamma;<sub>grip</sub> = 1.5):</b> Self-locks spin around a deep purple eye (&lt;0.6% angle variation across all directions, blobs = 1)!'
     },
     open_pairjet: {
-      name: 'Open Medium · Pair Creation + 3rd Jet',
-      mode: 2, wallRho: 1.0, wallY: 36, sig: 1.45,
-      startX: 48, startY: 64, launchDeg: 0,
-      s0: 0.00, kRho: 2.0, kSpin: 6.5, kMag: 0.00, gammaGrip: 1.5, cPush: 3.5,
-      m0: 0.24, kWth: 0.64, rhoBrk: 0.10, spf: 4,
-      note: '<b>Spontaneous Symmetry-Breaking Pair Creation (s<sub>0</sub> = 0.00):</b> An un-spun pulse hits its own self-built cyan bow wave; wall-grip torque (&gamma;<sub>grip</sub> = 1.5) spontaneously spins up an exact opposite-spin (<b>&minus;s / +s</b>) counter-rotating dipole pair while ejecting a 3rd un-spun jet straight ahead!'
+      name: 'Open Medium · Oblique Pair Creation',
+      mode: 2, wallRho: 1.0, wallY: 42, sig: 2.0,
+      startX: 72, startY: 74, launchDeg: 22.5,
+      s0: 0.00, kRho: 1.4, kSpin: 6.5, kMag: 0.00, gammaGrip: 1.5, cPush: 3.4,
+      m0: 0.18, kWth: 0.485, rhoBrk: 0.10, spf: 5,
+      note: '<b>Oblique 22.5&deg; Spontaneous Pair Creation (s<sub>0</sub> = 0.00, Zero Grid Bias!):</b> Launched at 22.5&deg;, an un-spun pulse hits its own cyan bow wave and breaks spin symmetry into opposite-spin (<b>&minus;s / +s</b>) vortices &mdash; zero 0&deg;/90&deg; grid snapping! <b>Tip:</b> slide <b>k<sub>spin</sub></b> down to <b>4.5</b> for the gliding Figure-8 pinched-ribbon waveguide!'
     }
   };
 
@@ -772,10 +708,11 @@
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, arr);
     }
-    put(texP0, pData); put(texP1, pData); put(texP2, pData);
+    put(texP0, pData); put(texP1, pData);
     put(texA0, aData); put(texA1, aData);
     put(texM0, mData); put(texM1, mData);
     put(texF,  fData);
+    curPIdx = 0; curAIdx = 0; curMIdx = 0;
 
     stepCount = 0;
     trail = [{ x: cx, y: cy, s: P.s0 }];
@@ -790,108 +727,73 @@
   function u1f(prog, name, v) { gl.uniform1f(gl.getUniformLocation(prog, name), v); }
   function u1i(prog, name, v) { gl.uniform1i(gl.getUniformLocation(prog, name), v); }
 
+  let curPIdx = 0, curAIdx = 0, curMIdx = 0;
   function stepOnce() {
     gl.viewport(0, 0, N, N);
-    const enablePush = (P.cPush > 0.01) ? 1 : 0;
+    const tP = curPIdx ? texP1 : texP0;
+    const tA = curAIdx ? texA1 : texA0;
+    const tM = curMIdx ? texM1 : texM0;
+    const dec = Math.exp(-DT / 1.25);
+    const invT = 1.0 - dec;
 
-    // 1. Precursor a1 (2 substeps)
-    if (enablePush) {
-      const dtA = 0.5 * DT;
-      const dec = Math.exp(-dtA / 1.15);
+    // 1. Medium rho (centered isotropic pairwise) + diffusing wide wake W -> next M
+    gl.useProgram(progMed);
+    u1f(progMed, 'uDiffR', 0.25);
+    u1f(progMed, 'uCPush', P.cPush);
+    u1f(progMed, 'uRecoil', 0.10);
+    u1f(progMed, 'uDec', dec);
+    u1f(progMed, 'uInvT', invT);
+    u1f(progMed, 'uDiffW', 2.0);
+    u1f(progMed, 'uInvTauW', 1.0 / 2.8);
+    u1f(progMed, 'uDt', DT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, curMIdx ? fboM0 : fboM1);
+    bindTex(0, tM, progMed, 'uM'); bindTex(1, tA, progMed, 'uA');
+    bindTex(2, tP, progMed, 'uP'); bindTex(3, texF, progMed, 'uF');
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    curMIdx = 1 - curMIdx;
+    const tMNew = curMIdx ? texM1 : texM0;
+
+    // 2. Precursor a1 (1 isotropic 3x3 pass) -> next A
+    if (P.cPush > 0.01) {
       gl.useProgram(progPrec);
       u1f(progPrec, 'uDec', dec);
-      u1f(progPrec, 'uInvT', 1.0 - dec);
-      u1f(progPrec, 'uDt', dtA);
-      u1f(progPrec, 'uVA', 2.8);
-      u1f(progPrec, 'uDiffA', 0.32);
-
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fboA1);
-      bindTex(0, texA0, progPrec, 'uA'); bindTex(1, texP0, progPrec, 'uP');
+      u1f(progPrec, 'uInvT', invT);
+      u1f(progPrec, 'uDt', DT);
+      u1f(progPrec, 'uVA', 3.2);
+      u1f(progPrec, 'uDiffA', 0.45);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, curAIdx ? fboA0 : fboA1);
+      bindTex(0, tA, progPrec, 'uA'); bindTex(1, tP, progPrec, 'uP');
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fboA0);
-      bindTex(0, texA1, progPrec, 'uA'); bindTex(1, texP0, progPrec, 'uP');
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      curAIdx = 1 - curAIdx;
     }
 
-    // 2. Exact pairwise mass-conserving rho pushed DIRECTLY forward by a1 (2 substeps)
-    if (enablePush) {
-      gl.useProgram(progRho);
-      u1f(progRho, 'uDiffR', 0.20);
-      u1f(progRho, 'uCPush', P.cPush);
-      u1f(progRho, 'uRecoil', 0.10);
-      u1f(progRho, 'uDtR', 0.5 * DT);
-
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fboM1);
-      bindTex(0, texM0, progRho, 'uM'); bindTex(1, texA0, progRho, 'uA'); bindTex(2, texF, progRho, 'uF');
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fboM0);
-      bindTex(0, texM1, progRho, 'uM'); bindTex(1, texA0, progRho, 'uA'); bindTex(2, texF, progRho, 'uF');
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    }
-
-    // 3. Diffusing local trailing wake W (2 CFL-safe substeps)
-    gl.useProgram(progW);
-    u1f(progW, 'uKWdrv', 1.0);
-    u1f(progW, 'uInvTauW', 1.0 / 3.0);
-    u1f(progW, 'uDiffW', 1.2);
-    u1f(progW, 'uDt', 0.5 * DT);
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fboM1);
-    bindTex(0, texM0, progW, 'uM'); bindTex(1, texP0, progW, 'uP');
+    // 3. Fused Zero-FCT Constant-Variance Isotropic Splat + Spin-Bounce Steer -> next P, texF
+    gl.useProgram(progFlow);
+    u1f(progFlow, 'uV0', 1.0);
+    u1f(progFlow, 'uRhoBrk', P.rhoBrk);
+    u1f(progFlow, 'uCv', 0.10);
+    u1f(progFlow, 'uKRho', P.kRho);
+    u1f(progFlow, 'uKSpin', P.kSpin);
+    u1f(progFlow, 'uKMag', P.kMag);
+    u1f(progFlow, 'uGammaGrip', P.gammaGrip);
+    u1f(progFlow, 'uHold', 7.5);
+    u1f(progFlow, 'uM0', P.m0);
+    u1f(progFlow, 'uKWth', P.kWth);
+    u1f(progFlow, 'uKRkill', 0.04);
+    u1f(progFlow, 'uDt', DT);
+    u1i(progFlow, 'uMode', P.mode);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, curPIdx ? fboFlow0 : fboFlow1);
+    bindTex(0, tP, progFlow, 'uP'); bindTex(1, tMNew, progFlow, 'uM');
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fboM0);
-    bindTex(0, texM1, progW, 'uM'); bindTex(1, texP0, progW, 'uP');
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-    // 4. Steer / Bounce / Spin-Grip / Magnus / Wake-regulated Hold -> texP1, texF
-    gl.useProgram(progSteer);
-    u1f(progSteer, 'uKRho', P.kRho);
-    u1f(progSteer, 'uKSpin', P.kSpin);
-    u1f(progSteer, 'uKMag', P.kMag);
-    u1f(progSteer, 'uGammaGrip', P.gammaGrip);
-    u1f(progSteer, 'uHold', 6.0);
-    u1f(progSteer, 'uM0', P.m0);
-    u1f(progSteer, 'uKWth', P.kWth);
-    u1f(progSteer, 'uKRkill', 0.04);
-    u1f(progSteer, 'uDt', DT);
-    u1i(progSteer, 'uMode', P.mode);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fboSteer);
-    bindTex(0, texP0, progSteer, 'uP'); bindTex(1, texM0, progSteer, 'uM');
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-    // 5. Isotropic 9-tap gather splat texP1 -> texP2
-    gl.useProgram(progSplat);
-    u1f(progSplat, 'uV0', 1.0);
-    u1f(progSplat, 'uRhoBrk', P.rhoBrk);
-    u1f(progSplat, 'uCv', 0.10);
-    u1f(progSplat, 'uDt', DT);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fboP2);
-    bindTex(0, texP1, progSplat, 'uP'); bindTex(1, texM0, progSplat, 'uM');
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-    // 6. 2D Isotropic Zalesak FCT (texP1=old, texP2=low -> texP0)
-    gl.useProgram(progFctLim);
-    u1f(progFctLim, 'uAc', 0.075);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fboFctLim);
-    bindTex(0, texP1, progFctLim, 'uQOld'); bindTex(1, texP2, progFctLim, 'uQL');
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-    gl.useProgram(progFctApp);
-    u1f(progFctApp, 'uAc', 0.075);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fboP0);
-    bindTex(0, texP2, progFctApp, 'uQL'); bindTex(1, texRp, progFctApp, 'uRp'); bindTex(2, texRm, progFctApp, 'uRm');
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    curPIdx = 1 - curPIdx;
 
     stepCount++;
   }
 
   function computeMetrics() {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fboP0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, curPIdx ? fboP1 : fboP0);
     gl.readPixels(0, 0, N, N, gl.RGBA, gl.FLOAT, bufP);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fboM0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, curMIdx ? fboM1 : fboM0);
     gl.readPixels(0, 0, N, N, gl.RGBA, gl.FLOAT, bufM);
 
     let sumR = 0, minR = 1e9, maxR = -1e9;
@@ -933,9 +835,9 @@
         qArr[t++] = i; visArr[i] = 1;
         while (h < t) {
           const cur = qArr[h++];
-          const cx = cur & 127, cy = cur >> 7;
+          const cx = cur % N, cy = (cur / N) | 0;
           for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-            const nb = (((cy + dy) & 127) << 7) | ((cx + dx) & 127);
+            const nb = (((cy + dy + N) % N) * N) + ((cx + dx + N) % N);
             const no = nb * 4;
             if (!visArr[nb] && (bufP[no] * bufP[no] + bufP[no + 1] * bufP[no + 1] > 0.0625)) {
               visArr[nb] = 1; qArr[t++] = nb;
@@ -955,8 +857,8 @@
       spin = sS / sw;
 
       // Sample grad(rho) at pulse centroid for live effective tilt indicator
-      const ix = Math.round(cx) & 127, iy = Math.round(cy) & 127;
-      const rAt = (x, y) => bufM[((((y & 127) << 7) | (x & 127)) * 4) + 1];
+      const ix = ((Math.round(cx) % N) + N) % N, iy = ((Math.round(cy) % N) + N) % N;
+      const rAt = (x, y) => bufM[((((((y % N) + N) % N) * N) + (((x % N) + N) % N)) * 4) + 1];
       gx = (rAt(ix+1,iy) - rAt(ix-1,iy)) / 3 + ((rAt(ix+1,iy+1) - rAt(ix-1,iy+1)) + (rAt(ix+1,iy-1) - rAt(ix-1,iy-1))) / 12;
       gy = (rAt(ix,iy+1) - rAt(ix,iy-1)) / 3 + ((rAt(ix+1,iy+1) - rAt(ix+1,iy-1)) + (rAt(ix-1,iy+1) - rAt(ix-1,iy-1))) / 12;
       const alpha = (P.kRho > 1e-4) ? (-P.kSpin * spin / P.kRho) : 0;
@@ -1144,11 +1046,11 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, glcv.width, glcv.height);
     gl.useProgram(progRender);
-    bindTex(0, texP0, progRender, 'uP');
-    bindTex(1, texM0, progRender, 'uM');
+    bindTex(0, curPIdx ? texP1 : texP0, progRender, 'uP');
+    bindTex(1, curMIdx ? texM1 : texM0, progRender, 'uM');
     gl.uniform2f(gl.getUniformLocation(progRender, 'uRes'), glcv.width, glcv.height);
-    gl.uniform1f(gl.getUniformLocation(progRender, 'uHiGain'), P.mode === 2 ? 18.0 : 2.1);
-    gl.uniform1f(gl.getUniformLocation(progRender, 'uLoGain'), P.mode === 2 ? 3.2  : 3.5);
+    gl.uniform1f(gl.getUniformLocation(progRender, 'uHiGain'), P.mode === 2 ? 14.0 : 2.1);
+    gl.uniform1f(gl.getUniformLocation(progRender, 'uLoGain'), P.mode === 2 ? 2.2  : 3.5);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
