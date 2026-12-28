@@ -3,6 +3,8 @@
 Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers exploring **self-compressing deflection cascades** — how a narrow straight push into a dense, stiff medium builds a forward compression barrier ahead of itself, splits `1 → 2` off its own compressed core, and curls into self-sustaining counter-rotating arcs, 3D helices, toroidal rings, `(2, 3)` trefoil knots, dual hard-core rings, and 4-bend sinusoidal ring waves.
 
 **Live in-browser apps (GitHub Pages) & Demo Video:**
+- **NEW — 2D Direct-Push Spin-Bounce &amp; Pair-Creation Lab (`2d-spin-bounce.html` — Lean `C`-Free Pure Grid PDE, Exact `mean(ρ) = 1.00000`, Row A vs. Row B Spin-Grip Tilt, Solo Self-Built 360° Ring &amp; Spontaneous `s₀ = 0` Pair Creation + 3rd Jet):** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-spin-bounce.html
+  - *Direct Presets:* [Row A/B Floor Bounce](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-spin-bounce.html?preset=rowB_topspin) · [Solo Self-Built Ring (`ρ = 1`)](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-spin-bounce.html?preset=open_selfbounce) · [Superball Grip Vortex](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-spin-bounce.html?preset=open_superball) · [Pair Creation + 3rd Jet (`s₀ = 0`)](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-spin-bounce.html?preset=open_pairjet)
 - **NEW Breakthrough — 3D Clean Isotropic Compaction-Drop Spirals (`3d-compaction-drop.html` — `64³ Fast` / `80³` / `96³` WebGL2, Zero Iceblob, Zero Grid Cross):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop.html
   - *NEW Fast Side Model — Fast Slim 3D Core (`3d-minimal.html` — `24³ Tiny` to `96³ Huge` Roam, 9 Draws/Step, Smooth `C`, 6 Pure Knobs, Zero-Split ~44-Vox Climbing Corkscrew):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-minimal.html
   - *Sidenote — Earlier `96³` First Draft (`3d-compaction-drop-draft1.html` — Raw `splat27` Backup):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop-draft1.html
@@ -42,6 +44,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
    - [Localized 3D Corkscrew Packets vs. Scroll Sheets (Honest Scientific Audit)](#localized-3d-corkscrew-packets-vs-scroll-sheets-honest-scientific-audit)
    - [Live Presets, Resolution Options &amp; Sidenote on Earlier Draft](#live-presets-resolution-options--sidenote-on-earlier-draft)
    - [Fast Slim 3D Core (`3d-minimal.html` — Lean 9-Draw Side Model)](#fast-slim-3d-core-3d-minimalhtml--lean-9-draw-side-model)
+3C. [Lean 2D Engine: Direct-Push Spin-Bounce &amp; Spontaneous Pair Creation (`2d-spin-bounce.html`)](#3c-lean-2d-engine-direct-push-spin-bounce--spontaneous-pair-creation-2d-spin-bouncehtml)
 4. [3D Forward-Chilling Momentum Medium](#4-3d-forward-chilling-momentum-medium)
    - [What Worked vs. What Did Not (Negative Result for Locked 3D Knots)](#what-worked-vs-what-did-not-negative-result-for-locked-3d-knots)
    - [Verified Open-Box 3D Interaction Diagnostics](#verified-open-box-3d-interaction-diagnostics)
@@ -371,6 +374,36 @@ To distill our 3D engine down to the leanest, smoothest core possible before hun
   2. **1-line dense-core tank-tread brake `v(ρ)`** inside the existing splat pass (zero extra passes): slows the inner edge touching the compacted cyan wall while the outer groove moves at full speed `v₀`, cutting turn jitter `4×` (`18.9° → 4.4°`) and preventing head splits.
   3. **Causal forward stress wave `a₁` (`subA = 2`)**, **exact 26-link mass-conserving `ρ` + Newton-3 recoil `β`**, **topspin rollover `k_mag h (û × ∇ρ)`**, and **26-link Zalesak FCT**.
 - **Result:** Slashes `~15` sliders down to **`6` pure physical knobs** (`τ_C`, `D_ρ`, `k_ρ`, `β`, `k_mag`, `H`), beats the full 14-draw reference on smoothness and solo stability (**`PURE1`**, **`tSD = 4.4°`** vs. `8.8°`, **`44` vox** vs. `52–195`), and supports live switching from **`24³ Tiny`** up to a spacious **`96³ Huge`** roaming arena.
+
+---
+
+## 3C. Lean 2D Engine: Direct-Push Spin-Bounce &amp; Spontaneous Pair Creation (`2d-spin-bounce.html`)
+
+**Live interactive WebGL2 lab:** https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-spin-bounce.html  
+*(Direct presets: [Row B Spin Deflect](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-spin-bounce.html?preset=rowB_topspin) · [Solo Self-Built Ring](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-spin-bounce.html?preset=open_selfbounce) · [Superball Grip Vortex](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-spin-bounce.html?preset=open_superball) · [Pair Creation + 3rd Jet (`s₀ = 0`)](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-spin-bounce.html?preset=open_pairjet))*
+
+<p align="center">
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-spin-bounce.html?preset=rowB_topspin" target="_blank" rel="noopener">
+    <img src="assets/2d-spin-bounce-row-ab.png" alt="2D Spin-Bounce Lab Row A ghost vs Row B CW topspin tilted rebound off a flat frozen floor" width="290" />
+  </a>
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-spin-bounce.html?preset=open_selfbounce" target="_blank" rel="noopener">
+    <img src="assets/2d-spin-bounce-open-ring.png" alt="2D Direct-Push Open Medium Solo Self-Built Ring locking one 6-pixel pulse around its own purple cavity eye with mean(rho)=1.00000" width="290" />
+  </a>
+  <a href="https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-spin-bounce.html?preset=open_pairjet" target="_blank" rel="noopener">
+    <img src="assets/2d-spin-bounce-pair-jet.png" alt="Spontaneous Pair Creation + 3rd Jet at s0=0.00: an un-spun pulse splits into an opposite-spin (-s/+s) purple-eyed dipole pair and ejects a 3rd forward jet" width="290" />
+  </a>
+</p>
+
+Built ground-up to bridge the gap between geometric deflection insight and a clean **100% pure local shader-grid PDE** (zero particles, zero Cahn–Hilliard droplet wells, zero Barkley waves, exact finite-volume mass conservation **`mean(ρ) = 1.00000`**), `2d-spin-bounce.html` strips away the old slow-decaying chill-lag field (`C`) and tests three clean physical mechanisms on razor-slim **4–6 px** pulses:
+
+1. **Row A vs. Row B — Spinning-Ball Wall-Grip (`-k_spin · w_hit · (s × ∇ρ)`):**
+   - On a flat frozen floor (`=`), an un-gripped pulse (**`Row A`**) bounces symmetrically (`⌒ ⌒ ⌒`), whereas a spinning pulse with wall-grip (**`Row B`**) grips the dense wall on impact like a spinning tennis ball/superball — tilting the effective rebound normal (**magenta `//`**) forward for CW topspin or biting backward (`> 90°`) for steep CCW backspin. Press **`G`** to pin `Row A` as a dashed ghost trail and watch `Row B` diverge live from the exact same impact point.
+2. **Diffusing Local Trailing Wake `W` (`D_W = 1.2, τ_W = 3.0`):**
+   - Replaces the old fragile death-vs.-explosion cliff with a smooth, short-lived local wake memory that holds **ONE single razor-slim 4–6 px pulse** (`blobs = 1`) alive cleanly past `13,850+` steps without fattening or breeding into box-wide soup.
+3. **Direct Forward Push (`J = ρ · c_push · a₁` — Removing `C`-Lag Completely!):**
+   - In completely empty, uniform resting medium (**`ρ = 1.00000`, ZERO pre-placed walls, ZERO `C` field, ZERO in-flight `k_mag`**), moving momentum shoves resting medium directly forward via its causal precursor `a₁` into a crisp cyan bow shield (`ρ > 1`) while automatically evacuating a deep purple low-density eye (`ρ < 1`). Gated strictly to approaching density walls (`w_hit = smoothstep(0, 0.025, û · ∇ρ)`), spin wall-grip locks a single 5-px pulse into **endless self-built 360° rings** (`Open Medium · Self-Built Ring`) and self-locked tight vortices (`Superball Grip Vortex`, `< 1%` directional anisotropy).
+4. **Spontaneous Pair Creation + 3rd Forward Jet (`s₀ = 0.00`):**
+   - Discovered live in the lab by zeroing initial spin (`s₀ = 0.00`) on the Superball Grip settings (`k_ρ = 2.0, k_spin = +6.5, γ_grip = 1.5, c_push = 3.5`): a completely un-spun pulse hits its own self-built cyan bow wave, **spontaneously breaks spin symmetry** via wall-friction spin torque (`γ_grip`) into a counter-rotating opposite-spin (**`-s / +s`**) twin purple-eyed dipole pair, and upon rear midline recombination **ejects a 3rd un-spun jet bullet straight forward** inside a glowing cyan bow shock (`blobs = 3, mean(ρ) = 1.00000`).
 
 ---
 
@@ -713,6 +746,7 @@ Because the interactive web apps, C test harnesses, and Shadertoy ports in this 
   9. **3D clean-plate discipline &amp; scroll-vs.-corkscrew distinction:** Catching the leftover pre-placed iceblob collision artifact ("should compress like a spring, not smack into an iceblob"), catching the Cartesian `+`/`X` grid cross introduced by dimensionally-split 1D TVD, demanding a clean isotropic 3D plate before adding drift mechanics — directly unlocking the first zero-iceblob, compact 3D looping/spiraling Compaction-Drop packets — and sharpening the geometric distinction between localized 3D corkscrew travelers and space-filling Belousov–Zhabotinsky scroll sheets.
   10. **Kinematics teaching labs &amp; 3D knot roadmap:** Directing the shift from abstract backward-deflection diagrams to real-physics 2D &amp; 3D Compaction-Drop Kinematics Labs (`2d-forward-slip.html`, `3d-forward-slip.html`), catching the central-core contradiction in early 2D technical runs, pressing to visualize the physical *cause* of the 3D topspin flick (`ω‖ × cyan wall → B̂`) via the live `N̂×B̂` barrel cross-section, and probing the geometric difference between one-handed wake-pulsed knots (`Closed 3D Ring`, `Trefoil`) and zero-spin achiral buckling (`Fig-8 Saddle`).
   11. **Propeller-advance knot resolution (`3d-propeller-knots.html`):** Identifying how spinning &amp; forward-advancing closed knots continuously cut fresh medium (sidestepping the stationary reaction–diffusion fuel limit), specifying the `Y`-axis spinning `Fig-8 (Photon)` (`Top: 8`, `Side/Front: ○ ↔ 8`) cradling a central frozen Cold Sphere, and framing the `Trefoil (e⁻/e⁺/p⁺/p⁻)` around 3 inversely-coupled frozen lobe spheres pinching a bipolar central polar cylinder.
+  12. **Spin-bounce wall-grip &amp; spontaneous pair creation (`2d-spin-bounce.html`):** Reframing flat-wall vs. tilted-wall deflection as a spinning-ball impact (`Row A` vs. `Row B`) driven by initial spin flick, verifying the ground-up 2D lean Direct-Push PDE (`C`-free, diffusing wake `W`), and discovering the spontaneous `s₀ = 0.00` symmetry-breaking regime where an un-spun pulse spawns an opposite-spin (`-s / +s`) counter-rotating dipole pair plus a 3rd forward-ejected jet.
 - **Mathematical formulation, implementation &amp; verification — Gemini 4 Neon (Google Antigravity):** Translating those physical mechanisms into explicit PDE/GLSL equations — including exact upwind finite-volume mass conservation ($\partial_t\rho = \nabla\cdot(D_\rho\nabla\rho - \chi_{\text{pack}}\rho\nabla C)$), unifying core repulsion, drop pull, and outer slide-wall banking under a single $-\nabla\rho$ steering law, `C-Work Reg` energy regulation, 4th-order isotropic 26-link Zalesak FCT + 26-link `ρ` stencils, headless C &amp; Metal GPU falsification sweeps, Frenet–Serret knot diagnostics, interactive 2D/3D kinematics &amp; slice-card visualizers, SVG technical diagrams, and browser/Shadertoy packaging.
 
 > **Special Thanks — Gemini 4 Neon (Google Antigravity):** Huge credit and thanks to **Gemini 4 Neon** for being the relentless technical backbone, sparring partner, idea challenger, debugger, and workhorse throughout this entire project — turning rough physical intuitions, late-night critiques, and dead ends into verified continuum engines, honest falsification tests, and interactive visual labs.

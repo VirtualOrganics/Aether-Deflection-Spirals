@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aether-Deflection-Spirals · 2D Spin-Bounce Lab (Row A vs Row B)</title>
+<style>
+  :root {
+    --bg: #070b13;
+    --panel: #0d1422;
+    --panel-border: #1d2a42;
+    --text: #e2e8f0;
+    --muted: #8fa3bf;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --magenta: #f472b6;
+    --cyan: #22d3ee;
+    --purple: #c084fc;
+    --green: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    display: flex;
+  }
+  #sidebar {
+    width: 318px; min-width: 318px; height: 100vh;
+    background: var(--panel);
+    border-right: 1px solid var(--panel-border);
+    padding: 14px 14px 18px;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .brand {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 1px solid var(--panel-border); padding-bottom: 9px;
+  }
+  .brand h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; color: #f8fafc; }
+  .brand a { font-size: 11px; color: var(--accent); text-decoration: none; }
+  .brand a:hover { text-decoration: underline; }
+  .subtitle { font-size: 11px; color: var(--muted); line-height: 1.45; }
+  .section-title {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px;
+  }
+  .presets { display: grid; grid-template-columns: 1fr; gap: 5px; }
+  button {
+    background: #141f33; color: var(--text);
+    border: 1px solid #24344f; border-radius: 6px;
+    padding: 7px 9px; font-size: 11.5px; font-weight: 500;
+    cursor: pointer; transition: all 0.14s ease; text-align: left;
+  }
+  button:hover { background: #1c2c47; border-color: #3b527a; }
+  button.active {
+    background: #173459; border-color: var(--accent); color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(56,189,248,0.28);
+  }
+  button.btn-magenta.active {
+    background: #3d1834; border-color: var(--magenta);
+    box-shadow: 0 0 0 1px rgba(244,114,182,0.35);
+  }
+  button.btn-gold.active {
+    background: #3b2a12; border-color: var(--gold);
+    box-shadow: 0 0 0 1px rgba(251,191,36,0.32);
+  }
+  button.btn-primary {
+    background: #0284c7; border-color: #38bdf8; color: #fff;
+    text-align: center; font-weight: 600;
+  }
+  button.btn-primary:hover { background: #0369a1; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+  .btn-row button { text-align: center; }
+  .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .btn-row-2 button { text-align: center; }
+  .preset-sub { display: block; font-size: 10px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+  .sliders { display: flex; flex-direction: column; gap: 8px; }
+  .slider-row { display: flex; flex-direction: column; gap: 3px; }
+  .slider-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: #cbd5e1;
+  }
+  .slider-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--accent); }
+  input[type=range] {
+    width: 100%; height: 4px; accent-color: var(--accent); cursor: pointer;
+  }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 8px; font-size: 10.5px; color: var(--muted);
+    padding-top: 4px;
+  }
+  .swatch { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .note-box {
+    background: #0a101c; border: 1px solid #1b2840; border-radius: 6px;
+    padding: 8px 9px; font-size: 10.5px; line-height: 1.45; color: #b5c6dd;
+  }
+  .note-box b { color: #f8fafc; }
+
+  #stage {
+    flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 50%, #0d1526 0%, #060a11 100%);
+    overflow: hidden;
+  }
+  #canvasWrap {
+    position: relative;
+    width: min(calc(100vw - 350px), calc(100vh - 94px));
+    height: min(calc(100vw - 350px), calc(100vh - 94px));
+    border: 1px solid #22324d;
+    border-radius: 8px;
+    box-shadow: 0 20px 55px rgba(0,0,0,0.55);
+    overflow: hidden;
+    background: #05080f;
+  }
+  #glcv, #ovcv {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: block;
+  }
+  #ovcv { pointer-events: auto; cursor: crosshair; }
+
+  #hud {
+    position: absolute; top: 12px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    pointer-events: none; z-index: 10; flex-wrap: wrap;
+  }
+  .hud-pill {
+    background: rgba(11, 18, 30, 0.86);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 999px; padding: 5px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; color: #cbd5e1;
+    display: flex; gap: 12px; align-items: center;
+    backdrop-filter: blur(6px);
+  }
+  .hud-pill b { font-weight: 600; }
+  #hint {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(11, 18, 30, 0.82); border: 1px solid #1d2a42;
+    border-radius: 999px; padding: 4px 12px; font-size: 10.5px; color: var(--muted);
+    pointer-events: none; white-space: nowrap;
+  }
+  #hint kbd {
+    background: #172338; border: 1px solid #2c3e5e; border-radius: 3px;
+    padding: 0 4px; color: #e2e8f0; font-size: 10px;
+  }
+  #errBox {
+    position: absolute; inset: 0; background: rgba(7,11,19,0.94);
+    color: #fca5a5; display: none; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; font-size: 14px; z-index: 50;
+  }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div>
+    <div class="brand">
+      <h1>2D Spin-Bounce Lab</h1>
+      <a href="3d-minimal.html">3D Minimal &rarr;</a>
+    </div>
+    <p class="subtitle" style="margin-top:6px;">
+      Ground-up Step-1 test of <b>Row A</b> (symmetric wall bounce) vs. <b>Row B</b> (spin-flick tilted deflection <code>&minus;k<sub>spin</sub>(s &times; &nabla;&rho;)</code>) on ONE razor-slim 128&sup2; pulse.
+    </p>
+  </div>
+
+  <div>
+    <div class="section-title">Step-1 Single-Pulse Experiments</div>
+    <div class="presets" id="presetGrid">
+      <button data-preset="rowA_arch" class="active">
+        <b>Row A &middot; Arch Bounce (No Wall Grip)</b>
+        <span class="preset-sub">Slip arch (&curvearrowright;) &rarr; flat frozen floor (=) &rarr; symmetric hop chain</span>
+      </button>
+      <button data-preset="rowB_topspin" class="btn-magenta">
+        <b>Row B &middot; Spin Deflect (CW Topspin)</b>
+        <span class="preset-sub">Same arch &amp; flat floor + spin grip &rarr; forward-tilted rebound (//)</span>
+      </button>
+      <button data-preset="rowB_backspin" class="btn-magenta">
+        <b>Row B &middot; Backspin Bite (&minus;75&deg; Steep)</b>
+        <span class="preset-sub">Steep hit with CCW backspin bites &amp; rebounds backward (&gt;90&deg;)</span>
+      </button>
+      <button data-preset="open_selfbounce" class="btn-gold">
+        <b>Open Medium &middot; Self-Built Ring (&rho;=1)</b>
+        <span class="preset-sub">ZERO walls, ZERO k<sub>mag</sub> &mdash; direct push carves purple eye &amp; locks solo 360&deg; orbit</span>
+      </button>
+      <button data-preset="open_superball" class="btn-gold">
+        <b>Open Medium &middot; Superball Grip Vortex</b>
+        <span class="preset-sub">ZERO walls + wall-friction torque (&gamma;<sub>grip</sub>) self-locking spin &amp; tight orbit</span>
+      </button>
+      <button data-preset="open_pairjet" class="btn-gold">
+        <b>Open Medium &middot; Pair Creation + 3rd Jet (s<sub>0</sub>=0)</b>
+        <span class="preset-sub">Un-spun pulse splits into opposite-spin (&minus;s/+s) dipole pair + 3rd forward jet!</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button id="btnPlay" class="btn-primary">&#9208; Pause</button>
+    <button id="btnStep">+10 Step</button>
+    <button id="btnReset">Reset</button>
+  </div>
+
+  <div>
+    <div class="section-title">A vs B Comparison Overlay</div>
+    <div class="btn-row-2">
+      <button id="btnPinGhost">Pin Ghost Trail (G)</button>
+      <button id="btnClearGhost">Clear Ghost</button>
+    </div>
+    <div class="btn-row-2" style="margin-top:5px;">
+      <button id="btnVectors" class="active">Vectors &amp; Tilt (V)</button>
+      <button id="btnClearTrail">Clear Trail</button>
+    </div>
+    <div class="legend">
+      <span class="swatch"><span class="dot" style="background:#fbbf24"></span>Flow |p|</span>
+      <span class="swatch"><span class="dot" style="background:#22d3ee"></span>Frozen &rho;&gt;1</span>
+      <span class="swatch"><span class="dot" style="background:#c084fc"></span>Cavity &rho;&lt;1</span>
+      <span class="swatch"><span class="dot" style="background:#f472b6"></span>Effective Tilt //</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-title">6 Pure Physical Knobs</div>
+    <div class="sliders">
+      <div class="slider-row">
+        <div class="slider-head"><span>Sim Speed (steps/frame)</span><span class="slider-val" id="valSpf">4</span></div>
+        <input type="range" id="slSpf" min="1" max="12" step="1" value="4">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>1. Initial Spin Flick s<sub>0</sub></span><span class="slider-val" id="valS0">-0.80</span></div>
+        <input type="range" id="slS0" min="-1.40" max="1.40" step="0.05" value="-0.80">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>2. Wall Bounce k<sub>&rho;</sub></span><span class="slider-val" id="valKr">8.5</span></div>
+        <input type="range" id="slKr" min="1.0" max="14.0" step="0.5" value="8.5">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>3. Spin Wall-Grip k<sub>spin</sub></span><span class="slider-val" id="valKspin">0.0</span></div>
+        <input type="range" id="slKspin" min="-10.0" max="10.0" step="0.5" value="0.0">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>4. In-Flight Slip Curve k<sub>mag</sub></span><span class="slider-val" id="valKmag">0.08</span></div>
+        <input type="range" id="slKmag" min="-0.14" max="0.14" step="0.01" value="0.08">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>5. Wall-Grip Torque &gamma;<sub>grip</sub></span><span class="slider-val" id="valGrip">0.0</span></div>
+        <input type="range" id="slGrip" min="0.0" max="4.0" step="0.2" value="0.0">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>6. Direct Push Drive c<sub>push</sub></span><span class="slider-val" id="valCpush">0.0</span></div>
+        <input type="range" id="slCpush" min="0.0" max="4.5" step="0.1" value="0.0">
+      </div>
+    </div>
+  </div>
+
+  <div class="note-box" id="presetNote">
+    <b>Tip:</b> Watch <b>Row A</b> trace 2 clean hops, click <b>Pin Ghost Trail (G)</b>, then switch to <b>Row B</b> to see the spin-tilted bounce diverge directly from the exact same impact point!
+  </div>
+</div>
+
+<div id="stage">
+  <div id="hud">
+    <div class="hud-pill">
+      <span>t = <b id="hudT">0</b></span>
+      <span>mean(&rho;) = <b id="hudMass" style="color:#34d399">1.00000</b></span>
+      <span>&rho; &isin; [<b id="hudMinR" style="color:#c084fc">1.00</b>, <b id="hudMaxR" style="color:#22d3ee">1.00</b>]</span>
+    </div>
+    <div class="hud-pill">
+      <span>blobs = <b id="hudBlobs" style="color:#34d399">1</b></span>
+      <span>px = <b id="hudVox" style="color:#fbbf24">0</b></span>
+      <span>&theta; = <b id="hudAng" style="color:#f8fafc">+0.0&deg;</b></span>
+      <span>spin s = <b id="hudSpin" style="color:#f472b6">0.00</b></span>
+      <span>tilt &delta; = <b id="hudTilt" style="color:#f472b6">0.0&deg;</b></span>
+    </div>
+  </div>
+  <div id="canvasWrap">
+    <canvas id="glcv"></canvas>
+    <canvas id="ovcv"></canvas>
+  </div>
+  <div id="errBox"></div>
+  <div id="hint">
+    <b>Drag on canvas</b>: Launch pulse from anywhere &nbsp;&middot;&nbsp;
+    <kbd>Space</kbd> Pause &nbsp; <kbd>G</kbd> Pin A/B Ghost &nbsp; <kbd>V</kbd> Vectors &nbsp; <kbd>R</kbd> Reset
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const N = 128;
+  const DT = 0.10;
+  const glcv = document.getElementById('glcv');
+  const ovcv = document.getElementById('ovcv');
+  const errBox = document.getElementById('errBox');
+  function showErr(msg) { errBox.textContent = msg; errBox.style.display = 'flex'; }
+
+  const gl = glcv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
+  if (!gl || !gl.getExtension('EXT_color_buffer_float')) {
+    showErr('WebGL2 + EXT_color_buffer_float is required.');
+    return;
+  }
+  const octx = ovcv.getContext('2d');
+
+  const VS_QUAD = `#version 300 es
+  precision highp float;
+  void main() {
+    vec2 p = vec2((gl_VertexID & 1) * 4, (gl_VertexID >> 1) * 4) - 1.0;
+    gl_Position = vec4(p, 0.0, 1.0);
+  }`;
+
+  const HDR = `#version 300 es
+  precision highp float;
+  precision highp int;
+  const int N = 128;
+  const ivec2 D4[4] = ivec2[4](ivec2(1,0), ivec2(0,1), ivec2(1,1), ivec2(1,-1));
+  const float W4[4] = float[4](0.66666667, 0.66666667, 0.16666667, 0.16666667);
+  ivec2 wrap2(ivec2 v) { return (v % N + N) % N; }
+  vec4 fetch2(sampler2D t, ivec2 v) { return texelFetch(t, wrap2(v), 0); }
+  float axisW(int o, float d, float cv) {
+    return (o == 0) ? (1.0 - cv - d * d) : (0.5 * (cv - float(o) * d + d * d));
+  }
+  vec2 grad9Rho(sampler2D t, ivec2 v) {
+    float fE  = fetch2(t, v + ivec2(1,0)).y,  fW  = fetch2(t, v + ivec2(-1,0)).y;
+    float fN  = fetch2(t, v + ivec2(0,1)).y,  fS  = fetch2(t, v + ivec2(0,-1)).y;
+    float fNE = fetch2(t, v + ivec2(1,1)).y,  fNW = fetch2(t, v + ivec2(-1,1)).y;
+    float fSE = fetch2(t, v + ivec2(1,-1)).y, fSW = fetch2(t, v + ivec2(-1,-1)).y;
+    return vec2(
+      (fE - fW) / 3.0 + ((fNE - fNW) + (fSE - fSW)) / 12.0,
+      (fN - fS) / 3.0 + ((fNE - fSE) + (fNW - fSW)) / 12.0
+    );
+  }
+  float lap9Ch(sampler2D t, ivec2 v, int ch) {
+    vec4 f0 = fetch2(t, v);
+    float c0 = (ch == 0) ? f0.x : ((ch == 1) ? f0.y : f0.z);
+    float s = 0.0;
+    for (int k = 0; k < 4; k++) {
+      vec4 fp = fetch2(t, v + D4[k]);
+      vec4 fm = fetch2(t, v - D4[k]);
+      float cp = (ch == 0) ? fp.x : ((ch == 1) ? fp.y : fp.z);
+      float cm = (ch == 0) ? fm.x : ((ch == 1) ? fm.y : fm.z);
+      s += W4[k] * (cp + cm - 2.0 * c0);
+    }
+    return s;
+  }`;
+
+  // PASS 1: Forward compaction push precursor a1 (gather splat, 2 substeps)
+  const FS_PREC = HDR + `
+  uniform sampler2D uA, uP;
+  uniform float uDec, uInvT, uDt, uVA, uDiffA;
+  out vec4 oOut;
+  void main() {
+    ivec2 v = ivec2(gl_FragCoord.xy);
+    vec2 acc = vec2(0.0);
+    float sDt = uVA * uDt;
+    for (int oy = -1; oy <= 1; oy++) for (int ox = -1; ox <= 1; ox++) {
+      ivec2 u = v + ivec2(ox, oy);
+      vec2 q = fetch2(uA, u).xy * uDec + fetch2(uP, u).xy * uInvT;
+      float m2 = dot(q, q);
+      if (m2 < 1e-12) continue;
+      vec2 disp = q * (sDt * inversesqrt(m2));
+      float cvA = max(uDiffA, max(abs(disp.x), abs(disp.y)) + 0.03);
+      acc += q * (axisW(ox, disp.x, cvA) * axisW(oy, disp.y, cvA));
+    }
+    oOut = vec4(acc, 0.0, 0.0);
+  }`;
+
+  // PASS 2: Diffusing local trailing wake W (uM = (0, rho, W, 0) — NO C-lag field needed!)
+  const FS_W = HDR + `
+  uniform sampler2D uM, uP;
+  uniform float uKWdrv, uInvTauW, uDiffW, uDt;
+  out vec4 oOut;
+  void main() {
+    ivec2 v = ivec2(gl_FragCoord.xy);
+    vec4 m0 = fetch2(uM, v);
+    vec2 pv = fetch2(uP, v).xy;
+    float p2 = dot(pv, pv);
+    float m4 = p2 * p2;
+    float drvW = uKWdrv * m4 / (0.12 + m4);
+    float lapW = lap9Ch(uM, v, 2);
+    float wn = max(0.0, m0.z + (drvW - m0.z * uInvTauW + uDiffW * lapW) * uDt);
+    oOut = vec4(0.0, m0.y, wn, 0.0);
+  }`;
+
+  // PASS 3: Exact pairwise mass-conserving rho pushed DIRECTLY forward by a1 (mean(rho) == 1.00000!)
+  const FS_RHO = HDR + `
+  uniform sampler2D uM, uA, uF;
+  uniform float uDiffR, uCPush, uRecoil, uDtR;
+  out vec4 oOut;
+  float linkFlux(ivec2 a, ivec2 b, ivec2 d, float w) {
+    vec4 ma = fetch2(uM, a), mb = fetch2(uM, b);
+    vec2 aa = fetch2(uA, a).xy, ab = fetch2(uA, b).xy;
+    vec2 fa = fetch2(uF, a).xy, fb = fetch2(uF, b).xy;
+    float vel = uCPush  * 0.5 * dot(aa + ab, vec2(d))
+              + uRecoil * 0.5 * dot(fa + fb, vec2(d));
+    float rU = (vel >= 0.0) ? ma.y : mb.y;
+    float cap = (vel >= 0.0) ? max(0.0, 1.0 - mb.y * 0.50) : max(0.0, 1.0 - ma.y * 0.50);
+    return w * (-uDiffR * (mb.y - ma.y) + vel * rU * cap);
+  }
+  void main() {
+    ivec2 v = ivec2(gl_FragCoord.xy);
+    vec4 m0 = fetch2(uM, v);
+    float divJ = 0.0;
+    for (int k = 0; k < 4; k++) {
+      ivec2 d = D4[k]; float w = W4[k];
+      divJ += linkFlux(v, v + d, d, w) - linkFlux(v - d, v, d, w);
+    }
+    oOut = vec4(0.0, m0.y - uDtR * divJ, m0.z, 0.0);
+  }`;
+
+  // PASS 4: Elastic wall bounce (-kRho*gradRho) + Spin Wall-Grip (-kSpin*wHit*(s x gradRho))
+  //         + optional wind-tunnel Magnus (+kMag*(s x u)) + Wall-Grip Spin Torque + Wake Hold
+  const FS_STEER = HDR + `
+  uniform sampler2D uP, uM;
+  uniform float uKRho, uKSpin, uKMag, uGammaGrip, uHold, uM0, uKWth, uKRkill, uDt;
+  uniform int uMode;
+  layout(location = 0) out vec4 oP;
+  layout(location = 1) out vec4 oF;
+  void main() {
+    ivec2 v = ivec2(gl_FragCoord.xy);
+    vec4 p4 = fetch2(uP, v);
+    vec2 p = p4.xy;
+    float m2 = dot(p, p);
+    if (m2 < 1e-12) { oP = vec4(0.0); oF = vec4(0.0); return; }
+    float m = sqrt(m2);
+    vec2 u = p / m;
+    vec4 mr = fetch2(uM, v);
+    vec2 g = grad9Rho(uM, v);
+
+    float omega = clamp(p4.z / max(m, 1e-4), -2.0, 2.0);
+    float coreMask = m2 / (m2 + 0.015);
+    float omEff = omega * coreMask;
+    // Physical contact mask: in Open Medium (mode 2), spin-grip acts strictly when pressing into
+    // rising density ahead (u . grad(rho) > 0); in Wind-Tunnel (mode 1), active on frozen floor.
+    float wHit = (uMode == 2) ? smoothstep(0.0, 0.025, dot(u, g)) : smoothstep(0.92, 1.02, mr.y);
+
+    vec2 du = -uKRho * g
+            + uKSpin * omEff * wHit * vec2(g.y, -g.x)
+            + uKMag  * omEff * vec2(-u.y, u.x);
+
+    float maxRate = (uMode == 2) ? 3.0 : 3.5;
+    float dmag = length(du);
+    if (dmag > maxRate) du *= maxRate / dmag;
+
+    vec2 ur = u + du * uDt;
+    float ulen = length(ur);
+    vec2 un = (ulen > 1e-7) ? (ur / ulen) : -u;
+
+    float mTh = uM0 + uKWth * mr.z;
+    float rp = max(0.0, mr.y - 1.0) / 0.75;
+    float rp2 = rp * rp;
+    float flR = (rp2 * rp2) / (1.0 + rp2 * rp2);
+    float dm = uHold * (m * (m - mTh) * (0.92 - m) - uKRkill * flR * m);
+    float mOut = max(0.0, m + dm * uDt);
+
+    float gmag = length(g);
+    float omNew = omega;
+    if (uGammaGrip > 1e-6 && gmag > 1e-6 && wHit > 1e-4) {
+      float vTan = (u.x * g.y - u.y * g.x) / gmag;
+      float slip = vTan - omNew;
+      omNew = clamp(omNew + uGammaGrip * coreMask * wHit * gmag * slip * uDt, -2.0, 2.0);
+    }
+
+    oP = vec4(mOut * un, omNew * mOut, 0.0);
+    oF = vec4(-m * (un - u) / uDt, 0.0, 0.0);
+  }`;
+
+  // PASS 5: Isotropic 9-tap gather splat of (px, py, s)
+  const FS_SPLAT = HDR + `
+  uniform sampler2D uP, uM;
+  uniform float uV0, uRhoBrk, uCv, uDt;
+  out vec4 oOut;
+  void main() {
+    ivec2 v = ivec2(gl_FragCoord.xy);
+    vec3 acc = vec3(0.0);
+    for (int oy = -1; oy <= 1; oy++) for (int ox = -1; ox <= 1; ox++) {
+      ivec2 u = v + ivec2(ox, oy);
+      vec3 q = fetch2(uP, u).xyz;
+      float m2 = dot(q.xy, q.xy);
+      if (m2 < 1e-12) continue;
+      float rp = max(0.0, fetch2(uM, u).y - 1.0) / 0.65;
+      float rp2 = rp * rp;
+      float vLoc = uV0 * (1.0 - uRhoBrk * (rp2 * rp2) / (1.0 + rp2 * rp2));
+      vec2 disp = q.xy * ((vLoc * uDt) * inversesqrt(m2));
+      acc += q * (axisW(ox, disp.x, uCv) * axisW(oy, disp.y, uCv));
+    }
+    oOut = vec4(acc, 0.0);
+  }`;
+
+  // PASS 6-7: 2D Isotropic Zalesak FCT
+  const FS_FCT_LIM = HDR + `
+  uniform sampler2D uQOld, uQL;
+  uniform float uAc;
+  layout(location = 0) out vec4 oRp;
+  layout(location = 1) out vec4 oRm;
+  void main() {
+    ivec2 v = ivec2(gl_FragCoord.xy);
+    vec3 q0 = fetch2(uQL, v).xyz, qo = fetch2(uQOld, v).xyz;
+    vec3 qMn = min(q0, qo), qMx = max(q0, qo);
+    vec3 Pin = vec3(0.0), Pout = vec3(0.0);
+    for (int k = 0; k < 4; k++) {
+      ivec2 d = D4[k]; float w = uAc * W4[k];
+      vec3 qp = fetch2(uQL, v + d).xyz, qm = fetch2(uQL, v - d).xyz;
+      vec3 qop = fetch2(uQOld, v + d).xyz, qom = fetch2(uQOld, v - d).xyz;
+      qMn = min(qMn, min(min(qp, qop), min(qm, qom)));
+      qMx = max(qMx, max(max(qp, qop), max(qm, qom)));
+      vec3 fFwd = w * (qp - q0), fBwd = w * (q0 - qm);
+      Pout += max(fFwd, vec3(0.0)) + max(-fBwd, vec3(0.0));
+      Pin  += max(-fFwd, vec3(0.0)) + max(fBwd, vec3(0.0));
+    }
+    oRp = vec4(mix(vec3(0.0), min(vec3(1.0), max(vec3(0.0), qMx - q0) / max(Pin,  vec3(1e-12))), step(vec3(1e-12), Pin)), 0.0);
+    oRm = vec4(mix(vec3(0.0), min(vec3(1.0), max(vec3(0.0), q0 - qMn) / max(Pout, vec3(1e-12))), step(vec3(1e-12), Pout)), 0.0);
+  }`;
+
+  const FS_FCT_APPLY = HDR + `
+  uniform sampler2D uQL, uRp, uRm;
+  uniform float uAc;
+  out vec4 oOut;
+  vec3 pairFlux(ivec2 a, ivec2 b, float w) {
+    vec3 f = w * (fetch2(uQL, b).xyz - fetch2(uQL, a).xyz);
+    return mix(min(fetch2(uRp, a).xyz, fetch2(uRm, b).xyz), min(fetch2(uRm, a).xyz, fetch2(uRp, b).xyz), step(vec3(0.0), f)) * f;
+  }
+  void main() {
+    ivec2 v = ivec2(gl_FragCoord.xy);
+    vec3 q = fetch2(uQL, v).xyz, net = vec3(0.0);
+    for (int k = 0; k < 4; k++) {
+      ivec2 d = D4[k]; float w = uAc * W4[k];
+      net += pairFlux(v, v + d, w) - pairFlux(v - d, v, w);
+    }
+    oOut = vec4(q - net, 0.0);
+  }`;
+
+  // RENDER: Crisp translucent rho (cyan > 1 frozen, purple < 1 cavity) + golden-white flow core |p|
+  const FS_RENDER = `#version 300 es
+  precision highp float;
+  uniform sampler2D uP, uM;
+  uniform vec2 uRes;
+  uniform float uHiGain, uLoGain;
+  out vec4 fragColor;
+
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uRes;
+    vec2 g = uv * 128.0 - 0.5;
+    ivec2 i0 = ivec2(floor(g));
+    vec2 f = fract(g);
+    ivec2 i1 = i0 + 1;
+    vec4 m00 = texelFetch(uM, (i0 % 128 + 128) % 128, 0);
+    vec4 m10 = texelFetch(uM, (ivec2(i1.x, i0.y) % 128 + 128) % 128, 0);
+    vec4 m01 = texelFetch(uM, (ivec2(i0.x, i1.y) % 128 + 128) % 128, 0);
+    vec4 m11 = texelFetch(uM, (i1 % 128 + 128) % 128, 0);
+    vec4 mv = mix(mix(m00, m10, f.x), mix(m01, m11, f.x), f.y);
+
+    vec4 p00 = texelFetch(uP, (i0 % 128 + 128) % 128, 0);
+    vec4 p10 = texelFetch(uP, (ivec2(i1.x, i0.y) % 128 + 128) % 128, 0);
+    vec4 p01 = texelFetch(uP, (ivec2(i0.x, i1.y) % 128 + 128) % 128, 0);
+    vec4 p11 = texelFetch(uP, (i1 % 128 + 128) % 128, 0);
+    vec4 pv = mix(mix(p00, p10, f.x), mix(p01, p11, f.x), f.y);
+
+    // Subtle background grid
+    vec3 col = vec3(0.024, 0.036, 0.062);
+    vec2 grid = abs(fract(uv * 16.0 - 0.5) - 0.5) / fwidth(uv * 16.0);
+    float gLine = 1.0 - min(min(grid.x, grid.y), 1.0);
+    col += vec3(0.025, 0.042, 0.072) * gLine * 0.45;
+
+    // Rho medium: cyan frozen walls (>1), purple low-density cavities (<1)
+    float dr = mv.y - 1.0;
+    float hi = clamp(dr * uHiGain, 0.0, 1.0);
+    float lo = clamp(-dr * uLoGain, 0.0, 1.0);
+    float contour = smoothstep(0.03, 0.0, abs(fract(max(0.0, dr) * (uHiGain * 2.4)) - 0.5)) * smoothstep(0.015, 0.06, dr);
+    col = mix(col, vec3(0.06, 0.48, 0.66), pow(hi, 0.85) * 0.68);
+    col += vec3(0.14, 0.86, 0.98) * (pow(hi, 1.6) * 0.56 + contour * 0.18);
+    col = mix(col, vec3(0.48, 0.16, 0.72), pow(lo, 0.85) * 0.68);
+    col += vec3(0.78, 0.46, 0.98) * pow(lo, 1.45) * 0.38;
+
+    // Faint wake W halo
+    col += vec3(0.95, 0.55, 0.18) * clamp(mv.z * 0.12, 0.0, 0.15);
+
+    // Flow pulse |p|: crisp gold-white core with spin rim tint
+    float pm = length(pv.xy);
+    float core = smoothstep(0.12, 0.85, pm);
+    float hot  = smoothstep(0.55, 0.92, pm);
+    float sNorm = clamp(pv.z / max(pm, 0.10), -1.2, 1.2);
+    vec3 rimCol = mix(vec3(0.98, 0.72, 0.18), (sNorm < 0.0 ? vec3(0.22, 0.85, 0.98) : vec3(0.96, 0.44, 0.72)), abs(sNorm) * 0.45);
+    col = mix(col, rimCol, core * 0.88);
+    col += vec3(1.0, 0.96, 0.84) * hot * 0.92;
+
+    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+  }`;
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(sh) + '\n' + src.slice(0, 300));
+    }
+    return sh;
+  }
+  function makeProg(fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, VS_QUAD));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  function makeTex() {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, N, N, 0, gl.RGBA, gl.FLOAT, null);
+    return t;
+  }
+  function makeFbo(texList) {
+    const f = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    const bufs = [];
+    texList.forEach((t, i) => {
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0);
+      bufs.push(gl.COLOR_ATTACHMENT0 + i);
+    });
+    gl.drawBuffers(bufs);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      throw new Error('FBO incomplete');
+    }
+    return f;
+  }
+
+  let progPrec, progW, progRho, progSteer, progSplat, progFctLim, progFctApp, progRender;
+  try {
+    progPrec   = makeProg(FS_PREC);
+    progW      = makeProg(FS_W);
+    progRho    = makeProg(FS_RHO);
+    progSteer  = makeProg(FS_STEER);
+    progSplat  = makeProg(FS_SPLAT);
+    progFctLim = makeProg(FS_FCT_LIM);
+    progFctApp = makeProg(FS_FCT_APPLY);
+    progRender = makeProg(FS_RENDER);
+  } catch (e) {
+    showErr('Shader compile error: ' + e.message);
+    return;
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+
+  const texP0 = makeTex(), texP1 = makeTex(), texP2 = makeTex();
+  const texA0 = makeTex(), texA1 = makeTex();
+  const texM0 = makeTex(), texM1 = makeTex();
+  const texF  = makeTex(), texRp = makeTex(), texRm = makeTex();
+
+  const fboP0 = makeFbo([texP0]), fboP1 = makeFbo([texP1]), fboP2 = makeFbo([texP2]);
+  const fboA0 = makeFbo([texA0]), fboA1 = makeFbo([texA1]);
+  const fboM0 = makeFbo([texM0]), fboM1 = makeFbo([texM1]);
+  const fboSteer = makeFbo([texP1, texF]);
+  const fboFctLim = makeFbo([texRp, texRm]);
+
+  const PRESETS = {
+    rowA_arch: {
+      name: 'Row A · Arch Bounce',
+      mode: 1, wallRho: 1.65, wallY: 36, sig: 2.0,
+      startX: 16, startY: 46, launchDeg: 54,
+      s0: -0.80, kRho: 8.5, kSpin: 0.0, kMag: 0.055, gammaGrip: 0.0, cPush: 0.0,
+      m0: 0.24, kWth: 0.62, rhoBrk: 0.25, spf: 4,
+      note: '<b>Row A (Wind-Tunnel Bench · Symmetric Bounce):</b> Pulse traces clean CW arches (&curvearrowright; &curvearrowright; &curvearrowright;) bouncing symmetrically off the flat frozen floor (=). Press <b>G</b> to pin this trail as a ghost, then switch to <b>Row B</b>!'
+    },
+    rowB_topspin: {
+      name: 'Row B · Spin Deflect',
+      mode: 1, wallRho: 1.65, wallY: 36, sig: 2.0,
+      startX: 16, startY: 46, launchDeg: 54,
+      s0: -0.80, kRho: 8.5, kSpin: 6.5, kMag: 0.055, gammaGrip: 0.0, cPush: 0.0,
+      m0: 0.24, kWth: 0.62, rhoBrk: 0.25, spf: 4,
+      note: '<b>Row B (Wind-Tunnel Bench · Spin-Tilted Bounce //):</b> Identical launch &amp; flat floor (=), now with <b>k<sub>spin</sub> = +6.5</b>. CW spin grips the frozen wall, tilting every rebound flatter/longer (magenta <b>//</b> indicator)!'
+    },
+    rowB_backspin: {
+      name: 'Row B · Backspin Bite',
+      mode: 1, wallRho: 1.65, wallY: 36, sig: 2.0,
+      startX: 46, startY: 74, launchDeg: -65,
+      s0: +0.90, kRho: 9.0, kSpin: 7.5, kMag: 0.00, gammaGrip: 0.0, cPush: 0.0,
+      m0: 0.24, kWth: 0.62, rhoBrk: 0.25, spf: 4,
+      note: '<b>Row B Steep Backspin Bite:</b> Steep &minus;65&deg; impact with CCW backspin (<b>s<sub>0</sub> = +0.90</b>). Spin-grip bites the frozen floor and kicks the pulse backward (&gt;90&deg;)!'
+    },
+    open_selfbounce: {
+      name: 'Open Medium · Self-Built Ring',
+      mode: 2, wallRho: 1.0, wallY: 36, sig: 1.45,
+      startX: 64, startY: 64, launchDeg: 0,
+      s0: -0.80, kRho: 2.5, kSpin: 5.5, kMag: 0.00, gammaGrip: 0.0, cPush: 2.6,
+      m0: 0.24, kWth: 0.64, rhoBrk: 0.10, spf: 4,
+      note: '<b>100% Pure Open Medium (ZERO walls, ZERO k<sub>mag</sub>, &rho; = 1.00000):</b> Direct forward push <b>J = &rho; &middot; c<sub>push</sub> &middot; a<sub>1</sub></b> packs an outer cyan shield while carving a deep purple eye (&rho; &approx; 0.72), locking ONE razor-slim 5-px pulse into an endless self-built 360&deg; ring! Flip <b>s<sub>0</sub></b> to +0.80 to reverse orbit.'
+    },
+    open_superball: {
+      name: 'Open Medium · Superball Grip Vortex',
+      mode: 2, wallRho: 1.0, wallY: 36, sig: 1.45,
+      startX: 64, startY: 64, launchDeg: 0,
+      s0: -0.80, kRho: 2.0, kSpin: 6.5, kMag: 0.00, gammaGrip: 1.5, cPush: 3.5,
+      m0: 0.24, kWth: 0.64, rhoBrk: 0.10, spf: 4,
+      note: '<b>Pure Open Medium + Wall-Friction Spin Torque (&gamma;<sub>grip</sub> = 1.5):</b> ZERO walls, ZERO k<sub>mag</sub>. Strong direct push + wall-grip torque dynamically self-locks spin (<b>s &approx; &minus;0.93</b>) into a tight, high-contrast purple-eye vortex (&rho;<sub>min</sub> &approx; 0.59, blobs = 1)!'
+    },
+    open_pairjet: {
+      name: 'Open Medium · Pair Creation + 3rd Jet',
+      mode: 2, wallRho: 1.0, wallY: 36, sig: 1.45,
+      startX: 48, startY: 64, launchDeg: 0,
+      s0: 0.00, kRho: 2.0, kSpin: 6.5, kMag: 0.00, gammaGrip: 1.5, cPush: 3.5,
+      m0: 0.24, kWth: 0.64, rhoBrk: 0.10, spf: 4,
+      note: '<b>Spontaneous Symmetry-Breaking Pair Creation (s<sub>0</sub> = 0.00):</b> An un-spun pulse hits its own self-built cyan bow wave; wall-grip torque (&gamma;<sub>grip</sub> = 1.5) spontaneously spins up an exact opposite-spin (<b>&minus;s / +s</b>) counter-rotating dipole pair while ejecting a 3rd un-spun jet straight ahead!'
+    }
+  };
+
+  let curPreset = 'rowA_arch';
+  let P = Object.assign({}, PRESETS[curPreset]);
+  let playing = true;
+  let showVectors = true;
+  let stepCount = 0;
+
+  let trail = [];      // [{x, y, s}]
+  let ghostTrail = []; // pinned comparison trail
+  let ghostLabel = '';
+  let lastMetrics = { cx: 64, cy: 64, ang: 0, spin: 0, gx: 0, gy: 0, tiltDeg: 0, blobs: 1, vox: 0, meanR: 1, minR: 1, maxR: 1, alive: true };
+
+  // Scratch readback buffers
+  const bufP = new Float32Array(N * N * 4);
+  const bufM = new Float32Array(N * N * 4);
+  const visArr = new Uint8Array(N * N);
+  const qArr = new Int32Array(N * N);
+
+  function uploadInitial(customStart) {
+    const pData = new Float32Array(N * N * 4);
+    const aData = new Float32Array(N * N * 4);
+    const mData = new Float32Array(N * N * 4);
+    const fData = new Float32Array(N * N * 4);
+
+    for (let i = 0; i < N * N; i++) mData[i * 4 + 1] = 1.0;
+
+    if (P.mode === 1) {
+      let sumAdd = 0.0;
+      for (let y = 0; y < N; y++) {
+        const dy = y - P.wallY;
+        const bump = (P.wallRho - 1.0) * Math.exp(-(dy * dy) / (2.0 * 2.5 * 2.5));
+        for (let x = 0; x < N; x++) {
+          mData[(y * N + x) * 4 + 1] += bump;
+          sumAdd += bump;
+        }
+      }
+      const avg = sumAdd / (N * N);
+      for (let i = 0; i < N * N; i++) mData[i * 4 + 1] -= avg;
+    }
+
+    const cx = customStart ? customStart.x : P.startX;
+    const cy = customStart ? customStart.y : P.startY;
+    const rad = (customStart ? customStart.deg : P.launchDeg) * Math.PI / 180;
+    const ux = Math.cos(rad), uy = Math.sin(rad);
+    const sig = P.sig || 2.0;
+
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        let dx = x - cx, dy = y - cy;
+        if (dx > N / 2) dx -= N; if (dx < -N / 2) dx += N;
+        if (dy > N / 2) dy -= N; if (dy < -N / 2) dy += N;
+        const r2 = dx * dx + dy * dy;
+        if (r2 > 49) continue;
+        const env = 0.90 * Math.exp(-r2 / (2.0 * sig * sig));
+        const o = (y * N + x) * 4;
+        pData[o]     = env * ux;
+        pData[o + 1] = env * uy;
+        pData[o + 2] = env * P.s0;
+      }
+    }
+
+    function put(tex, arr) {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, arr);
+    }
+    put(texP0, pData); put(texP1, pData); put(texP2, pData);
+    put(texA0, aData); put(texA1, aData);
+    put(texM0, mData); put(texM1, mData);
+    put(texF,  fData);
+
+    stepCount = 0;
+    trail = [{ x: cx, y: cy, s: P.s0 }];
+    computeMetrics();
+  }
+
+  function bindTex(unit, tex, prog, name) {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform1i(gl.getUniformLocation(prog, name), unit);
+  }
+  function u1f(prog, name, v) { gl.uniform1f(gl.getUniformLocation(prog, name), v); }
+  function u1i(prog, name, v) { gl.uniform1i(gl.getUniformLocation(prog, name), v); }
+
+  function stepOnce() {
+    gl.viewport(0, 0, N, N);
+    const enablePush = (P.cPush > 0.01) ? 1 : 0;
+
+    // 1. Precursor a1 (2 substeps)
+    if (enablePush) {
+      const dtA = 0.5 * DT;
+      const dec = Math.exp(-dtA / 1.15);
+      gl.useProgram(progPrec);
+      u1f(progPrec, 'uDec', dec);
+      u1f(progPrec, 'uInvT', 1.0 - dec);
+      u1f(progPrec, 'uDt', dtA);
+      u1f(progPrec, 'uVA', 2.8);
+      u1f(progPrec, 'uDiffA', 0.32);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboA1);
+      bindTex(0, texA0, progPrec, 'uA'); bindTex(1, texP0, progPrec, 'uP');
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboA0);
+      bindTex(0, texA1, progPrec, 'uA'); bindTex(1, texP0, progPrec, 'uP');
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    // 2. Exact pairwise mass-conserving rho pushed DIRECTLY forward by a1 (2 substeps)
+    if (enablePush) {
+      gl.useProgram(progRho);
+      u1f(progRho, 'uDiffR', 0.20);
+      u1f(progRho, 'uCPush', P.cPush);
+      u1f(progRho, 'uRecoil', 0.10);
+      u1f(progRho, 'uDtR', 0.5 * DT);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboM1);
+      bindTex(0, texM0, progRho, 'uM'); bindTex(1, texA0, progRho, 'uA'); bindTex(2, texF, progRho, 'uF');
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboM0);
+      bindTex(0, texM1, progRho, 'uM'); bindTex(1, texA0, progRho, 'uA'); bindTex(2, texF, progRho, 'uF');
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    // 3. Diffusing local trailing wake W (2 CFL-safe substeps)
+    gl.useProgram(progW);
+    u1f(progW, 'uKWdrv', 1.0);
+    u1f(progW, 'uInvTauW', 1.0 / 3.0);
+    u1f(progW, 'uDiffW', 1.2);
+    u1f(progW, 'uDt', 0.5 * DT);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboM1);
+    bindTex(0, texM0, progW, 'uM'); bindTex(1, texP0, progW, 'uP');
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboM0);
+    bindTex(0, texM1, progW, 'uM'); bindTex(1, texP0, progW, 'uP');
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 4. Steer / Bounce / Spin-Grip / Magnus / Wake-regulated Hold -> texP1, texF
+    gl.useProgram(progSteer);
+    u1f(progSteer, 'uKRho', P.kRho);
+    u1f(progSteer, 'uKSpin', P.kSpin);
+    u1f(progSteer, 'uKMag', P.kMag);
+    u1f(progSteer, 'uGammaGrip', P.gammaGrip);
+    u1f(progSteer, 'uHold', 6.0);
+    u1f(progSteer, 'uM0', P.m0);
+    u1f(progSteer, 'uKWth', P.kWth);
+    u1f(progSteer, 'uKRkill', 0.04);
+    u1f(progSteer, 'uDt', DT);
+    u1i(progSteer, 'uMode', P.mode);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboSteer);
+    bindTex(0, texP0, progSteer, 'uP'); bindTex(1, texM0, progSteer, 'uM');
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 5. Isotropic 9-tap gather splat texP1 -> texP2
+    gl.useProgram(progSplat);
+    u1f(progSplat, 'uV0', 1.0);
+    u1f(progSplat, 'uRhoBrk', P.rhoBrk);
+    u1f(progSplat, 'uCv', 0.10);
+    u1f(progSplat, 'uDt', DT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboP2);
+    bindTex(0, texP1, progSplat, 'uP'); bindTex(1, texM0, progSplat, 'uM');
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 6. 2D Isotropic Zalesak FCT (texP1=old, texP2=low -> texP0)
+    gl.useProgram(progFctLim);
+    u1f(progFctLim, 'uAc', 0.075);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboFctLim);
+    bindTex(0, texP1, progFctLim, 'uQOld'); bindTex(1, texP2, progFctLim, 'uQL');
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.useProgram(progFctApp);
+    u1f(progFctApp, 'uAc', 0.075);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboP0);
+    bindTex(0, texP2, progFctApp, 'uQL'); bindTex(1, texRp, progFctApp, 'uRp'); bindTex(2, texRm, progFctApp, 'uRm');
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    stepCount++;
+  }
+
+  function computeMetrics() {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboP0);
+    gl.readPixels(0, 0, N, N, gl.RGBA, gl.FLOAT, bufP);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboM0);
+    gl.readPixels(0, 0, N, N, gl.RGBA, gl.FLOAT, bufM);
+
+    let sumR = 0, minR = 1e9, maxR = -1e9;
+    let sw = 0, pxS = 0, pyS = 0, sS = 0;
+    let sxC = 0, sxS = 0, syC = 0, syS = 0;
+    let vox = 0;
+    visArr.fill(0);
+
+    for (let y = 0; y < N; y++) {
+      const ay = 2 * Math.PI * y / N, cy = Math.cos(ay), sy = Math.sin(ay);
+      for (let x = 0; x < N; x++) {
+        const idx = y * N + x;
+        const o = idx * 4;
+        const r = bufM[o + 1];
+        sumR += r;
+        if (r < minR) minR = r;
+        if (r > maxR) maxR = r;
+
+        const px = bufP[o], py = bufP[o + 1], s = bufP[o + 2];
+        const m2 = px * px + py * py;
+        if (m2 > 0.0625) vox++;
+        if (m2 > 0.04) {
+          const m = Math.sqrt(m2);
+          const ax = 2 * Math.PI * x / N;
+          sw += m; pxS += px; pyS += py; sS += s;
+          sxC += m * Math.cos(ax); sxS += m * Math.sin(ax);
+          syC += m * Math.cos(ay); syS += m * Math.sin(ay);
+        }
+      }
+    }
+
+    // Connected components (|p| > 0.25)
+    let blobs = 0;
+    for (let i = 0; i < N * N; i++) {
+      const o = i * 4;
+      if (!visArr[i] && (bufP[o] * bufP[o] + bufP[o + 1] * bufP[o + 1] > 0.0625)) {
+        blobs++;
+        let h = 0, t = 0;
+        qArr[t++] = i; visArr[i] = 1;
+        while (h < t) {
+          const cur = qArr[h++];
+          const cx = cur & 127, cy = cur >> 7;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const nb = (((cy + dy) & 127) << 7) | ((cx + dx) & 127);
+            const no = nb * 4;
+            if (!visArr[nb] && (bufP[no] * bufP[no] + bufP[no + 1] * bufP[no + 1] > 0.0625)) {
+              visArr[nb] = 1; qArr[t++] = nb;
+            }
+          }
+        }
+      }
+    }
+
+    const alive = sw > 1e-3;
+    let cx = lastMetrics.cx, cy = lastMetrics.cy, ang = lastMetrics.ang, spin = 0;
+    let gx = 0, gy = 0, tiltDeg = 0;
+    if (alive) {
+      cx = Math.atan2(sxS, sxC) * N / (2 * Math.PI); if (cx < 0) cx += N;
+      cy = Math.atan2(syS, syC) * N / (2 * Math.PI); if (cy < 0) cy += N;
+      ang = Math.atan2(pyS, pxS) * 180 / Math.PI;
+      spin = sS / sw;
+
+      // Sample grad(rho) at pulse centroid for live effective tilt indicator
+      const ix = Math.round(cx) & 127, iy = Math.round(cy) & 127;
+      const rAt = (x, y) => bufM[((((y & 127) << 7) | (x & 127)) * 4) + 1];
+      gx = (rAt(ix+1,iy) - rAt(ix-1,iy)) / 3 + ((rAt(ix+1,iy+1) - rAt(ix-1,iy+1)) + (rAt(ix+1,iy-1) - rAt(ix-1,iy-1))) / 12;
+      gy = (rAt(ix,iy+1) - rAt(ix,iy-1)) / 3 + ((rAt(ix+1,iy+1) - rAt(ix+1,iy-1)) + (rAt(ix-1,iy+1) - rAt(ix-1,iy-1))) / 12;
+      const alpha = (P.kRho > 1e-4) ? (-P.kSpin * spin / P.kRho) : 0;
+      tiltDeg = Math.atan(alpha) * 180 / Math.PI;
+
+      const last = trail[trail.length - 1];
+      if (blobs === 1 && (!last || Math.hypot(cx - last.x, cy - last.y) > 0.45)) {
+        trail.push({ x: cx, y: cy, s: spin });
+        if (trail.length > 1400) trail.shift();
+      }
+    }
+
+    lastMetrics = { cx, cy, ang, spin, gx, gy, tiltDeg, blobs, vox, meanR: sumR / (N * N), minR, maxR, alive };
+
+    document.getElementById('hudT').textContent = stepCount;
+    document.getElementById('hudMass').textContent = lastMetrics.meanR.toFixed(5);
+    document.getElementById('hudMinR').textContent = minR.toFixed(2);
+    document.getElementById('hudMaxR').textContent = maxR.toFixed(2);
+    const elB = document.getElementById('hudBlobs');
+    elB.textContent = blobs;
+    elB.style.color = blobs === 1 ? '#34d399' : (blobs === 0 ? '#f87171' : '#fbbf24');
+    document.getElementById('hudVox').textContent = vox;
+    document.getElementById('hudAng').textContent = (ang >= 0 ? '+' : '') + ang.toFixed(1) + '\u00B0';
+    document.getElementById('hudSpin').textContent = (spin >= 0 ? '+' : '') + spin.toFixed(2);
+    document.getElementById('hudTilt').textContent = (tiltDeg >= 0 ? '+' : '') + tiltDeg.toFixed(1) + '\u00B0';
+  }
+
+  function drawOverlay() {
+    const W = ovcv.width, H = ovcv.height;
+    octx.clearRect(0, 0, W, H);
+    const sx = W / N, sy = H / N;
+    const toPx = (x, y) => [x * sx, H - y * sy];
+
+    // Draw pinned Ghost Trail (for direct Row A vs Row B comparison!)
+    if (ghostTrail.length > 1) {
+      octx.save();
+      octx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+      octx.lineWidth = 2.0;
+      octx.setLineDash([5, 5]);
+      octx.beginPath();
+      for (let i = 0; i < ghostTrail.length; i++) {
+        const pt = ghostTrail[i];
+        const [px, py] = toPx(pt.x, pt.y);
+        if (i === 0 || Math.hypot(pt.x - ghostTrail[i-1].x, pt.y - ghostTrail[i-1].y) > 25) {
+          octx.moveTo(px, py);
+        } else {
+          octx.lineTo(px, py);
+        }
+      }
+      octx.stroke();
+      octx.setLineDash([]);
+      if (ghostLabel) {
+        const lastG = ghostTrail[Math.min(ghostTrail.length - 1, 60)];
+        const [gx0, gy0] = toPx(lastG.x, lastG.y);
+        octx.font = '600 11px ui-monospace, monospace';
+        octx.fillStyle = 'rgba(203, 213, 225, 0.78)';
+        octx.fillText('Ghost: ' + ghostLabel, Math.min(W - 150, gx0 + 8), Math.max(18, gy0 - 8));
+      }
+      octx.restore();
+    }
+
+    // Draw live trajectory trail (colored by spin sign!)
+    if (trail.length > 1) {
+      octx.save();
+      octx.lineWidth = 2.2;
+      octx.lineCap = 'round';
+      for (let i = 1; i < trail.length; i++) {
+        const a = trail[i - 1], b = trail[i];
+        if (Math.hypot(b.x - a.x, b.y - a.y) > 25) continue;
+        const age = i / trail.length;
+        const [ax, ay] = toPx(a.x, a.y);
+        const [bx, by] = toPx(b.x, b.y);
+        const s = b.s;
+        let col;
+        if (Math.abs(P.kSpin) < 0.05 && P.mode === 1) {
+          col = `rgba(251, 191, 36, ${0.18 + 0.75 * age})`;
+        } else if (s < -0.05) {
+          col = `rgba(56, 189, 248, ${0.18 + 0.78 * age})`;
+        } else if (s > 0.05) {
+          col = `rgba(244, 114, 182, ${0.18 + 0.78 * age})`;
+        } else {
+          col = `rgba(251, 191, 36, ${0.18 + 0.75 * age})`;
+        }
+        octx.strokeStyle = col;
+        octx.beginPath();
+        octx.moveTo(ax, ay);
+        octx.lineTo(bx, by);
+        octx.stroke();
+      }
+      octx.restore();
+    }
+
+    // Draw live Vector & Effective Tilted Wall Overlay (only when single pulse is active)
+    if (showVectors && lastMetrics.alive && lastMetrics.blobs === 1) {
+      const [cx, cy] = toPx(lastMetrics.cx, lastMetrics.cy);
+      const rad = lastMetrics.ang * Math.PI / 180;
+      const ux = Math.cos(rad), uy = -Math.sin(rad); // canvas y flipped
+
+      octx.save();
+      // Heading arrow (gold)
+      const len = 26;
+      octx.strokeStyle = '#fbbf24';
+      octx.fillStyle = '#fbbf24';
+      octx.lineWidth = 2.0;
+      octx.beginPath();
+      octx.moveTo(cx, cy);
+      octx.lineTo(cx + ux * len, cy + uy * len);
+      octx.stroke();
+      const ah = 6;
+      octx.beginPath();
+      octx.moveTo(cx + ux * (len + 3), cy + uy * (len + 3));
+      octx.lineTo(cx + ux * (len - ah) - uy * 4, cy + uy * (len - ah) + ux * 4);
+      octx.lineTo(cx + ux * (len - ah) + uy * 4, cy + uy * (len - ah) - ux * 4);
+      octx.closePath();
+      octx.fill();
+
+      // Spin indicator arc around pulse
+      const sp = lastMetrics.spin;
+      if (Math.abs(sp) > 0.04) {
+        const rArc = 14 + Math.min(8, Math.abs(sp) * 5);
+        const col = sp < 0 ? '#38bdf8' : '#f472b6';
+        octx.strokeStyle = col;
+        octx.lineWidth = 1.8;
+        octx.beginPath();
+        if (sp < 0) {
+          // CW in math coords = CW on screen (y-down? Wait: +x right, +y up -> CW goes +x -> -y -> -x; in canvas y-down, -y is +cy! So CW in math = CW on canvas!)
+          octx.arc(cx, cy, rArc, -Math.PI * 0.75, Math.PI * 0.55, false);
+        } else {
+          octx.arc(cx, cy, rArc, Math.PI * 0.75, -Math.PI * 0.55, true);
+        }
+        octx.stroke();
+      }
+
+      // When near a frozen wall (|grad(rho)| > 0.015), draw actual wall plane (=) and effective spin-tilted plate (// magenta!)
+      const gmag = Math.hypot(lastMetrics.gx, lastMetrics.gy);
+      if (gmag > 0.012) {
+        const nx = lastMetrics.gx / gmag, ny = lastMetrics.gy / gmag; // into frozen wall (math)
+        // Actual wall tangent
+        const tx = -ny, ty = nx;
+        const wx = cx + nx * 16, wy = cy - ny * 16;
+        octx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
+        octx.lineWidth = 2.0;
+        octx.beginPath();
+        octx.moveTo(wx - tx * 16, wy + ty * 16);
+        octx.lineTo(wx + tx * 16, wy - ty * 16);
+        octx.stroke();
+
+        // Effective spin-tilted plate (magenta double-bar //!)
+        if (Math.abs(P.kSpin * sp) > 0.15) {
+          // Force direction is -kRho*g + kSpin*s*(gy, -gx) -> effective normal into wall is g - (kSpin/kRho)*s*(gy, -gx)
+          const effNx = P.kRho * nx - P.kSpin * sp * ny;
+          const effNy = P.kRho * ny + P.kSpin * sp * nx;
+          const em = Math.hypot(effNx, effNy) || 1;
+          const enx = effNx / em, eny = effNy / em;
+          const etx = -eny, ety = enx;
+          octx.strokeStyle = '#f472b6';
+          octx.lineWidth = 2.5;
+          for (const off of [-2.5, 2.5]) {
+            const ox = wx + enx * off, oy = wy - eny * off;
+            octx.beginPath();
+            octx.moveTo(ox - etx * 18, oy + ety * 18);
+            octx.lineTo(ox + etx * 18, oy - ety * 18);
+            octx.stroke();
+          }
+        }
+      }
+      octx.restore();
+    }
+
+    // Drag-to-launch preview
+    if (dragLaunch) {
+      octx.save();
+      octx.strokeStyle = '#fbbf24';
+      octx.lineWidth = 2.2;
+      octx.setLineDash([4, 4]);
+      octx.beginPath();
+      octx.moveTo(dragLaunch.x0, dragLaunch.y0);
+      octx.lineTo(dragLaunch.x1, dragLaunch.y1);
+      octx.stroke();
+      octx.restore();
+    }
+  }
+
+  function renderGL() {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, glcv.width, glcv.height);
+    gl.useProgram(progRender);
+    bindTex(0, texP0, progRender, 'uP');
+    bindTex(1, texM0, progRender, 'uM');
+    gl.uniform2f(gl.getUniformLocation(progRender, 'uRes'), glcv.width, glcv.height);
+    gl.uniform1f(gl.getUniformLocation(progRender, 'uHiGain'), P.mode === 2 ? 18.0 : 2.1);
+    gl.uniform1f(gl.getUniformLocation(progRender, 'uLoGain'), P.mode === 2 ? 3.2  : 3.5);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  function resize() {
+    const rect = document.getElementById('canvasWrap').getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(256, Math.round(rect.width * dpr));
+    const h = Math.max(256, Math.round(rect.height * dpr));
+    if (glcv.width !== w || glcv.height !== h) {
+      glcv.width = w; glcv.height = h;
+      ovcv.width = w; ovcv.height = h;
+    }
+  }
+
+  // UI wiring
+  const sliders = [
+    ['slSpf',   'valSpf',   'spf',       v => String(Math.round(v))],
+    ['slS0',    'valS0',    's0',        v => (v >= 0 ? '+' : '') + v.toFixed(2)],
+    ['slKr',    'valKr',    'kRho',      v => v.toFixed(1)],
+    ['slKspin', 'valKspin', 'kSpin',     v => (v >= 0 ? '+' : '') + v.toFixed(1)],
+    ['slKmag',  'valKmag',  'kMag',      v => (v >= 0 ? '+' : '') + v.toFixed(2)],
+    ['slGrip',  'valGrip',  'gammaGrip', v => v.toFixed(1)],
+    ['slCpush', 'valCpush', 'cPush',     v => v.toFixed(1)]
+  ];
+
+  function syncSliders() {
+    for (const [id, vid, key, fmt] of sliders) {
+      const el = document.getElementById(id);
+      el.value = P[key];
+      document.getElementById(vid).textContent = fmt(P[key]);
+    }
+    document.getElementById('presetNote').innerHTML = P.note || '';
+  }
+
+  for (const [id, vid, key, fmt] of sliders) {
+    document.getElementById(id).addEventListener('input', e => {
+      P[key] = parseFloat(e.target.value);
+      document.getElementById(vid).textContent = fmt(P[key]);
+      if (key === 's0') uploadInitial();
+    });
+  }
+
+  function loadPreset(key) {
+    curPreset = key;
+    P = Object.assign({}, PRESETS[key]);
+    document.querySelectorAll('#presetGrid button').forEach(b => b.classList.toggle('active', b.dataset.preset === key));
+    syncSliders();
+    uploadInitial();
+  }
+
+  document.querySelectorAll('#presetGrid button').forEach(b => {
+    b.addEventListener('click', () => loadPreset(b.dataset.preset));
+  });
+
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    playing = !playing;
+    document.getElementById('btnPlay').innerHTML = playing ? '&#9208; Pause' : '&#9654; Play';
+  });
+  document.getElementById('btnStep').addEventListener('click', () => {
+    playing = false;
+    document.getElementById('btnPlay').innerHTML = '&#9654; Play';
+    for (let i = 0; i < 10; i++) stepOnce();
+    computeMetrics();
+  });
+  document.getElementById('btnReset').addEventListener('click', () => uploadInitial());
+  document.getElementById('btnPinGhost').addEventListener('click', () => {
+    ghostTrail = trail.map(p => ({ x: p.x, y: p.y, s: p.s }));
+    ghostLabel = P.name;
+  });
+  document.getElementById('btnClearGhost').addEventListener('click', () => { ghostTrail = []; ghostLabel = ''; });
+  document.getElementById('btnClearTrail').addEventListener('click', () => { trail = []; });
+  document.getElementById('btnVectors').addEventListener('click', e => {
+    showVectors = !showVectors;
+    e.target.classList.toggle('active', showVectors);
+  });
+
+  // Drag on canvas to launch pulse at custom position & angle
+  let dragLaunch = null;
+  ovcv.addEventListener('mousedown', e => {
+    const r = ovcv.getBoundingClientRect();
+    const scaleX = ovcv.width / r.width, scaleY = ovcv.height / r.height;
+    const x0 = (e.clientX - r.left) * scaleX, y0 = (e.clientY - r.top) * scaleY;
+    dragLaunch = { x0, y0, x1: x0, y1: y0 };
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dragLaunch) return;
+    const r = ovcv.getBoundingClientRect();
+    const scaleX = ovcv.width / r.width, scaleY = ovcv.height / r.height;
+    dragLaunch.x1 = (e.clientX - r.left) * scaleX;
+    dragLaunch.y1 = (e.clientY - r.top) * scaleY;
+  });
+  window.addEventListener('mouseup', () => {
+    if (!dragLaunch) return;
+    const dx = dragLaunch.x1 - dragLaunch.x0;
+    const dy = -(dragLaunch.y1 - dragLaunch.y0);
+    const gx = (dragLaunch.x0 / ovcv.width) * N;
+    const gy = (1.0 - dragLaunch.y0 / ovcv.height) * N;
+    const deg = (Math.hypot(dx, dy) > 8) ? (Math.atan2(dy, dx) * 180 / Math.PI) : P.launchDeg;
+    dragLaunch = null;
+    uploadInitial({ x: gx, y: gy, deg });
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); document.getElementById('btnPlay').click(); }
+    else if (e.key === 'r' || e.key === 'R') uploadInitial();
+    else if (e.key === 'g' || e.key === 'G') document.getElementById('btnPinGhost').click();
+    else if (e.key === 'v' || e.key === 'V') document.getElementById('btnVectors').click();
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+  const urlPreset = new URLSearchParams(window.location.search).get('preset');
+  loadPreset(PRESETS[urlPreset] ? urlPreset : 'rowA_arch');
+
+  function loop() {
+    if (playing) {
+      const spf = Math.round(P.spf);
+      for (let i = 0; i < spf; i++) stepOnce();
+      computeMetrics();
+    }
+    renderGL();
+    drawOverlay();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
