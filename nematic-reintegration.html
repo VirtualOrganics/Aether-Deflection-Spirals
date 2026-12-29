@@ -211,7 +211,7 @@
     <div class="meta">
       <span>By <b>VirtualOrganics (Chimel)</b></span>
       <span>&middot;</span>
-      <span>Building on cell-reintegration tracking pioneered by <b>Wyatt</b> &amp; documented by <b>Mykhailo Moroz</b></span>
+      <span>Building on cell-reintegration tracking pioneered by <a href="https://www.shadertoy.com/user/wyatt" target="_blank" rel="noopener"><b>Wyatt Flanders</b></a> &amp; documented by <b>Mykhailo Moroz</b></span>
     </div>
   </header>
 
@@ -219,7 +219,7 @@
   <section class="col">
     <h2>1. Standard Reintegration Tracking &amp; the Radius Trap</h2>
     <p>
-      Cell-based <b>Reintegration Tracking</b> (originally pioneered by Wyatt and popularized in Mykhailo Moroz&rsquo;s <a href="https://michaelmoroz.github.io/Reintegration-Tracking/" target="_blank" rel="noopener">Reintegration Tracking</a> write-up) bridges the gap between Lagrangian particles and Eulerian grids. Every grid cell <code>i</code> stores a single sub-cell packet: its mass <code>M<sub>i</sub></code>, sub-cell center of mass <code>X<sub>i</sub></code>, and velocity <code>V<sub>i</sub></code>.
+      Cell-based <b>Reintegration Tracking</b> (originally pioneered by <a href="https://www.shadertoy.com/user/wyatt" target="_blank" rel="noopener">Wyatt Flanders</a> and popularized in Mykhailo Moroz&rsquo;s <a href="https://michaelmoroz.github.io/Reintegration-Tracking/" target="_blank" rel="noopener">Reintegration Tracking</a> write-up) bridges the gap between Lagrangian particles and Eulerian grids. Every grid cell <code>i</code> stores a single sub-cell packet: its mass <code>M<sub>i</sub></code>, sub-cell center of mass <code>X<sub>i</sub></code>, and velocity <code>V<sub>i</sub></code>.
     </p>
     <p>
       On every step, each cell advects its packet to <code>X<sub>j</sub> + &Delta;t V<sub>j</sub></code> and expands it into a uniform axis-aligned square box of half-width <code>r</code>. Destination cell <code>i</code> integrates the exact overlap area from its neighbors, preserving total mass and linear momentum to machine precision:
