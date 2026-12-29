@@ -7,6 +7,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
   - *3-Panel Close-Up Explainer (`2d-reintegration-explainer.html` — Synchronized Isotropic vs. Anisotropic vs. Nematic Grid Cells):* https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-reintegration-explainer.html
   - *48² Cell-Level Microscope (`2d-reintegration-microscope.html` — Live `K₁` Splay / `K₃` Bend / `Δθ_max` Dissection):* https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-reintegration-microscope.html
   - *96² Live Freezing Aether Lab (`2d-nematic-aether.html` — Wide Self-Built Spiral, 2-Ribbon → Binary, Row A/B Snowplow Tilt &amp; Optional Ungrouped Splash Fade):* https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-nematic-aether.html
+  - *Live Shadertoy GPU Edition (`sfBfzz` — Full-Bleed `144×80` WebGL2, Drag-to-Launch Ribbons &amp; `Z`/`X` Discrete Cell Microscope):* https://www.shadertoy.com/view/sfBfzz
 - **NEW Breakthrough — 3D Clean Isotropic Compaction-Drop Spirals (`3d-compaction-drop.html` — `64³ Fast` / `80³` / `96³` WebGL2, Zero Iceblob, Zero Grid Cross):** https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop.html
   - *NEW Fast Side Model — Fast Slim 3D Core (`3d-minimal.html` — `24³ Tiny` to `96³ Huge` Roam, 9 Draws/Step, Smooth `C`, 6 Pure Knobs, Zero-Split ~44-Vox Climbing Corkscrew):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-minimal.html
   - *Sidenote — Earlier `96³` First Draft (`3d-compaction-drop-draft1.html` — Raw `splat27` Backup):* https://virtualorganics.github.io/Aether-Deflection-Spirals/3d-compaction-drop-draft1.html
@@ -69,6 +70,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 ## 0. New Direction: Anisotropic &amp; Nematic Reintegration Tracking (`nematic-reintegration.html`)
 
 **Interactive White-Paper Article:** https://virtualorganics.github.io/Aether-Deflection-Spirals/nematic-reintegration.html  
+**Live Shadertoy GPU Edition:** https://www.shadertoy.com/view/sfBfzz  
 **Companion Interactive Labs:** [3-Panel Close-Up Explainer](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-reintegration-explainer.html) · [48² Cell Microscope (`K₁`/`K₃`/`Δθ_max`)](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-reintegration-microscope.html) · [96² Live Freezing Aether Lab](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-nematic-aether.html)
 
 Earlier pure-Eulerian 2D/3D PDE runs needed a non-conservative chemical `Hold` term (or `C`-kill) to stop narrow flow streams from smearing sideways into diffuse clouds. To keep ribbons **razor-thin without `Hold`, `C`-kill, or carried spin `s`**, we extended grid-based cell-reintegration tracking — originally pioneered by [Wyatt Flanders](https://www.shadertoy.com/user/wyatt) and documented by [Mykhailo Moroz](https://www.shadertoy.com/user/michael0884) — from isotropic `r × r` squares to **anisotropic, nematically aligned vibrating ribbons** coupled to our exact mass-conserving freezing Aether grid (`mean(ρ) = 1.00000`):
