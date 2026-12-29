@@ -307,12 +307,43 @@ for (int s = 0; s &lt; 5; s++) {
 
   <!-- SECTION 3 -->
   <section class="col">
-    <h2>3. Extra-Reintegrating a Nematic Tensor <code>Q</code>, Frank <code>K<sub>1</sub>/K<sub>3</sub></code> &amp; Limited Curvature</h2>
+    <h2>3. Physical Picture: Vibrating Arcs &amp; Shells Lining Up into a Nematic Arch</h2>
     <p>
-      Why not just add positional attraction between neighboring cells to glue the stream together? Because positional attraction acts like <b>liquid surface tension</b> — it inevitably reels the two ends of an elongated ribbon inward and collapses it into a round droplet.
+      Why does a non-fluid medium have nematic alignment and limited curvature in the first place — without resorting to positional "marble glue"? Think of the elementary constituents of the medium not as dimensionless points, but as <b>local vibrations with finite length and shape</b>: a flexing sine-wave or curved arc in 2D, and a flexing concave shell in 3D.
     </p>
+    <ul>
+      <li><b>Resting / Unaligned Medium:</b> individual vibrating waves sit at random orientations (order <code>S &approx; 0</code>) — isotropic on average, with no collective flow direction.</li>
+      <li><b>Nematic Alignment:</b> when a directed push travels through, neighboring flexing arcs nest face-to-back in phase (<code>((((((((((</code>), much like elongated molecules in a <b>nematic liquid crystal</b>. Because alignment couples <i>orientations only</i> (zero positional surface tension), a long aligned train never reels its tail forward into a round droplet.</li>
+      <li><b>Curved Arch &amp; Minimum Radius:</b> because each flexing arc (2D) or concave vibrating shell (3D) has finite width, nesting them around a turn naturally enforces a <b>minimum bend radius</b> (<code>&Delta;&theta;<sub>max</sub></code>) — they lock into a self-supporting curved arch or closed ring instead of kinking arbitrarily at a single point.</li>
+    </ul>
+  </section>
+
+  <!-- INTERACTIVE FIGURE 2: CONCEPTUAL DIAGRAM (VIBRATING ARCS & 3D SHELLS) -->
+  <div class="wide">
+    <figure class="fig-card" id="figConceptCard">
+      <div class="fig-bar">
+        <span class="fig-title">Figure 2 &middot; Physical Intuition: From Random Vibrations to Nested Nematic Arcs (2D) &amp; Concave Shells (3D)</span>
+        <div class="fig-controls">
+          <label>Alignment Order
+            <input type="range" id="fcAlign" min="0" max="100" step="1" value="100">
+            <span class="val" id="fcAlignVal">100%</span>
+          </label>
+          <button id="fcPlay" class="active">Flex Wave: ON</button>
+        </div>
+      </div>
+      <div class="fig-body" style="padding:10px 12px;">
+        <canvas id="fcCv" width="1060" height="330" style="width:100%;max-width:1060px;height:auto;border:none;"></canvas>
+      </div>
+      <figcaption>
+        <b>Figure 2:</b> Conceptual picture of why nematic alignment and limited curvature belong together. <b>(a)</b> Resting medium of randomly oriented finite-length vibrations (<code>S &approx; 0</code>). <b>(b)</b> Under a push, flexing arcs nest face-to-back into an aligned nematic train (drag <b>Alignment Order</b> from <code>0% &rarr; 100%</code> to watch random waves align). <b>(c)</b> Bending a nested train of 2D flexing arcs or 3D concave vibrating shells around a loop naturally creates a minimum arch radius (<code>&Delta;&theta;<sub>max</sub></code>) and neighbor-to-neighbor locking (<code>K<sub>1</sub>/K<sub>3</sub></code>).
+      </figcaption>
+    </figure>
+  </div>
+
+  <section class="col">
+    <h3>Translating This Picture into Reintegration Tracking</h3>
     <p>
-      Instead, we borrow two tools from <b>nematic liquid crystals</b> that couple <i>orientations only</i> (zero positional pull, so a long straight or gently curved ribbon has zero collapsing tension):
+      To capture this behavior on a grid without positional surface tension (which collapses ribbons into droplets), we add three purely orientational ingredients to anisotropic reintegration:
     </p>
     <ol>
       <li>
@@ -331,18 +362,18 @@ for (int s = 0; s &lt; 5; s++) {
     </ol>
   </section>
 
-  <!-- INTERACTIVE FIGURE 2: 3-PANEL TRIPTYCH -->
+  <!-- INTERACTIVE FIGURE 3: 3-PANEL TRIPTYCH -->
   <div class="wide">
     <figure class="fig-card" id="fig2Card">
       <div class="fig-bar">
-        <span class="fig-title">Interactive Figure 2 &middot; Live 3-Panel Close-Up: Isotropic vs. Anisotropic vs. Nematic</span>
+        <span class="fig-title">Interactive Figure 3 &middot; Live 3-Panel Close-Up: Isotropic vs. Anisotropic vs. Nematic</span>
         <div class="fig-controls">
           <a href="./2d-reintegration-explainer.html" target="_blank" rel="noopener" style="font-size:12px;font-weight:600;">Open Fullscreen &rarr;</a>
         </div>
       </div>
       <iframe id="fig2Frame" class="fig-iframe" src="./2d-reintegration-explainer.html?embed=1&preset=ring" title="Isotropic vs Anisotropic vs Nematic Reintegration Close-Up"></iframe>
       <figcaption>
-        <b>Figure 2:</b> Three synchronized close-up simulations sharing the exact same initial condition and mass <code>&Sigma;M</code>. Switch between <b>1. Diagonal Glide</b>, <b>2. Curved Wall (Arch)</b>, <b>3. Floor Bounce</b>, and <b>4. Freezing Aether Spiral</b> (use <code>Pace</code> and <code>Glide Phase</code> to watch each box cross cell borders before reintegrating).
+        <b>Figure 3:</b> Three synchronized close-up simulations sharing the exact same initial condition and mass <code>&Sigma;M</code>. Switch between <b>1. Diagonal Glide</b>, <b>2. Curved Wall (Arch)</b>, <b>3. Floor Bounce</b>, and <b>4. Freezing Aether Spiral</b> (use <code>Pace</code> and <code>Glide Phase</code> to watch each box cross cell borders before reintegrating).
       </figcaption>
     </figure>
   </div>
@@ -405,11 +436,11 @@ for (int s = 0; s &lt; 5; s++) {
     </table>
   </section>
 
-  <!-- INTERACTIVE FIGURE 3: LIVE 96x96 FREEZING AETHER DEMO -->
+  <!-- INTERACTIVE FIGURE 4: LIVE 96x96 FREEZING AETHER DEMO -->
   <div class="col">
     <figure class="fig-card" id="fig3Card">
       <div class="fig-bar">
-        <span class="fig-title">Interactive Figure 3 &middot; Live Freezing Aether (96&sup2;, mean(&rho;) = 1.00000, Zero Hold)</span>
+        <span class="fig-title">Interactive Figure 4 &middot; Live Freezing Aether (96&sup2;, mean(&rho;) = 1.00000, Zero Hold)</span>
         <div class="fig-controls">
           <button data-f3="wide" class="active">Wide Spiral (4.5&deg;)</button>
           <button data-f3="pair">2-Ribbon &rarr; Binary (0 Spot)</button>
@@ -451,7 +482,7 @@ for (int s = 0; s &lt; 5; s++) {
         </div>
       </div>
       <figcaption>
-        <b>Figure 3:</b> Live <code>96&sup2;</code> Nematic Reintegration ribbons coupled to exact pairwise 8-link mass-conserving <code>&rho;</code> (cyan frozen barrier <code>&rho; &gt; 1</code>, purple excavated cavity <code>&rho; &lt; 1</code>, golden ribbon mass <code>M</code>). No chemical <code>Hold</code>, no carried spin <code>s</code>.
+        <b>Figure 4:</b> Live <code>96&sup2;</code> Nematic Reintegration ribbons coupled to exact pairwise 8-link mass-conserving <code>&rho;</code> (cyan frozen barrier <code>&rho; &gt; 1</code>, purple excavated cavity <code>&rho; &lt; 1</code>, golden ribbon mass <code>M</code>). No chemical <code>Hold</code>, no carried spin <code>s</code>.
       </figcaption>
     </figure>
   </div>
@@ -467,7 +498,7 @@ for (int s = 0; s &lt; 5; s++) {
         <li><b>Grouped inside a coherent arch or loop (survival band):</b> cells backed by strong neighbor alignment (<code>S &approx; 1</code>) and self-built freezing pressure stay concentrated, keep carving fresh medium, and propagate continuously through space.</li>
         <li><b>Over-compressed / head-on jam (overpopulation / deflection):</b> excessive compaction freezes a solid barrier ahead, forcing the group either to deflect/branch into a stable orbit or shed excess unbound splash.</li>
       </ul>
-      <span style="font-size:13.5px;">A minimal preview is already active via the <b>Ungrouped Fade</b> slider in Figure 3 above (setting it to <code>0.05</code> on <i>2-Ribbon &rarr; Binary</i> dissolves all outer splash while preserving the twin orbiting cores). Next, we will study exact conservative pressure-coupled transfer between unbound splash and background <code>&rho;</code>, and port the Anisotropic + Nematic Reintegration engine to 3D toward self-locking loops and knots.</span>
+      <span style="font-size:13.5px;">A minimal preview is already active via the <b>Ungrouped Fade</b> slider in Figure 4 above (setting it to <code>0.05</code> on <i>2-Ribbon &rarr; Binary</i> dissolves all outer splash while preserving the twin orbiting cores). Next, we will study exact conservative pressure-coupled transfer between unbound splash and background <code>&rho;</code>, and port the Anisotropic + Nematic Reintegration engine to 3D toward self-locking loops and knots.</span>
     </div>
 
     <footer class="post-foot">
@@ -491,6 +522,7 @@ for (int s = 0; s &lt; 5; s++) {
     btnTheme.textContent = dark ? 'Paper White' : 'Dark Mode';
     if (fig2Frame.contentWindow) fig2Frame.contentWindow.postMessage({ type: 'setDark', dark }, '*');
     fig1Render();
+    fcRender();
     fig3Render();
   });
 
@@ -645,6 +677,228 @@ for (int s = 0; s &lt; 5; s++) {
     e.target.classList.toggle('active', f1Playing);
   });
   document.getElementById('f1Reset').addEventListener('click', f1Reset);
+
+  // =========================================================================
+  // FIGURE 2 (CONCEPTUAL): Vibrating S-Waves -> Nested 2D Arcs -> 2D/3D Shell Ring
+  // =========================================================================
+  const fcCv = document.getElementById('fcCv'), fcCtx = fcCv.getContext('2d');
+  let fcAlign = 1.0, fcPlaying = true, fcVisible = true, fcPhase = 0;
+
+  // Deterministic scattered resting vibrations for Panel (a)
+  const restWaves = [];
+  for (let row = 0; row < 5; row++) {
+    for (let col = 0; col < 5; col++) {
+      const seed = row * 7 + col * 13 + 3;
+      const h1 = Math.sin(seed * 12.9898) * 43758.5453; const jx = (h1 - Math.floor(h1) - 0.5) * 18;
+      const h2 = Math.sin(seed * 78.233) * 28461.1234;  const jy = (h2 - Math.floor(h2) - 0.5) * 16;
+      const h3 = Math.sin(seed * 45.164) * 19384.771;   const ang = (h3 - Math.floor(h3)) * Math.PI * 2;
+      const h4 = Math.sin(seed * 91.771) * 14231.512;   const ph0 = (h4 - Math.floor(h4)) * Math.PI * 2;
+      restWaves.push({ x: 46 + col * 52 + jx, y: 66 + row * 48 + jy, ang, ph0 });
+    }
+  }
+  // Deterministic random offsets for Panel (b) when Alignment Order < 100%
+  const trainArcs = [];
+  for (let k = 0; k < 14; k++) {
+    const h1 = Math.sin((k + 1) * 37.13) * 43758.54;
+    const h2 = Math.sin((k + 1) * 71.91) * 29183.17;
+    const h3 = Math.sin((k + 1) * 19.47) * 15823.73;
+    trainArcs.push({
+      rx: (h1 - Math.floor(h1) - 0.5) * 65,
+      ry: (h2 - Math.floor(h2) - 0.5) * 135,
+      rAng: (h3 - Math.floor(h3) - 0.5) * Math.PI * 2
+    });
+  }
+
+  function drawSineWave(ctx, cx, cy, ang, len, amp, phase, isDark) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang);
+    // Subtle phase-shadow ribbon behind vibrating S-wave
+    ctx.beginPath();
+    for (let s = 0; s <= 18; s++) {
+      const u = s / 18;
+      const lx = (u - 0.5) * len;
+      const ly = Math.sin(u * Math.PI * 2 + phase * 0.25) * amp;
+      if (s === 0) ctx.moveTo(lx, ly); else ctx.lineTo(lx, ly);
+    }
+    ctx.strokeStyle = isDark ? 'rgba(56,189,248,0.22)' : 'rgba(15,23,42,0.16)';
+    ctx.lineWidth = 6.5;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.strokeStyle = isDark ? '#e2e8f0' : '#111827';
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFlexArc(ctx, cx, cy, ang, radius, spanRad, strokeCol, width) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang);
+    ctx.beginPath();
+    // Concave-right flexing arc "(" centered so the bow passes near origin
+    ctx.arc(radius * 0.62, 0, radius, Math.PI - spanRad * 0.5, Math.PI + spanRad * 0.5);
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawShell3D(ctx, cx, cy, ang, rx, ry, depth, isDark) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang);
+
+    // 1. Convex outer bowl dome bulging to the left (-x)
+    ctx.beginPath();
+    ctx.moveTo(0, -ry);
+    ctx.bezierCurveTo(-depth * 1.35, -ry * 0.92, -depth * 1.35, ry * 0.92, 0, ry);
+    ctx.closePath();
+    const gOut = ctx.createLinearGradient(-depth, -ry, 2, ry);
+    if (isDark) {
+      gOut.addColorStop(0, '#94a3b8');
+      gOut.addColorStop(0.45, '#475569');
+      gOut.addColorStop(1, '#1e293b');
+    } else {
+      gOut.addColorStop(0, '#d1d5db');
+      gOut.addColorStop(0.45, '#6b7280');
+      gOut.addColorStop(1, '#1f2937');
+    }
+    ctx.fillStyle = gOut;
+    ctx.fill();
+    ctx.strokeStyle = isDark ? 'rgba(226,232,240,0.45)' : 'rgba(17,24,39,0.55)';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+
+    // 2. Concave interior cup opening (ellipse at x=0)
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    const gIn = ctx.createRadialGradient(-rx * 0.25, -ry * 0.15, 1, 0, 0, ry * 1.08);
+    if (isDark) {
+      gIn.addColorStop(0, '#020617');
+      gIn.addColorStop(0.55, '#0f172a');
+      gIn.addColorStop(1, '#475569');
+    } else {
+      gIn.addColorStop(0, '#090d14');
+      gIn.addColorStop(0.58, '#262b33');
+      gIn.addColorStop(1, '#8c94a0');
+    }
+    ctx.fillStyle = gIn;
+    ctx.fill();
+    ctx.strokeStyle = isDark ? 'rgba(226,232,240,0.80)' : 'rgba(255,255,255,0.88)';
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function fcRender() {
+    const W = fcCv.width, H = fcCv.height;
+    fcCtx.clearRect(0, 0, W, H);
+    fcCtx.fillStyle = dark ? '#080d17' : '#ffffff';
+    fcCtx.fillRect(0, 0, W, H);
+
+    // 3 clean sub-panel frames: (a) Resting Random, (b) Linear Nematic Train, (c) 2D Arc Ring + 3D Shell Ring
+    const panes = [
+      { x: 6,   w: 294, label: '(a) Unaligned Vibrations (S ≈ 0)' },
+      { x: 312, w: 310, label: '(b) Nematic Nested Arcs (S → 1)' },
+      { x: 634, w: 420, label: '(c) Curved Arch Ring: 2D Arcs & 3D Shells' }
+    ];
+    for (const pn of panes) {
+      fcCtx.fillStyle = dark ? '#0c1322' : '#f4f6f9';
+      fcCtx.strokeStyle = dark ? '#1e2d45' : '#dde3ec';
+      fcCtx.lineWidth = 1;
+      fcCtx.beginPath();
+      fcCtx.roundRect(pn.x, 6, pn.w, H - 12, 8);
+      fcCtx.fill(); fcCtx.stroke();
+
+      fcCtx.fillStyle = dark ? '#93c5fd' : '#334155';
+      fcCtx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      fcCtx.fillText(pn.label, pn.x + 12, 26);
+    }
+
+    // --- PANEL (a): Unaligned vibrating sine waves (echoing Image 2) ---
+    for (const w of restWaves) {
+      const vib = 0.88 + 0.18 * Math.sin(fcPhase * 2.2 + w.ph0);
+      const tilt = w.ang + 0.09 * Math.sin(fcPhase * 1.4 + w.ph0);
+      drawSineWave(fcCtx, w.x, w.y, tilt, 26, 6.2 * vib, fcPhase + w.ph0, dark);
+    }
+
+    // --- PANEL (b): Nested flexing arcs (((((((((( (echoing Image 1, controlled by Alignment slider!) ---
+    const tAl = fcAlign; // 0 = disordered scattered arcs, 1 = crisp nested ((((((( train
+    const ease = tAl * tAl * (3 - 2 * tAl);
+    const inkCol = dark ? '#38bdf8' : '#111827';
+
+    // Subtle flow direction arrow beneath train when aligned
+    if (ease > 0.3) {
+      fcCtx.save();
+      fcCtx.strokeStyle = dark ? `rgba(52,211,153,${(ease * 0.7).toFixed(2)})` : `rgba(2,132,199,${(ease * 0.65).toFixed(2)})`;
+      fcCtx.lineWidth = 2.0;
+      const ay = 264;
+      fcCtx.beginPath(); fcCtx.moveTo(356, ay); fcCtx.lineTo(576, ay);
+      fcCtx.lineTo(566, ay - 6); fcCtx.moveTo(576, ay); fcCtx.lineTo(566, ay + 6);
+      fcCtx.stroke();
+      fcCtx.fillStyle = dark ? `rgba(148,163,184,${ease.toFixed(2)})` : `rgba(82,96,113,${ease.toFixed(2)})`;
+      fcCtx.font = '600 11px ui-monospace, Menlo, monospace';
+      fcCtx.fillText('coherent nematic propagation →', 376, ay + 18);
+      fcCtx.restore();
+    }
+
+    for (let k = 0; k < trainArcs.length; k++) {
+      const a = trainArcs[k];
+      const waveRip = Math.sin(fcPhase * 2.6 - k * 0.55);
+      const targetX = 356 + k * 16.5 + waveRip * 1.4;
+      const targetY = 166;
+      const px = targetX + (1 - ease) * a.rx;
+      const py = targetY + (1 - ease) * a.ry;
+      const ang = (1 - ease) * a.rAng + ease * (0.04 * waveRip);
+      const rad = 36 + 4.5 * Math.sin(fcPhase * 2.6 - k * 0.55);
+      const span = 1.38 + 0.10 * Math.cos(fcPhase * 2.6 - k * 0.55);
+      drawFlexArc(fcCtx, px, py, ang, rad, span, inkCol, 3.6);
+    }
+
+    // --- PANEL (c): Left = 2D Flexing-Arc Ring, Right = 3D Nested Concave-Shell Ring (echoing Image 3!) ---
+    const nRing = 15;
+    // c1: 2D Flexing-Arc Ring
+    const cx2d = 736, cy2d = 172, R2d = 62;
+    for (let k = 0; k < nRing; k++) {
+      const theta = (k / nRing) * Math.PI * 2;
+      const rip = Math.sin(fcPhase * 2.4 - k * 0.42);
+      const x = cx2d + R2d * Math.cos(theta);
+      const y = cy2d + R2d * Math.sin(theta);
+      // Tangential nested orientation (open bowl facing along ring tangent!)
+      const tanAng = theta + Math.PI * 0.5 + (1 - ease) * (trainArcs[k % trainArcs.length].rAng * 0.7);
+      drawFlexArc(fcCtx, x, y, tanAng, 22 + 2.5 * rip, 1.72 + 0.08 * rip, dark ? '#34d399' : '#111827', 3.0);
+    }
+    fcCtx.fillStyle = dark ? '#8fa3bf' : '#526071';
+    fcCtx.font = '600 11px ui-monospace, Menlo, monospace';
+    fcCtx.fillText('2D flexing arcs', cx2d - 48, 286);
+
+    // c2: 3D Nested Concave-Shell Ring
+    const cx3d = 946, cy3d = 172, R3d = 64;
+    for (let k = 0; k < nRing; k++) {
+      const theta = (k / nRing) * Math.PI * 2;
+      const rip = Math.sin(fcPhase * 2.4 - k * 0.42);
+      const x = cx3d + R3d * Math.cos(theta);
+      const y = cy3d + R3d * Math.sin(theta);
+      const tanAng = theta + Math.PI * 0.5 + (1 - ease) * (trainArcs[k % trainArcs.length].rAng * 0.7);
+      drawShell3D(fcCtx, x, y, tanAng, 10.5 + 1.1 * rip, 22.5, 19.5 + 1.4 * rip, dark);
+    }
+    fcCtx.fillStyle = dark ? '#8fa3bf' : '#526071';
+    fcCtx.fillText('3D vibrating shells', cx3d - 60, 286);
+  }
+
+  document.getElementById('fcAlign').addEventListener('input', e => {
+    fcAlign = parseInt(e.target.value, 10) / 100;
+    document.getElementById('fcAlignVal').textContent = e.target.value + '%';
+    fcRender();
+  });
+  document.getElementById('fcPlay').addEventListener('click', e => {
+    fcPlaying = !fcPlaying;
+    e.target.textContent = fcPlaying ? 'Flex Wave: ON' : 'Flex Wave: OFF';
+    e.target.classList.toggle('active', fcPlaying);
+  });
 
   // =========================================================================
   // FIGURE 3: Embedded Live 96x96 Nematic Freezing Aether Demo
@@ -968,6 +1222,7 @@ for (int s = 0; s &lt; 5; s++) {
   const io = new IntersectionObserver(entries => {
     for (const ent of entries) {
       if (ent.target.id === 'fig1Card') f1Visible = ent.isIntersecting;
+      else if (ent.target.id === 'figConceptCard') fcVisible = ent.isIntersecting;
       else if (ent.target.id === 'fig3Card') f3P.visible = ent.isIntersecting;
       else if (ent.target.id === 'fig2Card' && fig2Frame.contentWindow) {
         fig2Frame.contentWindow.postMessage({ type: 'setVisible', visible: ent.isIntersecting }, '*');
@@ -975,10 +1230,12 @@ for (int s = 0; s &lt; 5; s++) {
     }
   }, { threshold: 0.08 });
   io.observe(document.getElementById('fig1Card'));
+  io.observe(document.getElementById('figConceptCard'));
   io.observe(document.getElementById('fig2Card'));
   io.observe(document.getElementById('fig3Card'));
 
   f1Reset();
+  fcRender();
   f3Load('wide');
 
   let f1Acc = 0, lastT = performance.now();
@@ -989,6 +1246,10 @@ for (int s = 0; s &lt; 5; s++) {
       f1Acc += dt * 5.0;
       while (f1Acc >= 1.0) { f1Step(); f1Acc -= 1.0; }
       f1Render();
+    }
+    if (fcVisible && fcPlaying) {
+      fcPhase += dt * 1.8;
+      fcRender();
     }
     if (f3P.visible && f3P.playing) {
       f3Step(); f3Step();
