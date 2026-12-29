@@ -3,7 +3,7 @@
 Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers exploring **self-compressing deflection cascades** — how a narrow straight push into a dense, stiff medium builds a forward compression barrier ahead of itself, splits `1 → 2` off its own compressed core, and curls into self-sustaining counter-rotating arcs, 3D helices, toroidal rings, `(2, 3)` trefoil knots, dual hard-core rings, and 4-bend sinusoidal ring waves.
 
 **Live in-browser apps (GitHub Pages) & Demo Video:**
-- **NEW Interactive Research Post — Anisotropic &amp; Nematic Reintegration Tracking (`nematic-reintegration.html` — White-Paper Blog Article with 3 Live Embedded Interactive Figures, Exact `ΣM` &amp; `mean(ρ) = 1.00000`, Zero `Hold`, Zero Carried Spin):** https://virtualorganics.github.io/Aether-Deflection-Spirals/nematic-reintegration.html
+- **NEW Interactive Research Post — Anisotropic &amp; Nematic Reintegration Tracking (`nematic-reintegration.html` — White-Paper Blog Article with 4 Live Embedded Interactive Figures, Exact `ΣM` &amp; `mean(ρ) = 1.00000`, Zero `Hold`, Zero Carried Spin):** https://virtualorganics.github.io/Aether-Deflection-Spirals/nematic-reintegration.html
   - *3-Panel Close-Up Explainer (`2d-reintegration-explainer.html` — Synchronized Isotropic vs. Anisotropic vs. Nematic Grid Cells):* https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-reintegration-explainer.html
   - *48² Cell-Level Microscope (`2d-reintegration-microscope.html` — Live `K₁` Splay / `K₃` Bend / `Δθ_max` Dissection):* https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-reintegration-microscope.html
   - *96² Live Freezing Aether Lab (`2d-nematic-aether.html` — Wide Self-Built Spiral, 2-Ribbon → Binary, Row A/B Snowplow Tilt &amp; Optional Ungrouped Splash Fade):* https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-nematic-aether.html
@@ -33,6 +33,7 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
 
 ## Table of Contents
 
+0. [New Direction: Anisotropic &amp; Nematic Reintegration Tracking (`nematic-reintegration.html`)](#0-new-direction-anisotropic--nematic-reintegration-tracking-nematic-reintegrationhtml)
 1. [The Governing Equations](#1-the-governing-equations)
    - [Coupled Complex-Wave Form](#coupled-complex-wave-form)
    - [Equivalent Vector Form](#equivalent-vector-form)
@@ -62,6 +63,30 @@ Interactive non-fluid continuum prototypes and 3D/2D kinematic visualizers explo
    - [2D Deflection Cascade Foundation (Legacy Backward-Deflection)](#2d-deflection-cascade-foundation-legacy-backward-deflection)
 8. [Next Phase: Open Physics Questions](#8-next-phase-open-physics-questions)
 9. [Addendum: Development Process and Attribution](#9-addendum-development-process-and-attribution)
+
+---
+
+## 0. New Direction: Anisotropic &amp; Nematic Reintegration Tracking (`nematic-reintegration.html`)
+
+**Interactive White-Paper Article:** https://virtualorganics.github.io/Aether-Deflection-Spirals/nematic-reintegration.html  
+**Companion Interactive Labs:** [3-Panel Close-Up Explainer](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-reintegration-explainer.html) · [48² Cell Microscope (`K₁`/`K₃`/`Δθ_max`)](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-reintegration-microscope.html) · [96² Live Freezing Aether Lab](https://virtualorganics.github.io/Aether-Deflection-Spirals/2d-nematic-aether.html)
+
+Earlier pure-Eulerian 2D/3D PDE runs needed a non-conservative chemical `Hold` term (or `C`-kill) to stop narrow flow streams from smearing sideways into diffuse clouds. To keep ribbons **razor-thin without `Hold`, `C`-kill, or carried spin `s`**, we extended grid-based cell-reintegration tracking — originally pioneered by [Wyatt Flanders](https://www.shadertoy.com/user/wyatt) and documented by [Mykhailo Moroz](https://www.shadertoy.com/user/michael0884) — from isotropic `r × r` squares to **anisotropic, nematically aligned vibrating ribbons** coupled to our exact mass-conserving freezing Aether grid (`mean(ρ) = 1.00000`):
+
+<p align="center">
+  <img src="assets/nematic-reintegration-mechanism.png" alt="Anisotropic and Nematic Reintegration Tracking in a Freezing Aether Medium: Isotropic Radius Trap, 5-Sub-Box Oriented Strip + Frank K1/K3 Nematic Arch, and Emergent Immortal 2-Ribbon Binary" width="920" />
+</p>
+
+- **Breaking the Isotropic Radius Trap (`5`-Sub-Box Oriented Strip):** Replacing the single scalar box radius `r` with 5 aligned sub-boxes of half-width `r_⊥ = 0.20` spanning half-length `r_∥ = 0.62` along the local heading `û` conserves mass `ΣM` analytically at any angle while eliminating sideways Eulerian blur.
+- **Extra-Reintegrated Headless Nematic Order (`Q`) + Split Frank Elasticity (`K₁` / `K₃`) + Curvature Cap (`Δθ_max`):** Advecting the headless director tensor `Q = (cos 2θ, sin 2θ)` lets opposite-moving streams pass 1 cell apart without cancelling velocity (`Order S = 1.00`). Splitting sideways splay (`K₁ = 0.75` across `û`, mortar locking parallel lanes) from gentle along-flow bend (`K₃ = 0.14` along `û`) and capping per-step turn (`Δθ_max` → arch radius floor `R_min ≈ v₀Δt / Δθ_max`) keeps curved ribbons intact around circular walls without snapping into straight sticks or crumbling.
+- **Emergent `2-Ribbon → Binary` (Zero Spot, Zero Floor, Zero Carried Spin):** Launching two 100% straight, offset ribbons (`Δy = 4`) into a uniform `ρ = 1.00000` medium builds forward frozen cyan bow spoilers (`a₁ → C → ρ > 1`) while Newton-3 recoil (`−βF`) excavates twin low-density purple eyes (`ρ < 1`), locking both ribbons into an **immortal symmetric binary** (verified past `3,940+` frames at exact `mean(ρ) = 1.00000` with a single unperturbed ribbon flying dead-straight at `0.00°`).
+
+| Wide Spiral Ablation (`t = 500`) | Core Retention | Nematic Order `S` | Behavior |
+| :--- | :---: | :---: | :--- |
+| **Anisotropic only** (`K₁=K₃=0`, uncapped `90°`) | `5%` | `0.62` | Shrinks tight, spins `2×` faster, then crumbles |
+| **Nematic uncapped** (`K₁=0.75, K₃=0.14`, `90°`) | `46%` | `0.78` | Survives via mortar alignment, fast &amp; wobbly |
+| **Anisotropic + `4.5°` Cap** (`K₁=K₃=0`) | `86%` | `1.00` | Rock-solid `10.3×10.3` arch ring |
+| **Full Nematic + `4.5°` Cap** (`K₁=0.75, K₃=0.14`) | **`77%`** | **`1.00`** | Rock-solid `10.1×10.3` ring + coherent multi-lane ribbons |
 
 ---
 

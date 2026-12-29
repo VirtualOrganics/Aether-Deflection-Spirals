@@ -1,0 +1,336 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 720" role="img" aria-label="Anisotropic and Nematic Reintegration Tracking in a Freezing Aether Medium" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="100%" stop-color="#0b1222"/>
+    </linearGradient>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10182b"/>
+      <stop offset="100%" stop-color="#0c1322"/>
+    </linearGradient>
+    <radialGradient id="cyanShell" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.10"/>
+      <stop offset="52%" stop-color="#22d3ee" stop-opacity="0.62"/>
+      <stop offset="76%" stop-color="#0891b2" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#083344" stop-opacity="0.0"/>
+    </radialGradient>
+    <radialGradient id="purpleEye" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d946ef" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#9333ea" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#581c87" stop-opacity="0.0"/>
+    </radialGradient>
+    <filter id="glowGold" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrGold" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#f472b6"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect width="1800" height="720" rx="16" fill="url(#bg)"/>
+
+  <!-- Header -->
+  <text x="900" y="48" text-anchor="middle" fill="#f8fafc" font-size="27" font-weight="700" letter-spacing="0.3">
+    Anisotropic &amp; Nematic Reintegration Tracking in a Freezing Aether Medium
+  </text>
+  <text x="900" y="76" text-anchor="middle" fill="#94a3b8" font-size="15.5">
+    Exact Mass Conservation (ΣM and mean(ρ) = 1.00000) · Zero Chemical Hold · Zero C-Kill · Zero Carried Spin s
+  </text>
+
+  <!-- ====================================================================== -->
+  <!-- PANEL 1: THE RADIUS TRAP (STANDARD ISOTROPIC BOX)                      -->
+  <!-- ====================================================================== -->
+  <g transform="translate(36, 102)">
+    <rect width="556" height="584" rx="14" fill="url(#cardBg)" stroke="#1e2d45" stroke-width="1.5"/>
+    <rect x="18" y="18" width="28" height="28" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="1.4"/>
+    <text x="32" y="37" text-anchor="middle" fill="#f87171" font-size="15" font-weight="700">1</text>
+    <text x="58" y="38" fill="#f8fafc" font-size="18.5" font-weight="700">The Isotropic Box Radius Trap</text>
+    <text x="58" y="59" fill="#94a3b8" font-size="13.5">Standard Box Reintegration (Wyatt Flanders / Mykhailo Moroz)</text>
+
+    <!-- Sub-card A: Large r -> Sideways Blur -->
+    <g transform="translate(26, 86)">
+      <rect width="504" height="190" rx="10" fill="#09101d" stroke="#1e293b"/>
+      <text x="16" y="26" fill="#f87171" font-size="13.5" font-weight="700">Large r = 0.56  →  Sideways Smear (Blobbing)</text>
+
+      <!-- 6x3 Grid -->
+      <g transform="translate(22, 42)" stroke="#1e293b" stroke-width="1">
+        <!-- Blurred cells -->
+        <rect x="0" y="0" width="42" height="42" fill="#0d172a"/>
+        <rect x="42" y="0" width="42" height="42" fill="#453312"/>
+        <rect x="84" y="0" width="42" height="42" fill="#6b4e16"/>
+        <rect x="126" y="0" width="42" height="42" fill="#6b4e16"/>
+        <rect x="168" y="0" width="42" height="42" fill="#453312"/>
+        <rect x="210" y="0" width="42" height="42" fill="#0d172a"/>
+
+        <rect x="0" y="42" width="42" height="42" fill="#453312"/>
+        <rect x="42" y="42" width="42" height="42" fill="#926a19"/>
+        <rect x="84" y="42" width="42" height="42" fill="#d99a1e"/>
+        <rect x="126" y="42" width="42" height="42" fill="#d99a1e"/>
+        <rect x="168" y="42" width="42" height="42" fill="#926a19"/>
+        <rect x="210" y="42" width="42" height="42" fill="#453312"/>
+
+        <rect x="0" y="84" width="42" height="42" fill="#0d172a"/>
+        <rect x="42" y="84" width="42" height="42" fill="#453312"/>
+        <rect x="84" y="84" width="42" height="42" fill="#6b4e16"/>
+        <rect x="126" y="84" width="42" height="42" fill="#6b4e16"/>
+        <rect x="168" y="84" width="42" height="42" fill="#453312"/>
+        <rect x="210" y="84" width="42" height="42" fill="#0d172a"/>
+
+        <!-- Large square footprint box -->
+        <rect x="92" y="30" width="68" height="68" rx="4" fill="rgba(251,191,36,0.18)" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="6,4"/>
+        <line x1="126" y1="64" x2="176" y2="64" stroke="#fbbf24" stroke-width="2.4" marker-end="url(#arrGold)"/>
+        <text x="126" y="22" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="600" stroke="none">2r × 2r square</text>
+      </g>
+
+      <!-- Explanation on right -->
+      <text x="296" y="76" fill="#e2e8f0" font-size="13.5" font-weight="600">Continuous along flow,</text>
+      <text x="296" y="96" fill="#cbd5e1" font-size="13">but isotropic box bleeds</text>
+      <text x="296" y="114" fill="#cbd5e1" font-size="13">mass sideways into adjacent</text>
+      <text x="296" y="132" fill="#cbd5e1" font-size="13">rows every step → widens</text>
+      <text x="296" y="150" fill="#fca5a5" font-size="13" font-weight="600">into a fat diffuse cloud.</text>
+    </g>
+
+    <!-- Sub-card B: Small r -> Tearing -->
+    <g transform="translate(26, 294)">
+      <rect width="504" height="190" rx="10" fill="#09101d" stroke="#1e293b"/>
+      <text x="16" y="26" fill="#f87171" font-size="13.5" font-weight="700">Small r = 0.20  →  Tears Into Isolated Pixels</text>
+
+      <!-- 6x3 Grid -->
+      <g transform="translate(22, 42)" stroke="#1e293b" stroke-width="1">
+        <rect x="0" y="0" width="42" height="42" fill="#0d172a"/>
+        <rect x="42" y="0" width="42" height="42" fill="#0d172a"/>
+        <rect x="84" y="0" width="42" height="42" fill="#0d172a"/>
+        <rect x="126" y="0" width="42" height="42" fill="#0d172a"/>
+        <rect x="168" y="0" width="42" height="42" fill="#0d172a"/>
+        <rect x="210" y="0" width="42" height="42" fill="#0d172a"/>
+
+        <rect x="0" y="42" width="42" height="42" fill="#0d172a"/>
+        <rect x="42" y="42" width="42" height="42" fill="#fbbf24"/>
+        <rect x="84" y="42" width="42" height="42" fill="#0d172a"/>
+        <rect x="126" y="42" width="42" height="42" fill="#fbbf24"/>
+        <rect x="168" y="42" width="42" height="42" fill="#0d172a"/>
+        <rect x="210" y="42" width="42" height="42" fill="#fbbf24"/>
+
+        <rect x="0" y="84" width="42" height="42" fill="#0d172a"/>
+        <rect x="42" y="84" width="42" height="42" fill="#0d172a"/>
+        <rect x="84" y="84" width="42" height="42" fill="#0d172a"/>
+        <rect x="126" y="84" width="42" height="42" fill="#0d172a"/>
+        <rect x="168" y="84" width="42" height="42" fill="#0d172a"/>
+        <rect x="210" y="84" width="42" height="42" fill="#0d172a"/>
+
+        <!-- Tiny boxes + gaps -->
+        <rect x="53" y="53" width="20" height="20" rx="2" fill="none" stroke="#fff7ed" stroke-width="2"/>
+        <rect x="137" y="53" width="20" height="20" rx="2" fill="none" stroke="#fff7ed" stroke-width="2"/>
+        <rect x="221" y="53" width="20" height="20" rx="2" fill="none" stroke="#fff7ed" stroke-width="2"/>
+        <text x="105" y="68" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700" stroke="none">gap</text>
+        <text x="189" y="68" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700" stroke="none">gap</text>
+      </g>
+
+      <text x="296" y="76" fill="#e2e8f0" font-size="13.5" font-weight="600">Razor-thin sideways,</text>
+      <text x="296" y="96" fill="#cbd5e1" font-size="13">but box is too short along</text>
+      <text x="296" y="114" fill="#cbd5e1" font-size="13">motion to bridge cell seams</text>
+      <text x="296" y="132" fill="#cbd5e1" font-size="13">on turns → shatters into</text>
+      <text x="296" y="150" fill="#fca5a5" font-size="13" font-weight="600">disconnected pixel dust.</text>
+    </g>
+
+    <!-- Bottom takeaway -->
+    <rect x="26" y="502" width="504" height="60" rx="10" fill="#17101c" stroke="#7f1d1d" stroke-width="1.2"/>
+    <text x="278" y="527" text-anchor="middle" fill="#fecaca" font-size="13.5" font-weight="600">
+      One scalar box radius r cannot keep a ribbon razor-thin sideways
+    </text>
+    <text x="278" y="548" text-anchor="middle" fill="#fca5a5" font-size="13">
+      AND continuous along a curving trajectory without artificial Hold.
+    </text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- PANEL 2: ANISOTROPIC STRIP + FRANK K1/K3 NEMATIC ARCH                  -->
+  <!-- ====================================================================== -->
+  <g transform="translate(622, 102)">
+    <rect width="556" height="584" rx="14" fill="url(#cardBg)" stroke="#1e3a5f" stroke-width="1.6"/>
+    <rect x="18" y="18" width="28" height="28" rx="8" fill="#0d2529" stroke="#34d399" stroke-width="1.4"/>
+    <text x="32" y="37" text-anchor="middle" fill="#34d399" font-size="15" font-weight="700">2</text>
+    <text x="58" y="38" fill="#f8fafc" font-size="18.5" font-weight="700">Anisotropic Strip + Nematic Arch</text>
+    <text x="58" y="59" fill="#94a3b8" font-size="13.5">5-Sub-Box Strip · Headless Tensor Q · Frank K₁/K₃ · Cap Δθ_max</text>
+
+    <!-- Sub-card A: 5-Sub-Box Anisotropic Strip -->
+    <g transform="translate(26, 86)">
+      <rect width="504" height="190" rx="10" fill="#09101d" stroke="#1e293b"/>
+      <text x="16" y="26" fill="#34d399" font-size="13.5" font-weight="700">A. 5-Sub-Box Oriented Strip (r_∥ = 0.62, r_⊥ = 0.20)</text>
+
+      <!-- Diagonal grid showing 5 aligned sub-boxes along u -->
+      <g transform="translate(24, 42)">
+        <!-- Faint 5x3 grid -->
+        <g stroke="#1e293b" stroke-width="1" fill="#0d172a">
+          <rect x="0" y="0" width="44" height="42"/><rect x="44" y="0" width="44" height="42"/><rect x="88" y="0" width="44" height="42"/><rect x="132" y="0" width="44" height="42"/><rect x="176" y="0" width="44" height="42"/>
+          <rect x="0" y="42" width="44" height="42"/><rect x="44" y="42" width="44" height="42"/><rect x="88" y="42" width="44" height="42"/><rect x="132" y="42" width="44" height="42"/><rect x="176" y="42" width="44" height="42"/>
+          <rect x="0" y="84" width="44" height="42"/><rect x="44" y="84" width="44" height="42"/><rect x="88" y="84" width="44" height="42"/><rect x="132" y="84" width="44" height="42"/><rect x="176" y="84" width="44" height="42"/>
+        </g>
+        <!-- Rotated strip capsule & 5 exact sub-boxes -->
+        <g transform="translate(110, 64) rotate(-22)">
+          <rect x="-66" y="-12" width="132" height="24" rx="12" fill="rgba(251,191,36,0.22)" stroke="#fbbf24" stroke-width="1.8"/>
+          <rect x="-52" y="-9" width="18" height="18" rx="2" fill="rgba(52,211,153,0.45)" stroke="#34d399" stroke-width="1.5"/>
+          <rect x="-30" y="-9" width="18" height="18" rx="2" fill="rgba(52,211,153,0.55)" stroke="#34d399" stroke-width="1.5"/>
+          <rect x="-9"  y="-9" width="18" height="18" rx="2" fill="rgba(251,191,36,0.85)" stroke="#fff7ed" stroke-width="1.6"/>
+          <rect x="12"  y="-9" width="18" height="18" rx="2" fill="rgba(52,211,153,0.55)" stroke="#34d399" stroke-width="1.5"/>
+          <rect x="34"  y="-9" width="18" height="18" rx="2" fill="rgba(52,211,153,0.45)" stroke="#34d399" stroke-width="1.5"/>
+          <line x1="-2" y1="0" x2="82" y2="0" stroke="#fbbf24" stroke-width="2.4" marker-end="url(#arrGold)"/>
+          <text x="86" y="4" fill="#fbbf24" font-size="13" font-weight="700">û</text>
+          <!-- Dimension braces -->
+          <text x="0" y="-19" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">2 r_∥ = 1.24 (bridged)</text>
+          <text x="0" y="29" text-anchor="middle" fill="#22d3ee" font-size="11.5" font-weight="700">2 r_⊥ = 0.40 (razor thin)</text>
+        </g>
+      </g>
+
+      <text x="272" y="72" fill="#e2e8f0" font-size="13.5" font-weight="600">Decoupled lengths:</text>
+      <text x="272" y="94" fill="#cbd5e1" font-size="13">• Analytical 1D overlap per</text>
+      <text x="272" y="112" fill="#cbd5e1" font-size="13">  sub-box → exact ΣM at</text>
+      <text x="272" y="130" fill="#cbd5e1" font-size="13">  any heading angle θ.</text>
+      <text x="272" y="154" fill="#6ee7b7" font-size="13" font-weight="600">• Zero sideways Eulerian</text>
+      <text x="272" y="172" fill="#6ee7b7" font-size="13" font-weight="600">  blur — no Hold needed!</text>
+    </g>
+
+    <!-- Sub-card B: Nematic Flexing Arcs + Frank K1/K3 + Curvature Cap -->
+    <g transform="translate(26, 294)">
+      <rect width="504" height="190" rx="10" fill="#09101d" stroke="#1e293b"/>
+      <text x="16" y="26" fill="#22d3ee" font-size="13.5" font-weight="700">B. Headless Nematic Q + Frank K₁/K₃ + Curvature Cap</text>
+
+      <!-- Curved arch of nested flexing arcs (drumhead aligned stones!) -->
+      <g transform="translate(28, 44)">
+        <!-- Curved arch backbone -->
+        <path d="M 16,112 Q 95,12 204,76" fill="none" stroke="rgba(34,211,238,0.28)" stroke-width="26" stroke-linecap="round"/>
+        <path d="M 16,112 Q 95,12 204,76" fill="none" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="5,4"/>
+
+        <!-- Nested drumhead flexing arcs along the arch -->
+        <g stroke="#fbbf24" stroke-width="2.6" fill="none" stroke-linecap="round" filter="url(#glowGold)">
+          <path d="M 24,84 Q 37,99 48,118"/>
+          <path d="M 48,62 Q 61,76 70,95"/>
+          <path d="M 76,46 Q 87,60 94,81"/>
+          <path d="M 108,38 Q 116,54 118,75"/>
+          <path d="M 140,40 Q 143,56 139,77"/>
+          <path d="M 170,50 Q 168,66 160,86"/>
+          <path d="M 196,65 Q 190,81 180,99"/>
+        </g>
+
+        <!-- Radius floor R_min callout -->
+        <line x1="115" y1="118" x2="115" y2="62" stroke="#f472b6" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrRose)"/>
+        <circle cx="115" cy="118" r="3.5" fill="#f472b6"/>
+        <text x="115" y="136" text-anchor="middle" fill="#f472b6" font-size="11.5" font-weight="700">R_min ≈ v₀Δt / Δθ_max</text>
+      </g>
+
+      <text x="268" y="68" fill="#e2e8f0" font-size="13.5" font-weight="600">Why the arch won't crumble:</text>
+      <text x="268" y="90" fill="#cbd5e1" font-size="12.8">• <tspan fill="#34d399" font-weight="700">K₁ = 0.75 (Splay):</tspan> locks lanes</text>
+      <text x="268" y="107" fill="#cbd5e1" font-size="12.8">  sideways across û (mortar).</text>
+      <text x="268" y="128" fill="#cbd5e1" font-size="12.8">• <tspan fill="#22d3ee" font-weight="700">K₃ = 0.14 (Bend):</tspan> lets the</text>
+      <text x="268" y="145" fill="#cbd5e1" font-size="12.8">  ribbon flex around curves.</text>
+      <text x="268" y="166" fill="#cbd5e1" font-size="12.8">• <tspan fill="#f472b6" font-weight="700">Δθ_max cap:</tspan> arch radius floor.</text>
+    </g>
+
+    <!-- Bottom takeaway -->
+    <rect x="26" y="502" width="504" height="60" rx="10" fill="#0b1f1e" stroke="#065f46" stroke-width="1.2"/>
+    <text x="278" y="527" text-anchor="middle" fill="#a7f3d0" font-size="13.5" font-weight="600">
+      Q = (cos 2θ, sin 2θ) is headless: anti-parallel lanes 1 cell apart
+    </text>
+    <text x="278" y="548" text-anchor="middle" fill="#6ee7b7" font-size="13">
+      keep Order S = 1.00 instead of cancelling velocity to zero.
+    </text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- PANEL 3: EMERGENT 2-RIBBON -> BINARY IN FREEZING AETHER                -->
+  <!-- ====================================================================== -->
+  <g transform="translate(1208, 102)">
+    <rect width="556" height="584" rx="14" fill="url(#cardBg)" stroke="#1e3a5f" stroke-width="1.6"/>
+    <rect x="18" y="18" width="28" height="28" rx="8" fill="#1e1333" stroke="#c084fc" stroke-width="1.4"/>
+    <text x="32" y="37" text-anchor="middle" fill="#c084fc" font-size="15" font-weight="700">3</text>
+    <text x="58" y="38" fill="#f8fafc" font-size="18.5" font-weight="700">Emergent 2-Ribbon → Binary</text>
+    <text x="58" y="59" fill="#94a3b8" font-size="13.5">Zero Spot · Zero Floor · Zero Spin Variable s · 100% Immortal</text>
+
+    <!-- Stage t=0: Two straight offset ribbons in empty rho=1 medium -->
+    <g transform="translate(26, 86)">
+      <rect width="504" height="122" rx="10" fill="#09101d" stroke="#1e293b"/>
+      <text x="16" y="23" fill="#94a3b8" font-size="12.5" font-weight="700">t = 0  ·  Uniform empty medium (ρ = 1.00000 everywhere)</text>
+
+      <!-- Left straight ribbon moving right -->
+      <rect x="74" y="48" width="74" height="17" rx="7" fill="#fbbf24" filter="url(#glowGold)"/>
+      <line x1="154" y1="56.5" x2="212" y2="56.5" stroke="#fbbf24" stroke-width="2.6" marker-end="url(#arrGold)"/>
+      <text x="111" y="42" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="600">straight ribbon 1</text>
+
+      <!-- Right straight ribbon moving left -->
+      <rect x="356" y="76" width="74" height="17" rx="7" fill="#fbbf24" filter="url(#glowGold)"/>
+      <line x1="350" y1="84.5" x2="292" y2="84.5" stroke="#fbbf24" stroke-width="2.6" marker-end="url(#arrGold)"/>
+      <text x="393" y="110" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="600">straight ribbon 2</text>
+
+      <!-- Offset bracket -->
+      <line x1="252" y1="56.5" x2="252" y2="84.5" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="3,2"/>
+      <text x="262" y="75" fill="#c084fc" font-size="12" font-weight="700">Δy = 4</text>
+    </g>
+
+    <!-- Down arrow between stages -->
+    <line x1="92" y1="212" x2="92" y2="240" stroke="#22d3ee" stroke-width="2.4" marker-end="url(#arrCyan)"/>
+    <text x="108" y="231" fill="#22d3ee" font-size="12" font-weight="600">a₁ → C → ρ &gt; 1 (bow wall) + recoil −βF → ρ &lt; 1 (eye)</text>
+
+    <!-- Stage t >> 0: Self-Locked Twin Purple-Eyed Binary -->
+    <g transform="translate(26, 246)">
+      <rect width="504" height="238" rx="10" fill="#09101d" stroke="#1e293b"/>
+      <text x="16" y="24" fill="#22d3ee" font-size="12.5" font-weight="700">t = 3,940+  ·  Immortal Twin-Eye Binary (mean(ρ) = 1.00000)</text>
+
+      <!-- Left Vortex -->
+      <g transform="translate(174, 126)">
+        <circle r="76" fill="url(#cyanShell)" filter="url(#glowCyan)"/>
+        <circle r="54" fill="none" stroke="#22d3ee" stroke-width="1.6" stroke-opacity="0.65"/>
+        <circle r="31" fill="url(#purpleEye)"/>
+        <!-- Orbiting golden ribbon on left rim -->
+        <path d="M -35,-17 A 38,38 0 0,0 -35,19" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" filter="url(#glowGold)"/>
+        <path d="M -35,-17 A 38,38 0 0,0 -35,19" fill="none" stroke="#fffbeb" stroke-width="4" stroke-linecap="round"/>
+        <!-- Centripetal inward -k_lat grad_perp rho arrow (angled cleanly above label) -->
+        <line x1="-29" y1="-15" x2="-15" y2="-8" stroke="#f472b6" stroke-width="2.2" marker-end="url(#arrRose)"/>
+        <text x="2" y="6" text-anchor="middle" fill="#f5d0fe" font-size="11.5" font-weight="700">ρ &lt; 1</text>
+      </g>
+
+      <!-- Right Vortex -->
+      <g transform="translate(330, 126)">
+        <circle r="76" fill="url(#cyanShell)" filter="url(#glowCyan)"/>
+        <circle r="54" fill="none" stroke="#22d3ee" stroke-width="1.6" stroke-opacity="0.65"/>
+        <circle r="31" fill="url(#purpleEye)"/>
+        <!-- Orbiting golden ribbon on right rim (180 deg opposite!) -->
+        <path d="M 35,17 A 38,38 0 0,0 35,-19" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" filter="url(#glowGold)"/>
+        <path d="M 35,17 A 38,38 0 0,0 35,-19" fill="none" stroke="#fffbeb" stroke-width="4" stroke-linecap="round"/>
+        <line x1="29" y1="15" x2="15" y2="8" stroke="#f472b6" stroke-width="2.2" marker-end="url(#arrRose)"/>
+        <text x="-2" y="6" text-anchor="middle" fill="#f5d0fe" font-size="11.5" font-weight="700">ρ &lt; 1</text>
+      </g>
+
+      <!-- Annotations -->
+      <text x="80" y="72" text-anchor="middle" fill="#67e8f9" font-size="11.5" font-weight="700">Frozen shell</text>
+      <text x="80" y="87" text-anchor="middle" fill="#22d3ee" font-size="11">ρ &gt; 1.5</text>
+
+      <text x="252" y="218" text-anchor="middle" fill="#f472b6" font-size="12" font-weight="600">
+        Outward ∇ρ from purple eye → inward −k_lat ∇_⊥ρ centripetal lock
+      </text>
+    </g>
+
+    <!-- Bottom takeaway -->
+    <rect x="26" y="502" width="504" height="60" rx="10" fill="#151026" stroke="#6b21a8" stroke-width="1.2"/>
+    <text x="278" y="527" text-anchor="middle" fill="#e9d5ff" font-size="13.5" font-weight="600">
+      Spin emerges strictly from geometry (Δy offset) + freezing recoil —
+    </text>
+    <text x="278" y="548" text-anchor="middle" fill="#d8b4fe" font-size="13">
+      straight single ribbon flies 0.00°; drag-injected ribbons lock into clusters!
+    </text>
+  </g>
+</svg>
