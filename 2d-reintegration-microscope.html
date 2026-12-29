@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D Reintegration Microscope — Isotropic Box vs Anisotropic + Nematic Alignment</title>
+<style>
+  :root {
+    --bg: #070a10;
+    --panel: #0d131f;
+    --border: #1d2a40;
+    --text: #e2e8f0;
+    --muted: #8fa3bf;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --purple: #c084fc;
+    --pink: #f472b6;
+    --green: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    display: flex;
+  }
+  #sidebar {
+    width: 348px;
+    min-width: 348px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8.5px;
+    overflow-y: auto;
+  }
+  h1 {
+    font-size: 14.8px;
+    font-weight: 700;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .badge {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    white-space: nowrap;
+  }
+  .sub {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .eq-box {
+    background: #080c14;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9.6px;
+    color: #93c5fd;
+    line-height: 1.45;
+  }
+  .section-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+  .btn-row { display: flex; gap: 5px; }
+  button {
+    background: #131c2c;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5.5px 6.5px;
+    font-size: 10.6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  button:hover { border-color: rgba(56, 189, 248, 0.55); background: #1a2740; }
+  button.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(56, 189, 248, 0.90);
+    color: #e0f2fe;
+  }
+  button.mode-gold.active {
+    background: rgba(251, 191, 36, 0.20);
+    border-color: rgba(251, 191, 36, 0.90);
+    color: #fef3c7;
+  }
+  button.mode-green.active {
+    background: rgba(52, 211, 153, 0.18);
+    border-color: rgba(52, 211, 153, 0.85);
+    color: #d1fae5;
+  }
+  button.btn-primary {
+    flex: 1;
+    background: rgba(14, 165, 233, 0.22);
+    border-color: rgba(56, 189, 248, 0.65);
+    color: #e0f2fe;
+  }
+  .sliders { display: flex; flex-direction: column; gap: 5.5px; }
+  .slider-row { display: flex; flex-direction: column; gap: 1.5px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 10.6px; color: #cbd5e1; }
+  .slider-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #f8fafc; font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; height: 13px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 10.2px; color: var(--muted); margin-top: 3px; }
+  .swatch { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  #stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #050810;
+    overflow: hidden;
+  }
+  #cv {
+    width: min(88vh, calc(100vw - 384px));
+    height: min(88vh, calc(100vw - 384px));
+    max-width: 768px;
+    max-height: 768px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 42px rgba(0,0,0,0.65);
+    cursor: crosshair;
+  }
+  #hud {
+    position: absolute;
+    top: 10px; left: 12px; right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+    pointer-events: none;
+  }
+  .hud-pill {
+    background: rgba(8, 12, 24, 0.90);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #cbd5e1;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .hud-pill b { color: #f8fafc; }
+  #hint {
+    position: absolute;
+    bottom: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(8, 12, 24, 0.86);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 10px;
+    color: var(--muted);
+    pointer-events: none;
+    max-width: calc(100% - 20px);
+    text-align: center;
+  }
+  #hint kbd {
+    background: rgba(148,163,184,0.16);
+    color: #e2e8f0;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-family: ui-monospace, monospace;
+    font-size: 9.8px;
+  }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div>
+    <h1>Reintegration Microscope <span class="badge">48&times;48 CELLS</span></h1>
+    <p class="sub">Direct cell-by-cell lab for <b>Reintegration Tracking</b>. Inspect individual grid cells, sub-cell reintegration boxes, and test <b>Anisotropic Boxes (r<sub>&parallel;</sub> &times; r<sub>&perp;</sub>)</b> + <b>Nematic Q-Alignment &amp; Curvature Cap</b> — zero positional glue, zero <code>Hold</code>.</p>
+  </div>
+
+  <div class="eq-box">
+    <b>Per Cell i:</b> (M<sub>i</sub>, X<sub>i</sub>, V<sub>i</sub>, <b>Q<sub>i</sub> = (cos 2&theta;, sin 2&theta;)</b>)<br>
+    <b>Reintegrate:</b> exact overlap of 5 sub-boxes along <b>&ucirc;</b> (exact &Sigma;M)<br>
+    &bull; <b>Standard Box:</b> r<sub>&parallel;</sub> = r<sub>&perp;</sub> = r (isotropic square)<br>
+    &bull; <b>Anisotropic:</b> r<sub>&parallel;</sub> &gt; 0.5 along flow, r<sub>&perp;</sub> &lt; 0.25 across<br>
+    &bull; <b>Nematic Q:</b> aligns directions &amp; caps turn (0 positional pull!)
+  </div>
+
+  <div>
+    <div class="section-title">1. Reintegration Method (Compare Live)</div>
+    <div class="grid3" id="modeRow">
+      <button data-mode="vanilla">Standard Box<br><span style="font-weight:400;opacity:0.75;font-size:9.3px">Square r&times;r</span></button>
+      <button data-mode="aniso" class="mode-gold">Anisotropic<br><span style="font-weight:400;opacity:0.75;font-size:9.3px">Strip r<sub>&parallel;</sub>&times;r<sub>&perp;</sub></span></button>
+      <button data-mode="nematic" class="mode-green active">+ Nematic Q<br><span style="font-weight:400;opacity:0.75;font-size:9.3px">Strip + Align</span></button>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-title">2. Diagnostic Test Scenarios</div>
+    <div class="grid2" id="presetGrid">
+      <button data-preset="glide" class="active">1. Free Glide<br><span style="font-weight:400;opacity:0.72;font-size:9.2px">Smear vs collapse</span></button>
+      <button data-preset="bump">2. Head-On Bump<br><span style="font-weight:400;opacity:0.72;font-size:9.2px">Bow-wave split test</span></button>
+      <button data-preset="glance">3. Glancing Bump<br><span style="font-weight:400;opacity:0.72;font-size:9.2px">One-sided deflection</span></button>
+      <button data-preset="floor">4. Flat Floor (-35&deg;)<br><span style="font-weight:400;opacity:0.72;font-size:9.2px">Bounce vs curvature</span></button>
+      <button data-preset="antipar">5. Anti-Parallel<br><span style="font-weight:400;opacity:0.72;font-size:9.2px">Nematic Q vs polar</span></button>
+      <button data-preset="ring">6. Outer Ring Wall<br><span style="font-weight:400;opacity:0.72;font-size:9.2px">Curved orbit ribbon</span></button>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button id="btnPlay" class="btn-primary">&#9208; Pause</button>
+    <button id="btnStep1">+1 Step</button>
+    <button id="btnStep10">+10</button>
+    <button id="btnReset">Reset</button>
+  </div>
+
+  <div>
+    <div class="section-title">3. Microscope Overlays</div>
+    <div class="grid2">
+      <button id="btnBoxes" class="active">Sub-Cell Boxes: ON (B)</button>
+      <button id="btnArrows" class="active">Headings: ON (V)</button>
+      <button id="btnZoom">Zoom: 1&times; Full (Z)</button>
+      <button id="btnGrid" class="active">Cell Grid: ON (G)</button>
+    </div>
+    <div class="legend">
+      <span class="swatch"><span class="dot" style="background:#fbbf24"></span>Cell Mass M</span>
+      <span class="swatch"><span class="dot" style="background:#38bdf8"></span>Reintegration Box</span>
+      <span class="swatch"><span class="dot" style="background:#22d3ee"></span>Static Repulsive Wall</span>
+      <span class="swatch"><span class="dot" style="background:#c084fc"></span>Low Order S (Splay)</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-title">4. Core Reintegration &amp; Nematic Knobs</div>
+    <div class="sliders">
+      <div class="slider-row">
+        <div class="slider-head"><span>Along-Flow Box r<sub>&parallel;</sub> (Continuity)</span><span class="slider-val" id="valRpar">0.62</span></div>
+        <input type="range" id="slRpar" min="0.12" max="0.90" step="0.02" value="0.62">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Cross-Flow Box r<sub>&perp;</sub> (Thinness)</span><span class="slider-val" id="valRperp">0.20</span></div>
+        <input type="range" id="slRperp" min="0.08" max="0.85" step="0.02" value="0.20">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Sideways Splay K<sub>1</sub> (Across &ucirc;)</span><span class="slider-val" id="valSplay">0.70</span></div>
+        <input type="range" id="slSplay" min="0.00" max="1.20" step="0.05" value="0.70">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Along-Flow Bend K<sub>3</sub> (Curve Stiffness)</span><span class="slider-val" id="valBend">0.12</span></div>
+        <input type="range" id="slBend" min="0.00" max="1.20" step="0.04" value="0.12">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Curvature Cap &Delta;&theta;<sub>max</sub> / step (deg)</span><span class="slider-val" id="valCap">14&deg;</span></div>
+        <input type="range" id="slCap" min="2" max="90" step="1" value="14">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Wall Repulsion k<sub>wall</sub> (&minus;&nabla;&Phi;)</span><span class="slider-val" id="valWall">0.48</span></div>
+        <input type="range" id="slWall" min="0.00" max="1.20" step="0.04" value="0.48">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Mild Crowd Pressure (Anti-Collapse)</span><span class="slider-val" id="valPress">0.08</span></div>
+        <input type="range" id="slPress" min="0.00" max="0.35" step="0.01" value="0.08">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Steps / Frame (Slow = Inspect Cells)</span><span class="slider-val" id="valSpf">1</span></div>
+        <input type="range" id="slSpf" min="1" max="6" step="1" value="1">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="stage">
+  <div id="hud">
+    <div class="hud-pill">
+      <span>t = <b id="hudT">0</b></span>
+      <span>&Sigma;M = <b id="hudMass" style="color:#34d399">0.000</b></span>
+      <span>Cells = <b id="hudCells" style="color:#fbbf24">0</b></span>
+      <span>Max M = <b id="hudMaxM">0.00</b></span>
+    </div>
+    <div class="hud-pill">
+      <span>Width<sub>&perp;</sub> = <b id="hudW" style="color:#38bdf8">0.0</b></span>
+      <span>Len<sub>&parallel;</sub> = <b id="hudL" style="color:#fbbf24">0.0</b></span>
+      <span>Order S = <b id="hudS" style="color:#c084fc">1.000</b></span>
+    </div>
+  </div>
+  <canvas id="cv" width="768" height="768"></canvas>
+  <div id="hint">
+    <b>Left-drag</b>: paint oriented packet ribbon &nbsp;&middot;&nbsp;
+    <kbd>Space</kbd> Pause &nbsp; <kbd>.</kbd> +1 Step &nbsp; <kbd>B</kbd> Boxes &nbsp; <kbd>V</kbd> Arrows &nbsp; <kbd>Z</kbd> 2&times; Zoom &nbsp; <kbd>R</kbd> Reset
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const N = 48, N2 = N * N, DT = 0.45;
+  const wrap = (v) => { v %= N; return v < 0 ? v + N : v; };
+  const wrapI = (i) => ((i % N) + N) % N;
+  const wrapD = (d) => { if (d > N * 0.5) d -= N; if (d < -N * 0.5) d += N; return d; };
+  const idx = (x, y) => wrapI(y) * N + wrapI(x);
+
+  // Per-cell Reintegration Tracking state: mass M, sub-cell CM (X,Y), velocity (Vx,Vy), nematic tensor Q=(Qx,Qy)
+  let M = new Float32Array(N2), M2 = new Float32Array(N2);
+  let X = new Float32Array(N2), Y = new Float32Array(N2);
+  let X2 = new Float32Array(N2), Y2 = new Float32Array(N2);
+  let Vx = new Float32Array(N2), Vy = new Float32Array(N2);
+  let Vx2 = new Float32Array(N2), Vy2 = new Float32Array(N2);
+  let Qx = new Float32Array(N2), Qy = new Float32Array(N2);
+  let Qx2 = new Float32Array(N2), Qy2 = new Float32Array(N2);
+
+  // Static repulsive test obstacle field Phi(x, y) (replaces full compaction PDE during microscope tests!)
+  let Phi = new Float32Array(N2);
+  let gPhiX = new Float32Array(N2), gPhiY = new Float32Array(N2);
+
+  const P = {
+    mode: 'nematic',     // 'vanilla' | 'aniso' | 'nematic'
+    preset: 'glide',     // 'glide' | 'bump' | 'glance' | 'floor' | 'antipar' | 'ring'
+    rPar: 0.62,          // along-flow box half-length
+    rPerp: 0.20,         // across-flow box half-width
+    kSplay: 0.70,        // sideways splay stiffness K1 (aligns parallel lanes across u)
+    kBend: 0.12,         // along-flow bend stiffness K3 (controls curve stiffness/flexibility along u)
+    maxTurnDeg: 14,      // limited curvature space: max heading turn per step (deg)
+    kWall: 0.48,         // static repulsive obstacle strength (-kWall grad Phi)
+    kPress: 0.08,        // mild anti-collapse crowding repulsion (SPH-style, only when M > 1.0)
+    v0: 0.72,            // packet cruise speed (cells / unit time -> v0*DT ≈ 0.32 cells/step)
+    spf: 1,
+    running: true,
+    showBoxes: true,
+    showArrows: true,
+    showGrid: true,
+    zoom2x: false,
+    camX: 13,
+    camY: 13
+  };
+
+  let simT = 0, initMass = 0;
+
+  function applyModeDefaults(mode) {
+    P.mode = mode;
+    if (mode === 'vanilla') {
+      P.rPar = 0.56;
+      P.rPerp = 0.56;
+      P.kSplay = 0.00;
+      P.kBend = 0.00;
+      P.maxTurnDeg = 90;
+    } else if (mode === 'aniso') {
+      P.rPar = 0.62;
+      P.rPerp = 0.20;
+      P.kSplay = 0.00;
+      P.kBend = 0.00;
+      P.maxTurnDeg = 90;
+    } else {
+      P.rPar = 0.62;
+      P.rPerp = 0.20;
+      P.kSplay = 0.70;
+      P.kBend = 0.12;
+      P.maxTurnDeg = 14;
+    }
+    syncUI();
+    document.querySelectorAll('#modeRow button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  }
+
+  function clearAll() {
+    M.fill(0); X.fill(0); Y.fill(0); Vx.fill(0); Vy.fill(0); Qx.fill(0); Qy.fill(0);
+    Phi.fill(0); gPhiX.fill(0); gPhiY.fill(0);
+    simT = 0;
+  }
+
+  function computePhiGrad() {
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const i = y * N + x;
+        // Isotropic 8-neighbor gradient
+        gPhiX[i] = 0.35 * (Phi[idx(x + 1, y)] - Phi[idx(x - 1, y)])
+                 + 0.075 * ((Phi[idx(x + 1, y + 1)] - Phi[idx(x - 1, y + 1)]) + (Phi[idx(x + 1, y - 1)] - Phi[idx(x - 1, y - 1)]));
+        gPhiY[i] = 0.35 * (Phi[idx(x, y + 1)] - Phi[idx(x, y - 1)])
+                 + 0.075 * ((Phi[idx(x + 1, y + 1)] - Phi[idx(x + 1, y - 1)]) + (Phi[idx(x - 1, y + 1)] - Phi[idx(x - 1, y - 1)]));
+      }
+    }
+  }
+
+  function addGaussianBump(bx, by, amp, sig) {
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const dx = wrapD(x + 0.5 - bx), dy = wrapD(y + 0.5 - by);
+        Phi[y * N + x] += amp * Math.exp(-(dx * dx + dy * dy) / (2 * sig * sig));
+      }
+    }
+  }
+
+  function addFlatFloor(y0, amp, sig) {
+    for (let y = 0; y < N; y++) {
+      const dy = wrapD(y + 0.5 - y0);
+      const val = amp * Math.exp(-(dy * dy) / (2 * sig * sig));
+      for (let x = 0; x < N; x++) Phi[y * N + x] += val;
+    }
+  }
+
+  function addOuterRingWall(cx, cy, R0, amp, sig) {
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const r = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+        const dr = Math.max(0, r - R0);
+        Phi[y * N + x] += amp * (1.0 - Math.exp(-(dr * dr) / (2 * sig * sig)));
+      }
+    }
+  }
+
+  function seedRibbon(x0, y0, len, width, angDeg, speed) {
+    const rad = angDeg * Math.PI / 180;
+    const ux = Math.cos(rad), uy = Math.sin(rad);
+    const nx = -uy, ny = ux;
+    const qx = ux * ux - uy * uy, qy = 2 * ux * uy;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const px = x + 0.5, py = y + 0.5;
+        const dx = wrapD(px - x0), dy = wrapD(py - y0);
+        const s = dx * ux + dy * uy;
+        const t = dx * nx + dy * ny;
+        if (Math.abs(s) <= len * 0.5 && Math.abs(t) <= width * 0.5) {
+          const i = y * N + x;
+          M[i] = 1.0;
+          X[i] = px; Y[i] = py;
+          Vx[i] = speed * ux; Vy[i] = speed * uy;
+          Qx[i] = qx; Qy[i] = qy;
+        }
+      }
+    }
+  }
+
+  function seedCurvedRibbon(cx, cy, R, startDeg, spanDeg, width, speed) {
+    const a0 = startDeg * Math.PI / 180, aSpan = spanDeg * Math.PI / 180;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const px = x + 0.5, py = y + 0.5;
+        const dx = px - cx, dy = py - cy;
+        const r = Math.hypot(dx, dy);
+        if (Math.abs(r - R) > width * 0.5) continue;
+        let a = Math.atan2(dy, dx) - a0;
+        while (a < -Math.PI) a += Math.PI * 2;
+        while (a > Math.PI) a -= Math.PI * 2;
+        if (a < 0 || a > aSpan) continue;
+        const ang = Math.atan2(dy, dx);
+        const ux = -Math.sin(ang), uy = Math.cos(ang);
+        const i = y * N + x;
+        M[i] = 1.0; X[i] = px; Y[i] = py;
+        Vx[i] = speed * ux; Vy[i] = speed * uy;
+        Qx[i] = ux * ux - uy * uy; Qy[i] = 2 * ux * uy;
+      }
+    }
+  }
+
+  function seedPreset(name) {
+    P.preset = name;
+    clearAll();
+    if (name === 'glide') {
+      // Diagonal 22-deg glide so we immediately test off-axis isotropy & sideways smear!
+      seedRibbon(12, 16, 12, 2.2, 22, P.v0);
+    } else if (name === 'bump') {
+      // Classic bow-wave splitting stress test: 3-cell-wide ribbon aimed dead-center into a repulsive bump!
+      addGaussianBump(27, 24, 1.35, 2.8);
+      seedRibbon(11, 24, 13, 3.0, 0, P.v0);
+    } else if (name === 'glance') {
+      // One-sided glancing bump (analogous to curving off a one-sided outer cyan wall!)
+      addGaussianBump(25, 28.0, 1.45, 3.2);
+      seedRibbon(11, 22.5, 13, 2.6, 0, P.v0);
+    } else if (name === 'floor') {
+      // Flat horizontal repulsive floor hit at -35 deg (screen +35 deg)
+      addFlatFloor(35.5, 1.60, 2.4);
+      seedRibbon(13, 18, 11, 2.4, 35, P.v0);
+    } else if (name === 'antipar') {
+      // Two opposite-heading ribbons grazing 1 cell apart -> tests nematic Q (headless) vs polar cancellation!
+      seedRibbon(14, 22.5, 13, 2.0, 0, P.v0);
+      seedRibbon(34, 25.5, 13, 2.0, 180, P.v0);
+    } else if (name === 'ring') {
+      // Smooth curved outer ring wall (R=15), ribbon launched along an open 95-deg arc inside it!
+      addOuterRingWall(24, 24, 13.0, 1.60, 2.8);
+      seedCurvedRibbon(24, 24, 11.2, -135, 95, 2.2, P.v0);
+    }
+    computePhiGrad();
+    initMass = totalMass();
+    document.querySelectorAll('#presetGrid button').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+  }
+
+  function totalMass() {
+    let s = 0;
+    for (let i = 0; i < N2; i++) s += M[i];
+    return s;
+  }
+
+  // Exact analytical overlap between axis-aligned square box [px-r, px+r] and cell [cx, cx+1] (centered at cx+0.5)
+  function boxOverlap1D(p, cCenter, r) {
+    const lo = Math.max(cCenter - 0.5, p - r);
+    const hi = Math.min(cCenter + 0.5, p + r);
+    const len = hi - lo;
+    if (len <= 0) return null;
+    return [0.5 * (lo + hi), len / (2.0 * r)];
+  }
+
+  function sampleGradPhi(px, py) {
+    const x0 = Math.floor(px - 0.5), y0 = Math.floor(py - 0.5);
+    const fx = (px - 0.5) - x0, fy = (py - 0.5) - y0;
+    const i00 = idx(x0, y0), i10 = idx(x0 + 1, y0), i01 = idx(x0, y0 + 1), i11 = idx(x0 + 1, y0 + 1);
+    const gx = (gPhiX[i00] * (1 - fx) + gPhiX[i10] * fx) * (1 - fy) + (gPhiX[i01] * (1 - fx) + gPhiX[i11] * fx) * fy;
+    const gy = (gPhiY[i00] * (1 - fx) + gPhiY[i10] * fx) * (1 - fy) + (gPhiY[i01] * (1 - fx) + gPhiY[i11] * fx) * fy;
+    return [gx, gy];
+  }
+
+  // 5 symmetric sub-box offsets along heading axis (exact sum = 1.000000, reduces to 1 square when rPar <= rPerp!)
+  const SUB_OFF = [-1.0, -0.5, 0.0, 0.5, 1.0];
+
+  function stepSim() {
+    simT++;
+
+    // PASS 1: Forces + Nematic Q Alignment + Limited Curvature Cap (updates Vx, Vy, Qx, Qy in place into *2)
+    const maxTurnRad = P.maxTurnDeg * Math.PI / 180;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const i = y * N + x;
+        const mi = M[i];
+        if (mi < 1e-6) { Vx2[i] = 0; Vy2[i] = 0; Qx2[i] = 0; Qy2[i] = 0; continue; }
+
+        let vx = Vx[i], vy = Vy[i];
+        let sp0 = Math.hypot(vx, vy);
+        let ux = sp0 > 1e-6 ? vx / sp0 : 1.0;
+        let uy = sp0 > 1e-6 ? vy / sp0 : 0.0;
+
+        // 1a. External static repulsive obstacle gradient (-kWall * grad Phi)
+        let fx = 0, fy = 0;
+        if (P.kWall > 1e-5) {
+          const [gx, gy] = sampleGradPhi(X[i], Y[i]);
+          fx -= P.kWall * gx;
+          fy -= P.kWall * gy;
+        }
+
+        // 1b. Mild SPH-style anti-collapse pressure (ONLY pushes apart when local cell mass M > 1.05; zero attraction!)
+        if (P.kPress > 1e-5) {
+          const pi = Math.max(0, mi - 1.05);
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              const j = idx(x + dx, y + dy);
+              const mj = M[j];
+              if (mj < 1e-5) continue;
+              const rx = wrapD(X[j] - X[i]), ry = wrapD(Y[j] - Y[i]);
+              const d = Math.hypot(rx, ry);
+              if (d < 1e-4 || d > 1.6) continue;
+              const pj = Math.max(0, mj - 1.05);
+              const pSum = pi + pj;
+              if (pSum <= 0) continue;
+              const w = 1.0 - d / 1.6;
+              const mag = P.kPress * pSum * w / d;
+              fx -= mag * rx;
+              fy -= mag * ry;
+            }
+          }
+        }
+
+        // Apply forces -> candidate velocity
+        let nvx = vx + fx * DT;
+        let nvy = vy + fy * DT;
+        let nsp = Math.hypot(nvx, nvy);
+        let nux = nsp > 1e-6 ? nvx / nsp : ux;
+        let nuy = nsp > 1e-6 ? nvy / nsp : uy;
+
+        // 1c. Anisotropic Frank Nematic Q-tensor alignment: Sideways Splay K1 (across u) vs Along-Flow Bend K3 (along u)
+        if (P.kSplay > 1e-5 || P.kBend > 1e-5) {
+          const px0 = -uy, py0 = ux; // unit perpendicular to cell heading u
+          let sumQx = 0, sumQy = 0, sumW = 0;
+          for (let dy = -2; dy <= 2; dy++) {
+            for (let dx = -2; dx <= 2; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              const r2 = dx * dx + dy * dy;
+              if (r2 > 5) continue;
+              const j = idx(x + dx, y + dy);
+              const mj = M[j];
+              if (mj < 1e-5) continue;
+              const dPar = dx * ux + dy * uy;
+              const dPerp = dx * px0 + dy * py0;
+              const wSplay = P.kSplay * Math.exp(-(dPar * dPar) / 0.35 - (dPerp * dPerp) / 3.2);
+              const wBend  = P.kBend  * Math.exp(-(dPar * dPar) / 3.2  - (dPerp * dPerp) / 0.35);
+              const w = mj * (wSplay + wBend);
+              if (w < 1e-6) continue;
+              sumQx += Qx[j] * w;
+              sumQy += Qy[j] * w;
+              sumW += w;
+            }
+          }
+          if (sumW > 1e-6) {
+            const mqx = sumQx / sumW, mqy = sumQy / sumW;
+            const order = Math.hypot(mqx, mqy);
+            if (order > 1e-4) {
+              // Extract headless nematic director n = (cos phi, sin phi), flipped into same half-plane as u!
+              const phi = 0.5 * Math.atan2(mqy, mqx);
+              let nx = Math.cos(phi), ny = Math.sin(phi);
+              if (nx * nux + ny * nuy < 0) { nx = -nx; ny = -ny; }
+              // Coupling scales naturally with directional neighbor weight sumW relative to cell mass mi
+              const alpha = Math.min(0.85, (sumW / (mi + sumW)) * order);
+              const bx = (1 - alpha) * nux + alpha * nx;
+              const by = (1 - alpha) * nuy + alpha * ny;
+              const bl = Math.hypot(bx, by);
+              if (bl > 1e-6) { nux = bx / bl; nuy = by / bl; }
+            }
+          }
+        }
+
+        // 1d. Limited Curvature Space: cap max heading turn per step relative to previous heading (ux, uy)
+        if (maxTurnRad < Math.PI * 0.49) {
+          const cross = ux * nuy - uy * nux;
+          const dot = Math.max(-1, Math.min(1, ux * nux + uy * nuy));
+          const dAng = Math.atan2(cross, dot);
+          if (Math.abs(dAng) > maxTurnRad) {
+            const c = Math.cos(Math.sign(dAng) * maxTurnRad);
+            const s = Math.sin(Math.sign(dAng) * maxTurnRad);
+            nux = ux * c - uy * s;
+            nuy = ux * s + uy * c;
+          }
+        }
+
+        // Keep speed gently anchored near v0 (clamped strictly to <= 1.15 for exact R=2 neighborhood coverage)
+        const targetSp = Math.min(1.15, nsp + 0.35 * (P.v0 - nsp));
+        Vx2[i] = nux * targetSp;
+        Vy2[i] = nuy * targetSp;
+        Qx2[i] = nux * nux - nuy * nuy;
+        Qy2[i] = 2.0 * nux * nuy;
+      }
+    }
+    let tp;
+    tp = Vx; Vx = Vx2; Vx2 = tp;
+    tp = Vy; Vy = Vy2; Vy2 = tp;
+    tp = Qx; Qx = Qx2; Qx2 = tp;
+    tp = Qy; Qy = Qy2; Qy2 = tp;
+
+    // PASS 2: EXACT Mass-Conserving Reintegration Tracking (Scatter form over exact sub-boxes -> zero mass loss!)
+    M2.fill(0); X2.fill(0); Y2.fill(0); Vx2.fill(0); Vy2.fill(0); Qx2.fill(0); Qy2.fill(0);
+
+    const rPerp = P.rPerp;
+    const rPar = Math.max(P.rPar, rPerp); // never narrower along flow than across
+    const lAxis = rPar - rPerp;
+    const useStrip = lAxis > 1e-4;
+    const nSub = useStrip ? 5 : 1;
+    const invSub = 1.0 / nSub;
+
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const i = y * N + x;
+        const mi = M[i];
+        if (mi < 1e-7) continue;
+
+        const vx = Vx[i], vy = Vy[i];
+        const sp = Math.hypot(vx, vy);
+        const ux = sp > 1e-6 ? vx / sp : 1.0;
+        const uy = sp > 1e-6 ? vy / sp : 0.0;
+        const qx = Qx[i], qy = Qy[i];
+
+        // Advected sub-cell center
+        const px0 = X[i] + vx * DT;
+        const py0 = Y[i] + vy * DT;
+        const mSub = mi * invSub;
+
+        for (let s = 0; s < nSub; s++) {
+          const off = useStrip ? SUB_OFF[s] * lAxis : 0.0;
+          const sx = px0 + ux * off;
+          const sy = py0 + uy * off;
+          const cxMin = Math.floor(sx - rPerp);
+          const cxMax = Math.floor(sx + rPerp);
+          const cyMin = Math.floor(sy - rPerp);
+          const cyMax = Math.floor(sy + rPerp);
+
+          for (let cy = cyMin; cy <= cyMax; cy++) {
+            const ovY = boxOverlap1D(sy, cy + 0.5, rPerp);
+            if (!ovY) continue;
+            const wy = wrapI(cy);
+            const row = wy * N;
+            for (let cx = cxMin; cx <= cxMax; cx++) {
+              const ovX = boxOverlap1D(sx, cx + 0.5, rPerp);
+              if (!ovX) continue;
+              const wx = wrapI(cx);
+              const j = row + wx;
+              const mOv = mSub * ovX[1] * ovY[1];
+              // Store sub-cell CM relative to destination cell center (wx+0.5, wy+0.5) so wrapping NEVER breaks CM!
+              const relX = ovX[0] - (cx + 0.5);
+              const relY = ovY[0] - (cy + 0.5);
+              M2[j] += mOv;
+              X2[j] += relX * mOv;
+              Y2[j] += relY * mOv;
+              Vx2[j] += vx * mOv;
+              Vy2[j] += vy * mOv;
+              Qx2[j] += qx * mOv;
+              Qy2[j] += qy * mOv;
+            }
+          }
+        }
+      }
+    }
+
+    // Normalize per cell (recover world-space sub-cell CM, velocity, and extra-reintegrated Q!)
+    for (let y = 0; y < N; y++) {
+      const row = y * N;
+      for (let x = 0; x < N; x++) {
+        const i = row + x;
+        const m = M2[i];
+        if (m > 1e-7) {
+          const inv = 1.0 / m;
+          X2[i] = x + 0.5 + X2[i] * inv;
+          Y2[i] = y + 0.5 + Y2[i] * inv;
+          Vx2[i] *= inv;
+          Vy2[i] *= inv;
+          Qx2[i] *= inv;
+          Qy2[i] *= inv;
+        } else {
+          M2[i] = 0; X2[i] = x + 0.5; Y2[i] = y + 0.5;
+          Vx2[i] = 0; Vy2[i] = 0; Qx2[i] = 0; Qy2[i] = 0;
+        }
+      }
+    }
+
+    tp = M; M = M2; M2 = tp;
+    tp = X; X = X2; X2 = tp;
+    tp = Y; Y = Y2; Y2 = tp;
+    tp = Vx; Vx = Vx2; Vx2 = tp;
+    tp = Vy; Vy = Vy2; Vy2 = tp;
+    tp = Qx; Qx = Qx2; Qx2 = tp;
+    tp = Qy; Qy = Qy2; Qy2 = tp;
+  }
+
+  function measureDiagnostics() {
+    let sumM = 0, active = 0, maxM = 0;
+    let sx = 0, cx = 0, sy = 0, cy = 0;
+    let sumQx = 0, sumQy = 0, mvx = 0, mvy = 0;
+    const TP = Math.PI * 2;
+    for (let i = 0; i < N2; i++) {
+      const m = M[i];
+      if (m < 1e-5) continue;
+      sumM += m;
+      if (m > 0.05) active++;
+      if (m > maxM) maxM = m;
+      sx += Math.sin(X[i] * TP / N) * m; cx += Math.cos(X[i] * TP / N) * m;
+      sy += Math.sin(Y[i] * TP / N) * m; cy += Math.cos(Y[i] * TP / N) * m;
+      sumQx += Qx[i] * m; sumQy += Qy[i] * m;
+      mvx += Vx[i] * m; mvy += Vy[i] * m;
+    }
+    if (sumM < 1e-6) return { sumM: 0, active: 0, maxM: 0, wPerp: 0, lPar: 0, orderS: 0 };
+    let mx = Math.atan2(sx, cx) * N / TP; if (mx < 0) mx += N;
+    let my = Math.atan2(sy, cy) * N / TP; if (my < 0) my += N;
+    const orderS = Math.hypot(sumQx, sumQy) / sumM;
+    const phi = 0.5 * Math.atan2(sumQy, sumQx);
+    const ux = Math.cos(phi), uy = Math.sin(phi);
+    const nx = -uy, ny = ux;
+    let varPar = 0, varPerp = 0;
+    for (let i = 0; i < N2; i++) {
+      const m = M[i];
+      if (m < 1e-5) continue;
+      const dx = wrapD(X[i] - mx), dy = wrapD(Y[i] - my);
+      const dp = dx * ux + dy * uy, dt = dx * nx + dy * ny;
+      varPar += dp * dp * m;
+      varPerp += dt * dt * m;
+    }
+    // Convert variance to full-width equivalent of uniform slab: W = sqrt(12 * var)
+    const lPar = Math.sqrt(12.0 * varPar / sumM);
+    const wPerp = Math.sqrt(12.0 * varPerp / sumM);
+    return { sumM, active, maxM, wPerp, lPar, orderS, mx, my };
+  }
+
+  // Rendering (Microscope View: actual grid cells, sub-cell reintegration boxes, heading arrows!)
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+
+  function render() {
+    const W = cv.width, H = cv.height;
+    ctx.fillStyle = '#060a12';
+    ctx.fillRect(0, 0, W, H);
+
+    const diag = measureDiagnostics();
+
+    // Viewport transform: 1x full 48x48 OR 2x fixed-to-grid microscope zoom (Arrow keys pan)
+    let viewX0 = 0, viewY0 = 0, viewSpan = N;
+    if (P.zoom2x) {
+      viewSpan = 22;
+      viewX0 = Math.max(0, Math.min(N - viewSpan, P.camX));
+      viewY0 = Math.max(0, Math.min(N - viewSpan, P.camY));
+    }
+    const sc = W / viewSpan;
+    const toSx = (gx) => (gx - viewX0) * sc;
+    const toSy = (gy) => (gy - viewY0) * sc;
+
+    const xMin = Math.max(0, Math.floor(viewX0) - 1);
+    const xMax = Math.min(N - 1, Math.ceil(viewX0 + viewSpan) + 1);
+    const yMin = Math.max(0, Math.floor(viewY0) - 1);
+    const yMax = Math.min(N - 1, Math.ceil(viewY0 + viewSpan) + 1);
+
+    // 1. Render static repulsive obstacle field Phi (cyan translucent wall) + cell mass fill
+    for (let y = yMin; y <= yMax; y++) {
+      const sy = toSy(y);
+      for (let x = xMin; x <= xMax; x++) {
+        const i = y * N + x;
+        const sx = toSx(x);
+        const ph = Phi[i];
+        if (ph > 0.02) {
+          const a = Math.min(0.68, ph * 0.42);
+          ctx.fillStyle = `rgba(34, 211, 238, ${a.toFixed(3)})`;
+          ctx.fillRect(sx, sy, sc + 0.5, sc + 0.5);
+        }
+        const m = M[i];
+        if (m > 0.015) {
+          const ord = Math.min(1, Math.hypot(Qx[i], Qy[i]));
+          const a = Math.min(0.88, 0.14 + m * 0.48);
+          // Gold when nematic order S is high (~1), blends purple where splayed/mixed (S < 0.85)
+          const rC = Math.round(192 + 63 * ord);
+          const gC = Math.round(92 + 115 * ord);
+          const bC = Math.round(240 - 205 * ord);
+          ctx.fillStyle = `rgba(${rC}, ${gC}, ${bC}, ${a.toFixed(3)})`;
+          ctx.fillRect(sx + 0.6, sy + 0.6, sc - 1.2, sc - 1.2);
+        }
+      }
+    }
+
+    // 2. Crisp cell grid lines (just like Michael Moroz's blog diagrams!)
+    if (P.showGrid) {
+      ctx.strokeStyle = P.zoom2x ? 'rgba(148,163,184,0.20)' : 'rgba(148,163,184,0.10)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = xMin; x <= xMax + 1; x++) {
+        const px = toSx(x);
+        ctx.moveTo(px, 0); ctx.lineTo(px, H);
+      }
+      for (let y = yMin; y <= yMax + 1; y++) {
+        const py = toSy(y);
+        ctx.moveTo(0, py); ctx.lineTo(W, py);
+      }
+      ctx.stroke();
+    }
+
+    // 3. Draw sub-cell reintegration boxes (square in Vanilla Moroz, oriented strip in Aniso/Nematic!) + arrows
+    const rPerp = P.rPerp;
+    const rPar = Math.max(P.rPar, rPerp);
+    for (let y = yMin; y <= yMax; y++) {
+      for (let x = xMin; x <= xMax; x++) {
+        const i = y * N + x;
+        const m = M[i];
+        if (m < 0.04) continue;
+        const px = toSx(X[i]), py = toSy(Y[i]);
+        const vx = Vx[i], vy = Vy[i];
+        const sp = Math.hypot(vx, vy);
+        const ang = sp > 1e-5 ? Math.atan2(vy, vx) : 0;
+
+        if (P.showBoxes) {
+          ctx.save();
+          ctx.translate(px, py);
+          if (rPar - rPerp > 1e-4) ctx.rotate(ang);
+          ctx.strokeStyle = `rgba(56, 189, 248, ${Math.min(0.88, 0.25 + m * 0.45).toFixed(2)})`;
+          ctx.lineWidth = P.zoom2x ? 1.5 : 1.0;
+          ctx.strokeRect(-rPar * sc, -rPerp * sc, 2 * rPar * sc, 2 * rPerp * sc);
+          ctx.restore();
+        }
+
+        // Sub-cell center-of-mass dot
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(1.5, Math.min(4.2, (0.11 + 0.06 * Math.min(2, m)) * sc)), 0, Math.PI * 2);
+        ctx.fill();
+
+        if (P.showArrows && sp > 0.05) {
+          const alen = Math.min(0.95, sp * 0.85) * sc;
+          const ax = px + (vx / sp) * alen, ay = py + (vy / sp) * alen;
+          ctx.strokeStyle = 'rgba(255,255,255,0.86)';
+          ctx.lineWidth = P.zoom2x ? 1.6 : 1.1;
+          ctx.beginPath();
+          ctx.moveTo(px, py); ctx.lineTo(ax, ay);
+          ctx.stroke();
+        }
+      }
+    }
+
+    if (drag) {
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(drag.x0, drag.y0); ctx.lineTo(drag.x1, drag.y1); ctx.stroke();
+    }
+
+    document.getElementById('hudT').textContent = simT;
+    document.getElementById('hudMass').textContent = diag.sumM.toFixed(3);
+    document.getElementById('hudCells').textContent = diag.active;
+    document.getElementById('hudMaxM').textContent = diag.maxM.toFixed(2);
+    document.getElementById('hudW').textContent = diag.wPerp.toFixed(1);
+    document.getElementById('hudL').textContent = diag.lPar.toFixed(1);
+    document.getElementById('hudS').textContent = diag.orderS.toFixed(3);
+  }
+
+  // Interactive left-drag to paint a new oriented ribbon
+  let drag = null;
+  cv.addEventListener('mousedown', e => {
+    const r = cv.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (cv.width / r.width);
+    const y = (e.clientY - r.top) * (cv.height / r.height);
+    drag = { x0: x, y0: y, x1: x, y1: y };
+  });
+  window.addEventListener('mousemove', e => {
+    if (!drag) return;
+    const r = cv.getBoundingClientRect();
+    drag.x1 = (e.clientX - r.left) * (cv.width / r.width);
+    drag.y1 = (e.clientY - r.top) * (cv.height / r.height);
+  });
+  window.addEventListener('mouseup', () => {
+    if (!drag) return;
+    const dx = drag.x1 - drag.x0, dy = drag.y1 - drag.y0;
+    if (Math.hypot(dx, dy) > 8) {
+      const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+      const viewSpan = P.zoom2x ? 22 : N;
+      const vx0 = P.zoom2x ? Math.max(0, Math.min(N - viewSpan, P.camX)) : 0;
+      const vy0 = P.zoom2x ? Math.max(0, Math.min(N - viewSpan, P.camY)) : 0;
+      const gx = vx0 + drag.x0 * viewSpan / cv.width, gy = vy0 + drag.y0 * viewSpan / cv.height;
+      seedRibbon(gx, gy, 10, 2.2, ang, P.v0);
+      initMass = totalMass();
+    }
+    drag = null;
+  });
+
+  function syncUI() {
+    const set = (id, vid, val, fmt) => { document.getElementById(id).value = val; document.getElementById(vid).textContent = fmt(val); };
+    set('slRpar', 'valRpar', P.rPar, v => v.toFixed(2));
+    set('slRperp', 'valRperp', P.rPerp, v => v.toFixed(2));
+    set('slSplay', 'valSplay', P.kSplay, v => v.toFixed(2));
+    set('slBend', 'valBend', P.kBend, v => v.toFixed(2));
+    set('slCap', 'valCap', P.maxTurnDeg, v => (v | 0) + '\u00B0');
+    set('slWall', 'valWall', P.kWall, v => v.toFixed(2));
+    set('slPress', 'valPress', P.kPress, v => v.toFixed(2));
+    set('slSpf', 'valSpf', P.spf, v => v | 0);
+  }
+  const bindSl = (id, vid, key, fmt) => {
+    document.getElementById(id).addEventListener('input', e => {
+      P[key] = parseFloat(e.target.value);
+      document.getElementById(vid).textContent = fmt(P[key]);
+    });
+  };
+  bindSl('slRpar', 'valRpar', 'rPar', v => v.toFixed(2));
+  bindSl('slRperp', 'valRperp', 'rPerp', v => v.toFixed(2));
+  bindSl('slSplay', 'valSplay', 'kSplay', v => v.toFixed(2));
+  bindSl('slBend', 'valBend', 'kBend', v => v.toFixed(2));
+  bindSl('slCap', 'valCap', 'maxTurnDeg', v => (v | 0) + '\u00B0');
+  bindSl('slWall', 'valWall', 'kWall', v => v.toFixed(2));
+  bindSl('slPress', 'valPress', 'kPress', v => v.toFixed(2));
+  bindSl('slSpf', 'valSpf', 'spf', v => v | 0);
+
+  document.querySelectorAll('#modeRow button').forEach(b => b.addEventListener('click', () => {
+    applyModeDefaults(b.dataset.mode);
+    seedPreset(P.preset);
+    render();
+  }));
+  document.querySelectorAll('#presetGrid button').forEach(b => b.addEventListener('click', () => {
+    seedPreset(b.dataset.preset);
+    render();
+  }));
+
+  const btnPlay = document.getElementById('btnPlay');
+  btnPlay.addEventListener('click', () => { P.running = !P.running; btnPlay.innerHTML = P.running ? '&#9208; Pause' : '&#9654; Play'; });
+  document.getElementById('btnStep1').addEventListener('click', () => { P.running = false; btnPlay.innerHTML = '&#9654; Play'; stepSim(); render(); });
+  document.getElementById('btnStep10').addEventListener('click', () => { P.running = false; btnPlay.innerHTML = '&#9654; Play'; for (let k = 0; k < 10; k++) stepSim(); render(); });
+  document.getElementById('btnReset').addEventListener('click', () => { seedPreset(P.preset); render(); });
+  document.getElementById('btnBoxes').addEventListener('click', e => { P.showBoxes = !P.showBoxes; e.target.textContent = P.showBoxes ? 'Sub-Cell Boxes: ON (B)' : 'Sub-Cell Boxes: OFF (B)'; e.target.classList.toggle('active', P.showBoxes); render(); });
+  document.getElementById('btnArrows').addEventListener('click', e => { P.showArrows = !P.showArrows; e.target.textContent = P.showArrows ? 'Headings: ON (V)' : 'Headings: OFF (V)'; e.target.classList.toggle('active', P.showArrows); render(); });
+  document.getElementById('btnZoom').addEventListener('click', e => {
+    P.zoom2x = !P.zoom2x;
+    if (P.zoom2x) {
+      const diag = measureDiagnostics();
+      const cx = diag.sumM > 0 ? diag.mx : N * 0.5;
+      const cy = diag.sumM > 0 ? diag.my : N * 0.5;
+      P.camX = Math.max(0, Math.min(N - 22, Math.round(cx - 11)));
+      P.camY = Math.max(0, Math.min(N - 22, Math.round(cy - 11)));
+    }
+    e.target.textContent = P.zoom2x ? 'Zoom: 2\u00D7 Grid (Z)' : 'Zoom: 1\u00D7 Full (Z)';
+    e.target.classList.toggle('active', P.zoom2x);
+    render();
+  });
+  document.getElementById('btnGrid').addEventListener('click', e => { P.showGrid = !P.showGrid; e.target.textContent = P.showGrid ? 'Cell Grid: ON (G)' : 'Cell Grid: OFF (G)'; e.target.classList.toggle('active', P.showGrid); render(); });
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); btnPlay.click(); }
+    else if (e.key === '.') document.getElementById('btnStep1').click();
+    else if (e.key === 'r' || e.key === 'R') { seedPreset(P.preset); render(); }
+    else if (e.key === 'b' || e.key === 'B') document.getElementById('btnBoxes').click();
+    else if (e.key === 'v' || e.key === 'V') document.getElementById('btnArrows').click();
+    else if (e.key === 'z' || e.key === 'Z') document.getElementById('btnZoom').click();
+    else if (e.key === 'g' || e.key === 'G') document.getElementById('btnGrid').click();
+    else if (P.zoom2x && e.key === 'ArrowLeft')  { P.camX = Math.max(0, P.camX - 2); render(); }
+    else if (P.zoom2x && e.key === 'ArrowRight') { P.camX = Math.min(N - 22, P.camX + 2); render(); }
+    else if (P.zoom2x && e.key === 'ArrowUp')    { P.camY = Math.max(0, P.camY - 2); render(); }
+    else if (P.zoom2x && e.key === 'ArrowDown')  { P.camY = Math.min(N - 22, P.camY + 2); render(); }
+  });
+
+  const urlP = new URLSearchParams(window.location.search);
+  applyModeDefaults(urlP.get('mode') || 'nematic');
+  seedPreset(urlP.get('preset') || 'glide');
+  render();
+
+  function loop() {
+    if (P.running) {
+      for (let k = 0; k < P.spf; k++) stepSim();
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

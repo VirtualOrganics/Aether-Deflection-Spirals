@@ -254,6 +254,8 @@
       <button data-preset="annihil">Counter &middot; Annihilate</button>
       <button data-preset="g1">G1 &middot; Convex + Walls</button>
       <button data-preset="sparks" style="grid-column:span 2;text-align:center;border-color:rgba(251,191,36,0.45);color:#fde68a;">&#10024; L1 &middot; Spreading Sparks (v<sub>0</sub>=1.15, 3&times;)</button>
+      <button data-preset="snowbin" style="border-color:rgba(244,114,182,0.5);color:#fbcfe8;">Snowplow &middot; 2&rarr;&infin; Binary</button>
+      <button data-preset="snowp3g" style="border-color:rgba(52,211,153,0.45);color:#a7f3d0;">Snowplow &middot; P3g 1-Blob</button>
     </div>
   </div>
 
@@ -282,6 +284,10 @@
   <div>
     <div class="section-title">Physics Parameters</div>
     <div class="sliders">
+      <div class="slider-row">
+        <div class="slider-head"><span>Wall Snowplow &alpha;<sub>pre</sub> (frozen &rho;)</span><span class="slider-val" id="valSnow" style="color:#f472b6">0.0</span></div>
+        <input type="range" id="slSnow" min="0.0" max="16.0" step="0.5" value="0.0">
+      </div>
       <div class="slider-row">
         <div class="slider-head"><span>Newton-3 Recoil &beta;</span><span class="slider-val" id="valRec">0.45</span></div>
         <input type="range" id="slRec" min="0.00" max="0.80" step="0.05" value="0.45">
@@ -328,6 +334,7 @@
   <div class="toggles">
     <button id="btnWorkReg" class="active">C-Work Reg: ON</button>
     <button id="btnSrcMode">Src: 2-Stage a&#8322;</button>
+    <button id="btnShiftC" class="active" style="grid-column:span 2;">Snowplow Shift C: ON</button>
   </div>
 </div>
 
@@ -369,6 +376,8 @@
   let rho = new Float32Array(N2), rho2 = new Float32Array(N2);
   let Jx = new Float32Array(N2), Jy = new Float32Array(N2);
   let fx = new Float32Array(N2), fy = new Float32Array(N2);
+  let vmX = new Float32Array(N2), vmY = new Float32Array(N2);
+  let vmX2 = new Float32Array(N2), vmY2 = new Float32Array(N2);
 
   // srcMode: 0 = 2-Stage L2 (a1->a2), 1 = 1-Stage Fluidized L1 (a1 only), 2 = Isotropic Sound Wave sigma (0 directed precursors!), 3 = Pure Local Ram (-div p)
   const srcLabels = ['Src: 2-Stage a\u2082', 'Src: 1-Stage L1', 'Src: Sound Wave \u03C3', 'Src: Pure Ram'];
@@ -382,6 +391,7 @@
     chiPack: 0.85, diffRho: 0.35, rhoCap: 1.60, recoil: 0.45,
     kRho: 5.5, dRhoF: 0.55, cWork: 1.10,
     holdGain: 1.85, mThresh: 0.15, freezeKill: 0.38,
+    wallShift: 0.0, shiftC: 1,
     stepsPerFrame: 2
   };
 
@@ -393,15 +403,17 @@
   let drag = null;
 
   const PRESETS = {
-    p3g:     { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
-    p3f:     { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
-    l1:      { srcMode:1, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.00, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.40, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
-    sparks:  { srcMode:1, workReg:1, v0:1.15, vA:5.2, cWave:2.2, kComp:1.00, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:3 },
-    wave:    { srcMode:2, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:3.00, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.40, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
-    corot:   { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.00, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
-    fusion:  { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
-    annihil: { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.00, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, stepsPerFrame:2 },
-    g1:      { srcMode:0, workReg:0, v0:0.75, vA:4.2, cWave:2.2, kComp:1.60, tauC:14.0, chiPack:1.20, diffRho:0.60, rhoCap:2.40, recoil:0.00, kRho:10.0, dRhoF:0.25, cWork:1.10, holdGain:1.35, mThresh:0.16, freezeKill:0.30, stepsPerFrame:2 }
+    p3g:     { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, wallShift:0.0,  shiftC:1, stepsPerFrame:2 },
+    p3f:     { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, wallShift:0.0,  shiftC:1, stepsPerFrame:2 },
+    l1:      { srcMode:1, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.00, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.40, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, wallShift:0.0,  shiftC:1, stepsPerFrame:2 },
+    sparks:  { srcMode:1, workReg:1, v0:1.15, vA:5.2, cWave:2.2, kComp:1.00, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, wallShift:0.0,  shiftC:1, stepsPerFrame:3 },
+    wave:    { srcMode:2, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:3.00, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.40, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, wallShift:0.0,  shiftC:1, stepsPerFrame:2 },
+    corot:   { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.00, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, wallShift:0.0,  shiftC:1, stepsPerFrame:2 },
+    fusion:  { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, wallShift:0.0,  shiftC:1, stepsPerFrame:2 },
+    annihil: { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.00, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, wallShift:0.0,  shiftC:1, stepsPerFrame:2 },
+    g1:      { srcMode:0, workReg:0, v0:0.75, vA:4.2, cWave:2.2, kComp:1.60, tauC:14.0, chiPack:1.20, diffRho:0.60, rhoCap:2.40, recoil:0.00, kRho:10.0, dRhoF:0.25, cWork:1.10, holdGain:1.35, mThresh:0.16, freezeKill:0.30, wallShift:0.0,  shiftC:1, stepsPerFrame:2 },
+    snowbin: { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, wallShift:14.0, shiftC:1, stepsPerFrame:3 },
+    snowp3g: { srcMode:0, workReg:1, v0:0.85, vA:5.2, cWave:2.2, kComp:1.15, tauC:9.5,  chiPack:0.85, diffRho:0.35, rhoCap:1.60, recoil:0.45, kRho:5.5,  dRhoF:0.55, cWork:1.10, holdGain:1.85, mThresh:0.15, freezeKill:0.38, wallShift:8.0,  shiftC:1, stepsPerFrame:2 }
   };
 
   // Cache settled single-wheel templates for instant pair stamping (keyed by recoil)
@@ -410,6 +422,7 @@
   function clearFields() {
     px.fill(0); py.fill(0); a1x.fill(0); a1y.fill(0); a2x.fill(0); a2y.fill(0);
     sig.fill(0); sdot.fill(0); C.fill(0); fx.fill(0); fy.fill(0);
+    vmX.fill(0); vmY.fill(0);
     rho.fill(1.0); simT = 0;
   }
 
@@ -509,11 +522,15 @@
   function seedCurrentPreset() {
     const name = P.preset;
     clearFields();
-    if (name === 'p3g' || name === 'l1' || name === 'sparks' || name === 'wave') {
+    if (name === 'p3g' || name === 'l1' || name === 'sparks' || name === 'wave' || name === 'snowp3g') {
       injectPush(64, 56, 0, 1, 1.45, 2.6, -0.14);
       injectCompSpot(60, 64, 1.05, 3.0);
     } else if (name === 'p3f' || name === 'g1') {
       injectPush(64, 48, 0, 1, 1.50, 2.6, 0.0);
+    } else if (name === 'snowbin') {
+      // Two 100% straight, zero-curve, zero-spot pushes aimed past each other (8 px offset) in empty rho=1 space!
+      injectPush(50, 60,  1, 0, 1.50, 2.6, 0.0);
+      injectPush(78, 68, -1, 0, 1.50, 2.6, 0.0);
     } else if (name === 'corot') {
       stampPair(currentTplKey(), 24, false);
     } else if (name === 'fusion') {
@@ -619,8 +636,9 @@
       }
     }
 
-    // 2. Compaction trigger C
+    // 2. Compaction trigger C + Frozen-Gated Snowplow Wall Shift velocity vm (ZERO spin!)
     const invTauC = 1.0 / P.tauC;
+    const shiftOn = P.wallShift > 1e-6;
     for (let y = 0; y < N; y++) {
       const y0 = y << 7, ym = ((y - 1) & 127) << 7, yp = ((y + 1) & 127) << 7;
       for (let x = 0; x < N; x++) {
@@ -645,11 +663,55 @@
                    + (1/6)*(C[ym|xm] + C[ym|xp] + C[yp|xm] + C[yp|xp]) - (10/3)*C[i];
         const cn = C[i] + (drive - C[i] * invTauC + 0.08 * lapC) * DT;
         C2[i] = cn > 0 ? cn : 0;
+
+        if (shiftOn) {
+          const lapVx = (2/3)*(vmX[y0|xm] + vmX[y0|xp] + vmX[ym|x] + vmX[yp|x])
+                      + (1/6)*(vmX[ym|xm] + vmX[ym|xp] + vmX[yp|xm] + vmX[yp|xp]) - (10/3)*vmX[i];
+          const lapVy = (2/3)*(vmY[y0|xm] + vmY[y0|xp] + vmY[ym|x] + vmY[yp|x])
+                      + (1/6)*(vmY[ym|xm] + vmY[ym|xp] + vmY[yp|xm] + vmY[yp|xp]) - (10/3)*vmY[i];
+          const tS = Math.max(0.0, Math.min(1.0, (rho[i] - 1.14) / 0.18));
+          const solidW = tS * tS * (3.0 - 2.0 * tS); // Frozen-phase gate [1.14, 1.32]
+          const srcX = (P.srcMode <= 1) ? a1x[i] : px[i];
+          const srcY = (P.srcMode <= 1) ? a1y[i] : py[i];
+          let vx = vmX[i] + (P.wallShift * srcX * solidW - 0.25 * vmX[i] + 0.50 * lapVx) * DT;
+          let vy = vmY[i] + (P.wallShift * srcY * solidW - 0.25 * vmY[i] + 0.50 * lapVy) * DT;
+          const vmM = Math.hypot(vx, vy);
+          if (vmM > 2.2) { vx *= 2.2 / vmM; vy *= 2.2 / vmM; }
+          vmX2[i] = vx; vmY2[i] = vy;
+        } else {
+          vmX2[i] = 0.0; vmY2[i] = 0.0;
+        }
       }
     }
     tp = C; C = C2; C2 = tp;
+    tp = vmX; vmX = vmX2; vmX2 = tp;
+    tp = vmY; vmY = vmY2; vmY2 = tp;
 
-    // 3. Exact positivity-preserving upwind finite-volume mass conservation for rho (+ Newton-3 recoil & close-packing cap!)
+    if (shiftOn && P.shiftC) {
+      for (let sub = 0; sub < 2; sub++) {
+        const dtF = 0.5 * DT;
+        for (let y = 0; y < N; y++) {
+          const y0 = y << 7, yp = ((y + 1) & 127) << 7;
+          for (let x = 0; x < N; x++) {
+            const i = y0 | x, ix = y0 | ((x + 1) & 127), iy = yp | x;
+            const vx = 0.5 * (vmX[i] + vmX[ix]), vy = 0.5 * (vmY[i] + vmY[iy]);
+            Jx[i] = vx >= 0 ? vx * C[i] : vx * C[ix];
+            Jy[i] = vy >= 0 ? vy * C[i] : vy * C[iy];
+          }
+        }
+        for (let y = 0; y < N; y++) {
+          const y0 = y << 7, ym = ((y - 1) & 127) << 7;
+          for (let x = 0; x < N; x++) {
+            const i = y0 | x, imx = y0 | ((x - 1) & 127), imy = ym | x;
+            const nv = C[i] - dtF * ((Jx[i] - Jx[imx]) + (Jy[i] - Jy[imy]));
+            C2[i] = nv > 0 ? nv : 0;
+          }
+        }
+        tp = C; C = C2; C2 = tp;
+      }
+    }
+
+    // 3. Exact positivity-preserving upwind finite-volume mass conservation for rho (+ Newton-3 recoil & snowplow vm!)
     const subR = 8, dtR = DT / subR;
     const chi = P.chiPack, diffR = P.diffRho, invCap = 1.0 / P.rhoCap, rec = P.recoil;
     for (let sub = 0; sub < subR; sub++) {
@@ -659,8 +721,8 @@
           const i = y0 | x, ix = y0 | ((x + 1) & 127), iy = yp | x;
           const r0 = rho[i], rx = rho[ix], ry = rho[iy];
           const dCx = C[ix] - C[i], dCy = C[iy] - C[i];
-          const vx = chi * dCx / (1.0 + 0.5 * Math.abs(dCx)) + rec * 0.5 * (fx[i] + fx[ix]);
-          const vy = chi * dCy / (1.0 + 0.5 * Math.abs(dCy)) + rec * 0.5 * (fy[i] + fy[iy]);
+          const vx = chi * dCx / (1.0 + 0.5 * Math.abs(dCx)) + rec * 0.5 * (fx[i] + fx[ix]) + (shiftOn ? 0.5 * (vmX[i] + vmX[ix]) : 0.0);
+          const vy = chi * dCy / (1.0 + 0.5 * Math.abs(dCy)) + rec * 0.5 * (fy[i] + fy[iy]) + (shiftOn ? 0.5 * (vmY[i] + vmY[iy]) : 0.0);
           const rUx = vx >= 0 ? r0 : rx, rUy = vy >= 0 ? r0 : ry;
           const capX = vx >= 0 ? Math.max(0, 1.0 - rx * invCap) : Math.max(0, 1.0 - r0 * invCap);
           const capY = vy >= 0 ? Math.max(0, 1.0 - ry * invCap) : Math.max(0, 1.0 - r0 * invCap);
@@ -858,6 +920,17 @@
             ctx.strokeStyle = 'rgba(224, 242, 254, 0.8)';
             ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + ux * len, cy + uy * len); ctx.stroke();
           } else {
+            if (P.wallShift > 1e-6) {
+              const svx = vmX[k], svy = vmY[k], svm = Math.hypot(svx, svy);
+              if (svm > 0.14) {
+                const slen = Math.min(cellPx * stride * 0.44, svm * cellPx * stride * 0.35);
+                ctx.strokeStyle = 'rgba(244, 114, 182, 0.72)';
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + (svx / svm) * slen, cy - (svy / svm) * slen);
+                ctx.stroke();
+              }
+            }
             const vx = px[k], vy = py[k], m = Math.hypot(vx, vy);
             if (m < 0.08) continue;
             const len = Math.min(cellPx * stride * 0.46, Math.sqrt(m) * cellPx * stride * 0.48);
@@ -944,6 +1017,7 @@
   });
 
   const sliders = [
+    ['slSnow', 'valSnow', 'wallShift', 1],
     ['slRec', 'valRec', 'recoil',   2],
     ['slCap', 'valCap', 'rhoCap',   2],
     ['slChi', 'valChi', 'chiPack',  2],
@@ -966,6 +1040,9 @@
     const bs = document.getElementById('btnSrcMode');
     bs.textContent = srcLabels[P.srcMode];
     bs.classList.toggle('active', P.srcMode !== 0);
+    const bsc = document.getElementById('btnShiftC');
+    bsc.textContent = P.shiftC ? 'Snowplow Shift C: ON' : 'Snowplow Shift C: OFF';
+    bsc.classList.toggle('active', !!P.shiftC);
   }
   sliders.forEach(([sid, vid, key, dec]) => {
     document.getElementById(sid).addEventListener('input', e => {
@@ -1007,6 +1084,7 @@
     b.classList.toggle('active', showContours);
   });
   document.getElementById('btnWorkReg').addEventListener('click', () => { P.workReg = P.workReg ? 0 : 1; syncUI(); });
+  document.getElementById('btnShiftC').addEventListener('click', () => { P.shiftC = P.shiftC ? 0 : 1; syncUI(); });
   document.getElementById('btnSrcMode').addEventListener('click', () => {
     P.srcMode = (P.srcMode + 1) % 4;
     if (P.srcMode === 0) P.kComp = 1.15;
@@ -1032,7 +1110,8 @@
     requestAnimationFrame(loop);
   }
 
-  loadPreset('p3g');
+  const qp = new URLSearchParams(location.search).get('preset');
+  loadPreset(qp && PRESETS[qp] ? qp : 'p3g');
   requestAnimationFrame(loop);
 })();
 </script>

@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anisotropic &amp; Nematic Reintegration Tracking — Coherent Thin Flow Lanes Without Chemical Hold</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-alt: #f6f8fb;
+    --surface: #ffffff;
+    --border: #dde3ec;
+    --text: #161c26;
+    --muted: #556275;
+    --accent: #0284c7;
+    --accent-soft: rgba(2, 132, 199, 0.10);
+    --code-bg: #f3f6fa;
+    --code-text: #1e293b;
+    --callout-bg: #f0f9ff;
+    --callout-border: #7dd3fc;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+  }
+  body.dark {
+    --bg: #080c14;
+    --bg-alt: #0d1320;
+    --surface: #0f1727;
+    --border: #1e2d45;
+    --text: #e2e8f0;
+    --muted: #8fa3bf;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --code-bg: #0b111d;
+    --code-text: #cbd5e1;
+    --callout-bg: rgba(14, 165, 233, 0.08);
+    --callout-border: rgba(56, 189, 248, 0.36);
+    --warn-bg: rgba(245, 158, 11, 0.08);
+    --warn-border: rgba(251, 191, 36, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16.5px;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Top Nav */
+  nav.site-nav {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap;
+    backdrop-filter: blur(8px);
+  }
+  .brand { font-size: 14px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .brand-pill {
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--callout-border);
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .nav-links { display: flex; align-items: center; gap: 12px; font-size: 13px; flex-wrap: wrap; }
+  .nav-links a { color: var(--muted); font-weight: 500; }
+  .nav-links a:hover { color: var(--accent); text-decoration: none; }
+  .theme-btn {
+    background: var(--bg-alt); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .theme-btn:hover { border-color: var(--accent); }
+
+  /* Editorial Column & Wide Figures */
+  article { padding: 44px 20px 80px; }
+  .col { max-width: 760px; margin: 0 auto; }
+  .wide { max-width: 1120px; margin: 28px auto 32px; }
+
+  header.post-head { margin-bottom: 34px; border-bottom: 1px solid var(--border); padding-bottom: 24px; }
+  .kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 8px; }
+  h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.18; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 14px; }
+  .dek { font-size: 18px; line-height: 1.55; color: var(--muted); margin-bottom: 16px; }
+  .meta { font-size: 13px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+
+  h2 {
+    font-size: 24px; font-weight: 750; letter-spacing: -0.015em;
+    margin: 44px 0 14px; padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  h3 { font-size: 18px; font-weight: 700; margin: 24px 0 10px; }
+  p { margin-bottom: 16px; }
+  ul, ol { margin: 0 0 18px 24px; }
+  li { margin-bottom: 7px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.87em; background: var(--code-bg); color: var(--code-text);
+    padding: 1.5px 5px; border-radius: 4px; border: 1px solid var(--border);
+  }
+  pre {
+    background: var(--code-bg); color: var(--code-text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto; margin: 16px 0 22px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px; line-height: 1.55;
+  }
+  pre code { background: none; border: none; padding: 0; font-size: inherit; }
+
+  .eq-block {
+    background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 18px; margin: 16px 0 22px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13.5px; line-height: 1.75; overflow-x: auto;
+  }
+  .callout {
+    background: var(--callout-bg); border-left: 3.5px solid var(--callout-border);
+    border-radius: 0 8px 8px 0; padding: 13px 16px; margin: 20px 0 24px;
+    font-size: 15px; line-height: 1.62;
+  }
+  .callout.future {
+    background: var(--warn-bg); border-left-color: var(--warn-border);
+  }
+
+  /* Data Table */
+  table.data {
+    width: 100%; border-collapse: collapse; margin: 18px 0 24px;
+    font-size: 14px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  table.data th, table.data td {
+    text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border);
+  }
+  table.data th { background: var(--bg-alt); font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  table.data tr:last-child td { border-bottom: none; }
+
+  /* Embedded Interactive Figure Cards */
+  figure.fig-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+  }
+  body.dark figure.fig-card { box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45); }
+  .fig-bar {
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+  }
+  .fig-title { font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .fig-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .fig-controls button {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4.5px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .fig-controls button:hover { border-color: var(--accent); }
+  .fig-controls button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .fig-controls label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .fig-controls input[type="range"] { width: 96px; accent-color: var(--accent); cursor: pointer; }
+  .fig-controls .val { font-family: ui-monospace, monospace; color: var(--text); min-width: 34px; }
+  .fig-body { display: flex; align-items: center; justify-content: center; padding: 14px; background: var(--bg); gap: 18px; flex-wrap: wrap; }
+  .fig-body canvas { border: 1px solid var(--border); border-radius: 8px; max-width: 100%; height: auto; }
+  .fig-side { width: 250px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--muted); }
+  .stat-box {
+    background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.7;
+  }
+  .stat-box b { color: var(--text); }
+  .fig-iframe { width: 100%; height: 610px; border: none; display: block; background: var(--bg); }
+  figcaption {
+    background: var(--bg-alt); border-top: 1px solid var(--border);
+    padding: 11px 16px; font-size: 13.5px; line-height: 1.55; color: var(--muted);
+  }
+  figcaption b { color: var(--text); }
+
+  footer.post-foot {
+    margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--border);
+    font-size: 13.5px; color: var(--muted);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  @media (max-width: 820px) {
+    .fig-iframe { height: 1160px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="brand">
+    <span>Aether-Deflection-Spirals</span>
+    <span class="brand-pill">Research Note</span>
+  </div>
+  <div class="nav-links">
+    <a href="./2d-reintegration-explainer.html">3-Panel Close-Up</a>
+    <a href="./2d-reintegration-microscope.html">Microscope</a>
+    <a href="./2d-nematic-aether.html">2D Nematic Aether Lab</a>
+    <a href="https://github.com/VirtualOrganics/Aether-Deflection-Spirals" target="_blank" rel="noopener">GitHub Repo</a>
+    <button class="theme-btn" id="btnTheme">Dark Mode</button>
+  </div>
+</nav>
+
+<article>
+  <header class="post-head col">
+    <div class="kicker">Continuum Transport &middot; Grid-Based Particle Reintegration</div>
+    <h1>Anisotropic &amp; Nematic Reintegration Tracking</h1>
+    <p class="dek">How replacing an isotropic square overlap box with a flow-aligned strip, an extra-reintegrated headless nematic tensor <b>Q</b>, separate splay/bend stiffness (<b>K<sub>1</sub>/K<sub>3</sub></b>), and a local curvature cap keeps thin streams cohesive — with exact mass conservation, zero chemical <code>Hold</code>, and zero imposed spin.</p>
+    <div class="meta">
+      <span>By <b>VirtualOrganics (Chimel)</b></span>
+      <span>&middot;</span>
+      <span>Building on cell-reintegration tracking pioneered by <b>Wyatt</b> &amp; documented by <b>Mykhailo Moroz</b></span>
+    </div>
+  </header>
+
+  <!-- SECTION 1 -->
+  <section class="col">
+    <h2>1. Standard Reintegration Tracking &amp; the Radius Trap</h2>
+    <p>
+      Cell-based <b>Reintegration Tracking</b> (originally pioneered by Wyatt and popularized in Mykhailo Moroz&rsquo;s <a href="https://michaelmoroz.github.io/Reintegration-Tracking/" target="_blank" rel="noopener">Reintegration Tracking</a> write-up) bridges the gap between Lagrangian particles and Eulerian grids. Every grid cell <code>i</code> stores a single sub-cell packet: its mass <code>M<sub>i</sub></code>, sub-cell center of mass <code>X<sub>i</sub></code>, and velocity <code>V<sub>i</sub></code>.
+    </p>
+    <p>
+      On every step, each cell advects its packet to <code>X<sub>j</sub> + &Delta;t V<sub>j</sub></code> and expands it into a uniform axis-aligned square box of half-width <code>r</code>. Destination cell <code>i</code> integrates the exact overlap area from its neighbors, preserving total mass and linear momentum to machine precision:
+    </p>
+    <div class="eq-block">
+      M<sub>i</sub><sup>t+1</sup> = &Sigma;<sub>j</sub> m<sub>ij</sub> , &nbsp;&nbsp; m<sub>ij</sub> = M<sub>j</sub> &middot; Area( Cell<sub>i</sub> &cap; Box(X<sub>j</sub> + &Delta;t V<sub>j</sub>, r) ) / (4 r&sup2;)<br>
+      X<sub>i</sub><sup>t+1</sup> = (1 / M<sub>i</sub><sup>t+1</sup>) &Sigma;<sub>j</sub> m<sub>ij</sub> &middot; Center( Cell<sub>i</sub> &cap; Box<sub>j</sub> )<br>
+      V<sub>i</sub><sup>t+1</sup> = (1 / M<sub>i</sub><sup>t+1</sup>) &Sigma;<sub>j</sub> m<sub>ij</sub> &middot; V<sub>j</sub>
+    </div>
+    <p>
+      For bulk fluids (layered with SPH pressure), that single isotropic radius <code>r</code> works wonderfully. For a <b>razor-thin directional stream or ribbon</b>, however, an isotropic square box creates an unavoidable trade-off:
+    </p>
+    <ul>
+      <li><b>Small radius (<code>r &lt; 0.45</code>, particle-like):</b> almost no sideways blur, <i>but</i> whenever two packets land in the same cell they merge permanently — mass collapses into isolated clumps/beads.</li>
+      <li><b>Large radius (<code>r &ge; 0.50</code>, field-like):</b> stays smooth and continuous along the flow, <i>but</i> because the box is an <b>isotropic square</b>, it overlaps sideways across the stream just as aggressively as forward along the stream — smearing a thin ribbon into a diffuse cloud.</li>
+    </ul>
+  </section>
+
+  <!-- INTERACTIVE FIGURE 1 -->
+  <div class="col">
+    <figure class="fig-card" id="fig1Card">
+      <div class="fig-bar">
+        <span class="fig-title">Interactive Figure 1 &middot; The Isotropic Radius Trap (r &times; r Square Box)</span>
+        <div class="fig-controls">
+          <label>Radius r
+            <input type="range" id="f1R" min="0.14" max="0.74" step="0.02" value="0.56">
+            <span class="val" id="f1RVal">0.56</span>
+          </label>
+          <button id="f1Play" class="active">&#9208; Pause</button>
+          <button id="f1Reset">Reset</button>
+        </div>
+      </div>
+      <div class="fig-body">
+        <canvas id="f1Cv" width="400" height="400"></canvas>
+        <div class="fig-side">
+          <div class="stat-box" id="f1Stats">
+            t = <b>0</b><br>
+            &Sigma;M = <b>22.000</b> (exact)<br>
+            Active Cells = <b>22</b><br>
+            Max Cell M = <b>1.00</b><br>
+            Ribbon Width<sub>&perp;</sub> = <b>2.0</b>
+          </div>
+          <p style="margin:0;line-height:1.5;">
+            <b>Try dragging <code>r</code> live:</b><br>
+            &bull; At <b><code>r = 0.56</code></b>, the 2-cell diagonal ribbon smears sideways into a 55+ cell cloud.<br>
+            &bull; Drop to <b><code>r = 0.18</code></b> and sideways smear vanishes, but overlapping cells pile up into discrete dots (<code>Max M &gt; 2</code>).
+          </p>
+        </div>
+      </div>
+      <figcaption>
+        <b>Figure 1:</b> Close-up of standard isotropic square-box reintegration on a 22&deg; diagonal ribbon. Every cell draws its mass-center dot <code>X</code>, velocity arrow, and landing square box <code>r &times; r</code>. Because the footprint is isotropic, you cannot get along-flow continuity without paying for sideways diffusion.
+      </figcaption>
+    </figure>
+  </div>
+
+  <!-- SECTION 2 -->
+  <section class="col">
+    <h2>2. Anisotropic Reintegration: Flow-Aligned Strips (<code>r<sub>&parallel;</sub> &times; r<sub>&perp;</sub></code>)</h2>
+    <p>
+      The simplest way to break the radius trap is to give the reintegration footprint an orientation aligned with the packet&rsquo;s velocity <code>&ucirc; = V / |V|</code>: long enough along the flow (<code>r<sub>&parallel;</sub> &approx; 0.62</code>) to stay continuous front-to-back, and narrow across the flow (<code>r<sub>&perp;</sub> &approx; 0.20</code>) to eliminate sideways Eulerian blur.
+    </p>
+    <p>
+      Computing the overlap of an arbitrary rotated rectangle against axis-aligned square grid cells can get messy — unless we combine two ideas already inside Reintegration Tracking: <b>sub-packet splitting</b> and <b>analytical box overlap</b>. We represent the oriented strip of half-length <code>r<sub>&parallel;</sub></code> and half-width <code>r<sub>&perp;</sub></code> as <code>5</code> equal-mass square sub-boxes of half-width <code>r<sub>&perp;</sub></code> spaced evenly along <code>&plusmn;&ucirc;</code> over <code>L<sub>axis</sub> = max(0, r<sub>&parallel;</sub> &minus; r<sub>&perp;</sub>)</code>:
+    </p>
+<pre><code>// Exact mass-conserving oriented strip reintegration (reduces to Standard Box when rPar == rPerp)
+const float OFF[5] = float[5](-1.0, -0.5, 0.0, 0.5, 1.0);
+float lAxis = max(0.0, rPar - rPerp);
+
+for (int s = 0; s &lt; 5; s++) {
+    vec2 subPos = (P.X + P.V * dt) + u * (OFF[s] * lAxis);
+    vec3 ov = exactBoxOverlap(subPos, cellCenter, rPerp); // exact analytical 1Dx1D overlap
+    float mOv = (P.M * 0.2) * ov.z;                       // sums to 1.000000 at ANY angle!
+    M_next += mOv;
+    X_next += (ov.xy - cellCenter) * mOv;
+    V_next += P.V * mOv;
+    Q_next += P.Q * mOv;                                  // extra-reintegrated nematic tensor
+}</code></pre>
+    <p>
+      Because every sub-box uses exact analytical box overlap, total mass <code>&Sigma;M</code> is conserved to floating-point precision at every angle from <code>0&deg;</code> to <code>360&deg;</code> — with zero diagonal grid bias.
+    </p>
+    <p>
+      <b>What&rsquo;s still missing?</b> Look at the difference between <i>anisotropic</i> and <i>nematic</i> cell geometry: giving each cell an elongated shape stops sideways diffusion, <b>but</b> if neighboring cells aren&rsquo;t orientation-coupled, each strip is still free to tilt independently. The moment an uncoupled anisotropic ribbon hits a curved wall or repulsive density bump, individual strips kink in different directions and splinter apart.
+    </p>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section class="col">
+    <h2>3. Extra-Reintegrating a Nematic Tensor <code>Q</code>, Frank <code>K<sub>1</sub>/K<sub>3</sub></code> &amp; Limited Curvature</h2>
+    <p>
+      Why not just add positional attraction between neighboring cells to glue the stream together? Because positional attraction acts like <b>liquid surface tension</b> — it inevitably reels the two ends of an elongated ribbon inward and collapses it into a round droplet.
+    </p>
+    <p>
+      Instead, we borrow two tools from <b>nematic liquid crystals</b> that couple <i>orientations only</i> (zero positional pull, so a long straight or gently curved ribbon has zero collapsing tension):
+    </p>
+    <ol>
+      <li>
+        <b>Extra-reintegrated headless nematic tensor <code>Q</code>:</b> alongside <code>(M, X, V)</code>, each cell carries the symmetric headless director <code>Q = (cos 2&theta;, sin 2&theta;) = (u<sub>x</sub>&sup2; &minus; u<sub>y</sub>&sup2;, 2 u<sub>x</sub> u<sub>y</sub>)</code>. Because <code>&ucirc; &equiv; &minus;&ucirc;</code> maps to the same <code>Q</code>, two <b>anti-parallel streams passing 1 cell apart</b> align their flow axes without cancelling each other&rsquo;s velocities to zero. The magnitude <code>S = |Q| &isin; [0, 1]</code> directly measures local nematic order.
+      </li>
+      <li>
+        <b>Separate Frank Splay (<code>K<sub>1</sub></code>) vs. Bend (<code>K<sub>3</sub></code>) stiffness:</b> averaging <code>Q</code> isotropically around a cell fights smooth curving along an arc just as hard as sideways splitting — causing a curved ribbon to stiffen and snap into straight sticks! Decomposing each neighbor&rsquo;s offset into the cell&rsquo;s own frame <code>(d<sub>&parallel;</sub>, d<sub>&perp;</sub>)</code> cleanly separates the two:
+        <ul>
+          <li><b>Sideways Splay <code>K<sub>1</sub></code></b> (strong weight across <code>&ucirc;</code>): locks side-by-side lanes parallel so the ribbon moves as one coherent beam.</li>
+          <li><b>Along-Flow Bend <code>K<sub>3</sub></code></b> (gentle weight along <code>&ucirc;</code>): lets the ribbon flex smoothly around curved walls while still smoothing single-cell kinks.</li>
+        </ul>
+      </li>
+      <li>
+        <b>Limited Curvature Space (<code>&Delta;&theta;<sub>max</sub></code>):</b> capping the maximum heading turn per step sets a hard minimum bend radius <code>R<sub>min</sub> &approx; v<sub>0</sub>&Delta;t / &Delta;&theta;<sub>max</sub></code>. Think of it as an <b>arch structure</b>: <code>&Delta;&theta;<sub>max</sub></code> is the <i>arch radius floor</i> preventing a loop from shrinking and collapsing inward, while <code>K<sub>1</sub>/K<sub>3</sub></code> is the <i>mortar</i> aligning neighboring stones along the arch.
+      </li>
+    </ol>
+  </section>
+
+  <!-- INTERACTIVE FIGURE 2: 3-PANEL TRIPTYCH -->
+  <div class="wide">
+    <figure class="fig-card" id="fig2Card">
+      <div class="fig-bar">
+        <span class="fig-title">Interactive Figure 2 &middot; Live 3-Panel Close-Up: Isotropic vs. Anisotropic vs. Nematic</span>
+        <div class="fig-controls">
+          <a href="./2d-reintegration-explainer.html" target="_blank" rel="noopener" style="font-size:12px;font-weight:600;">Open Fullscreen &rarr;</a>
+        </div>
+      </div>
+      <iframe id="fig2Frame" class="fig-iframe" src="./2d-reintegration-explainer.html?embed=1&preset=ring" title="Isotropic vs Anisotropic vs Nematic Reintegration Close-Up"></iframe>
+      <figcaption>
+        <b>Figure 2:</b> Three synchronized close-up simulations sharing the exact same initial condition and mass <code>&Sigma;M</code>. Switch between <b>1. Diagonal Glide</b>, <b>2. Curved Wall (Arch)</b>, <b>3. Floor Bounce</b>, and <b>4. Freezing Aether Spiral</b> (use <code>Pace</code> and <code>Glide Phase</code> to watch each box cross cell borders before reintegrating).
+      </figcaption>
+    </figure>
+  </div>
+
+  <!-- SECTION 4 -->
+  <section class="col">
+    <h2>4. Coupling to a Mass-Conserving Freezing Medium (Zero <code>Hold</code>, Zero Carried Spin)</h2>
+    <p>
+      In our earlier pure Eulerian PDE experiments (<code>3d-minimal.html</code>, <code>2d-compaction-drop.html</code>), a bistable chemical <code>Hold</code> term was required solely to fight grid advection smear. Wiring our <b>Anisotropic + Nematic Reintegration</b> ribbon directly onto our exact mass-conserving freezing Aether grid (<code>mean(&rho;) = 1.00000</code> bit-for-bit) lets us delete <code>Hold</code> and <code>C</code>-kill completely:
+    </p>
+    <div class="eq-block">
+      1. Forward compaction precursor a<sub>1</sub> (from M&middot;V) &rarr; freezing memory C &rarr; dense cyan wall &rho; &gt; 1<br>
+      2. Ribbon deflection: F<sub>med</sub> = &minus;k<sub>lat</sub>&nabla;<sub>&perp;</sub>&rho; &minus; k<sub>push</sub>&middot;frz(&rho;)&nabla;&rho; &nbsp;(purely local, zero spin variable s!)<br>
+      3. Action = Reaction: equal-and-opposite Newton-3 recoil (&minus;M&middot;F<sub>med</sub>) pushed back into &rho;
+    </div>
+
+    <div class="callout">
+      <b>Where does the spin actually come from?</b> There is <b>zero</b> imposed spin variable <code>s</code> and zero preferred handedness anywhere in the model (<code>Verify &middot; Straight 0.0&deg;</code> glides dead straight through its own cyan bow wave). Once an initial geometric asymmetry bends a ribbon slightly (an off-center decaying seed, or two straight ribbons glancing past each other with an impact offset <code>&Delta;y</code>), its forward precursor <code>a<sub>1</sub></code> shoots tangentially <i>outside</i> the bend to freeze a cyan outer shell, while Newton-3 recoil pushes mass radially outward — excavating a deep low-density purple eye (<code>&rho; &lt; 1</code>) inside. Because <code>&nabla;&rho;</code> then points radially outward everywhere around the eye, <code>&minus;k<sub>lat</sub>&nabla;<sub>&perp;</sub>&rho;</code> provides a permanent self-sustained centripetal pull.
+    </div>
+
+    <h3>Ablation: Separating Curvature Cap (<code>&Delta;&theta;<sub>max</sub></code>) from Nematic Alignment (<code>K<sub>1</sub>/K<sub>3</sub></code>)</h3>
+    <p>
+      Testing all four combinations on the live freezing Aether spiral (<code>96&sup2;</code>, <code>t = 500</code>, exact <code>mean(&rho;) = 1.00000</code>) reveals the exact division of labor between limited curvature and neighbor alignment:
+    </p>
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Configuration</th>
+          <th><code>&Delta;&theta;<sub>max</sub></code> Cap</th>
+          <th>Frank <code>K<sub>1</sub> / K<sub>3</sub></code></th>
+          <th>State at <code>t = 500</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Anisotropic only (uncapped)</b></td>
+          <td><code>90&deg;</code> (off)</td>
+          <td><code>0 / 0</code></td>
+          <td>Shrinks tight, spins ~2&times; faster early, then <b>crumbles &amp; disperses</b> (<code>core = 5%</code>, <code>S = 0.49</code>)</td>
+        </tr>
+        <tr>
+          <td><b>Anisotropic + Curvature Cap</b></td>
+          <td><b><code>4.5&deg;</code></b></td>
+          <td><code>0 / 0</code></td>
+          <td><b>Rock-solid <code>10.3&times;10.3</code> circle</b>, <code>core = 86%</code>, <code>S = 1.00</code>, <code>11</code> cells</td>
+        </tr>
+        <tr>
+          <td><b>Nematic + Curvature Cap</b></td>
+          <td><b><code>4.5&deg;</code></b></td>
+          <td><code>0.75 / 0.14</code></td>
+          <td><b>Rock-solid <code>10.1&times;10.3</code> circle</b>, <code>core = 77%</code>, <code>S = 1.00</code>, <code>10</code> cells (+ holds wide multi-lane ribbons together)</td>
+        </tr>
+        <tr>
+          <td><b>Nematic only (uncapped)</b></td>
+          <td><code>90&deg;</code> (off)</td>
+          <td><code>0.75 / 0.14</code></td>
+          <td><b>Survives</b> (<code>core = 46%</code> vs. <code>5%</code> without alignment), fast tight orbit, noisier wobble (<code>S = 0.78</code>)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- INTERACTIVE FIGURE 3: LIVE 96x96 FREEZING AETHER DEMO -->
+  <div class="col">
+    <figure class="fig-card" id="fig3Card">
+      <div class="fig-bar">
+        <span class="fig-title">Interactive Figure 3 &middot; Live Freezing Aether (96&sup2;, mean(&rho;) = 1.00000, Zero Hold)</span>
+        <div class="fig-controls">
+          <button data-f3="wide" class="active">Wide Spiral (4.5&deg;)</button>
+          <button data-f3="pair">2-Ribbon &rarr; Binary (0 Spot)</button>
+          <button data-f3="tight">Tight Spiral (14&deg;)</button>
+          <button data-f3="verify">Verify (0.0&deg;)</button>
+        </div>
+      </div>
+      <div class="fig-bar" style="border-top:none;padding-top:6px;">
+        <div class="fig-controls">
+          <label>Curvature Cap &Delta;&theta;<sub>max</sub>
+            <input type="range" id="f3Cap" min="2.5" max="20" step="0.5" value="4.5">
+            <span class="val" id="f3CapVal">4.5&deg;</span>
+          </label>
+          <label>Ungrouped Fade
+            <input type="range" id="f3Fade" min="0.00" max="0.08" step="0.01" value="0.00">
+            <span class="val" id="f3FadeVal">0.00</span>
+          </label>
+          <button id="f3Play" class="active">&#9208; Pause</button>
+          <button id="f3Reset">Reset</button>
+          <a href="./2d-nematic-aether.html" target="_blank" rel="noopener" style="font-size:12px;font-weight:600;margin-left:4px;">Full Lab &rarr;</a>
+        </div>
+      </div>
+      <div class="fig-body">
+        <canvas id="f3Cv" width="440" height="440"></canvas>
+        <div class="fig-side">
+          <div class="stat-box" id="f3Stats">
+            t = <b>0</b><br>
+            mean(&rho;) = <b style="color:#10b981">1.00000</b><br>
+            &rho; &isin; [<b>1.00</b>, <b>1.00</b>]<br>
+            &Sigma;M = <b>16.0</b><br>
+            Cells = <b>16</b> &middot; S = <b>1.00</b><br>
+            Turn = <b>0&deg;</b>
+          </div>
+          <p style="margin:0;line-height:1.5;">
+            <b>Things to try live:</b><br>
+            &bull; Slide <b><code>&Delta;&theta;<sub>max</sub></code></b> (<code>4&deg; &harr; 14&deg;</code>) to watch the self-built purple eye expand and contract.<br>
+            &bull; Click <b>2-Ribbon &rarr; Binary</b> (two 100% straight ribbons, zero spot) and nudge <b>Ungrouped Fade</b> to <code>0.05</code>: stray splash dissolves while the twin orbiting cores lock cleanly at <code>S = 1.00</code>!
+          </p>
+        </div>
+      </div>
+      <figcaption>
+        <b>Figure 3:</b> Live <code>96&sup2;</code> Nematic Reintegration ribbons coupled to exact pairwise 8-link mass-conserving <code>&rho;</code> (cyan frozen barrier <code>&rho; &gt; 1</code>, purple excavated cavity <code>&rho; &lt; 1</code>, golden ribbon mass <code>M</code>). No chemical <code>Hold</code>, no carried spin <code>s</code>.
+      </figcaption>
+    </figure>
+  </div>
+
+  <!-- SECTION 5: FUTURE TOPIC HOOK -->
+  <section class="col">
+    <h2>5. Next Topic (In Progress): Group Survival, Local Pressure &amp; Dispersion</h2>
+    <div class="callout future">
+      <b>Planned follow-up section &mdash; Continuum Game-of-Life Selection Rules:</b><br>
+      When a strong impact or collision splashes a ribbon open, part of the mass scatters into thin, ungrouped lanes. Rather than treating dispersion as a numerical flaw to patch with artificial glue, it points directly toward a physical survival rule reminiscent of <b>Conway&rsquo;s Game of Life</b>:
+      <ul style="margin:10px 0 6px 20px;">
+        <li><b>Too isolated / too little local pressure (underpopulation):</b> stray, thin, disordered cells cannot freeze fresh Aether ahead of themselves and naturally disperse or dissolve back into the resting background medium (<code>&rho; &rarr; 1</code>).</li>
+        <li><b>Grouped inside a coherent arch or loop (survival band):</b> cells backed by strong neighbor alignment (<code>S &approx; 1</code>) and self-built freezing pressure stay concentrated, keep carving fresh medium, and propagate continuously through space.</li>
+        <li><b>Over-compressed / head-on jam (overpopulation / deflection):</b> excessive compaction freezes a solid barrier ahead, forcing the group either to deflect/branch into a stable orbit or shed excess unbound splash.</li>
+      </ul>
+      <span style="font-size:13.5px;">A minimal preview is already active via the <b>Ungrouped Fade</b> slider in Figure 3 above (setting it to <code>0.05</code> on <i>2-Ribbon &rarr; Binary</i> dissolves all outer splash while preserving the twin orbiting cores). Next, we will study exact conservative pressure-coupled transfer between unbound splash and background <code>&rho;</code>, and port the Anisotropic + Nematic Reintegration engine to 3D toward self-locking loops and knots.</span>
+    </div>
+
+    <footer class="post-foot">
+      <div>Interactive labs: <a href="./2d-reintegration-microscope.html">Microscope</a> &middot; <a href="./2d-reintegration-explainer.html">3-Panel Close-Up</a> &middot; <a href="./2d-nematic-aether.html">2D Nematic Aether</a> &middot; <a href="./3d-propeller-knots.html">3D Propeller Knots</a></div>
+      <div><a href="https://github.com/VirtualOrganics/Aether-Deflection-Spirals" target="_blank" rel="noopener">VirtualOrganics / Aether-Deflection-Spirals</a></div>
+    </footer>
+  </section>
+</article>
+
+<script>
+(() => {
+  'use strict';
+
+  // Light / Dark reading theme (syncs with Figure 2 iframe too!)
+  let dark = false;
+  const btnTheme = document.getElementById('btnTheme');
+  const fig2Frame = document.getElementById('fig2Frame');
+  btnTheme.addEventListener('click', () => {
+    dark = !dark;
+    document.body.classList.toggle('dark', dark);
+    btnTheme.textContent = dark ? 'Paper White' : 'Dark Mode';
+    if (fig2Frame.contentWindow) fig2Frame.contentWindow.postMessage({ type: 'setDark', dark }, '*');
+    fig1Render();
+    fig3Render();
+  });
+
+  function boxOverlap1D(p, cCenter, r) {
+    const lo = Math.max(cCenter - 0.5, p - r), hi = Math.min(cCenter + 0.5, p + r);
+    const len = hi - lo;
+    return len <= 0 ? null : [0.5 * (lo + hi), len / (2.0 * r)];
+  }
+  function smoothstep(e0, e1, x) {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  // =========================================================================
+  // FIGURE 1: Lightweight 28x28 Isotropic Square-Box Radius Trap Widget
+  // =========================================================================
+  const N1 = 28, N12 = N1 * N1, DT1 = 0.45;
+  const w1 = (i) => ((i % N1) + N1) % N1;
+  const d1 = (v) => (v > N1 * 0.5 ? v - N1 : v < -N1 * 0.5 ? v + N1 : v);
+  let f1M = new Float32Array(N12), f1M2 = new Float32Array(N12);
+  let f1X = new Float32Array(N12), f1Y = new Float32Array(N12), f1X2 = new Float32Array(N12), f1Y2 = new Float32Array(N12);
+  let f1Vx = new Float32Array(N12), f1Vy = new Float32Array(N12), f1Vx2 = new Float32Array(N12), f1Vy2 = new Float32Array(N12);
+  let f1R = 0.56, f1T = 0, f1Playing = true, f1Visible = true;
+  const f1Cv = document.getElementById('f1Cv'), f1Ctx = f1Cv.getContext('2d');
+
+  function f1Reset() {
+    f1M.fill(0); f1X.fill(0); f1Y.fill(0); f1Vx.fill(0); f1Vy.fill(0); f1T = 0;
+    const rad = 22 * Math.PI / 180, ux = Math.cos(rad), uy = Math.sin(rad), nx = -uy, ny = ux;
+    for (let y = 0; y < N1; y++) for (let x = 0; x < N1; x++) {
+      const px = x + 0.5, py = y + 0.5, dx = d1(px - 9), dy = d1(py - 11);
+      if (Math.abs(dx * ux + dy * uy) <= 5.0 && Math.abs(dx * nx + dy * ny) <= 1.1) {
+        const i = y * N1 + x;
+        f1M[i] = 1.0; f1X[i] = px; f1Y[i] = py; f1Vx[i] = 0.72 * ux; f1Vy[i] = 0.72 * uy;
+      }
+    }
+    f1Render();
+  }
+
+  function f1Step() {
+    f1T++;
+    // Tiny SPH crowd pressure only when M > 1.08 so r < 0.45 shows genuine clumping/beading vs smear
+    for (let y = 0; y < N1; y++) for (let x = 0; x < N1; x++) {
+      const i = y * N1 + x, mi = f1M[i];
+      if (mi < 1e-6) { f1Vx2[i] = 0; f1Vy2[i] = 0; continue; }
+      let fx = 0, fy = 0;
+      const pi = Math.max(0, mi - 1.05);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const j = w1(y + dy) * N1 + w1(x + dx), mj = f1M[j]; if (mj < 1e-5) continue;
+        const rx = d1(f1X[j] - f1X[i]), ry = d1(f1Y[j] - f1Y[i]), dist = Math.hypot(rx, ry);
+        if (dist < 1e-4 || dist > 1.6) continue;
+        const pSum = pi + Math.max(0, mj - 1.05); if (pSum <= 0) continue;
+        const mag = 0.05 * pSum * (1.0 - dist / 1.6) / dist;
+        fx -= mag * rx; fy -= mag * ry;
+      }
+      const vx = f1Vx[i] + fx * DT1, vy = f1Vy[i] + fy * DT1, sp = Math.hypot(vx, vy);
+      const s = sp > 1e-5 ? (sp + 0.35 * (0.72 - sp)) / sp : 0;
+      f1Vx2[i] = vx * s; f1Vy2[i] = vy * s;
+    }
+    let tp = f1Vx; f1Vx = f1Vx2; f1Vx2 = tp; tp = f1Vy; f1Vy = f1Vy2; f1Vy2 = tp;
+
+    f1M2.fill(0); f1X2.fill(0); f1Y2.fill(0); f1Vx2.fill(0); f1Vy2.fill(0);
+    const r = f1R;
+    for (let y = 0; y < N1; y++) for (let x = 0; x < N1; x++) {
+      const i = y * N1 + x, mi = f1M[i]; if (mi < 1e-7) continue;
+      const sx = f1X[i] + f1Vx[i] * DT1, sy = f1Y[i] + f1Vy[i] * DT1;
+      for (let cy = Math.floor(sy - r); cy <= Math.floor(sy + r); cy++) {
+        const ovY = boxOverlap1D(sy, cy + 0.5, r); if (!ovY) continue;
+        const row = w1(cy) * N1;
+        for (let cx = Math.floor(sx - r); cx <= Math.floor(sx + r); cx++) {
+          const ovX = boxOverlap1D(sx, cx + 0.5, r); if (!ovX) continue;
+          const j = row + w1(cx), mOv = mi * ovX[1] * ovY[1];
+          f1M2[j] += mOv;
+          f1X2[j] += (ovX[0] - (cx + 0.5)) * mOv;
+          f1Y2[j] += (ovY[0] - (cy + 0.5)) * mOv;
+          f1Vx2[j] += f1Vx[i] * mOv; f1Vy2[j] += f1Vy[i] * mOv;
+        }
+      }
+    }
+    for (let y = 0; y < N1; y++) for (let x = 0; x < N1; x++) {
+      const i = y * N1 + x, m = f1M2[i];
+      if (m > 1e-7) { const inv = 1 / m; f1X2[i] = x + 0.5 + f1X2[i] * inv; f1Y2[i] = y + 0.5 + f1Y2[i] * inv; f1Vx2[i] *= inv; f1Vy2[i] *= inv; }
+      else { f1M2[i] = 0; f1X2[i] = x + 0.5; f1Y2[i] = y + 0.5; f1Vx2[i] = 0; f1Vy2[i] = 0; }
+    }
+    tp = f1M; f1M = f1M2; f1M2 = tp; tp = f1X; f1X = f1X2; f1X2 = tp; tp = f1Y; f1Y = f1Y2; f1Y2 = tp;
+    tp = f1Vx; f1Vx = f1Vx2; f1Vx2 = tp; tp = f1Vy; f1Vy = f1Vy2; f1Vy2 = tp;
+  }
+
+  function f1Render() {
+    const W = f1Cv.width, H = f1Cv.height, sc = W / 20, cx0 = 4, cy0 = 4;
+    const toSx = (v) => (v - cx0) * sc, toSy = (v) => (v - cy0) * sc;
+    f1Ctx.fillStyle = dark ? '#070c15' : '#fbfcfd';
+    f1Ctx.fillRect(0, 0, W, H);
+
+    let sumM = 0, active = 0, maxM = 0, sx = 0, cx = 0, sy = 0, cy = 0;
+    const TP = Math.PI * 2;
+    for (let y = 0; y < N1; y++) for (let x = 0; x < N1; x++) {
+      const i = y * N1 + x, m = f1M[i];
+      if (m > 1e-6) {
+        sumM += m; if (m > 0.05) active++; if (m > maxM) maxM = m;
+        sx += Math.sin(f1X[i] * TP / N1) * m; cx += Math.cos(f1X[i] * TP / N1) * m;
+        sy += Math.sin(f1Y[i] * TP / N1) * m; cy += Math.cos(f1Y[i] * TP / N1) * m;
+      }
+      if (m > 0.025 && x >= cx0 - 1 && x <= cx0 + 20 && y >= cy0 - 1 && y <= cy0 + 20) {
+        const a = Math.min(0.45, 0.06 + m * 0.22);
+        f1Ctx.fillStyle = dark ? `rgba(248,113,113,${a.toFixed(2)})` : `rgba(239,68,68,${(a * 0.72).toFixed(2)})`;
+        f1Ctx.fillRect(toSx(x) + 0.6, toSy(y) + 0.6, sc - 1.2, sc - 1.2);
+      }
+    }
+    f1Ctx.strokeStyle = dark ? 'rgba(148,163,184,0.16)' : 'rgba(15,23,42,0.12)';
+    f1Ctx.lineWidth = 1;
+    f1Ctx.beginPath();
+    for (let g = 0; g <= 20; g++) { f1Ctx.moveTo(g * sc, 0); f1Ctx.lineTo(g * sc, H); f1Ctx.moveTo(0, g * sc); f1Ctx.lineTo(W, g * sc); }
+    f1Ctx.stroke();
+
+    for (let y = cy0 - 1; y <= cy0 + 20; y++) for (let x = cx0 - 1; x <= cx0 + 20; x++) {
+      if (x < 0 || x >= N1 || y < 0 || y >= N1) continue;
+      const i = y * N1 + x, m = f1M[i]; if (m < 0.04) continue;
+      const a = Math.min(0.92, 0.25 + m * 0.6);
+      const px = toSx(f1X[i]), py = toSy(f1Y[i]);
+      const bx = toSx(f1X[i] + f1Vx[i] * DT1), by = toSy(f1Y[i] + f1Vy[i] * DT1);
+      f1Ctx.strokeStyle = dark ? `rgba(248,113,113,${a.toFixed(2)})` : `rgba(220,38,38,${a.toFixed(2)})`;
+      f1Ctx.lineWidth = 1.25;
+      f1Ctx.strokeRect(bx - f1R * sc, by - f1R * sc, 2 * f1R * sc, 2 * f1R * sc);
+      f1Ctx.strokeStyle = dark ? `rgba(226,232,240,${(a * 0.8).toFixed(2)})` : `rgba(15,23,42,${(a * 0.65).toFixed(2)})`;
+      f1Ctx.beginPath(); f1Ctx.moveTo(px, py); f1Ctx.lineTo(bx, by); f1Ctx.stroke();
+      f1Ctx.fillStyle = dark ? '#fef08a' : '#0f172a';
+      f1Ctx.beginPath(); f1Ctx.arc(px, py, Math.max(1.8, Math.min(4.2, 2 + m)), 0, TP); f1Ctx.fill();
+    }
+
+    let mx = Math.atan2(sx, cx) * N1 / TP; if (mx < 0) mx += N1;
+    let my = Math.atan2(sy, cy) * N1 / TP; if (my < 0) my += N1;
+    const rad = 22 * Math.PI / 180, nx = -Math.sin(rad), ny = Math.cos(rad);
+    let vT = 0;
+    for (let i = 0; i < N12; i++) {
+      const m = f1M[i]; if (m < 0.05) continue;
+      vT += (d1(f1X[i] - mx) * nx + d1(f1Y[i] - my) * ny) ** 2 * m;
+    }
+    const wPerp = sumM > 0 ? Math.sqrt(12 * vT / sumM) : 0;
+    document.getElementById('f1Stats').innerHTML =
+      `t = <b>${f1T}</b><br>&Sigma;M = <b>${sumM.toFixed(3)}</b> (exact)<br>Active Cells = <b>${active}</b><br>Max Cell M = <b>${maxM.toFixed(2)}</b><br>Ribbon Width<sub>&perp;</sub> = <b>${wPerp.toFixed(1)}</b>`;
+  }
+
+  document.getElementById('f1R').addEventListener('input', e => {
+    f1R = parseFloat(e.target.value);
+    document.getElementById('f1RVal').textContent = f1R.toFixed(2);
+    f1Render();
+  });
+  document.getElementById('f1Play').addEventListener('click', e => {
+    f1Playing = !f1Playing;
+    e.target.innerHTML = f1Playing ? '&#9208; Pause' : '&#9654; Play';
+    e.target.classList.toggle('active', f1Playing);
+  });
+  document.getElementById('f1Reset').addEventListener('click', f1Reset);
+
+  // =========================================================================
+  // FIGURE 3: Embedded Live 96x96 Nematic Freezing Aether Demo
+  // =========================================================================
+  const N3 = 96, N32 = N3 * N3, DT3 = 0.40;
+  const w3 = (i) => ((i % N3) + N3) % N3;
+  const d3 = (v) => (v > N3 * 0.5 ? v - N3 : v < -N3 * 0.5 ? v + N3 : v);
+  const idx3 = (x, y) => w3(y) * N3 + w3(x);
+  const D4 = [[1, 0], [0, 1], [1, 1], [1, -1]], W4 = [2 / 3, 2 / 3, 1 / 6, 1 / 6], SUB_OFF = [-1, -0.5, 0, 0.5, 1];
+
+  let M = new Float32Array(N32), M2 = new Float32Array(N32);
+  let X = new Float32Array(N32), Y = new Float32Array(N32), X2 = new Float32Array(N32), Y2 = new Float32Array(N32);
+  let Vx = new Float32Array(N32), Vy = new Float32Array(N32), Vx2 = new Float32Array(N32), Vy2 = new Float32Array(N32);
+  let Qx = new Float32Array(N32), Qy = new Float32Array(N32), Qx2 = new Float32Array(N32), Qy2 = new Float32Array(N32);
+  let rho = new Float32Array(N32), rho2 = new Float32Array(N32);
+  let C = new Float32Array(N32), C2 = new Float32Array(N32);
+  let a1x = new Float32Array(N32), a1y = new Float32Array(N32), a1x2 = new Float32Array(N32), a1y2 = new Float32Array(N32);
+  let fxR = new Float32Array(N32), fyR = new Float32Array(N32), gRX = new Float32Array(N32), gRY = new Float32Array(N32);
+  const srcX = new Float32Array(N32), srcY = new Float32Array(N32);
+
+  const f3P = {
+    preset: 'wide', kLat: 3.5, kPush: 1.5, kComp: 0.49, betaRec: 1.35, vA: 6.0, tauC: 26.0,
+    maxTurnDeg: 4.5, fade: 0.00, playing: true, visible: false
+  };
+  let f3T = 0, f3Trail = [], f3Turn = 0, f3PrevAng = null;
+  const f3Cv = document.getElementById('f3Cv'), f3Ctx = f3Cv.getContext('2d');
+  const f3Off = document.createElement('canvas'); f3Off.width = N3; f3Off.height = N3;
+  const f3OffCtx = f3Off.getContext('2d'), f3Img = f3OffCtx.createImageData(N3, N3);
+
+  function f3SeedRibbon(x0, y0, len, width, angDeg) {
+    const rad = angDeg * Math.PI / 180, ux = Math.cos(rad), uy = Math.sin(rad), nx = -uy, ny = ux;
+    const qx = ux * ux - uy * uy, qy = 2 * ux * uy;
+    for (let y = 0; y < N3; y++) for (let x = 0; x < N3; x++) {
+      const px = x + 0.5, py = y + 0.5, dx = d3(px - x0), dy = d3(py - y0);
+      if (Math.abs(dx * ux + dy * uy) <= len * 0.5 && Math.abs(dx * nx + dy * ny) <= width * 0.5) {
+        const i = y * N3 + x; M[i] = 1.0; X[i] = px; Y[i] = py; Vx[i] = 0.78 * ux; Vy[i] = 0.78 * uy; Qx[i] = qx; Qy[i] = qy;
+      }
+    }
+  }
+  function f3AddSpot(bx, by, amp, sig) {
+    for (let y = 0; y < N3; y++) for (let x = 0; x < N3; x++) {
+      const dx = d3(x + 0.5 - bx), dy = d3(y + 0.5 - by);
+      C[y * N3 + x] += amp * Math.exp(-(dx * dx + dy * dy) / (2 * sig * sig));
+    }
+    const invCap = 1.0 / 1.75;
+    for (let it = 0; it < 40; it++) {
+      rho2.set(rho);
+      for (let y = 0; y < N3; y++) for (let x = 0; x < N3; x++) {
+        const ia = y * N3 + x;
+        for (let d = 0; d < 4; d++) {
+          const dx = D4[d][0], dy = D4[d][1], w = W4[d], ib = idx3(x + dx, y + dy);
+          const dC = C[ib] - C[ia], vel = 1.05 * dC / (1.0 + 0.5 * Math.abs(dC));
+          const rU = vel >= 0 ? rho[ia] : rho[ib], cap = vel >= 0 ? Math.max(0, 1 - rho[ib] * invCap) : Math.max(0, 1 - rho[ia] * invCap);
+          const fl = w * (-0.22 * (rho[ib] - rho[ia]) + vel * rU * cap) * 0.22;
+          rho2[ia] -= fl; rho2[ib] += fl;
+        }
+      }
+      let tp = rho; rho = rho2; rho2 = tp;
+    }
+  }
+  function f3Load(name) {
+    f3P.preset = name;
+    M.fill(0); X.fill(0); Y.fill(0); Vx.fill(0); Vy.fill(0); Qx.fill(0); Qy.fill(0);
+    rho.fill(1.0); C.fill(0); a1x.fill(0); a1y.fill(0); fxR.fill(0); fyR.fill(0);
+    f3T = 0; f3Trail = []; f3Turn = 0; f3PrevAng = null;
+    if (name === 'wide') {
+      Object.assign(f3P, { kLat: 3.5, kPush: 1.5, kComp: 0.49, betaRec: 1.35, vA: 6.0, tauC: 26.0, maxTurnDeg: 4.5 });
+      f3SeedRibbon(36, 44, 8, 2.2, 0); f3AddSpot(48, 55, 1.35, 4.5);
+    } else if (name === 'pair') {
+      Object.assign(f3P, { kLat: 4.8, kPush: 3.2, kComp: 0.52, betaRec: 1.50, vA: 4.6, tauC: 20.0, maxTurnDeg: 10.0 });
+      f3SeedRibbon(28, 46.5, 7, 2.2, 0); f3SeedRibbon(68, 49.5, 7, 2.2, 180);
+    } else if (name === 'tight') {
+      Object.assign(f3P, { kLat: 5.5, kPush: 1.5, kComp: 0.55, betaRec: 1.80, vA: 4.2, tauC: 20.0, maxTurnDeg: 14.0 });
+      f3SeedRibbon(38, 48, 6, 2.2, 0); f3AddSpot(48, 53, 1.35, 3.0);
+    } else {
+      Object.assign(f3P, { kLat: 2.2, kPush: 4.5, kComp: 0.30, betaRec: 0.85, vA: 4.2, tauC: 14.0, maxTurnDeg: 14.0 });
+      f3SeedRibbon(20, 48, 12, 2.2, 0);
+    }
+    document.getElementById('f3Cap').value = f3P.maxTurnDeg;
+    document.getElementById('f3CapVal').textContent = f3P.maxTurnDeg.toFixed(1) + '\u00B0';
+    document.querySelectorAll('[data-f3]').forEach(b => b.classList.toggle('active', b.dataset.f3 === name));
+    f3Render();
+  }
+
+  function splat9(ax, ay, x, y, dx, dy, vx, vy, cv) {
+    const wx0 = 0.5 * (cv - dx + dx * dx), wx1 = 1 - cv - dx * dx, wx2 = 0.5 * (cv + dx + dx * dx);
+    const wy0 = 0.5 * (cv - dy + dy * dy), wy1 = 1 - cv - dy * dy, wy2 = 0.5 * (cv + dy + dy * dy);
+    const xm = (x - 1 + N3) % N3, xp = (x + 1) % N3, ym = ((y - 1 + N3) % N3) * N3, y0 = y * N3, yp = ((y + 1) % N3) * N3;
+    let w, i;
+    w = wy0 * wx0; i = ym + xm; ax[i] += vx * w; ay[i] += vy * w;
+    w = wy0 * wx1; i = ym + x;  ax[i] += vx * w; ay[i] += vy * w;
+    w = wy0 * wx2; i = ym + xp; ax[i] += vx * w; ay[i] += vy * w;
+    w = wy1 * wx0; i = y0 + xm; ax[i] += vx * w; ay[i] += vy * w;
+    w = wy1 * wx1; i = y0 + x;  ax[i] += vx * w; ay[i] += vy * w;
+    w = wy1 * wx2; i = y0 + xp; ax[i] += vx * w; ay[i] += vy * w;
+    w = wy2 * wx0; i = yp + xm; ax[i] += vx * w; ay[i] += vy * w;
+    w = wy2 * wx1; i = yp + x;  ax[i] += vx * w; ay[i] += vy * w;
+    w = wy2 * wx2; i = yp + xp; ax[i] += vx * w; ay[i] += vy * w;
+  }
+
+  function f3Step() {
+    f3T++;
+    for (let y = 0; y < N3; y++) for (let x = 0; x < N3; x++) {
+      const i = y * N3 + x;
+      gRX[i] = 0.35 * (rho[idx3(x + 1, y)] - rho[idx3(x - 1, y)]) + 0.075 * ((rho[idx3(x + 1, y + 1)] - rho[idx3(x - 1, y + 1)]) + (rho[idx3(x + 1, y - 1)] - rho[idx3(x - 1, y - 1)]));
+      gRY[i] = 0.35 * (rho[idx3(x, y + 1)] - rho[idx3(x, y - 1)]) + 0.075 * ((rho[idx3(x + 1, y + 1)] - rho[idx3(x + 1, y - 1)]) + (rho[idx3(x - 1, y + 1)] - rho[idx3(x - 1, y - 1)]));
+    }
+    for (let i = 0; i < N32; i++) { const m = Math.min(1.2, M[i]); srcX[i] = m * Vx[i]; srcY[i] = m * Vy[i]; }
+    const dts = DT3 / 4.0, dec = Math.exp(-dts), vAdt = f3P.vA * dts;
+    for (let sub = 0; sub < 4; sub++) {
+      a1x2.fill(0); a1y2.fill(0);
+      for (let y = 0; y < N3; y++) { const row = y * N3; for (let x = 0; x < N3; x++) {
+        const i = row + x, locDec = dec / (1.0 + 1.8 * Math.min(1.5, M[i]) * dts);
+        const qx = a1x[i] * locDec + srcX[i] * dts, qy = a1y[i] * locDec + srcY[i] * dts;
+        const m2 = qx * qx + qy * qy; if (m2 < 1e-10) continue;
+        const inv = 1 / Math.sqrt(m2); splat9(a1x2, a1y2, x, y, qx * inv * vAdt, qy * inv * vAdt, qx, qy, 0.22);
+      }}
+      let tp = a1x; a1x = a1x2; a1x2 = tp; tp = a1y; a1y = a1y2; a1y2 = tp;
+    }
+    const invTauC = 1 / f3P.tauC;
+    for (let y = 0; y < N3; y++) { const row = y * N3; for (let x = 0; x < N3; x++) {
+      const i = row + x, am = Math.hypot(a1x[i], a1y[i]), pm = M[i] * Math.hypot(Vx[i], Vy[i]);
+      const lap = C[idx3(x + 1, y)] + C[idx3(x - 1, y)] + C[idx3(x, y + 1)] + C[idx3(x, y - 1)] - 4 * C[i];
+      C2[i] = Math.max(0, C[i] + (f3P.kComp * am / (1 + pm * pm / 0.16) - C[i] * invTauC + 0.05 * lap) * DT3);
+    }}
+    let tp = C; C = C2; C2 = tp;
+
+    fxR.fill(0); fyR.fill(0);
+    const maxTurnRad = f3P.maxTurnDeg * Math.PI / 180;
+    for (let y = 0; y < N3; y++) for (let x = 0; x < N3; x++) {
+      const i = y * N3 + x, mi = M[i];
+      if (mi < 1e-6) { Vx2[i] = 0; Vy2[i] = 0; Qx2[i] = 0; Qy2[i] = 0; continue; }
+      let vx = Vx[i], vy = Vy[i], sp0 = Math.hypot(vx, vy);
+      let ux = sp0 > 1e-6 ? vx / sp0 : 1, uy = sp0 > 1e-6 ? vy / sp0 : 0;
+      const x0 = Math.floor(X[i] - 0.5), y0 = Math.floor(Y[i] - 0.5), fx0 = (X[i] - 0.5) - x0, fy0 = (Y[i] - 0.5) - y0;
+      const i00 = idx3(x0, y0), i10 = idx3(x0 + 1, y0), i01 = idx3(x0, y0 + 1), i11 = idx3(x0 + 1, y0 + 1);
+      const rLoc = (rho[i00] * (1 - fx0) + rho[i10] * fx0) * (1 - fy0) + (rho[i01] * (1 - fx0) + rho[i11] * fx0) * fy0;
+      const gx = (gRX[i00] * (1 - fx0) + gRX[i10] * fx0) * (1 - fy0) + (gRX[i01] * (1 - fx0) + gRX[i11] * fx0) * fy0;
+      const gy = (gRY[i00] * (1 - fx0) + gRY[i10] * fx0) * (1 - fy0) + (gRY[i01] * (1 - fx0) + gRY[i11] * fx0) * fy0;
+      const gPar = gx * ux + gy * uy, gPx = gx - gPar * ux, gPy = gy - gPar * uy;
+      const frz = smoothstep(1.24, 1.46, rLoc);
+      const fMx = -f3P.kLat * gPx - f3P.kPush * frz * gx, fMy = -f3P.kLat * gPy - f3P.kPush * frz * gy;
+      const rm = Math.min(2.0, mi); fxR[i] = -rm * fMx; fyR[i] = -rm * fMy;
+      let fx = fMx, fy = fMy;
+      const pi = Math.max(0, mi - 1.15);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const j = idx3(x + dx, y + dy), mj = M[j]; if (mj < 1e-5) continue;
+        const rx = d3(X[j] - X[i]), ry = d3(Y[j] - Y[i]), dist = Math.hypot(rx, ry);
+        if (dist < 1e-4 || dist > 1.6) continue;
+        const pSum = pi + Math.max(0, mj - 1.15); if (pSum <= 0) continue;
+        const mag = 0.05 * pSum * (1 - dist / 1.6) / dist; fx -= mag * rx; fy -= mag * ry;
+      }
+      let nvx = vx + fx * DT3, nvy = vy + fy * DT3, nsp = Math.hypot(nvx, nvy);
+      let nux = nsp > 1e-6 ? nvx / nsp : ux, nuy = nsp > 1e-6 ? nvy / nsp : uy;
+      const px0 = -uy, py0 = ux; let sQx = 0, sQy = 0, sW = 0;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+        if (!dx && !dy) continue; if (dx * dx + dy * dy > 5) continue;
+        const j = idx3(x + dx, y + dy), mj = M[j]; if (mj < 1e-5) continue;
+        const dP = dx * ux + dy * uy, dT = dx * px0 + dy * py0;
+        const w = mj * (0.75 * Math.exp(-(dP * dP) / 0.35 - (dT * dT) / 3.2) + 0.14 * Math.exp(-(dP * dP) / 3.2 - (dT * dT) / 0.35));
+        if (w < 1e-6) continue; sQx += Qx[j] * w; sQy += Qy[j] * w; sW += w;
+      }
+      if (sW > 1e-6) {
+        const mqx = sQx / sW, mqy = sQy / sW, ord = Math.hypot(mqx, mqy);
+        if (ord > 1e-4) {
+          const phi = 0.5 * Math.atan2(mqy, mqx); let nx = Math.cos(phi), ny = Math.sin(phi);
+          if (nx * nux + ny * nuy < 0) { nx = -nx; ny = -ny; }
+          const al = Math.min(0.85, (sW / (mi + sW)) * ord);
+          const bx = (1 - al) * nux + al * nx, by = (1 - al) * nuy + al * ny, bl = Math.hypot(bx, by);
+          if (bl > 1e-6) { nux = bx / bl; nuy = by / bl; }
+        }
+      }
+      const dAng = Math.atan2(ux * nuy - uy * nux, Math.max(-1, Math.min(1, ux * nux + uy * nuy)));
+      if (Math.abs(dAng) > maxTurnRad) {
+        const c = Math.cos(Math.sign(dAng) * maxTurnRad), s = Math.sin(Math.sign(dAng) * maxTurnRad);
+        nux = ux * c - uy * s; nuy = ux * s + uy * c;
+      }
+      const tsp = Math.min(1.15, nsp + 0.40 * (0.78 - nsp));
+      Vx2[i] = nux * tsp; Vy2[i] = nuy * tsp; Qx2[i] = nux * nux - nuy * nuy; Qy2[i] = 2 * nux * nuy;
+    }
+    tp = Vx; Vx = Vx2; Vx2 = tp; tp = Vy; Vy = Vy2; Vy2 = tp; tp = Qx; Qx = Qx2; Qx2 = tp; tp = Qy; Qy = Qy2; Qy2 = tp;
+
+    M2.fill(0); X2.fill(0); Y2.fill(0); Vx2.fill(0); Vy2.fill(0); Qx2.fill(0); Qy2.fill(0);
+    const rPerp = 0.20, lAxis = 0.42;
+    for (let y = 0; y < N3; y++) for (let x = 0; x < N3; x++) {
+      const i = y * N3 + x, mi = M[i]; if (mi < 1e-7) continue;
+      const vx = Vx[i], vy = Vy[i], sp = Math.hypot(vx, vy), ux = sp > 1e-6 ? vx / sp : 1, uy = sp > 1e-6 ? vy / sp : 0;
+      const qx = Qx[i], qy = Qy[i], px0 = X[i] + vx * DT3, py0 = Y[i] + vy * DT3, mSub = mi * 0.2;
+      for (let s = 0; s < 5; s++) {
+        const off = SUB_OFF[s] * lAxis, sx = px0 + ux * off, sy = py0 + uy * off;
+        for (let cy = Math.floor(sy - rPerp); cy <= Math.floor(sy + rPerp); cy++) {
+          const ovY = boxOverlap1D(sy, cy + 0.5, rPerp); if (!ovY) continue;
+          const row = w3(cy) * N3;
+          for (let cx = Math.floor(sx - rPerp); cx <= Math.floor(sx + rPerp); cx++) {
+            const ovX = boxOverlap1D(sx, cx + 0.5, rPerp); if (!ovX) continue;
+            const j = row + w3(cx), mOv = mSub * ovX[1] * ovY[1];
+            M2[j] += mOv; X2[j] += (ovX[0] - (cx + 0.5)) * mOv; Y2[j] += (ovY[0] - (cy + 0.5)) * mOv;
+            Vx2[j] += vx * mOv; Vy2[j] += vy * mOv; Qx2[j] += qx * mOv; Qy2[j] += qy * mOv;
+          }
+        }
+      }
+    }
+    for (let y = 0; y < N3; y++) { const row = y * N3; for (let x = 0; x < N3; x++) {
+      const i = row + x, m = M2[i];
+      if (m > 1e-7) {
+        const inv = 1 / m, ox = Qx2[i] * inv, oy = Qy2[i] * inv;
+        let mOut = m;
+        if (f3P.fade > 1e-5) {
+          const locS = Math.hypot(ox, oy);
+          const thinW = 1 - smoothstep(0.08, 0.36, m), disW = 1 - smoothstep(0.45, 0.80, locS);
+          mOut = m * Math.max(0, 1 - f3P.fade * Math.max(thinW, 0.65 * disW) * DT3);
+          if (mOut < 0.004) mOut = 0;
+        }
+        if (mOut > 1e-7) { M2[i] = mOut; X2[i] = x + 0.5 + X2[i] * inv; Y2[i] = y + 0.5 + Y2[i] * inv; Vx2[i] *= inv; Vy2[i] *= inv; Qx2[i] = ox; Qy2[i] = oy; }
+        else { M2[i] = 0; X2[i] = x + 0.5; Y2[i] = y + 0.5; Vx2[i] = 0; Vy2[i] = 0; Qx2[i] = 0; Qy2[i] = 0; }
+      } else { M2[i] = 0; X2[i] = x + 0.5; Y2[i] = y + 0.5; Vx2[i] = 0; Vy2[i] = 0; Qx2[i] = 0; Qy2[i] = 0; }
+    }}
+    tp = M; M = M2; M2 = tp; tp = X; X = X2; X2 = tp; tp = Y; Y = Y2; Y2 = tp;
+    tp = Vx; Vx = Vx2; Vx2 = tp; tp = Vy; Vy = Vy2; Vy2 = tp; tp = Qx; Qx = Qx2; Qx2 = tp; tp = Qy; Qy = Qy2; Qy2 = tp;
+
+    const dtR = DT3 * 0.5, invCap = 1 / 1.75;
+    for (let sub = 0; sub < 2; sub++) {
+      rho2.set(rho);
+      for (let y = 0; y < N3; y++) for (let x = 0; x < N3; x++) {
+        const ia = y * N3 + x;
+        for (let d = 0; d < 4; d++) {
+          const dx = D4[d][0], dy = D4[d][1], w = W4[d], ib = idx3(x + dx, y + dy);
+          const dC = C[ib] - C[ia], vel = 1.05 * dC / (1 + 0.5 * Math.abs(dC)) + f3P.betaRec * 0.5 * ((fxR[ia] + fxR[ib]) * dx + (fyR[ia] + fyR[ib]) * dy);
+          const rU = vel >= 0 ? rho[ia] : rho[ib], cap = vel >= 0 ? Math.max(0, 1 - rho[ib] * invCap) : Math.max(0, 1 - rho[ia] * invCap);
+          const fl = w * (-0.22 * (rho[ib] - rho[ia]) + vel * rU * cap) * dtR;
+          rho2[ia] -= fl; rho2[ib] += fl;
+        }
+      }
+      tp = rho; rho = rho2; rho2 = tp;
+    }
+
+    const dm = f3Metrics();
+    if (dm.coreM > 0.1) {
+      if (f3PrevAng !== null) { let da = dm.ang - f3PrevAng; if (da > 180) da -= 360; if (da < -180) da += 360; f3Turn += da; }
+      f3PrevAng = dm.ang;
+      if (f3T % 2 === 0) { f3Trail.push({ x: dm.mx, y: dm.my }); if (f3Trail.length > 500) f3Trail.shift(); }
+    }
+  }
+
+  function f3Metrics() {
+    let sumM = 0, coreM = 0, active = 0, sx = 0, cx = 0, sy = 0, cy = 0, sQx = 0, sQy = 0, mvx = 0, mvy = 0;
+    const TP = Math.PI * 2;
+    for (let i = 0; i < N32; i++) {
+      const m = M[i]; if (m < 1e-6) continue;
+      sumM += m; if (m < 0.08) continue;
+      active++; coreM += m;
+      sx += Math.sin(X[i] * TP / N3) * m; cx += Math.cos(X[i] * TP / N3) * m;
+      sy += Math.sin(Y[i] * TP / N3) * m; cy += Math.cos(Y[i] * TP / N3) * m;
+      sQx += Qx[i] * m; sQy += Qy[i] * m; mvx += Vx[i] * m; mvy += Vy[i] * m;
+    }
+    if (coreM < 1e-5) return { sumM, coreM: 0, active: 0, mx: 48, my: 48, ang: 0, S: 0 };
+    let mx = Math.atan2(sx, cx) * N3 / TP; if (mx < 0) mx += N3;
+    let my = Math.atan2(sy, cy) * N3 / TP; if (my < 0) my += N3;
+    return { sumM, coreM, active, mx, my, ang: Math.atan2(-mvy, mvx) * 180 / Math.PI, S: Math.hypot(sQx, sQy) / coreM };
+  }
+
+  function f3Render() {
+    const pix = f3Img.data;
+    let sr = 0, mn = 99, mx = -99;
+    for (let i = 0; i < N32; i++) {
+      const r = rho[i]; sr += r; if (r < mn) mn = r; if (r > mx) mx = r;
+      let R = 7, G = 10, B = 18;
+      if (r > 1.0) {
+        const u = Math.min(1, (r - 1) / 0.55), u2 = Math.pow(u, 0.85);
+        R += Math.round(20 * u2 + 125 * Math.max(0, u - 0.65)); G += Math.round(195 * u2 + 40 * Math.max(0, u - 0.65)); B += Math.round(238 * u2);
+      } else {
+        const u = Math.min(1, (1 - r) / 0.36), u2 = Math.pow(u, 0.82);
+        R += Math.round(168 * u2); G += Math.round(42 * u2); B += Math.round(235 * u2);
+      }
+      const k = i * 4; pix[k] = R > 255 ? 255 : R; pix[k + 1] = G > 255 ? 255 : G; pix[k + 2] = B > 255 ? 255 : B; pix[k + 3] = 255;
+    }
+    f3OffCtx.putImageData(f3Img, 0, 0);
+    const W = f3Cv.width, sc = W / N3;
+    f3Ctx.imageSmoothingEnabled = true;
+    f3Ctx.drawImage(f3Off, 0, 0, W, W);
+
+    if (f3Trail.length > 1 && f3P.preset !== 'pair') {
+      f3Ctx.strokeStyle = 'rgba(244,114,182,0.88)'; f3Ctx.lineWidth = 1.8;
+      f3Ctx.beginPath();
+      for (let i = 0; i < f3Trail.length; i++) {
+        const p = f3Trail[i];
+        if (i === 0 || Math.abs(p.x - f3Trail[i - 1].x) > 38 || Math.abs(p.y - f3Trail[i - 1].y) > 38) f3Ctx.moveTo(p.x * sc, p.y * sc);
+        else f3Ctx.lineTo(p.x * sc, p.y * sc);
+      }
+      f3Ctx.stroke();
+    }
+    for (let i = 0; i < N32; i++) {
+      const m = M[i]; if (m < 0.05) continue;
+      f3Ctx.fillStyle = `rgba(254, 224, 71, ${Math.min(0.95, 0.25 + m * 0.55).toFixed(2)})`;
+      f3Ctx.beginPath(); f3Ctx.arc(X[i] * sc, Y[i] * sc, Math.max(1.7, Math.min(3.5, (0.3 + 0.14 * m) * sc)), 0, Math.PI * 2); f3Ctx.fill();
+    }
+
+    const dm = f3Metrics();
+    document.getElementById('f3Stats').innerHTML =
+      `t = <b>${f3T}</b><br>mean(&rho;) = <b style="color:#10b981">${(sr / N32).toFixed(5)}</b><br>&rho; &isin; [<b>${mn.toFixed(2)}</b>, <b>${mx.toFixed(2)}</b>]<br>&Sigma;M = <b>${dm.sumM.toFixed(1)}</b><br>Cells = <b>${dm.active}</b> &middot; S = <b>${dm.S.toFixed(2)}</b><br>Turn = <b>${f3Turn.toFixed(0)}&deg;</b>`;
+  }
+
+  document.querySelectorAll('[data-f3]').forEach(b => b.addEventListener('click', () => f3Load(b.dataset.f3)));
+  document.getElementById('f3Cap').addEventListener('input', e => {
+    f3P.maxTurnDeg = parseFloat(e.target.value);
+    document.getElementById('f3CapVal').textContent = f3P.maxTurnDeg.toFixed(1) + '\u00B0';
+  });
+  document.getElementById('f3Fade').addEventListener('input', e => {
+    f3P.fade = parseFloat(e.target.value);
+    document.getElementById('f3FadeVal').textContent = f3P.fade.toFixed(2);
+  });
+  document.getElementById('f3Play').addEventListener('click', e => {
+    f3P.playing = !f3P.playing;
+    e.target.innerHTML = f3P.playing ? '&#9208; Pause' : '&#9654; Play';
+    e.target.classList.toggle('active', f3P.playing);
+  });
+  document.getElementById('f3Reset').addEventListener('click', () => f3Load(f3P.preset));
+
+  // Auto-pause offscreen figures via IntersectionObserver so page scrolling stays silky-smooth 60 FPS!
+  const io = new IntersectionObserver(entries => {
+    for (const ent of entries) {
+      if (ent.target.id === 'fig1Card') f1Visible = ent.isIntersecting;
+      else if (ent.target.id === 'fig3Card') f3P.visible = ent.isIntersecting;
+      else if (ent.target.id === 'fig2Card' && fig2Frame.contentWindow) {
+        fig2Frame.contentWindow.postMessage({ type: 'setVisible', visible: ent.isIntersecting }, '*');
+      }
+    }
+  }, { threshold: 0.08 });
+  io.observe(document.getElementById('fig1Card'));
+  io.observe(document.getElementById('fig2Card'));
+  io.observe(document.getElementById('fig3Card'));
+
+  f1Reset();
+  f3Load('wide');
+
+  let f1Acc = 0, lastT = performance.now();
+  function mainLoop(now) {
+    const dt = Math.min(0.1, (now - lastT) / 1000);
+    lastT = now;
+    if (f1Visible && f1Playing) {
+      f1Acc += dt * 5.0;
+      while (f1Acc >= 1.0) { f1Step(); f1Acc -= 1.0; }
+      f1Render();
+    }
+    if (f3P.visible && f3P.playing) {
+      f3Step(); f3Step();
+      f3Render();
+    }
+    requestAnimationFrame(mainLoop);
+  }
+  requestAnimationFrame(mainLoop);
+})();
+</script>
+</body>
+</html>

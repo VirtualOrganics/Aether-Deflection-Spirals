@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Close-Up Reintegration Explainer — Isotropic vs Anisotropic vs Nematic</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --border: #d5dde8;
+    --text: #111827;
+    --muted: #526071;
+    --accent: #0284c7;
+    --btn-bg: #eef2f7;
+    --btn-hover: #e2e8f0;
+    --pill-bg: rgba(255,255,255,0.92);
+  }
+  body.dark {
+    --bg: #070b12;
+    --panel: #0d1421;
+    --border: #1e2c42;
+    --text: #e2e8f0;
+    --muted: #8fa3bf;
+    --accent: #38bdf8;
+    --btn-bg: #141f33;
+    --btn-hover: #1d2d47;
+    --pill-bg: rgba(10,16,28,0.90);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  body.embed #topbar { padding: 6px 10px; }
+  body.embed .title-block { display: none; }
+  body.embed #triptych { padding: 7px 8px 8px; gap: 7px; }
+  body.embed #footer { padding: 5px 10px; font-size: 10px; }
+  #topbar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    z-index: 5;
+  }
+  .title-block { display: flex; flex-direction: column; gap: 2px; }
+  .title-block h1 { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .tag {
+    font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    background: rgba(2,132,199,0.12); color: var(--accent); border: 1px solid rgba(2,132,199,0.32);
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .title-block p { font-size: 11px; color: var(--muted); }
+  .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .group { display: flex; align-items: center; gap: 4px; padding-right: 8px; border-right: 1px solid var(--border); }
+  .group:last-child { border-right: none; padding-right: 0; }
+  button {
+    background: var(--btn-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8.5px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+  }
+  button:hover { background: var(--btn-hover); border-color: var(--accent); }
+  button.active {
+    background: rgba(2,132,199,0.16);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  body.dark button.active { background: rgba(56,189,248,0.20); color: #e0f2fe; }
+  .sl-inline {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 10.8px; color: var(--muted); font-weight: 600;
+  }
+  .sl-inline input { width: 78px; accent-color: var(--accent); cursor: pointer; }
+  .sl-inline span { font-family: ui-monospace, Menlo, monospace; color: var(--text); min-width: 34px; }
+
+  #triptych {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 10px 12px 12px;
+    min-height: 0;
+  }
+  .pane {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+    box-shadow: 0 4px 18px rgba(15,23,42,0.06);
+  }
+  body.dark .pane { box-shadow: 0 8px 26px rgba(0,0,0,0.45); }
+  .pane-head {
+    padding: 8px 11px 7px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .pane-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .pane-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .pane-desc { font-size: 10.6px; color: var(--muted); line-height: 1.32; }
+  .pane-metrics {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.4px;
+    color: var(--muted);
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .pane-metrics b { color: var(--text); }
+  .cv-wrap {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    background: var(--bg);
+  }
+  .cv-wrap canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  #footer {
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 10.6px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .sw { display: inline-flex; align-items: center; gap: 5px; }
+  .sw-box { width: 11px; height: 7px; border: 1.6px solid currentColor; display: inline-block; border-radius: 1.5px; }
+  kbd {
+    background: var(--btn-bg); border: 1px solid var(--border); border-radius: 3px;
+    padding: 0 4px; font-family: ui-monospace, monospace; font-size: 9.8px; color: var(--text);
+  }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="title-block">
+    <h1>Reintegration Tracking Close-Up <span class="tag">Isotropic &middot; Anisotropic &middot; Nematic</span></h1>
+    <p>Side-by-side cell-level explainer: watch each cell&rsquo;s sub-cell dot <b>X</b>, step arrow <b>X&rarr;X+V&Delta;t</b>, and landing distribution box reintegrate into neighboring grid cells (exact <b>&Sigma;M</b>, zero <code>Hold</code>).</p>
+  </div>
+
+  <div class="controls">
+    <div class="group" id="presetRow">
+      <button data-preset="glide" class="active">1. Diagonal Glide</button>
+      <button data-preset="ring">2. Curved Wall (Arch)</button>
+      <button data-preset="floor">3. Floor Bounce</button>
+      <button data-preset="aether">4. Freezing Aether Spiral</button>
+    </div>
+    <div class="group">
+      <button id="btnPlay" class="active">&#9208; Pause</button>
+      <button id="btnStep">+1 Step</button>
+      <button id="btnReset">Reset</button>
+    </div>
+    <div class="group">
+      <label class="sl-inline">Pace
+        <input type="range" id="slPace" min="1" max="12" step="1" value="4">
+        <span id="valPace">4/s</span>
+      </label>
+      <button id="btnSmooth" class="active">Glide Phase: ON</button>
+      <button id="btnTheme">Dark Mode</button>
+    </div>
+  </div>
+</div>
+
+<div id="triptych">
+  <!-- PANEL 1: ISOTROPIC -->
+  <div class="pane">
+    <div class="pane-head">
+      <div class="pane-top">
+        <div class="pane-title"><span class="dot" style="background:#ef4444"></span><span>A. Isotropic (Standard Box r&times;r)</span></div>
+        <span class="tag" style="color:#dc2626;background:rgba(220,38,38,0.10);border-color:rgba(220,38,38,0.28)">r = 0.56</span>
+      </div>
+      <div class="pane-desc">Each cell reintegrates as an axis-aligned <b>square box</b>. Equal overlap in all 4 directions smears a thin flow sideways into a diffuse cloud.</div>
+      <div class="pane-metrics" id="met0">t=<b>0</b> &Sigma;M=<b>0</b> Cells=<b>0</b> W<sub>&perp;</sub>=<b>0</b> S=<b>1.00</b></div>
+    </div>
+    <div class="cv-wrap"><canvas id="cv0" width="540" height="540"></canvas></div>
+  </div>
+
+  <!-- PANEL 2: ANISOTROPIC -->
+  <div class="pane">
+    <div class="pane-head">
+      <div class="pane-top">
+        <div class="pane-title"><span class="dot" style="background:#f59e0b"></span><span>B. Anisotropic (Oriented Strip r<sub>&parallel;</sub>&times;r<sub>&perp;</sub>)</span></div>
+        <span class="tag" style="color:#d97706;background:rgba(217,119,6,0.11);border-color:rgba(217,119,6,0.30)">K=0 &middot; Uncapped</span>
+      </div>
+      <div class="pane-desc">Elongated along <b>&ucirc;</b> (r<sub>&parallel;</sub>=0.62) and narrow across (r<sub>&perp;</sub>=0.20). Kills sideways smear, <b>but</b> uncoupled strips point independently &amp; splinter under force.</div>
+      <div class="pane-metrics" id="met1">t=<b>0</b> &Sigma;M=<b>0</b> Cells=<b>0</b> W<sub>&perp;</sub>=<b>0</b> S=<b>1.00</b></div>
+    </div>
+    <div class="cv-wrap"><canvas id="cv1" width="540" height="540"></canvas></div>
+  </div>
+
+  <!-- PANEL 3: NEMATIC -->
+  <div class="pane">
+    <div class="pane-head">
+      <div class="pane-top">
+        <div class="pane-title"><span class="dot" style="background:#10b981"></span><span>C. Nematic (Strip + K<sub>1</sub>/K<sub>3</sub> + Cap)</span></div>
+        <span class="tag" style="color:#059669;background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.32)">Aligned Arch</span>
+      </div>
+      <div class="pane-desc">Extra-reintegrates headless nematic tensor <b>Q</b> (splay <b>K<sub>1</sub></b> across lanes, gentle bend <b>K<sub>3</sub></b> along arc) + limited curvature <b>&Delta;&theta;<sub>max</sub></b> &rarr; coherent thin flow lanes.</div>
+      <div class="pane-metrics" id="met2">t=<b>0</b> &Sigma;M=<b>0</b> Cells=<b>0</b> W<sub>&perp;</sub>=<b>0</b> S=<b>1.00</b></div>
+    </div>
+    <div class="cv-wrap"><canvas id="cv2" width="540" height="540"></canvas></div>
+  </div>
+</div>
+
+<div id="footer">
+  <div class="legend">
+    <span class="sw"><span class="dot" style="background:#111827;width:7px;height:7px"></span>Cell mass center <b>X</b></span>
+    <span class="sw"><span style="font-weight:700;color:var(--accent)">&rarr;</span> Velocity step <b>V&Delta;t</b></span>
+    <span class="sw" style="color:#0284c7"><span class="sw-box"></span> Reintegration footprint landing across cell borders</span>
+    <span class="sw"><span class="dot" style="background:#06b6d4;width:8px;height:8px"></span> Wall / Frozen <b>&rho;&gt;1</b></span>
+    <span class="sw"><span class="dot" style="background:#a855f7;width:8px;height:8px"></span> Drop <b>&rho;&lt;1</b></span>
+  </div>
+  <div>
+    <kbd>Space</kbd> Pause &nbsp; <kbd>.</kbd> +1 Step &nbsp; <kbd>R</kbd> Reset &nbsp; <kbd>D</kbd> Light/Dark &nbsp; <kbd>Arrow Keys</kbd> Pan Camera
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const N = 36, N2 = N * N;
+  const wrapI = (i) => ((i % N) + N) % N;
+  const wrapD = (d) => { if (d > N * 0.5) d -= N; if (d < -N * 0.5) d += N; return d; };
+  const idx = (x, y) => wrapI(y) * N + wrapI(x);
+  const smoothstep = (e0, e1, x) => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+  const D4 = [[1, 0], [0, 1], [1, 1], [1, -1]];
+  const W4 = [2 / 3, 2 / 3, 1 / 6, 1 / 6];
+  const SUB_OFF = [-1.0, -0.5, 0.0, 0.5, 1.0];
+
+  function boxOverlap1D(p, cCenter, r) {
+    const lo = Math.max(cCenter - 0.5, p - r);
+    const hi = Math.min(cCenter + 0.5, p + r);
+    const len = hi - lo;
+    return len <= 0 ? null : [0.5 * (lo + hi), len / (2.0 * r)];
+  }
+
+  // Self-contained Reintegration Simulation Instance (3 synchronized instances: Isotropic, Anisotropic, Nematic)
+  class SimInstance {
+    constructor(mode) {
+      this.mode = mode; // 'iso' | 'aniso' | 'nematic'
+      this.M = new Float32Array(N2); this.M2 = new Float32Array(N2);
+      this.X = new Float32Array(N2); this.Y = new Float32Array(N2);
+      this.X2 = new Float32Array(N2); this.Y2 = new Float32Array(N2);
+      this.Vx = new Float32Array(N2); this.Vy = new Float32Array(N2);
+      this.Vx2 = new Float32Array(N2); this.Vy2 = new Float32Array(N2);
+      this.Qx = new Float32Array(N2); this.Qy = new Float32Array(N2);
+      this.Qx2 = new Float32Array(N2); this.Qy2 = new Float32Array(N2);
+      // Pre-advection snapshot for smooth glide-phase animation (X -> X + V*dt)
+      this.prevM = new Float32Array(N2);
+      this.prevX = new Float32Array(N2); this.prevY = new Float32Array(N2);
+      this.prevVx = new Float32Array(N2); this.prevVy = new Float32Array(N2);
+
+      // Static obstacle Phi OR Live mass-conserving freezing Aether rho (preset 'aether')
+      this.Phi = new Float32Array(N2);
+      this.gX = new Float32Array(N2); this.gY = new Float32Array(N2);
+      this.rho = new Float32Array(N2); this.rho2 = new Float32Array(N2);
+      this.C = new Float32Array(N2); this.C2 = new Float32Array(N2);
+      this.a1x = new Float32Array(N2); this.a1y = new Float32Array(N2);
+      this.a1x2 = new Float32Array(N2); this.a1y2 = new Float32Array(N2);
+      this.fxR = new Float32Array(N2); this.fyR = new Float32Array(N2);
+      this.srcX = new Float32Array(N2); this.srcY = new Float32Array(N2);
+
+      this.trail = [];
+      this.t = 0;
+      this.liveAether = false;
+      this.dt = 0.45;
+      this.v0 = 0.72;
+      this.kWall = 0.50;
+      this.kPress = 0.06;
+      this.kLat = 3.5;
+      this.kPush = 1.5;
+      this.kComp = 0.50;
+      this.betaRec = 1.45;
+      this.vA = 5.2;
+      this.tauC = 22.0;
+      this.setModeParams('glide');
+    }
+
+    setModeParams(preset) {
+      this.liveAether = (preset === 'aether');
+      this.dt = this.liveAether ? 0.40 : 0.45;
+      this.v0 = this.liveAether ? 0.76 : 0.72;
+      this.kPress = this.liveAether ? 0.05 : 0.07;
+      if (this.mode === 'iso') {
+        this.rPar = 0.56; this.rPerp = 0.56; this.kSplay = 0; this.kBend = 0; this.maxTurnDeg = 90;
+      } else if (this.mode === 'aniso') {
+        this.rPar = 0.62; this.rPerp = 0.20; this.kSplay = 0; this.kBend = 0; this.maxTurnDeg = 90;
+      } else {
+        this.rPar = 0.62; this.rPerp = 0.20; this.kSplay = 0.75; this.kBend = 0.14;
+        this.maxTurnDeg = this.liveAether ? 5.0 : 14.0;
+      }
+    }
+
+    clear() {
+      this.M.fill(0); this.X.fill(0); this.Y.fill(0); this.Vx.fill(0); this.Vy.fill(0); this.Qx.fill(0); this.Qy.fill(0);
+      this.prevM.fill(0); this.prevX.fill(0); this.prevY.fill(0); this.prevVx.fill(0); this.prevVy.fill(0);
+      this.Phi.fill(0); this.gX.fill(0); this.gY.fill(0);
+      this.rho.fill(1.0); this.C.fill(0); this.a1x.fill(0); this.a1y.fill(0); this.fxR.fill(0); this.fyR.fill(0);
+      this.trail = []; this.t = 0;
+    }
+
+    seedRibbon(x0, y0, len, width, angDeg, speed) {
+      const rad = angDeg * Math.PI / 180, ux = Math.cos(rad), uy = Math.sin(rad), nx = -uy, ny = ux;
+      const qx = ux * ux - uy * uy, qy = 2 * ux * uy;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const px = x + 0.5, py = y + 0.5, dx = wrapD(px - x0), dy = wrapD(py - y0);
+        if (Math.abs(dx * ux + dy * uy) <= len * 0.5 && Math.abs(dx * nx + dy * ny) <= width * 0.5) {
+          const i = y * N + x;
+          this.M[i] = 1.0; this.X[i] = px; this.Y[i] = py;
+          this.Vx[i] = speed * ux; this.Vy[i] = speed * uy;
+          this.Qx[i] = qx; this.Qy[i] = qy;
+        }
+      }
+    }
+
+    seedCurvedRibbon(cx, cy, R, startDeg, spanDeg, width, speed) {
+      const a0 = startDeg * Math.PI / 180, aSpan = spanDeg * Math.PI / 180;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const px = x + 0.5, py = y + 0.5, dx = px - cx, dy = py - cy, r = Math.hypot(dx, dy);
+        if (Math.abs(r - R) > width * 0.5) continue;
+        let a = Math.atan2(dy, dx) - a0;
+        while (a < -Math.PI) a += Math.PI * 2; while (a > Math.PI) a -= Math.PI * 2;
+        if (a < 0 || a > aSpan) continue;
+        const ang = Math.atan2(dy, dx), ux = -Math.sin(ang), uy = Math.cos(ang);
+        const i = y * N + x;
+        this.M[i] = 1.0; this.X[i] = px; this.Y[i] = py;
+        this.Vx[i] = speed * ux; this.Vy[i] = speed * uy;
+        this.Qx[i] = ux * ux - uy * uy; this.Qy[i] = 2 * ux * uy;
+      }
+    }
+
+    computeGrad(src) {
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const i = y * N + x;
+        this.gX[i] = 0.35 * (src[idx(x + 1, y)] - src[idx(x - 1, y)])
+                   + 0.075 * ((src[idx(x + 1, y + 1)] - src[idx(x - 1, y + 1)]) + (src[idx(x + 1, y - 1)] - src[idx(x - 1, y - 1)]));
+        this.gY[i] = 0.35 * (src[idx(x, y + 1)] - src[idx(x, y - 1)])
+                   + 0.075 * ((src[idx(x + 1, y + 1)] - src[idx(x + 1, y - 1)]) + (src[idx(x - 1, y + 1)] - src[idx(x - 1, y - 1)]));
+      }
+    }
+
+    addDecayingSpot(bx, by, amp, sig) {
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const dx = wrapD(x + 0.5 - bx), dy = wrapD(y + 0.5 - by);
+        this.C[y * N + x] += amp * Math.exp(-(dx * dx + dy * dy) / (2 * sig * sig));
+      }
+      const invCap = 1.0 / 1.75;
+      for (let it = 0; it < 45; it++) {
+        this.rho2.set(this.rho);
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+          const ia = y * N + x;
+          for (let d = 0; d < 4; d++) {
+            const dx = D4[d][0], dy = D4[d][1], w = W4[d], ib = idx(x + dx, y + dy);
+            const dC = this.C[ib] - this.C[ia];
+            const vel = 1.05 * dC / (1.0 + 0.5 * Math.abs(dC));
+            const rU = vel >= 0 ? this.rho[ia] : this.rho[ib];
+            const cap = vel >= 0 ? Math.max(0, 1.0 - this.rho[ib] * invCap) : Math.max(0, 1.0 - this.rho[ia] * invCap);
+            const fl = w * (-0.22 * (this.rho[ib] - this.rho[ia]) + vel * rU * cap) * 0.22;
+            this.rho2[ia] -= fl; this.rho2[ib] += fl;
+          }
+        }
+        let tp = this.rho; this.rho = this.rho2; this.rho2 = tp;
+      }
+    }
+
+    seedPreset(preset) {
+      this.clear();
+      this.setModeParams(preset);
+      if (preset === 'glide') {
+        this.seedRibbon(10, 13, 10, 2.2, 22, this.v0);
+      } else if (preset === 'ring') {
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+          const r = Math.hypot(x + 0.5 - 18, y + 0.5 - 18);
+          const dr = Math.max(0, r - 9.5);
+          this.Phi[y * N + x] = 1.65 * (1.0 - Math.exp(-(dr * dr) / (2 * 2.4 * 2.4)));
+        }
+        this.seedCurvedRibbon(18, 18, 8.2, -145, 95, 2.1, this.v0);
+        this.computeGrad(this.Phi);
+      } else if (preset === 'floor') {
+        for (let y = 0; y < N; y++) {
+          const dy = wrapD(y + 0.5 - 26.0);
+          const v = 1.65 * Math.exp(-(dy * dy) / (2 * 2.2 * 2.2));
+          for (let x = 0; x < N; x++) this.Phi[y * N + x] = v;
+        }
+        this.seedRibbon(11, 14, 9, 2.2, 35, this.v0);
+        this.computeGrad(this.Phi);
+      } else if (preset === 'aether') {
+        this.seedRibbon(13, 14, 7, 2.2, 0, this.v0);
+        this.addDecayingSpot(19.5, 21.5, 1.35, 3.6);
+      }
+      this.prevM.set(this.M); this.prevX.set(this.X); this.prevY.set(this.Y);
+      this.prevVx.set(this.Vx); this.prevVy.set(this.Vy);
+    }
+
+    splat9(ax, ay, x, y, dx, dy, vx, vy, cv) {
+      const wx0 = 0.5 * (cv - dx + dx * dx), wx1 = 1 - cv - dx * dx, wx2 = 0.5 * (cv + dx + dx * dx);
+      const wy0 = 0.5 * (cv - dy + dy * dy), wy1 = 1 - cv - dy * dy, wy2 = 0.5 * (cv + dy + dy * dy);
+      const xm = (x - 1 + N) % N, xp = (x + 1) % N;
+      const ym = ((y - 1 + N) % N) * N, y0 = y * N, yp = ((y + 1) % N) * N;
+      let w, i;
+      w = wy0 * wx0; i = ym + xm; ax[i] += vx * w; ay[i] += vy * w;
+      w = wy0 * wx1; i = ym + x;  ax[i] += vx * w; ay[i] += vy * w;
+      w = wy0 * wx2; i = ym + xp; ax[i] += vx * w; ay[i] += vy * w;
+      w = wy1 * wx0; i = y0 + xm; ax[i] += vx * w; ay[i] += vy * w;
+      w = wy1 * wx1; i = y0 + x;  ax[i] += vx * w; ay[i] += vy * w;
+      w = wy1 * wx2; i = y0 + xp; ax[i] += vx * w; ay[i] += vy * w;
+      w = wy2 * wx0; i = yp + xm; ax[i] += vx * w; ay[i] += vy * w;
+      w = wy2 * wx1; i = yp + x;  ax[i] += vx * w; ay[i] += vy * w;
+      w = wy2 * wx2; i = yp + xp; ax[i] += vx * w; ay[i] += vy * w;
+    }
+
+    sampleFieldGrad(scalar, px, py) {
+      const x0 = Math.floor(px - 0.5), y0 = Math.floor(py - 0.5);
+      const fx = (px - 0.5) - x0, fy = (py - 0.5) - y0;
+      const i00 = idx(x0, y0), i10 = idx(x0 + 1, y0), i01 = idx(x0, y0 + 1), i11 = idx(x0 + 1, y0 + 1);
+      return [
+        (scalar[i00] * (1 - fx) + scalar[i10] * fx) * (1 - fy) + (scalar[i01] * (1 - fx) + scalar[i11] * fx) * fy,
+        (this.gX[i00] * (1 - fx) + this.gX[i10] * fx) * (1 - fy) + (this.gX[i01] * (1 - fx) + this.gX[i11] * fx) * fy,
+        (this.gY[i00] * (1 - fx) + this.gY[i10] * fx) * (1 - fy) + (this.gY[i01] * (1 - fx) + this.gY[i11] * fx) * fy
+      ];
+    }
+
+    step() {
+      this.t++;
+      const DT = this.dt;
+
+      // Live freezing Aether precursor & C update when in scenario 4
+      if (this.liveAether) {
+        this.computeGrad(this.rho);
+        for (let i = 0; i < N2; i++) {
+          const m = Math.min(1.2, this.M[i]);
+          this.srcX[i] = m * this.Vx[i]; this.srcY[i] = m * this.Vy[i];
+        }
+        const tauA = 1.0, dts = DT / 4.0, dec = Math.exp(-dts / tauA), invT = dts / tauA, vAdt = this.vA * dts;
+        for (let sub = 0; sub < 4; sub++) {
+          this.a1x2.fill(0); this.a1y2.fill(0);
+          for (let y = 0; y < N; y++) {
+            const row = y * N;
+            for (let x = 0; x < N; x++) {
+              const i = row + x;
+              const locDec = dec / (1.0 + 1.8 * Math.min(1.5, this.M[i]) * dts);
+              const qx = this.a1x[i] * locDec + this.srcX[i] * invT;
+              const qy = this.a1y[i] * locDec + this.srcY[i] * invT;
+              const m2 = qx * qx + qy * qy;
+              if (m2 < 1e-10) continue;
+              const inv = 1.0 / Math.sqrt(m2);
+              this.splat9(this.a1x2, this.a1y2, x, y, qx * inv * vAdt, qy * inv * vAdt, qx, qy, 0.22);
+            }
+          }
+          let tp = this.a1x; this.a1x = this.a1x2; this.a1x2 = tp;
+          tp = this.a1y; this.a1y = this.a1y2; this.a1y2 = tp;
+        }
+        const invTauC = 1.0 / this.tauC;
+        for (let y = 0; y < N; y++) {
+          const row = y * N;
+          for (let x = 0; x < N; x++) {
+            const i = row + x, am = Math.hypot(this.a1x[i], this.a1y[i]);
+            const pm = this.M[i] * Math.hypot(this.Vx[i], this.Vy[i]);
+            const drv = this.kComp * am / (1.0 + pm * pm / 0.16);
+            const lap = this.C[idx(x + 1, y)] + this.C[idx(x - 1, y)] + this.C[idx(x, y + 1)] + this.C[idx(x, y - 1)] - 4 * this.C[i];
+            this.C2[i] = Math.max(0, this.C[i] + (drv - this.C[i] * invTauC + 0.05 * lap) * DT);
+          }
+        }
+        let tp = this.C; this.C = this.C2; this.C2 = tp;
+      }
+
+      // PASS 1: Forces + Nematic K1/K3 alignment + Curvature Cap
+      this.fxR.fill(0); this.fyR.fill(0);
+      const maxTurnRad = this.maxTurnDeg * Math.PI / 180;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const i = y * N + x, mi = this.M[i];
+        if (mi < 1e-6) { this.Vx2[i] = 0; this.Vy2[i] = 0; this.Qx2[i] = 0; this.Qy2[i] = 0; continue; }
+        let vx = this.Vx[i], vy = this.Vy[i], sp0 = Math.hypot(vx, vy);
+        let ux = sp0 > 1e-6 ? vx / sp0 : 1, uy = sp0 > 1e-6 ? vy / sp0 : 0;
+        let fx = 0, fy = 0;
+
+        if (this.liveAether) {
+          const [rLoc, gx, gy] = this.sampleFieldGrad(this.rho, this.X[i], this.Y[i]);
+          const gPar = gx * ux + gy * uy, gPx = gx - gPar * ux, gPy = gy - gPar * uy;
+          const frz = smoothstep(1.24, 1.46, rLoc);
+          const fMx = -this.kLat * gPx - this.kPush * frz * gx;
+          const fMy = -this.kLat * gPy - this.kPush * frz * gy;
+          fx += fMx; fy += fMy;
+          const rm = Math.min(2.0, mi);
+          this.fxR[i] = -rm * fMx; this.fyR[i] = -rm * fMy;
+        } else {
+          const [, gx, gy] = this.sampleFieldGrad(this.Phi, this.X[i], this.Y[i]);
+          fx -= this.kWall * gx; fy -= this.kWall * gy;
+        }
+
+        if (this.kPress > 1e-5) {
+          const pi = Math.max(0, mi - 1.08);
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            const j = idx(x + dx, y + dy), mj = this.M[j]; if (mj < 1e-5) continue;
+            const rx = wrapD(this.X[j] - this.X[i]), ry = wrapD(this.Y[j] - this.Y[i]), d = Math.hypot(rx, ry);
+            if (d < 1e-4 || d > 1.6) continue;
+            const pSum = pi + Math.max(0, mj - 1.08); if (pSum <= 0) continue;
+            const mag = this.kPress * pSum * (1.0 - d / 1.6) / d;
+            fx -= mag * rx; fy -= mag * ry;
+          }
+        }
+
+        let nvx = vx + fx * DT, nvy = vy + fy * DT, nsp = Math.hypot(nvx, nvy);
+        let nux = nsp > 1e-6 ? nvx / nsp : ux, nuy = nsp > 1e-6 ? nvy / nsp : uy;
+
+        if (this.kSplay > 1e-5 || this.kBend > 1e-5) {
+          const px0 = -uy, py0 = ux;
+          let sQx = 0, sQy = 0, sW = 0;
+          for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+            if (!dx && !dy) continue;
+            const r2 = dx * dx + dy * dy; if (r2 > 5) continue;
+            const j = idx(x + dx, y + dy), mj = this.M[j]; if (mj < 1e-5) continue;
+            const dP = dx * ux + dy * uy, dT = dx * px0 + dy * py0;
+            const w = mj * (this.kSplay * Math.exp(-(dP * dP) / 0.35 - (dT * dT) / 3.2)
+                          + this.kBend  * Math.exp(-(dP * dP) / 3.2  - (dT * dT) / 0.35));
+            if (w < 1e-6) continue;
+            sQx += this.Qx[j] * w; sQy += this.Qy[j] * w; sW += w;
+          }
+          if (sW > 1e-6) {
+            const mqx = sQx / sW, mqy = sQy / sW, ord = Math.hypot(mqx, mqy);
+            if (ord > 1e-4) {
+              const phi = 0.5 * Math.atan2(mqy, mqx);
+              let nx = Math.cos(phi), ny = Math.sin(phi);
+              if (nx * nux + ny * nuy < 0) { nx = -nx; ny = -ny; }
+              const al = Math.min(0.85, (sW / (mi + sW)) * ord);
+              const bx = (1 - al) * nux + al * nx, by = (1 - al) * nuy + al * ny, bl = Math.hypot(bx, by);
+              if (bl > 1e-6) { nux = bx / bl; nuy = by / bl; }
+            }
+          }
+        }
+
+        if (maxTurnRad < Math.PI * 0.49) {
+          const dAng = Math.atan2(ux * nuy - uy * nux, Math.max(-1, Math.min(1, ux * nux + uy * nuy)));
+          if (Math.abs(dAng) > maxTurnRad) {
+            const c = Math.cos(Math.sign(dAng) * maxTurnRad), s = Math.sin(Math.sign(dAng) * maxTurnRad);
+            nux = ux * c - uy * s; nuy = ux * s + uy * c;
+          }
+        }
+
+        const tsp = Math.min(1.12, nsp + 0.38 * (this.v0 - nsp));
+        this.Vx2[i] = nux * tsp; this.Vy2[i] = nuy * tsp;
+        this.Qx2[i] = nux * nux - nuy * nuy; this.Qy2[i] = 2 * nux * nuy;
+      }
+
+      let tp;
+      tp = this.Vx; this.Vx = this.Vx2; this.Vx2 = tp;
+      tp = this.Vy; this.Vy = this.Vy2; this.Vy2 = tp;
+      tp = this.Qx; this.Qx = this.Qx2; this.Qx2 = tp;
+      tp = this.Qy; this.Qy = this.Qy2; this.Qy2 = tp;
+
+      // Snapshot pre-advection state so the close-up animation can smoothly glide each box from X -> X + V*dt!
+      this.prevM.set(this.M); this.prevX.set(this.X); this.prevY.set(this.Y);
+      this.prevVx.set(this.Vx); this.prevVy.set(this.Vy);
+
+      // PASS 2: Exact Mass-Conserving Reintegration
+      this.M2.fill(0); this.X2.fill(0); this.Y2.fill(0);
+      this.Vx2.fill(0); this.Vy2.fill(0); this.Qx2.fill(0); this.Qy2.fill(0);
+      const rPerp = this.rPerp, rPar = Math.max(this.rPar, rPerp), lAxis = rPar - rPerp;
+      const useStrip = lAxis > 1e-4, nSub = useStrip ? 5 : 1, invSub = 1.0 / nSub;
+
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const i = y * N + x, mi = this.M[i]; if (mi < 1e-7) continue;
+        const vx = this.Vx[i], vy = this.Vy[i], sp = Math.hypot(vx, vy);
+        const ux = sp > 1e-6 ? vx / sp : 1, uy = sp > 1e-6 ? vy / sp : 0;
+        const qx = this.Qx[i], qy = this.Qy[i], px0 = this.X[i] + vx * DT, py0 = this.Y[i] + vy * DT, mSub = mi * invSub;
+        for (let s = 0; s < nSub; s++) {
+          const off = useStrip ? SUB_OFF[s] * lAxis : 0;
+          const sx = px0 + ux * off, sy = py0 + uy * off;
+          for (let cy = Math.floor(sy - rPerp); cy <= Math.floor(sy + rPerp); cy++) {
+            const ovY = boxOverlap1D(sy, cy + 0.5, rPerp); if (!ovY) continue;
+            const row = wrapI(cy) * N;
+            for (let cx = Math.floor(sx - rPerp); cx <= Math.floor(sx + rPerp); cx++) {
+              const ovX = boxOverlap1D(sx, cx + 0.5, rPerp); if (!ovX) continue;
+              const j = row + wrapI(cx), mOv = mSub * ovX[1] * ovY[1];
+              this.M2[j] += mOv;
+              this.X2[j] += (ovX[0] - (cx + 0.5)) * mOv;
+              this.Y2[j] += (ovY[0] - (cy + 0.5)) * mOv;
+              this.Vx2[j] += vx * mOv; this.Vy2[j] += vy * mOv;
+              this.Qx2[j] += qx * mOv; this.Qy2[j] += qy * mOv;
+            }
+          }
+        }
+      }
+
+      for (let y = 0; y < N; y++) {
+        const row = y * N;
+        for (let x = 0; x < N; x++) {
+          const i = row + x, m = this.M2[i];
+          if (m > 1e-7) {
+            const inv = 1.0 / m;
+            this.X2[i] = x + 0.5 + this.X2[i] * inv; this.Y2[i] = y + 0.5 + this.Y2[i] * inv;
+            this.Vx2[i] *= inv; this.Vy2[i] *= inv; this.Qx2[i] *= inv; this.Qy2[i] *= inv;
+          } else {
+            this.M2[i] = 0; this.X2[i] = x + 0.5; this.Y2[i] = y + 0.5;
+            this.Vx2[i] = 0; this.Vy2[i] = 0; this.Qx2[i] = 0; this.Qy2[i] = 0;
+          }
+        }
+      }
+      tp = this.M; this.M = this.M2; this.M2 = tp;
+      tp = this.X; this.X = this.X2; this.X2 = tp;
+      tp = this.Y; this.Y = this.Y2; this.Y2 = tp;
+      tp = this.Vx; this.Vx = this.Vx2; this.Vx2 = tp;
+      tp = this.Vy; this.Vy = this.Vy2; this.Vy2 = tp;
+      tp = this.Qx; this.Qx = this.Qx2; this.Qx2 = tp;
+      tp = this.Qy; this.Qy = this.Qy2; this.Qy2 = tp;
+
+      if (this.liveAether) {
+        const dtR = DT * 0.5, invCap = 1.0 / 1.75;
+        for (let sub = 0; sub < 2; sub++) {
+          this.rho2.set(this.rho);
+          for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+            const ia = y * N + x;
+            for (let d = 0; d < 4; d++) {
+              const dx = D4[d][0], dy = D4[d][1], w = W4[d], ib = idx(x + dx, y + dy);
+              const dC = this.C[ib] - this.C[ia];
+              const vel = 1.05 * dC / (1.0 + 0.5 * Math.abs(dC))
+                        + this.betaRec * 0.5 * ((this.fxR[ia] + this.fxR[ib]) * dx + (this.fyR[ia] + this.fyR[ib]) * dy);
+              const rU = vel >= 0 ? this.rho[ia] : this.rho[ib];
+              const cap = vel >= 0 ? Math.max(0, 1.0 - this.rho[ib] * invCap) : Math.max(0, 1.0 - this.rho[ia] * invCap);
+              const fl = w * (-0.22 * (this.rho[ib] - this.rho[ia]) + vel * rU * cap) * dtR;
+              this.rho2[ia] -= fl; this.rho2[ib] += fl;
+            }
+          }
+          tp = this.rho; this.rho = this.rho2; this.rho2 = tp;
+        }
+      }
+
+      const d = this.metrics();
+      if (d.coreM > 0.1 && this.t % 2 === 0) {
+        this.trail.push({ x: d.mx, y: d.my });
+        if (this.trail.length > 350) this.trail.shift();
+      }
+    }
+
+    metrics() {
+      let sumM = 0, coreM = 0, active = 0, sx = 0, cx = 0, sy = 0, cy = 0, sQx = 0, sQy = 0;
+      const TP = Math.PI * 2;
+      for (let i = 0; i < N2; i++) {
+        const m = this.M[i]; if (m < 1e-6) continue;
+        sumM += m; if (m < 0.06) continue;
+        active++; coreM += m;
+        sx += Math.sin(this.X[i] * TP / N) * m; cx += Math.cos(this.X[i] * TP / N) * m;
+        sy += Math.sin(this.Y[i] * TP / N) * m; cy += Math.cos(this.Y[i] * TP / N) * m;
+        sQx += this.Qx[i] * m; sQy += this.Qy[i] * m;
+      }
+      if (coreM < 1e-5) return { sumM, coreM: 0, active: 0, wPerp: 0, orderS: 0, mx: N * 0.5, my: N * 0.5 };
+      let mx = Math.atan2(sx, cx) * N / TP; if (mx < 0) mx += N;
+      let my = Math.atan2(sy, cy) * N / TP; if (my < 0) my += N;
+      const orderS = Math.hypot(sQx, sQy) / coreM;
+      const phi = 0.5 * Math.atan2(sQy, sQx), ux = Math.cos(phi), uy = Math.sin(phi), nx = -uy, ny = ux;
+      let vT = 0;
+      for (let i = 0; i < N2; i++) {
+        const m = this.M[i]; if (m < 0.06) continue;
+        const dx = wrapD(this.X[i] - mx), dy = wrapD(this.Y[i] - my);
+        vT += (dx * nx + dy * ny) ** 2 * m;
+      }
+      return { sumM, coreM, active, wPerp: Math.sqrt(12 * vT / coreM), orderS, mx, my };
+    }
+  }
+
+  const sims = [new SimInstance('iso'), new SimInstance('aniso'), new SimInstance('nematic')];
+  const canvases = [0, 1, 2].map(k => document.getElementById('cv' + k));
+  const ctxs = canvases.map(c => c.getContext('2d'));
+  const metEls = [0, 1, 2].map(k => document.getElementById('met' + k));
+  const accentCols = ['#dc2626', '#d97706', '#059669'];
+  const accentDark = ['#f87171', '#fbbf24', '#34d399'];
+
+  // Fixed-to-grid camera window (22x22 close-up cells so full curved arch stays comfortably centered!)
+  const VIEW_CELLS = 22;
+  let camX = 7, camY = 7;
+  let curPreset = 'glide';
+  let playing = true, smoothPhase = true, darkTheme = false;
+  let stepsPerSec = 4, accum = 0, lastTs = performance.now();
+
+  function defaultCamFor(preset) {
+    if (preset === 'glide')  return [5, 7];
+    if (preset === 'ring')   return [7, 7];
+    if (preset === 'floor')  return [7, 9];
+    if (preset === 'aether') return [7, 7];
+    return [7, 7];
+  }
+
+  function loadPreset(name) {
+    curPreset = name;
+    [camX, camY] = defaultCamFor(name);
+    sims.forEach(s => s.seedPreset(name));
+    accum = 0;
+    document.querySelectorAll('#presetRow button').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    renderAll(0.0);
+  }
+
+  function drawArrow(ctx, x0, y0, x1, y1, headLen) {
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+    if (len < 1.5) return;
+    const ux = dx / len, uy = dy / len;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+    ctx.lineTo(x1 - ux * headLen + uy * headLen * 0.55, y1 - uy * headLen - ux * headLen * 0.55);
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - ux * headLen - uy * headLen * 0.55, y1 - uy * headLen + ux * headLen * 0.55);
+    ctx.stroke();
+  }
+
+  function renderPanel(k, phase) {
+    const sim = sims[k], ctx = ctxs[k], cv = canvases[k];
+    const W = cv.width, H = cv.height, sc = W / VIEW_CELLS;
+    const toSx = (gx) => (gx - camX) * sc;
+    const toSy = (gy) => (gy - camY) * sc;
+
+    // 1. Paper-white (WlSfWD blueprint) OR Dark Lab background
+    ctx.fillStyle = darkTheme ? '#070c15' : '#fbfcfd';
+    ctx.fillRect(0, 0, W, H);
+
+    const x0 = Math.max(0, Math.floor(camX) - 1), x1 = Math.min(N - 1, Math.ceil(camX + VIEW_CELLS) + 1);
+    const y0 = Math.max(0, Math.floor(camY) - 1), y1 = Math.min(N - 1, Math.ceil(camY + VIEW_CELLS) + 1);
+
+    // 2. Background medium (cyan wall Phi OR live freezing rho > 1 cyan / rho < 1 purple) + subtle cell mass fill
+    for (let y = y0; y <= y1; y++) {
+      const sy = toSy(y);
+      for (let x = x0; x <= x1; x++) {
+        const i = y * N + x, sx = toSx(x);
+        if (sim.liveAether) {
+          const r = sim.rho[i];
+          if (r > 1.01) {
+            const u = Math.min(1, (r - 1.0) / 0.55);
+            ctx.fillStyle = darkTheme
+              ? `rgba(34, 211, 238, ${(0.55 * u).toFixed(3)})`
+              : `rgba(6, 182, 212, ${(0.34 * u).toFixed(3)})`;
+            ctx.fillRect(sx, sy, sc + 0.5, sc + 0.5);
+          } else if (r < 0.99) {
+            const u = Math.min(1, (1.0 - r) / 0.45);
+            ctx.fillStyle = darkTheme
+              ? `rgba(168, 85, 247, ${(0.52 * u).toFixed(3)})`
+              : `rgba(147, 51, 234, ${(0.24 * u).toFixed(3)})`;
+            ctx.fillRect(sx, sy, sc + 0.5, sc + 0.5);
+          }
+        } else if (sim.Phi[i] > 0.03) {
+          const u = Math.min(1, sim.Phi[i] * 0.42);
+          ctx.fillStyle = darkTheme
+            ? `rgba(34, 211, 238, ${(0.42 * u).toFixed(3)})`
+            : `rgba(14, 165, 233, ${(0.22 * u).toFixed(3)})`;
+          ctx.fillRect(sx, sy, sc + 0.5, sc + 0.5);
+        }
+
+        // Destination cell mass shading (shows exact reintegrated cell occupancy!)
+        const m = sim.M[i];
+        if (m > 0.025) {
+          const a = Math.min(0.45, 0.06 + m * 0.20);
+          ctx.fillStyle = darkTheme
+            ? `rgba(251, 191, 36, ${a.toFixed(3)})`
+            : (k === 0 ? `rgba(239, 68, 68, ${(a * 0.65).toFixed(3)})`
+             : k === 1 ? `rgba(245, 158, 11, ${(a * 0.72).toFixed(3)})`
+                       : `rgba(16, 185, 129, ${(a * 0.70).toFixed(3)})`);
+          ctx.fillRect(sx + 0.8, sy + 0.8, sc - 1.6, sc - 1.6);
+        }
+      }
+    }
+
+    // 3. Crisp cell grid lines (WlSfWD blueprint grid!)
+    ctx.strokeStyle = darkTheme ? 'rgba(148,163,184,0.18)' : 'rgba(15,23,42,0.13)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = x0; x <= x1 + 1; x++) { const px = toSx(x); ctx.moveTo(px, 0); ctx.lineTo(px, H); }
+    for (let y = y0; y <= y1 + 1; y++) { const py = toSy(y); ctx.moveTo(0, py); ctx.lineTo(W, py); }
+    ctx.stroke();
+
+    // 4. Subtle centroid trail wire
+    if (sim.trail.length > 1) {
+      ctx.strokeStyle = darkTheme ? 'rgba(244,114,182,0.55)' : 'rgba(219,39,119,0.42)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      for (let t = 0; t < sim.trail.length; t++) {
+        const pt = sim.trail[t];
+        if (t === 0 || Math.abs(pt.x - sim.trail[t - 1].x) > N * 0.4 || Math.abs(pt.y - sim.trail[t - 1].y) > N * 0.4) {
+          ctx.moveTo(toSx(pt.x), toSy(pt.y));
+        } else {
+          ctx.lineTo(toSx(pt.x), toSy(pt.y));
+        }
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 5. WlSfWD-style close-up primitives: current dot X, velocity arrow X->X+V*dt, and landing box/strip!
+    const usePrev = smoothPhase && sim.t > 0;
+    const Msrc = usePrev ? sim.prevM : sim.M;
+    const Xsrc = usePrev ? sim.prevX : sim.X;
+    const Ysrc = usePrev ? sim.prevY : sim.Y;
+    const Vxsrc = usePrev ? sim.prevVx : sim.Vx;
+    const Vysrc = usePrev ? sim.prevVy : sim.Vy;
+    const tau = usePrev ? phase : 1.0;
+
+    const colAcc = darkTheme ? accentDark[k] : accentCols[k];
+    const rPerp = sim.rPerp, rPar = Math.max(sim.rPar, rPerp);
+
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const i = y * N + x, m = Msrc[i];
+        if (m < 0.04) continue;
+        const alpha = Math.min(0.95, 0.22 + m * 0.62);
+        const vx = Vxsrc[i], vy = Vysrc[i], sp = Math.hypot(vx, vy);
+        const ang = sp > 1e-5 ? Math.atan2(vy, vx) : 0;
+
+        const gx0 = Xsrc[i], gy0 = Ysrc[i];
+        const gx1 = gx0 + vx * sim.dt, gy1 = gy0 + vy * sim.dt;
+        const bx = gx0 + (gx1 - gx0) * tau, by = gy0 + (gy1 - gy0) * tau;
+
+        // Draw reintegration box / oriented strip gliding from X -> X+V*dt across cell borders!
+        ctx.save();
+        ctx.translate(toSx(bx), toSy(by));
+        if (rPar - rPerp > 1e-4) ctx.rotate(ang);
+        ctx.fillStyle = darkTheme
+          ? `rgba(56, 189, 248, ${(alpha * 0.16).toFixed(3)})`
+          : `rgba(2, 132, 199, ${(alpha * 0.13).toFixed(3)})`;
+        ctx.fillRect(-rPar * sc, -rPerp * sc, 2 * rPar * sc, 2 * rPerp * sc);
+        ctx.strokeStyle = colAcc;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-rPar * sc, -rPerp * sc, 2 * rPar * sc, 2 * rPerp * sc);
+        ctx.restore();
+
+        // Velocity arrow from origin X to landing center X + V*dt
+        if (sp > 0.04) {
+          ctx.save();
+          ctx.strokeStyle = darkTheme ? 'rgba(226,232,240,0.82)' : 'rgba(15,23,42,0.72)';
+          ctx.globalAlpha = alpha;
+          ctx.lineWidth = 1.35;
+          // Stretch arrow slightly for crystal readability (1.35 * V*dt)
+          const ex = gx0 + vx * sim.dt * 1.35, ey = gy0 + vy * sim.dt * 1.35;
+          drawArrow(ctx, toSx(gx0), toSy(gy0), toSx(ex), toSy(ey), 4.6);
+          ctx.restore();
+        }
+
+        // Crisp mass-center dot at X (dark ink on white paper, bright gold on dark theme)
+        ctx.save();
+        ctx.fillStyle = darkTheme ? '#fef08a' : '#0f172a';
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(toSx(gx0), toSy(gy0), Math.max(2.0, Math.min(4.8, 2.2 + 1.3 * Math.min(2, m))), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Update live panel readout
+    const d = sim.metrics();
+    metEls[k].innerHTML =
+      `t=<b>${sim.t}</b> &Sigma;M=<b>${d.sumM.toFixed(1)}</b> Cells=<b>${d.active}</b> W<sub>&perp;</sub>=<b>${d.wPerp.toFixed(1)}</b> S=<b>${d.orderS.toFixed(2)}</b>`;
+  }
+
+  function renderAll(phase) {
+    for (let k = 0; k < 3; k++) renderPanel(k, phase);
+  }
+
+  // Controls
+  document.querySelectorAll('#presetRow button').forEach(b => b.addEventListener('click', () => loadPreset(b.dataset.preset)));
+  const btnPlay = document.getElementById('btnPlay');
+  btnPlay.addEventListener('click', () => {
+    playing = !playing;
+    btnPlay.innerHTML = playing ? '&#9208; Pause' : '&#9654; Play';
+    btnPlay.classList.toggle('active', playing);
+    lastTs = performance.now();
+  });
+  document.getElementById('btnStep').addEventListener('click', () => {
+    playing = false; btnPlay.innerHTML = '&#9654; Play'; btnPlay.classList.remove('active');
+    sims.forEach(s => s.step());
+    accum = 0;
+    renderAll(1.0);
+  });
+  document.getElementById('btnReset').addEventListener('click', () => loadPreset(curPreset));
+  document.getElementById('slPace').addEventListener('input', e => {
+    stepsPerSec = parseInt(e.target.value, 10);
+    document.getElementById('valPace').textContent = stepsPerSec + '/s';
+  });
+  document.getElementById('btnSmooth').addEventListener('click', e => {
+    smoothPhase = !smoothPhase;
+    e.target.textContent = smoothPhase ? 'Glide Phase: ON' : 'Glide Phase: OFF';
+    e.target.classList.toggle('active', smoothPhase);
+    renderAll(smoothPhase ? accum : 1.0);
+  });
+  document.getElementById('btnTheme').addEventListener('click', e => {
+    darkTheme = !darkTheme;
+    document.body.classList.toggle('dark', darkTheme);
+    e.target.textContent = darkTheme ? 'Paper White' : 'Dark Mode';
+    e.target.classList.toggle('active', darkTheme);
+    renderAll(smoothPhase ? accum : 1.0);
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); btnPlay.click(); }
+    else if (e.key === '.') document.getElementById('btnStep').click();
+    else if (e.key === 'r' || e.key === 'R') loadPreset(curPreset);
+    else if (e.key === 'd' || e.key === 'D') document.getElementById('btnTheme').click();
+    else if (e.key === 'ArrowLeft')  { camX = Math.max(0, camX - 2); renderAll(accum); }
+    else if (e.key === 'ArrowRight') { camX = Math.min(N - VIEW_CELLS, camX + 2); renderAll(accum); }
+    else if (e.key === 'ArrowUp')    { camY = Math.max(0, camY - 2); renderAll(accum); }
+    else if (e.key === 'ArrowDown')  { camY = Math.min(N - VIEW_CELLS, camY + 2); renderAll(accum); }
+  });
+
+  const urlP = new URLSearchParams(window.location.search);
+  if (urlP.get('embed') === '1') document.body.classList.add('embed');
+  if (urlP.get('dark') === '1') { darkTheme = true; document.body.classList.add('dark'); document.getElementById('btnTheme').textContent = 'Paper White'; document.getElementById('btnTheme').classList.add('active'); }
+  window.addEventListener('message', e => {
+    if (!e.data || typeof e.data !== 'object') return;
+    if (e.data.type === 'setDark') {
+      darkTheme = !!e.data.dark;
+      document.body.classList.toggle('dark', darkTheme);
+      document.getElementById('btnTheme').textContent = darkTheme ? 'Paper White' : 'Dark Mode';
+      document.getElementById('btnTheme').classList.toggle('active', darkTheme);
+      renderAll(smoothPhase ? accum : 1.0);
+    } else if (e.data.type === 'setVisible') {
+      if (!e.data.visible) { playing = false; }
+      else if (document.getElementById('btnPlay').classList.contains('active')) { playing = true; lastTs = performance.now(); }
+    }
+  });
+  loadPreset(urlP.get('preset') || 'ring');
+
+  function loop(now) {
+    const dtSec = Math.min(0.1, (now - lastTs) / 1000);
+    lastTs = now;
+    if (playing) {
+      accum += dtSec * stepsPerSec;
+      while (accum >= 1.0) {
+        sims.forEach(s => s.step());
+        accum -= 1.0;
+      }
+      renderAll(smoothPhase ? accum : 1.0);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

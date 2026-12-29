@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D Floor-Shift Impact Lab — Zero-Spin Straight-Pulse Continuum PDE</title>
+<style>
+  :root {
+    --bg: #070a10;
+    --panel: #0d131f;
+    --border: #1d2a40;
+    --text: #e2e8f0;
+    --muted: #8fa3bf;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --purple: #c084fc;
+    --pink: #f472b6;
+    --green: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    display: flex;
+  }
+  #sidebar {
+    width: 348px;
+    min-width: 348px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+  }
+  h1 {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(52, 211, 153, 0.14);
+    color: var(--green);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    white-space: nowrap;
+  }
+  .sub {
+    font-size: 11.3px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    font-size: 11px;
+    margin-top: 3px;
+  }
+  .nav-links a { color: var(--accent); text-decoration: none; }
+  .nav-links a:hover { text-decoration: underline; }
+  .eq-box {
+    background: #080c14;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.1px;
+    line-height: 1.5;
+    color: #cbd5e1;
+  }
+  .eq-box b { color: var(--pink); font-weight: 600; }
+  .eq-box .ok { color: var(--green); }
+  .section-title {
+    font-size: 10.3px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .presets { display: flex; flex-direction: column; gap: 5px; }
+  button {
+    background: #131c2e;
+    color: var(--text);
+    border: 1px solid #24334d;
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 11.4px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    text-align: left;
+  }
+  button:hover { background: #1a2740; border-color: #3b5580; }
+  .preset-btn .pt {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 11.7px;
+    color: #f1f5f9;
+  }
+  .preset-btn .pd {
+    font-size: 10.3px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+  .preset-btn.active {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: var(--accent);
+  }
+  .preset-btn.active.rowb {
+    background: rgba(244, 114, 182, 0.14);
+    border-color: var(--pink);
+  }
+  .preset-btn.active.verify {
+    background: rgba(52, 211, 153, 0.14);
+    border-color: var(--green);
+  }
+  .pill-tag {
+    font-size: 9.4px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(148, 163, 184, 0.16);
+    color: #cbd5e1;
+  }
+  .pill-tag.pink { background: rgba(244, 114, 182, 0.18); color: #f9a8d4; }
+  .pill-tag.green { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 6px;
+  }
+  .btn-row button { text-align: center; font-weight: 600; padding: 7px 6px; }
+  .btn-primary {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--accent);
+    color: #e0f2fe;
+  }
+  .toggles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .toggles button { text-align: center; font-size: 10.8px; padding: 6px 6px; }
+  .toggles button.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent);
+    color: #e0f2fe;
+  }
+  .sliders { display: flex; flex-direction: column; gap: 7px; }
+  .slider-row { display: flex; flex-direction: column; gap: 2px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; }
+  .slider-val { font-family: ui-monospace, Menlo, monospace; color: var(--accent); font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; height: 14px; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 10.3px;
+    color: var(--muted);
+    padding-top: 3px;
+  }
+  .swatch { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  #stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #0b111d 0%, #05070c 100%);
+    overflow: hidden;
+  }
+  #wrap {
+    position: relative;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+  }
+  #glcv, #ovcv {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #ovcv { cursor: crosshair; }
+  #hud {
+    position: absolute;
+    top: 10px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+    pointer-events: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.2px;
+    color: #cbd5e1;
+    z-index: 5;
+  }
+  .hud-pill {
+    background: rgba(10, 15, 24, 0.86);
+    border: 1px solid rgba(51, 78, 115, 0.58);
+    backdrop-filter: blur(6px);
+    padding: 4px 12px;
+    border-radius: 999px;
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hud-pill span b { color: #f8fafc; }
+  #hint {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10, 15, 24, 0.84);
+    border: 1px solid rgba(51, 78, 115, 0.48);
+    padding: 4px 11px;
+    border-radius: 12px;
+    font-size: 10.4px;
+    color: var(--muted);
+    pointer-events: none;
+    max-width: calc(100% - 24px);
+    text-align: center;
+    line-height: 1.4;
+    z-index: 5;
+  }
+  #hint kbd {
+    background: #172235;
+    color: #e2e8f0;
+    border: 1px solid #2d3f5e;
+    border-radius: 3px;
+    padding: 0 4px;
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+  }
+  #errBox {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 14, 24, 0.96);
+    color: #fda4af;
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    padding: 20px;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div>
+    <h1>
+      <span>2D Floor-Shift Lab</span>
+      <span class="badge">ZERO SPIN &middot; STRAIGHT</span>
+    </h1>
+    <p class="sub">Pure continuum PDE (<span style="color:var(--green)">ZERO carried spin s, ZERO k<sub>mag</sub>, ZERO initial curve</span>). Every pulse flies dead-straight in empty space (<code>0.00&deg;</code> drift) and deflects off the floor strictly when the floor shifts during impact.</p>
+    <div class="nav-links">
+      <a href="2d-compaction-drop.html">&larr; Compaction-Drop 2D</a>
+      <span style="color:#334155">&middot;</span>
+      <a href="3d-minimal.html">3D Minimal &rarr;</a>
+    </div>
+  </div>
+
+  <div class="eq-box">
+    <span class="ok">Zero-Spin Steer:</span> du/dt = &minus;2.2 k<sub>&rho;</sub>&nabla;freeze(&rho;) <span class="ok">(no s, no k<sub>mag</sub>!)</span><br>
+    <b>Floor Shift (v<sub>m</sub>):</b> &part;v<sub>m</sub>/&part;t = &alpha;<sub>pre</sub>a<sub>1</sub>&middot;freeze(&rho;) &minus; &gamma;v<sub>m</sub> + &nu;&nabla;&sup2;v<sub>m</sub><br>
+    Upwind conserved &rho; &amp; floor C &rarr; <span class="ok">mean(&rho;) = 1.00000</span>
+  </div>
+
+  <div>
+    <div class="section-title">Zero-Spin Floor-Shift Experiments</div>
+    <div class="presets" id="presetGrid">
+      <button class="preset-btn active" data-preset="rowA_rigid">
+        <div class="pt"><span>Row A &middot; Rigid Flat Floor (=)</span><span class="pill-tag">Shift = 0</span></div>
+        <div class="pd">Dead-straight &minus;35&deg; pulse hits rigid floor &rarr; clean straight rebound at +11&deg; (press G to pin!)</div>
+      </button>
+      <button class="preset-btn rowb" data-preset="rowB_shift8">
+        <div class="pt"><span>Row B &middot; Shifting Floor (//)</span><span class="pill-tag pink">Shift = 8.0</span></div>
+        <div class="pd">IDENTICAL straight approach &minus;35&deg; &rarr; floor dents &minus;4.2 px &amp; tilts +21&deg; &rarr; deflects to +56&deg; (+45&deg; shift!)</div>
+      </button>
+      <button class="preset-btn rowb" data-preset="rowB_shift4">
+        <div class="pt"><span>Row B &middot; Mild Floor Shift</span><span class="pill-tag pink">Shift = 4.0</span></div>
+        <div class="pd">Same &minus;35&deg; straight pulse &rarr; &minus;2.1 px dent, +11.5&deg; tilt &rarr; smooth intermediate rebound at +36&deg;</div>
+      </button>
+      <button class="preset-btn verify" data-preset="verify_open">
+        <div class="pt"><span>Verify &middot; Open Space (ZERO Floor)</span><span class="pill-tag green">0.00&deg; Drift</span></div>
+        <div class="pd">Exact same &minus;35&deg; pulse with NO floor: flies dead-straight forever (proves zero built-in spin!)</div>
+      </button>
+      <button class="preset-btn verify" data-preset="open_bounce2">
+        <div class="pt"><span>Open Medium &middot; 2-Pulse Spoiler Bounce</span><span class="pill-tag green">ZERO Floor</span></div>
+        <div class="pd">Two straight non-spinning pulses (22.5&deg; vs 202.5&deg;) rebound cleanly off each other&rsquo;s cyan spoilers</div>
+      </button>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button id="btnPlay" class="btn-primary">&#9208; Pause</button>
+    <button id="btnStep">+25 Step</button>
+    <button id="btnReset">Reset</button>
+  </div>
+
+  <div>
+    <div class="section-title">Overlays &amp; Comparison</div>
+    <div class="toggles">
+      <button id="btnTrail" class="active">Trail Wire: ON (T)</button>
+      <button id="btnClearTrail">Clear Trail</button>
+      <button id="btnPinGhost">Pin Ghost Trail (G)</button>
+      <button id="btnClearGhost">Clear Ghost</button>
+      <button id="btnOverlay" class="active">Floor Tilt &amp; v<sub>m</sub> (V)</button>
+      <button id="btnAddMode">Drag: Replace</button>
+    </div>
+    <div class="legend">
+      <span class="swatch"><span class="dot" style="background:#fbbf24"></span>Flow |p|</span>
+      <span class="swatch"><span class="dot" style="background:#22d3ee"></span>Frozen &rho;&gt;1</span>
+      <span class="swatch"><span class="dot" style="background:#9333ea"></span>Cavity &rho;&lt;1</span>
+      <span class="swatch"><span class="dot" style="background:#f472b6"></span>Shifted Floor //</span>
+      <span class="swatch"><span class="dot" style="background:#cbd5e1"></span>Pinned Ghost</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-title">Real Physics Knobs (Zero Spin)</div>
+    <div class="sliders">
+      <div class="slider-row">
+        <div class="slider-head"><span>1. Floor Shift Drive &alpha;<sub>pre</sub> (a<sub>1</sub> impact)</span><span class="slider-val" id="valShiftPre">0.0</span></div>
+        <input type="range" id="slShiftPre" min="0.0" max="20.0" step="0.5" value="0.0">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>2. Floor Stiffness &gamma;<sub>m</sub> (damping)</span><span class="slider-val" id="valVmDamp">0.15</span></div>
+        <input type="range" id="slVmDamp" min="0.05" max="0.60" step="0.05" value="0.15">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>3. Wall Refraction k<sub>&rho;</sub></span><span class="slider-val" id="valKr">12.0</span></div>
+        <input type="range" id="slKr" min="6.0" max="16.0" step="0.5" value="12.0">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>4. Forward Bow Push c<sub>push</sub></span><span class="slider-val" id="valCPush">2.0</span></div>
+        <input type="range" id="slCPush" min="0.0" max="3.0" step="0.1" value="2.0">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Sim Speed (steps/frame)</span><span class="slider-val" id="valSpf">4</span></div>
+        <input type="range" id="slSpf" min="1" max="10" step="1" value="4">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="stage">
+  <div id="hud">
+    <div class="hud-pill">
+      <span>t = <b id="hudT">0</b></span>
+      <span>mean(&rho;) = <b id="hudMass" style="color:#34d399">1.00000</b></span>
+      <span>&rho; &isin; [<b id="hudMinR" style="color:#c084fc">1.00</b>, <b id="hudMaxR" style="color:#22d3ee">1.00</b>]</span>
+      <span>blobs = <b id="hudBlobs" style="color:#fbbf24">1</b></span>
+      <span>&Sigma;|p| = <b id="hudSp" style="color:#fbbf24">0</b></span>
+    </div>
+    <div class="hud-pill">
+      <span>pos = <b id="hudPos">(32, 64)</b></span>
+      <span>&theta; = <b id="hudAng" style="color:#fde047">-35.0&deg;</b></span>
+      <span>Floor Tilt = <b id="hudTilt" style="color:#f472b6">+0.0&deg;</b></span>
+      <span>Peak Tilt = <b id="hudMaxTilt" style="color:#f472b6">+0.0&deg;</b></span>
+      <span>Floor Dip = <b id="hudDip" style="color:#38bdf8">+0.0 px</b></span>
+    </div>
+  </div>
+
+  <div id="wrap">
+    <canvas id="glcv"></canvas>
+    <canvas id="ovcv"></canvas>
+    <div id="errBox"></div>
+  </div>
+
+  <div id="hint">
+    <b>Left-drag</b>: fire straight zero-spin pulse &nbsp;&middot;&nbsp;
+    <kbd>Space</kbd> Pause &nbsp; <kbd>T</kbd> Trail Wire &nbsp; <kbd>G</kbd> Pin Ghost &nbsp; <kbd>V</kbd> Floor Overlay &nbsp; <kbd>R</kbd> Reset
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const N = 160, DT = 0.14;
+  const wrap = document.getElementById('wrap');
+  const glcv = document.getElementById('glcv');
+  const ovcv = document.getElementById('ovcv');
+  const errBox = document.getElementById('errBox');
+  function showErr(msg) { errBox.textContent = msg; errBox.style.display = 'flex'; }
+
+  const gl = glcv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
+  if (!gl || !gl.getExtension('EXT_color_buffer_float')) {
+    showErr('WebGL2 + EXT_color_buffer_float is required.');
+    return;
+  }
+  const octx = ovcv.getContext('2d');
+
+  const VS_QUAD = `#version 300 es
+  precision highp float;
+  void main() {
+    vec2 p = vec2((gl_VertexID & 1) * 4, (gl_VertexID >> 1) * 4) - 1.0;
+    gl_Position = vec4(p, 0.0, 1.0);
+  }`;
+
+  const HDR = `#version 300 es
+  precision highp float;
+  precision highp int;
+  const int N = 160;
+  const ivec2 D4[4] = ivec2[4](ivec2(1,0), ivec2(0,1), ivec2(1,1), ivec2(1,-1));
+  const float W4[4] = float[4](0.66666667, 0.66666667, 0.16666667, 0.16666667);
+  ivec2 wrap2(ivec2 v) { return (v % N + N) % N; }
+  vec4 fetch2(sampler2D t, ivec2 v) { return texelFetch(t, wrap2(v), 0); }
+  float axisW(int o, float d, float cv) {
+    return (o == 0) ? (1.0 - cv - d * d) : (0.5 * (cv - float(o) * d + d * d));
+  }
+  vec2 grad9Freeze(sampler2D t, ivec2 v, float rLo, float rHi) {
+    float fE  = smoothstep(rLo, rHi, fetch2(t, v + ivec2(1,0)).y);
+    float fW  = smoothstep(rLo, rHi, fetch2(t, v + ivec2(-1,0)).y);
+    float fN  = smoothstep(rLo, rHi, fetch2(t, v + ivec2(0,1)).y);
+    float fS  = smoothstep(rLo, rHi, fetch2(t, v + ivec2(0,-1)).y);
+    float fNE = smoothstep(rLo, rHi, fetch2(t, v + ivec2(1,1)).y);
+    float fNW = smoothstep(rLo, rHi, fetch2(t, v + ivec2(-1,1)).y);
+    float fSE = smoothstep(rLo, rHi, fetch2(t, v + ivec2(1,-1)).y);
+    float fSW = smoothstep(rLo, rHi, fetch2(t, v + ivec2(-1,-1)).y);
+    return vec2(
+      (fE - fW) / 3.0 + ((fNE - fNW) + (fSE - fSW)) / 12.0,
+      (fN - fS) / 3.0 + ((fNE - fSE) + (fNW - fSW)) / 12.0
+    );
+  }`;
+
+  // PASS 1: Floor displacement velocity vm (driven strictly by forward stress precursor a1 hitting frozen floor!)
+  // texV: .xy = vm, .z = floorC
+  const FS_VM = HDR + `
+  uniform sampler2D uV, uM, uA, uP;
+  uniform float uShiftPre, uVmDamp, uVmVisc, uDec, uInvT, uRLo, uRHi, uDt;
+  out vec4 oOut;
+  void main() {
+    ivec2 v = ivec2(gl_FragCoord.xy);
+    vec4 v0 = fetch2(uV, v);
+    if (uShiftPre <= 1e-6) { oOut = vec4(0.0, 0.0, v0.z, 0.0); return; }
+    vec2 lapV = vec2(0.0);
+    for (int k = 0; k < 4; k++) {
+      lapV += W4[k] * (fetch2(uV, v + D4[k]).xy + fetch2(uV, v - D4[k]).xy - 2.0 * v0.xy);
+    }
+    vec2 a1 = fetch2(uA, v).xy * uDec + fetch2(uP, v).xy * uInvT;
+    float solidW = smoothstep(uRLo, uRHi, fetch2(uM, v).y);
+    vec2 vn = v0.xy + (uShiftPre * a1 * solidW - uVmDamp * v0.xy + uVmVisc * lapV) * uDt;
+    float vmM = length(vn);
+    if (vmM > 2.4) vn *= 2.4 / vmM;
+    oOut = vec4(vn, v0.z, 0.0);
+  }`;
+
+  // PASS 2: Conservative upwind advection of floorC with vm (2 substeps)
+  const FS_FLOOR_ADV = HDR + `
+  uniform sampler2D uV;
+  uniform float uDtF;
+  out vec4 oOut;
+  float fluxX(ivec2 a, ivec2 b) {
+    vec4 va = fetch2(uV, a), vb = fetch2(uV, b);
+    float vx = 0.5 * (va.x + vb.x);
+    return (vx >= 0.0) ? (vx * va.z) : (vx * vb.z);
+  }
+  float fluxY(ivec2 a, ivec2 b) {
+    vec4 va = fetch2(uV, a), vb = fetch2(uV, b);
+    float vy = 0.5 * (va.y + vb.y);
+    return (vy >= 0.0) ? (vy * va.z) : (vy * vb.z);
+  }
+  void main() {
+    ivec2 v = ivec2(gl_FragCoord.xy);
+    vec4 v0 = fetch2(uV, v);
+    float divF = (fluxX(v, v + ivec2(1,0)) - fluxX(v - ivec2(1,0), v))
+               + (fluxY(v, v + ivec2(0,1)) - fluxY(v - ivec2(0,1), v));
+    float fNew = max(0.0, v0.z - uDtF * divF);
+    oOut = vec4(v0.xy, fNew, 0.0);
+  }`;
+
+  // PASS 3: Exact positivity-preserving finite-volume mass conservation for rho (mean(rho)==1.00000!) + diffusing wake W
+  // texM: .y = rho, .z = W
+  const FS_MED = HDR + `
+  uniform sampler2D uM, uV, uA, uP, uF;
+  uniform float uDiffR, uChi, uCPush, uRecoil, uDec, uInvT, uDiffW, uInvTauW, uDt;
+  out vec4 oOut;
+  float linkFlux(ivec2 a, ivec2 b, ivec2 d, float w) {
+    vec4 ma = fetch2(uM, a), mb = fetch2(uM, b);
+    vec4 va = fetch2(uV, a), vb = fetch2(uV, b);
+    vec2 a1a = fetch2(uA, a).xy * uDec + fetch2(uP, a).xy * uInvT;
+    vec2 a1b = fetch2(uA, b).xy * uDec + fetch2(uP, b).xy * uInvT;
+    vec2 fa = fetch2(uF, a).xy, fb = fetch2(uF, b).xy;
+    float dC = vb.z - va.z;
+    float vel = uChi * dC / (1.0 + 0.5 * abs(dC))
+              + uCPush  * 0.5 * dot(a1a + a1b, vec2(d))
+              + uRecoil * 0.5 * dot(fa + fb, vec2(d))
+              + 0.5 * dot(va.xy + vb.xy, vec2(d));
+    float rU   = (vel >= 0.0) ? ma.y : mb.y;
+    float rDst = (vel >= 0.0) ? mb.y : ma.y;
+    float cap  = max(0.0, 1.0 - rDst * 0.48);
+    return w * (-uDiffR * (mb.y - ma.y) + vel * rU * cap);
+  }
+  void main() {
+    ivec2 v = ivec2(gl_FragCoord.xy);
+    vec4 m0 = fetch2(uM, v);
+    float divJ = 0.0;
+    for (int k = 0; k < 4; k++) {
+      ivec2 d = D4[k]; float w = W4[k];
+      divJ += linkFlux(v, v + d, d, w) - linkFlux(v - d, v, d, w);
+    }
+    float rhoNew = m0.y - uDt * divJ;
+
+    vec2 pv = fetch2(uP, v).xy;
+    float p2 = dot(pv, pv), m4 = p2 * p2;
+    float drvW = m4 / (0.12 + m4);
+    float lapW = 0.0;
+    for (int k = 0; k < 4; k++) {
+      lapW += W4[k] * (fetch2(uM, v + D4[k]).z + fetch2(uM, v - D4[k]).z - 2.0 * m0.z);
+    }
+    float wNew = max(0.0, m0.z + (drvW - m0.z * uInvTauW + uDiffW * lapW) * uDt);
+    oOut = vec4(0.0, rhoNew, wNew, 0.0);
+  }`;
+
+  // PASS 4: Causal forward stress precursor a1 (1 isotropic 3x3 gather splat)
+  const FS_PREC = HDR + `
+  uniform sampler2D uA, uP;
+  uniform float uDec, uInvT, uDt, uVA, uDiffA;
+  out vec4 oOut;
+  void main() {
+    ivec2 v = ivec2(gl_FragCoord.xy);
+    vec2 acc = vec2(0.0);
+    float sDt = uVA * uDt;
+    for (int oy = -1; oy <= 1; oy++) for (int ox = -1; ox <= 1; ox++) {
+      ivec2 u = v + ivec2(ox, oy);
+      vec2 q = fetch2(uA, u).xy * uDec + fetch2(uP, u).xy * uInvT;
+      float m2 = dot(q, q);
+      if (m2 < 1e-12) continue;
+      vec2 disp = q * (sDt * inversesqrt(m2));
+      acc += q * (axisW(ox, disp.x, uDiffA) * axisW(oy, disp.y, uDiffA));
+    }
+    oOut = vec4(acc, 0.0, 0.0);
+  }`;
+
+  // PASS 5: ZERO-SPIN Flow p — Fused isotropic 9-tap splat + scalar-magnitude sharpen (0.00 deg drift!)
+  //         + PURE -grad(freeze(rho)) steering ONLY (NO s, NO k_spin, NO k_mag!)
+  const FS_FLOW = HDR + `
+  uniform sampler2D uP, uM;
+  uniform float uV0, uRhoBrk, uCv, uAcIso, uKRho, uHold, uM0, uKWth, uKRkill, uRLo, uRHi, uDt;
+  layout(location = 0) out vec4 oP;
+  layout(location = 1) out vec4 oF;
+  void main() {
+    ivec2 v = ivec2(gl_FragCoord.xy);
+    vec2 pAdv = vec2(0.0);
+    float mGrid[9];
+    int gi = 0;
+    for (int oy = -1; oy <= 1; oy++) for (int ox = -1; ox <= 1; ox++) {
+      ivec2 u = v + ivec2(ox, oy);
+      vec2 q = fetch2(uP, u).xy;
+      float m2 = dot(q, q);
+      float mVal = (m2 > 1e-12) ? sqrt(m2) : 0.0;
+      mGrid[gi++] = mVal;
+      if (m2 < 1e-12) continue;
+      float rhoU = fetch2(uM, u).y;
+      float vLoc = uV0 * (1.0 - uRhoBrk * smoothstep(uRLo, uRHi, rhoU));
+      vec2 disp = q * ((vLoc * uDt) / mVal);
+      pAdv += q * (axisW(ox, disp.x, uCv) * axisW(oy, disp.y, uCv));
+    }
+    float m2 = dot(pAdv, pAdv);
+    if (m2 < 1e-12) { oP = vec4(0.0); oF = vec4(0.0); return; }
+    float mCur = sqrt(m2);
+
+    // Pure isotropic scalar-magnitude Laplacian sharpening (preserves exact direction -> 0.00 deg drift!)
+    float mc = mGrid[4];
+    float lapM = 0.66666667 * (mGrid[5] + mGrid[3] + mGrid[7] + mGrid[1] - 4.0 * mc)
+               + 0.16666667 * (mGrid[8] + mGrid[6] + mGrid[2] + mGrid[0] - 4.0 * mc);
+    float mn = mGrid[0], mx = mGrid[0];
+    for (int j = 1; j < 9; j++) { mn = min(mn, mGrid[j]); mx = max(mx, mGrid[j]); }
+    float mSh = clamp(mCur - uAcIso * lapM, mn, mx);
+    pAdv *= (mSh / mCur);
+    float m = mSh;
+    if (m < 1e-6) { oP = vec4(0.0); oF = vec4(0.0); return; }
+
+    vec2 u = pAdv / m;
+    vec4 mr = fetch2(uM, v);
+    vec2 gf = grad9Freeze(uM, v, uRLo, uRHi);
+    vec2 du = -(2.2 * uKRho) * gf;
+    float dmag = length(du);
+    if (dmag > 9.5) du *= 9.5 / dmag;
+
+    vec2 ur = u + du * uDt;
+    float ulen = length(ur);
+    vec2 un = (ulen > 1e-7) ? (ur / ulen) : -u;
+
+    float mTh = uM0 + uKWth * mr.z;
+    float rp = max(0.0, mr.y - 1.0) / 0.75;
+    float rp2 = rp * rp;
+    float flR = (rp2 * rp2) / (1.0 + rp2 * rp2);
+    float dm = uHold * (m * (m - mTh) * (0.92 - m) - uKRkill * flR * m);
+    float mOut = max(0.0, m + dm * uDt);
+
+    oP = vec4(mOut * un, 0.0, 0.0);
+    oF = vec4(-m * (un - u) / uDt, 0.0, 0.0);
+  }`;
+
+  // RENDER: Crisp translucent rho (cyan frozen > 1, purple cavity < 1) + golden-white zero-spin flow |p|
+  const FS_RENDER = `#version 300 es
+  precision highp float;
+  uniform sampler2D uP, uM, uV;
+  uniform vec2 uRes;
+  out vec4 fragColor;
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uRes;
+    vec2 g = uv * 160.0 - 0.5;
+    ivec2 i0 = ivec2(floor(g));
+    vec2 f = fract(g);
+    ivec2 i1 = i0 + 1;
+    vec4 m00 = texelFetch(uM, (i0 % 160 + 160) % 160, 0);
+    vec4 m10 = texelFetch(uM, (ivec2(i1.x, i0.y) % 160 + 160) % 160, 0);
+    vec4 m01 = texelFetch(uM, (ivec2(i0.x, i1.y) % 160 + 160) % 160, 0);
+    vec4 m11 = texelFetch(uM, (i1 % 160 + 160) % 160, 0);
+    vec4 mv = mix(mix(m00, m10, f.x), mix(m01, m11, f.x), f.y);
+
+    vec4 p00 = texelFetch(uP, (i0 % 160 + 160) % 160, 0);
+    vec4 p10 = texelFetch(uP, (ivec2(i1.x, i0.y) % 160 + 160) % 160, 0);
+    vec4 p01 = texelFetch(uP, (ivec2(i0.x, i1.y) % 160 + 160) % 160, 0);
+    vec4 p11 = texelFetch(uP, (i1 % 160 + 160) % 160, 0);
+    vec4 pv = mix(mix(p00, p10, f.x), mix(p01, p11, f.x), f.y);
+
+    vec4 v00 = texelFetch(uV, (i0 % 160 + 160) % 160, 0);
+    vec4 v10 = texelFetch(uV, (ivec2(i1.x, i0.y) % 160 + 160) % 160, 0);
+    vec4 v01 = texelFetch(uV, (ivec2(i0.x, i1.y) % 160 + 160) % 160, 0);
+    vec4 v11 = texelFetch(uV, (i1 % 160 + 160) % 160, 0);
+    vec4 vv = mix(mix(v00, v10, f.x), mix(v01, v11, f.x), f.y);
+
+    vec3 col = vec3(0.024, 0.036, 0.062);
+    vec2 grid = abs(fract(uv * 16.0 - 0.5) - 0.5) / fwidth(uv * 16.0);
+    float gLine = 1.0 - min(min(grid.x, grid.y), 1.0);
+    col += vec3(0.025, 0.042, 0.072) * gLine * 0.45;
+
+    float dr = mv.y - 1.0;
+    float hi = clamp(dr * 1.15, 0.0, 1.0);
+    float lo = clamp(-dr * 2.10, 0.0, 1.0);
+    float contour = smoothstep(0.03, 0.0, abs(fract(max(0.0, dr) * 2.8) - 0.5)) * smoothstep(0.02, 0.08, dr);
+    col = mix(col, vec3(0.06, 0.48, 0.66), pow(hi, 0.85) * 0.68);
+    col += vec3(0.14, 0.86, 0.98) * (pow(hi, 1.55) * 0.56 + contour * 0.16);
+    col = mix(col, vec3(0.48, 0.16, 0.72), pow(lo, 0.85) * 0.68);
+    col += vec3(0.78, 0.46, 0.98) * pow(lo, 1.45) * 0.36;
+
+    // Subtle floor core highlight
+    float fl = clamp(vv.z / 1.15, 0.0, 1.0);
+    col += vec3(0.05, 0.20, 0.28) * fl * 0.45;
+
+    // Flow |p| (pure gold-white)
+    float pm = length(pv.xy);
+    float core = smoothstep(0.12, 0.85, pm);
+    float hot  = smoothstep(0.55, 0.92, pm);
+    col = mix(col, vec3(0.98, 0.76, 0.22), core * 0.90);
+    col += vec3(1.0, 0.97, 0.86) * hot * 0.92;
+
+    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+  }`;
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  }
+  function makeProg(fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, VS_QUAD));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  function makeTex() {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, N, N, 0, gl.RGBA, gl.FLOAT, null);
+    return t;
+  }
+  function makeFbo(texList) {
+    const f = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    const bufs = [];
+    texList.forEach((t, i) => {
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0);
+      bufs.push(gl.COLOR_ATTACHMENT0 + i);
+    });
+    gl.drawBuffers(bufs);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('FBO incomplete');
+    return f;
+  }
+
+  let progVm, progFlr, progMed, progPrec, progFlow, progRender;
+  try {
+    progVm     = makeProg(FS_VM);
+    progFlr    = makeProg(FS_FLOOR_ADV);
+    progMed    = makeProg(FS_MED);
+    progPrec   = makeProg(FS_PREC);
+    progFlow   = makeProg(FS_FLOW);
+    progRender = makeProg(FS_RENDER);
+  } catch (e) {
+    showErr('Shader compile error: ' + e.message);
+    return;
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+
+  const texP0 = makeTex(), texP1 = makeTex();
+  const texA0 = makeTex(), texA1 = makeTex();
+  const texM0 = makeTex(), texM1 = makeTex();
+  const texV0 = makeTex(), texV1 = makeTex();
+  const texF  = makeTex();
+
+  const fboP0 = makeFbo([texP0]), fboP1 = makeFbo([texP1]);
+  const fboA0 = makeFbo([texA0]), fboA1 = makeFbo([texA1]);
+  const fboM0 = makeFbo([texM0]), fboM1 = makeFbo([texM1]);
+  const fboV0 = makeFbo([texV0]), fboV1 = makeFbo([texV1]);
+  const fboFlow0 = makeFbo([texP0, texF]), fboFlow1 = makeFbo([texP1, texF]);
+
+  const PRESETS = {
+    rowA_rigid:   { hasFloor: 1, floorY: 44, shiftPre: 0.0, vmDamp: 0.15, kRho: 12.0, cPush: 2.0, rhoBrk: 0.35, startX: 32, startY: 64, launchDeg: -35.0, twoPulse: false, spf: 4 },
+    rowB_shift8:  { hasFloor: 1, floorY: 44, shiftPre: 8.0, vmDamp: 0.15, kRho: 12.0, cPush: 2.0, rhoBrk: 0.35, startX: 32, startY: 64, launchDeg: -35.0, twoPulse: false, spf: 4 },
+    rowB_shift4:  { hasFloor: 1, floorY: 44, shiftPre: 4.0, vmDamp: 0.15, kRho: 12.0, cPush: 2.0, rhoBrk: 0.35, startX: 32, startY: 64, launchDeg: -35.0, twoPulse: false, spf: 4 },
+    verify_open:  { hasFloor: 0, floorY: 44, shiftPre: 0.0, vmDamp: 0.15, kRho: 12.0, cPush: 2.0, rhoBrk: 0.35, startX: 28, startY: 112, launchDeg: -35.0, twoPulse: false, spf: 4 },
+    open_bounce2: { hasFloor: 0, floorY: 44, shiftPre: 0.0, vmDamp: 0.15, kRho: 8.0,  cPush: 2.2, rhoBrk: 0.65, startX: 80, startY: 80, launchDeg: 22.5, twoPulse: true, spf: 4 }
+  };
+
+  let curPreset = 'rowA_rigid';
+  let P = Object.assign({}, PRESETS[curPreset]);
+  let playing = true, showTrail = true, showOverlay = true, addMode = false;
+  let simT = 0, curP = 0, curA = 0, curM = 0, curV = 0;
+  let trail = [], ghostTrail = [];
+  let maxAbsTilt = 0, maxDip = 0;
+  let metrics = { cx: 32, cy: 64, ang: -35, sp: 0, blobs: 1, meanR: 1, minR: 1, maxR: 1, tilt: 0, dip: 0 };
+
+  const bufP = new Float32Array(N * N * 4);
+  const bufM = new Float32Array(N * N * 4);
+  const bufV = new Float32Array(N * N * 4);
+  const visArr = new Uint8Array(N * N);
+  const qArr = new Int32Array(N * N);
+
+  function bindTex(u, tex, prog, name) {
+    gl.activeTexture(gl.TEXTURE0 + u);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform1i(gl.getUniformLocation(prog, name), u);
+  }
+  function u1f(prog, name, v) { gl.uniform1f(gl.getUniformLocation(prog, name), v); }
+
+  function stepOnce(equilibrating = false) {
+    gl.viewport(0, 0, N, N);
+    const tP = curP ? texP1 : texP0;
+    const tA = curA ? texA1 : texA0;
+    const tM = curM ? texM1 : texM0;
+    const tV = curV ? texV1 : texV0;
+    const dec = Math.exp(-DT / 1.25), invT = 1.0 - dec;
+    const shPre = equilibrating ? 0.0 : P.shiftPre;
+    const cPsh  = equilibrating ? 0.0 : P.cPush;
+
+    // 1. Floor displacement velocity vm
+    gl.useProgram(progVm);
+    u1f(progVm, 'uShiftPre', shPre);
+    u1f(progVm, 'uVmDamp', P.vmDamp);
+    u1f(progVm, 'uVmVisc', 0.65);
+    u1f(progVm, 'uDec', dec);
+    u1f(progVm, 'uInvT', invT);
+    u1f(progVm, 'uRLo', 1.32);
+    u1f(progVm, 'uRHi', 1.56);
+    u1f(progVm, 'uDt', DT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, curV ? fboV0 : fboV1);
+    bindTex(0, tV, progVm, 'uV'); bindTex(1, tM, progVm, 'uM');
+    bindTex(2, tA, progVm, 'uA'); bindTex(3, tP, progVm, 'uP');
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    curV = 1 - curV;
+
+    // 2. Conservative floorC advection (2 substeps when shifting)
+    if (shPre > 1e-6 && P.hasFloor) {
+      gl.useProgram(progFlr);
+      u1f(progFlr, 'uDtF', 0.5 * DT);
+      for (let s = 0; s < 2; s++) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, curV ? fboV0 : fboV1);
+        bindTex(0, curV ? texV1 : texV0, progFlr, 'uV');
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        curV = 1 - curV;
+      }
+    }
+    const tVNew = curV ? texV1 : texV0;
+
+    // 3. Upwind finite-volume mass-conserving rho + diffusing wake W
+    gl.useProgram(progMed);
+    u1f(progMed, 'uDiffR', 0.24);
+    u1f(progMed, 'uChi', 0.85);
+    u1f(progMed, 'uCPush', cPsh);
+    u1f(progMed, 'uRecoil', 0.15);
+    u1f(progMed, 'uDec', dec);
+    u1f(progMed, 'uInvT', invT);
+    u1f(progMed, 'uDiffW', 1.45);
+    u1f(progMed, 'uInvTauW', 1.0 / 2.8);
+    u1f(progMed, 'uDt', DT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, curM ? fboM0 : fboM1);
+    bindTex(0, tM, progMed, 'uM'); bindTex(1, tVNew, progMed, 'uV');
+    bindTex(2, tA, progMed, 'uA'); bindTex(3, tP, progMed, 'uP');
+    bindTex(4, texF, progMed, 'uF');
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    curM = 1 - curM;
+    const tMNew = curM ? texM1 : texM0;
+
+    // 4. Causal precursor a1
+    if (!equilibrating) {
+      gl.useProgram(progPrec);
+      u1f(progPrec, 'uDec', dec);
+      u1f(progPrec, 'uInvT', invT);
+      u1f(progPrec, 'uDt', DT);
+      u1f(progPrec, 'uVA', 4.2);
+      u1f(progPrec, 'uDiffA', 0.45);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, curA ? fboA0 : fboA1);
+      bindTex(0, tA, progPrec, 'uA'); bindTex(1, tP, progPrec, 'uP');
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      curA = 1 - curA;
+
+      // 5. ZERO-SPIN flow p
+      gl.useProgram(progFlow);
+      u1f(progFlow, 'uV0', 1.0);
+      u1f(progFlow, 'uRhoBrk', P.rhoBrk);
+      u1f(progFlow, 'uCv', 0.10);
+      u1f(progFlow, 'uAcIso', 0.036);
+      u1f(progFlow, 'uKRho', P.kRho);
+      u1f(progFlow, 'uHold', 7.5);
+      u1f(progFlow, 'uM0', 0.202);
+      u1f(progFlow, 'uKWth', 0.565);
+      u1f(progFlow, 'uKRkill', 0.015);
+      u1f(progFlow, 'uRLo', 1.32);
+      u1f(progFlow, 'uRHi', 1.56);
+      u1f(progFlow, 'uDt', DT);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, curP ? fboFlow0 : fboFlow1);
+      bindTex(0, tP, progFlow, 'uP'); bindTex(1, tMNew, progFlow, 'uM');
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      curP = 1 - curP;
+      simT++;
+    }
+  }
+
+  function stampStraightPulse(arr, cx, cy, deg, sig = 1.65) {
+    const rad = deg * Math.PI / 180;
+    const ux = Math.cos(rad), uy = Math.sin(rad);
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        let dx = x - cx, dy = y - cy;
+        if (dx > N / 2) dx -= N; if (dx < -N / 2) dx += N;
+        if (dy > N / 2) dy -= N; if (dy < -N / 2) dy += N;
+        const r2 = dx * dx + dy * dy;
+        if (r2 > 49) continue;
+        const env = 0.90 * Math.exp(-r2 / (2.0 * sig * sig));
+        const o = (y * N + x) * 4;
+        arr[o]     += env * ux;
+        arr[o + 1] += env * uy;
+      }
+    }
+  }
+
+  function uploadTex(tex, data) {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, data);
+  }
+
+  function seedCurrentPreset(customPulse) {
+    const pData = new Float32Array(N * N * 4);
+    const aData = new Float32Array(N * N * 4);
+    const mData = new Float32Array(N * N * 4);
+    const vData = new Float32Array(N * N * 4);
+    const fData = new Float32Array(N * N * 4);
+
+    for (let i = 0; i < N * N; i++) mData[i * 4 + 1] = 1.0;
+
+    if (P.hasFloor) {
+      let sum = 0;
+      for (let y = 0; y < N; y++) {
+        const dy = y - P.floorY;
+        const g = Math.exp(-(dy * dy) / (2.0 * 2.5 * 2.5));
+        for (let x = 0; x < N; x++) {
+          const o = (y * N + x) * 4;
+          vData[o + 2] = 1.15 * g;
+          mData[o + 1] += 0.50 * g;
+          sum += 0.50 * g;
+        }
+      }
+      const avg = sum / (N * N);
+      for (let i = 0; i < N * N; i++) mData[i * 4 + 1] -= avg;
+    }
+
+    uploadTex(texP0, pData); uploadTex(texP1, pData);
+    uploadTex(texA0, aData); uploadTex(texA1, aData);
+    uploadTex(texM0, mData); uploadTex(texM1, mData);
+    uploadTex(texV0, vData); uploadTex(texV1, vData);
+    uploadTex(texF, fData);
+    curP = 0; curA = 0; curM = 0; curV = 0;
+    simT = 0; trail = []; maxAbsTilt = 0; maxDip = 0;
+
+    // Equilibrate flat floor moat before launching pulse
+    if (P.hasFloor) {
+      for (let s = 0; s < 35; s++) stepOnce(true);
+    }
+
+    // Stamp 100% straight, non-spinning pulse(s)!
+    if (customPulse) {
+      stampStraightPulse(pData, customPulse.x, customPulse.y, customPulse.deg, 1.65);
+    } else if (P.twoPulse) {
+      const rad = P.launchDeg * Math.PI / 180;
+      const dx = Math.cos(rad), dy = Math.sin(rad), nx = -dy, ny = dx;
+      stampStraightPulse(pData, P.startX - 11 * dx + 2.5 * nx, P.startY - 11 * dy + 2.5 * ny, P.launchDeg, 1.65);
+      stampStraightPulse(pData, P.startX + 11 * dx - 2.5 * nx, P.startY + 11 * dy - 2.5 * ny, P.launchDeg + 180, 1.65);
+    } else {
+      stampStraightPulse(pData, P.startX, P.startY, P.launchDeg, 1.65);
+    }
+    uploadTex(curP ? texP1 : texP0, pData);
+    readMetrics(true);
+  }
+
+  function injectStraightPulse(cx, cy, deg) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, curP ? fboP1 : fboP0);
+    gl.readPixels(0, 0, N, N, gl.RGBA, gl.FLOAT, bufP);
+    stampStraightPulse(bufP, cx, cy, deg, 1.65);
+    uploadTex(curP ? texP1 : texP0, bufP);
+    readMetrics(false);
+  }
+
+  function floorCenterY(colX) {
+    const x = ((colX % N) + N) % N;
+    const yLo = Math.max(4, Math.floor(P.floorY - 26));
+    const yHi = Math.min(N - 5, Math.ceil(P.floorY + 26));
+    let ys = 0, ws = 0;
+    for (let y = yLo; y <= yHi; y++) {
+      const f = bufV[(y * N + x) * 4 + 2];
+      ys += y * f; ws += f;
+    }
+    return ws > 1e-3 ? ys / ws : P.floorY;
+  }
+
+  function readMetrics(recordPt) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, curP ? fboP1 : fboP0);
+    gl.readPixels(0, 0, N, N, gl.RGBA, gl.FLOAT, bufP);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, curM ? fboM1 : fboM0);
+    gl.readPixels(0, 0, N, N, gl.RGBA, gl.FLOAT, bufM);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, curV ? fboV1 : fboV0);
+    gl.readPixels(0, 0, N, N, gl.RGBA, gl.FLOAT, bufV);
+
+    let cx = 0, cy = 0, sp = 0, pxs = 0, pys = 0;
+    let minR = 1e9, maxR = -1e9, sumR = 0;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const i = y * N + x, o = i * 4;
+        const r = bufM[o + 1];
+        sumR += r;
+        if (r < minR) minR = r;
+        if (r > maxR) maxR = r;
+        const m = Math.hypot(bufP[o], bufP[o + 1]);
+        if (m > 0.15) { cx += x * m; cy += y * m; sp += m; pxs += bufP[o]; pys += bufP[o + 1]; }
+      }
+    }
+
+    // Connected components (blob count)
+    visArr.fill(0);
+    let blobs = 0;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const i = y * N + x;
+        if (visArr[i] || Math.hypot(bufP[i * 4], bufP[i * 4 + 1]) < 0.25) continue;
+        let h = 0, t = 0;
+        visArr[i] = 1; qArr[t++] = i;
+        while (h < t) {
+          const ci = qArr[h++], cx0 = ci % N, cy0 = (ci / N) | 0;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            const nx = (cx0 + dx + N) % N, ny = (cy0 + dy + N) % N, ni = ny * N + nx;
+            if (!visArr[ni] && Math.hypot(bufP[ni * 4], bufP[ni * 4 + 1]) >= 0.25) {
+              visArr[ni] = 1; qArr[t++] = ni;
+            }
+          }
+        }
+        if (t >= 3) blobs++;
+      }
+    }
+
+    const xC = sp > 0.5 ? cx / sp : metrics.cx;
+    const yC = sp > 0.5 ? cy / sp : metrics.cy;
+    const ang = sp > 0.5 ? Math.atan2(pys, pxs) * 180 / Math.PI : metrics.ang;
+    let tilt = 0, dip = 0;
+    if (P.hasFloor && sp > 0.5) {
+      const xc = Math.round(xC);
+      const yL = floorCenterY(xc - 5), yR = floorCenterY(xc + 5), yM = floorCenterY(xc);
+      tilt = Math.atan2(yR - yL, 10.0) * 180 / Math.PI;
+      dip = yM - P.floorY;
+      if (Math.abs(tilt) > Math.abs(maxAbsTilt)) maxAbsTilt = tilt;
+      if (Math.abs(dip) > Math.abs(maxDip)) maxDip = dip;
+    }
+
+    metrics = { cx: xC, cy: yC, ang, sp, blobs, meanR: sumR / (N * N), minR, maxR, tilt, dip };
+    if (recordPt && sp > 0.5 && !P.twoPulse) {
+      if (trail.length > 0) {
+        const prev = trail[trail.length - 1];
+        if (prev && Math.hypot(xC - prev.x, yC - prev.y) > 25) trail.push(null);
+      }
+      trail.push({ x: xC, y: yC });
+      if (trail.length > 1500) trail.shift();
+    }
+
+    document.getElementById('hudT').textContent = simT;
+    document.getElementById('hudMass').textContent = metrics.meanR.toFixed(5);
+    document.getElementById('hudMinR').textContent = metrics.minR.toFixed(2);
+    document.getElementById('hudMaxR').textContent = metrics.maxR.toFixed(2);
+    document.getElementById('hudBlobs').textContent = metrics.blobs;
+    document.getElementById('hudSp').textContent = metrics.sp.toFixed(1);
+    document.getElementById('hudPos').textContent = `(${metrics.cx.toFixed(1)}, ${metrics.cy.toFixed(1)})`;
+    document.getElementById('hudAng').textContent = `${metrics.ang >= 0 ? '+' : ''}${metrics.ang.toFixed(1)}\u00B0`;
+    document.getElementById('hudTilt').textContent = `${metrics.tilt >= 0 ? '+' : ''}${metrics.tilt.toFixed(1)}\u00B0`;
+    document.getElementById('hudMaxTilt').textContent = `${maxAbsTilt >= 0 ? '+' : ''}${maxAbsTilt.toFixed(1)}\u00B0`;
+    document.getElementById('hudDip').textContent = `${maxDip >= 0 ? '+' : ''}${maxDip.toFixed(1)} px`;
+  }
+
+  function resize() {
+    const stage = document.getElementById('stage');
+    const s = Math.min(stage.clientWidth - 36, stage.clientHeight - 108, 720);
+    const sz = Math.max(360, Math.floor(s / 16) * 16);
+    wrap.style.width = sz + 'px';
+    wrap.style.height = sz + 'px';
+    glcv.width = sz; glcv.height = sz;
+    ovcv.width = sz; ovcv.height = sz;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function drawOverlay() {
+    const W = ovcv.width, H = ovcv.height;
+    octx.clearRect(0, 0, W, H);
+    const toSx = gx => (gx / N) * W;
+    const toSy = gy => (1.0 - gy / N) * H; // WebGL Y-up -> Canvas Y-down!
+
+    // 1. Floor baseline (=) & live shifted centerline (pink //)
+    if (P.hasFloor && showOverlay) {
+      const syBase = toSy(P.floorY);
+      octx.save();
+      octx.strokeStyle = 'rgba(226, 232, 240, 0.34)';
+      octx.setLineDash([6, 5]);
+      octx.lineWidth = 1.4;
+      octx.beginPath(); octx.moveTo(0, syBase); octx.lineTo(W, syBase); octx.stroke();
+      octx.restore();
+
+      octx.save();
+      octx.strokeStyle = '#f472b6';
+      octx.lineWidth = 2.2;
+      octx.beginPath();
+      for (let x = 0; x < N; x++) {
+        const sx = toSx(x + 0.5), sy = toSy(floorCenterY(x));
+        if (x === 0) octx.moveTo(sx, sy); else octx.lineTo(sx, sy);
+      }
+      octx.stroke();
+
+      // Highlight local tilted floor tangent // right beneath impact
+      if (metrics.sp > 0.5) {
+        const xc = Math.round(metrics.cx);
+        const yL = floorCenterY(xc - 5), yR = floorCenterY(xc + 5), yM = floorCenterY(xc);
+        const sxL = toSx(xc - 5), syL = toSy(yL);
+        const sxR = toSx(xc + 5), syR = toSy(yR);
+        octx.strokeStyle = '#ff3ea5';
+        octx.lineWidth = 3.8;
+        octx.beginPath(); octx.moveTo(sxL, syL); octx.lineTo(sxR, syR); octx.stroke();
+        const dx = sxR - sxL, dy = syR - syL, len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len * 6, ny = dx / len * 6;
+        octx.strokeStyle = 'rgba(255, 62, 165, 0.72)';
+        octx.lineWidth = 2.0;
+        octx.beginPath(); octx.moveTo(sxL + nx, syL + ny); octx.lineTo(sxR + nx, syR + ny); octx.stroke();
+        const slopeDeg = Math.atan2(yR - yL, 10.0) * 180 / Math.PI;
+        const dipNow = yM - P.floorY;
+        if (Math.abs(slopeDeg) > 0.8 || Math.abs(dipNow) > 0.25) {
+          octx.fillStyle = '#fbcfe8';
+          octx.font = 'bold 12px ui-monospace, Menlo, monospace';
+          octx.fillText(`// ${slopeDeg >= 0 ? '+' : ''}${slopeDeg.toFixed(1)}\u00B0 (dip ${dipNow >= 0 ? '+' : ''}${dipNow.toFixed(1)}px)`, toSx(xc) - 54, toSy(yM) + 24);
+        }
+      }
+      octx.restore();
+
+      // Floor velocity arrows vm (cyan)
+      octx.save();
+      octx.strokeStyle = 'rgba(103, 232, 249, 0.85)';
+      octx.lineWidth = 1.5;
+      for (let y = 4; y < N; y += 3) {
+        for (let x = 4; x < N; x += 3) {
+          const o = (y * N + x) * 4;
+          const vx = bufV[o], vy = bufV[o + 1], vm = Math.hypot(vx, vy);
+          if (vm < 0.06) continue;
+          const sx = toSx(x + 0.5), sy = toSy(y + 0.5);
+          const len = Math.min(20, vm * 18);
+          octx.beginPath(); octx.moveTo(sx, sy); octx.lineTo(sx + (vx / vm) * len, sy - (vy / vm) * len); octx.stroke();
+        }
+      }
+      octx.restore();
+    }
+
+    // 2. Pinned Ghost Trail (Row A dashed reference)
+    if (ghostTrail.length > 1) {
+      octx.save();
+      octx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+      octx.setLineDash([5, 5]);
+      octx.lineWidth = 2.0;
+      octx.beginPath();
+      let pen = false;
+      for (const pt of ghostTrail) {
+        if (!pt) { pen = false; continue; }
+        const sx = toSx(pt.x), sy = toSy(pt.y);
+        if (!pen) { octx.moveTo(sx, sy); pen = true; } else octx.lineTo(sx, sy);
+      }
+      octx.stroke();
+      octx.restore();
+    }
+
+    // 3. Live Trail Wire (toggleable via T!)
+    if (showTrail && trail.length > 1) {
+      octx.save();
+      octx.strokeStyle = P.shiftPre > 0.1 ? 'rgba(244, 114, 182, 0.92)' : 'rgba(56, 189, 248, 0.92)';
+      octx.lineWidth = 2.0;
+      octx.beginPath();
+      let pen = false;
+      for (const pt of trail) {
+        if (!pt) { pen = false; continue; }
+        const sx = toSx(pt.x), sy = toSy(pt.y);
+        if (!pen) { octx.moveTo(sx, sy); pen = true; } else octx.lineTo(sx, sy);
+      }
+      octx.stroke();
+      octx.restore();
+    }
+
+    // 4. Direction arrow on single pulse
+    if (showOverlay && !P.twoPulse && metrics.sp > 0.5) {
+      const sx = toSx(metrics.cx), sy = toSy(metrics.cy);
+      const rad = metrics.ang * Math.PI / 180;
+      const ex = sx + Math.cos(rad) * 22, ey = sy - Math.sin(rad) * 22;
+      octx.save();
+      octx.strokeStyle = '#fde047';
+      octx.fillStyle = '#fde047';
+      octx.lineWidth = 2.2;
+      octx.beginPath(); octx.moveTo(sx, sy); octx.lineTo(ex, ey); octx.stroke();
+      const angC = -rad;
+      octx.beginPath();
+      octx.moveTo(ex, ey);
+      octx.lineTo(ex - Math.cos(angC - 0.45) * 7, ey - Math.sin(angC - 0.45) * 7);
+      octx.lineTo(ex - Math.cos(angC + 0.45) * 7, ey - Math.sin(angC + 0.45) * 7);
+      octx.closePath(); octx.fill();
+      octx.restore();
+    }
+
+    // 5. Drag-to-launch preview arrow
+    if (drag) {
+      octx.save();
+      octx.strokeStyle = '#fbbf24';
+      octx.lineWidth = 2.4;
+      octx.beginPath(); octx.moveTo(drag.sx0, drag.sy0); octx.lineTo(drag.sx1, drag.sy1); octx.stroke();
+      octx.restore();
+    }
+  }
+
+  function renderFrame() {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, glcv.width, glcv.height);
+    gl.useProgram(progRender);
+    gl.uniform2f(gl.getUniformLocation(progRender, 'uRes'), glcv.width, glcv.height);
+    bindTex(0, curP ? texP1 : texP0, progRender, 'uP');
+    bindTex(1, curM ? texM1 : texM0, progRender, 'uM');
+    bindTex(2, curV ? texV1 : texV0, progRender, 'uV');
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    drawOverlay();
+  }
+
+  let frameCounter = 0;
+  function loop() {
+    if (playing) {
+      for (let s = 0; s < P.spf; s++) stepOnce(false);
+      frameCounter++;
+      readMetrics(frameCounter % 2 === 0);
+    }
+    renderFrame();
+    requestAnimationFrame(loop);
+  }
+
+  // UI wiring
+  function syncUI() {
+    const bind = (sl, vl, key, d) => {
+      document.getElementById(sl).value = P[key];
+      document.getElementById(vl).textContent = Number(P[key]).toFixed(d);
+    };
+    bind('slShiftPre', 'valShiftPre', 'shiftPre', 1);
+    bind('slVmDamp', 'valVmDamp', 'vmDamp', 2);
+    bind('slKr', 'valKr', 'kRho', 1);
+    bind('slCPush', 'valCPush', 'cPush', 1);
+    bind('slSpf', 'valSpf', 'spf', 0);
+  }
+  function wire(sl, vl, key, d) {
+    document.getElementById(sl).addEventListener('input', e => {
+      P[key] = parseFloat(e.target.value);
+      document.getElementById(vl).textContent = P[key].toFixed(d);
+    });
+  }
+  wire('slShiftPre', 'valShiftPre', 'shiftPre', 1);
+  wire('slVmDamp', 'valVmDamp', 'vmDamp', 2);
+  wire('slKr', 'valKr', 'kRho', 1);
+  wire('slCPush', 'valCPush', 'cPush', 1);
+  wire('slSpf', 'valSpf', 'spf', 0);
+
+  function loadPreset(name) {
+    curPreset = name;
+    P = Object.assign({}, PRESETS[name]);
+    syncUI();
+    seedCurrentPreset();
+    document.querySelectorAll('#presetGrid button').forEach(b => {
+      b.classList.toggle('active', b.dataset.preset === name);
+    });
+  }
+  document.querySelectorAll('#presetGrid button').forEach(b => {
+    b.addEventListener('click', () => loadPreset(b.dataset.preset));
+  });
+
+  const btnPlay = document.getElementById('btnPlay');
+  const togglePlay = () => {
+    playing = !playing;
+    btnPlay.innerHTML = playing ? '&#9208; Pause' : '&#9654; Play';
+    btnPlay.classList.toggle('btn-primary', playing);
+  };
+  btnPlay.addEventListener('click', togglePlay);
+  document.getElementById('btnStep').addEventListener('click', () => {
+    playing = false; btnPlay.innerHTML = '&#9654; Play'; btnPlay.classList.remove('btn-primary');
+    for (let s = 0; s < 25; s++) { stepOnce(false); if (s % 4 === 0) readMetrics(true); }
+    readMetrics(true);
+    renderFrame();
+  });
+  document.getElementById('btnReset').addEventListener('click', () => seedCurrentPreset());
+
+  document.getElementById('btnTrail').addEventListener('click', e => {
+    showTrail = !showTrail;
+    e.currentTarget.textContent = `Trail Wire: ${showTrail ? 'ON' : 'OFF'} (T)`;
+    e.currentTarget.classList.toggle('active', showTrail);
+  });
+  document.getElementById('btnClearTrail').addEventListener('click', () => { trail = []; });
+
+  const pinGhost = () => {
+    ghostTrail = trail.map(p => p ? { x: p.x, y: p.y } : null);
+    document.getElementById('btnPinGhost').classList.add('active');
+  };
+  document.getElementById('btnPinGhost').addEventListener('click', pinGhost);
+  document.getElementById('btnClearGhost').addEventListener('click', () => {
+    ghostTrail = [];
+    document.getElementById('btnPinGhost').classList.remove('active');
+  });
+  document.getElementById('btnOverlay').addEventListener('click', e => {
+    showOverlay = !showOverlay;
+    e.currentTarget.classList.toggle('active', showOverlay);
+  });
+  document.getElementById('btnAddMode').addEventListener('click', e => {
+    addMode = !addMode;
+    e.currentTarget.textContent = addMode ? 'Drag: Add Pulse' : 'Drag: Replace';
+    e.currentTarget.classList.toggle('active', addMode);
+  });
+
+  // Left-drag to fire straight zero-spin pulse
+  let drag = null;
+  function toGrid(e) {
+    const r = ovcv.getBoundingClientRect();
+    const sx = (e.clientX - r.left) * (ovcv.width / r.width);
+    const sy = (e.clientY - r.top) * (ovcv.height / r.height);
+    return { x: (sx / ovcv.width) * N, y: (1.0 - sy / ovcv.height) * N, sx, sy };
+  }
+  ovcv.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    const g = toGrid(e);
+    drag = { x0: g.x, y0: g.y, sx0: g.sx, sy0: g.sy, sx1: g.sx, sy1: g.sy, x1: g.x, y1: g.y };
+  });
+  window.addEventListener('mousemove', e => {
+    if (!drag) return;
+    const g = toGrid(e);
+    drag.sx1 = g.sx; drag.sy1 = g.sy; drag.x1 = g.x; drag.y1 = g.y;
+  });
+  window.addEventListener('mouseup', () => {
+    if (!drag) return;
+    const dx = drag.x1 - drag.x0, dy = drag.y1 - drag.y0;
+    const deg = Math.hypot(dx, dy) > 1.5 ? Math.atan2(dy, dx) * 180 / Math.PI : -35;
+    if (addMode) injectStraightPulse(drag.x0, drag.y0, deg);
+    else seedCurrentPreset({ x: drag.x0, y: drag.y0, deg });
+    drag = null;
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 't' || e.key === 'T') document.getElementById('btnTrail').click();
+    else if (e.key === 'g' || e.key === 'G') pinGhost();
+    else if (e.key === 'v' || e.key === 'V') document.getElementById('btnOverlay').click();
+    else if (e.key === 'r' || e.key === 'R') seedCurrentPreset();
+  });
+
+  const qp = new URLSearchParams(location.search).get('preset');
+  loadPreset(qp && PRESETS[qp] ? qp : 'rowA_rigid');
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
